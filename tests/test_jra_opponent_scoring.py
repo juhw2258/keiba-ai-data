@@ -14,6 +14,8 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(scoring.class_tier("2026年9月13日 阪神 ローズS 芝1800"), "G2")
         self.assertEqual(scoring.class_tier("2026年10月 秋華賞 芝2000"), "G1")
         self.assertEqual(scoring.class_tier("2026年 2勝ク 芝1600"), "2WIN")
+        self.assertEqual(scoring.class_tier("2026年12月20日 中山 チバテレ杯 芝2000"), "2WIN")
+        self.assertEqual(scoring.class_tier("2026年8月30日 札幌 日高S 芝1500"), "3WIN")
         self.assertEqual(scoring.class_tier("3勝クラス"), "3WIN")
 
     def test_later_g1_win_is_major_evidence(self):

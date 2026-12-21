@@ -48,8 +48,8 @@ jobs:
           python scripts/jra_opponent_tracker.py
           --input jra_week_data.json
           --history-limit 100
-          --delay 1
-          --workers 2
+          --delay 0.75
+          --workers 4
           --cache-dir .cache/jra
           --output jra_opponent_data.json
       - name: Score reference-race opponent level
@@ -64,5 +64,6 @@ jobs:
           path: |
             jra_week_data.json
             jra_opponent_data.json
+            jra_opponent_scored.json
           if-no-files-found: warn
           retention-days: 7

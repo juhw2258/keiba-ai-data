@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""Collect all JRA race cards listed for a date and their runners' recent histories."""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import quote, unquote, urljoin, urlparse, parse_qs
+
+from bs4 import BeautifulSoup
+
+from jra_client import JRAClient
+
+BASE = "https://sp.jra.jp/JRADB/accessD.html"
+HOME = "https://sp.jra.jp/"
+
+
+def cname_from_tag(tag) -> str | None:
+    onclick = tag.get("onclick", "")
+    match = re.search(
+        r"doAction\(\s*['\"]/JRADB/accessD\.html['\"]\s*,\s*['\"]([^'\"]+)['\"]",
+        onclick,
+    )
+    if match:
+        return match.group(1)
+    href = tag.get("href", "")
+    if "accessD.html" in href and "CNAME=" in href:
+        values = parse_qs(urlparse(href).query)
+        value = values.get("CNAME", [None])[0]
+        return unquote(value) if value else None
+    return None
+
+
+def date_from_cname(cname: str) -> str | None:
+    tokens = re.findall(r"20\d{6}", cname)
+    return tokens[-1] if tokens else None
+
+
+def normalize_date(value: str | None) -> str | None:
+    if not value:
+        return None
+    digits = re.sub(r"[^0-9]", "", value)
+    if len(digits) != 8:
+        raise ValueError("日付は YYYY-MM-DD または YYYYMMDD で指定してください")
+    return digits
+
+
+def card_url(cname: str) -> str:
+    return BASE + "?CNAME=" + quote(cname, safe="/")
+
+
+def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
+    tables = soup.find_all("table")
+    if not tables:
+        return []
+    runners = []
+    seen = set()
+    # JRA's first table is the current race field. Later tables can contain
+    # horse links from historical form lines and must not be treated as entrants.
+    for row in tables[0].find_all("tr"):
+        links = [
+            a for a in row.find_all("a")
+            if "accessU.html" in a.get("href", "")
+        ]
+        if not links:
+            continue
+        link = links[0]
+        profile_url = urljoin(page_url, link.get("href", ""))
+        if profile_url in seen:
+            continue
+        seen.add(profile_url)
+        cells = row.find_all(["th", "td"])
+        number_text = ""
+        if len(cells) >= 3:
+            number_text = cells[1].get_text(" ", strip=True)
+        elif len(cells) == 2:
+            number_text = cells[0].get_text(" ", strip=True)
+        number_match = re.match(r"\d+", number_text)
+        runners.append({
+            "horse_number": int(number_match.group(0)) if number_match else None,
+            "horse_name": link.get_text(" ", strip=True),
+            "horse_profile_url": profile_url,
+        })
+    return runners
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", help="JRA開催日 YYYY-MM-DD（省略時はメニュー掲載中の全開催日）")
+    parser.add_argument("--history-limit", type=int, default=4)
+    parser.add_argument("--delay", type=float, default=1.0)
+    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--cache-dir", default=".cache/jra")
+    parser.add_argument("--output", default="jra_week_data.json")
+    args = parser.parse_args()
+    started = time.monotonic()
+    target_date = normalize_date(args.date)
+
+    main_client = JRAClient(delay_seconds=args.delay, cache_dir=args.cache_dir)
+    # Establish the official JRA session before submitting its navigation form.
+    main_client.get_soup(HOME)
+    menu = main_client.post_cname("sw01dli00/80")
+
+    meetings = {}
+    for tag in menu.find_all(["a", "area"]):
+        cname = cname_from_tag(tag)
+        if cname and "drl" in cname:
+            actual_date = date_from_cname(cname)
+            if target_date is None or actual_date == target_date:
+                meetings[cname] = {
+                    "label": tag.get_text(" ", strip=True),
+                    "date": actual_date,
+                }
+
+    errors = []
+    if not meetings:
+        errors.append({
+            "kind": "meeting_discovery",
+            "error": "指定日に一致する開催がJRA公式出馬表メニューにありません。出馬表公開前、または開催日が異なる可能性があります。",
+            "requested_date": target_date,
+        })
+
+    races = {}
+    for meeting_cname, meeting in meetings.items():
+        try:
+            page = main_client.post_cname(meeting_cname)
+            for tag in page.find_all(["a", "area"]):
+                cname = cname_from_tag(tag)
+                if not cname or "dde" not in cname:
+                    continue
+                actual_date = date_from_cname(cname)
+                if target_date is not None and actual_date != target_date:
+                    continue
+                label = tag.get_text(" ", strip=True)
+                if re.match(r"^\d{1,2}R\b", label):
+                    races[cname] = {
+                        "cname": cname,
+                        "date": actual_date,
+                        "venue": meeting["label"],
+                        "race_label": label,
+                        "race_number": int(re.match(r"^(\d{1,2})R", label).group(1)),
+                        "url": card_url(cname),
+                    }
+                elif cname not in races:
+                    races[cname] = {
+                        "cname": cname,
+                        "date": actual_date,
+                        "venue": meeting["label"],
+                        "race_label": "",
+                        "race_number": None,
+                        "url": card_url(cname),
+                    }
+        except Exception as exc:
+            errors.append({
+                "kind": "meeting_page",
+                "cname": meeting_cname,
+                "venue": meeting["label"],
+                "error": str(exc),
+            })
+
+    race_rows = []
+    profile_jobs = {}
+    for race in races.values():
+        try:
+            page = main_client.post_cname(race["cname"])
+            runners = parse_runners(page, race["url"])
+            if not runners:
+                raise RuntimeError("出馬表の出走馬リンクを抽出できませんでした")
+            for runner in runners:
+                profile_jobs.setdefault(
+                    runner["horse_profile_url"], runner["horse_name"]
+                )
+            title = ""
+            for heading in page.find_all(["h1", "h2", "h3"]):
+                text = heading.get_text(" ", strip=True)
+                if text and text != "出馬表":
+                    title = text
+                    break
+            race_rows.append({
+                **race,
+                "race_title": title,
+                "runner_count": len(runners),
+                "runners": runners,
+            })
+        except Exception as exc:
+            errors.append({
+                "kind": "race_card",
+                "cname": race["cname"],
+                "race_label": race["race_label"],
+                "error": str(exc),
+            })
+
+    thread_state = threading.local()
+    profile_clients = []
+    profile_clients_lock = threading.Lock()
+
+    def get_profile_client() -> JRAClient:
+        if not hasattr(thread_state, "client"):
+            thread_state.client = JRAClient(
+                delay_seconds=args.delay,
+                timeout=20,
+                cache_dir=args.cache_dir,
+            )
+            with profile_clients_lock:
+                profile_clients.append(thread_state.client)
+        return thread_state.client
+
+    def fetch_profile(item):
+        profile_url, horse_name = item
+        try:
+            profile = get_profile_client().horse_history(
+                profile_url, limit=args.history_limit
+            )
+            return profile_url, profile, None
+        except Exception as exc:
+            return profile_url, {"horse_name": horse_name, "history": []}, str(exc)
+
+    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 2))) as pool:
+        profile_rows = list(pool.map(fetch_profile, profile_jobs.items()))
+
+    profiles = {}
+    for profile_url, profile, error in profile_rows:
+        profiles[profile_url] = profile
+        if error:
+            errors.append({
+                "kind": "horse_profile",
+                "url": profile_url,
+                "error": error,
+            })
+
+    flat_runners = []
+    for race in race_rows:
+        for runner in race["runners"]:
+            runner["recent_history"] = profiles.get(
+                runner["horse_profile_url"], {}
+            ).get("history", [])
+            runner["race_date"] = race["date"]
+            runner["race_number"] = race["race_number"]
+            runner["race_label"] = race["race_label"]
+            runner["venue"] = race["venue"]
+            flat_runners.append(runner)
+
+    cache_hits = main_client.cache_hits + sum(c.cache_hits for c in profile_clients)
+    network_requests = main_client.network_requests + sum(
+        c.network_requests for c in profile_clients
+    )
+    output = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "source": "JRA official website",
+        "requested_date": target_date,
+        "status": "complete" if not errors else "partial",
+        "meeting_count": len(meetings),
+        "race_count": len(race_rows),
+        "runner_entries": len(flat_runners),
+        "unique_horse_profiles": len(profile_jobs),
+        "history_rows": sum(len(r.get("recent_history", [])) for r in flat_runners),
+        "cache_hits": cache_hits,
+        "network_requests": network_requests,
+        "elapsed_seconds": round(time.monotonic() - started, 2),
+        "errors": errors,
+        "races": race_rows,
+        "race": {
+            "url": race_rows[0]["url"] if race_rows else BASE,
+            "runners": flat_runners,
+            "races": [
+                {k: v for k, v in r.items() if k != "runners"}
+                for r in race_rows
+            ],
+        },
+    }
+    Path(args.output).write_text(
+        json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(json.dumps({
+        k: output[k] for k in [
+            "status", "requested_date", "meeting_count", "race_count",
+            "runner_entries", "unique_horse_profiles", "history_rows",
+            "cache_hits", "network_requests", "elapsed_seconds",
+        ]
+    } | {"errors": len(errors), "output": args.output},
+        ensure_ascii=False, indent=2
+    ))
+
+
+if __name__ == "__main__":
+    main()

@@ -122,6 +122,28 @@ def main() -> None:
 
     print(json.dumps({"stage": "top3_profiles", "reference_races_fetched": len(reference_results), "unique_top3_profiles": len(profile_jobs), "reference_failures": len(failures)}, ensure_ascii=False), flush=True)
 
+    # Save a durable intermediate result before the potentially long profile stage.
+    # GitHub Actions can upload this file even if a later step times out.
+    checkpoint = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "source": "JRA official website",
+        "target_race_url": source["race"]["url"],
+        "target_race_count": len(source["race"].get("races", [])) or 1,
+        "target_runner_count": len(runners),
+        "target_history_count": sum(len(x.get("recent_history", [])) for x in runners),
+        "unique_reference_race_count": len(references),
+        "reference_races_fetched": len(reference_results),
+        "unique_top3_horse_profiles": len(profile_jobs),
+        "reused_target_runner_profiles": reused_target_profiles,
+        "stage": "reference_races_complete_top3_profiles_pending",
+        "failures": failures,
+        "reference_races": reference_results,
+    }
+    Path(args.output).write_text(
+        json.dumps(checkpoint, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(json.dumps({"stage": "checkpoint_saved", "output": args.output}, ensure_ascii=False), flush=True)
+
     def fetch_profile(item):
         profile_url, horse_name = item
         if profile_url in target_profile_histories:

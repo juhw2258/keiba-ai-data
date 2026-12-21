@@ -163,7 +163,7 @@ def weighted_average(rows: list[tuple[float, float]], neutral: float = 50.0) -> 
 
 
 def race_content_points(race: dict) -> tuple[float, list]:
-    """Score only observable result tightness; lap/pace remain unscored."""
+    """Summarize verified race-shape evidence without confusing pace with class."""
     field = race.get("field", []) or []
     top3 = sorted(
         [h for h in field if finish_position(h.get("finish")) in (1, 2, 3)],
@@ -172,21 +172,36 @@ def race_content_points(race: dict) -> tuple[float, list]:
     times = []
     for horse in top3:
         detail = str(horse.get("result_detail", ""))
-        match = re.search(r"(?<!\d)(\d{1,2}):(\d{2}\.\d)", detail)
+        match = re.search(r"(?<!\\d)(\\d{1,2}):(\\d{2}\\.\\d)", detail)
         if match:
             times.append((finish_position(horse.get("finish")),
                           int(match.group(1)) * 60 + float(match.group(2))))
     evidence = []
+    raw = 50.0
     if len(times) >= 2:
         spread = round(max(x[1] for x in times) - min(x[1] for x in times), 2)
-        # This small component describes how tightly contested the top finish
-        # was; it is not treated as a substitute for pace or sectional analysis.
         raw = 75.0 if spread <= 0.2 else 65.0 if spread <= 0.4 else 55.0 if spread <= 0.7 else 50.0 if spread <= 1.0 else 40.0
         evidence.append({"kind": "top3_time_spread_seconds", "value": round(spread, 2)})
-        return raw, evidence
-    if race.get("lap_data") or race.get("pace_classification"):
-        evidence.append({"kind": "verified_lap_or_pace_data"})
-    return 50.0, evidence
+
+    metrics = race.get("race_metrics", {}) or {}
+    if metrics.get("lap_data_verified"):
+        evidence.append({
+            "kind": "official_lap_times",
+            "lap_times": metrics.get("lap_times", []),
+            "closing_4f": metrics.get("closing_4f"),
+            "closing_3f": metrics.get("closing_3f"),
+            "pace_shape": metrics.get("pace_shape"),
+            "early_late_delta": metrics.get("early_late_delta"),
+        })
+    if metrics.get("corner_data_verified"):
+        evidence.append({
+            "kind": "official_corner_positions",
+            "corners": sorted(metrics.get("corner_positions", {}).keys()),
+        })
+    # Pace and corner order are stored as explanatory evidence. They do not
+    # increase race strength by themselves without a validated course-specific
+    # baseline; this avoids calling a fast/slow pace "high level" automatically.
+    return raw, evidence
 
 
 def score_reference_race(race: dict) -> dict:
@@ -273,6 +288,7 @@ def score_reference_race(race: dict) -> dict:
         "race_url": race.get("race_url"),
         "race_summary": race.get("race_summary"),
         "race_date": race.get("race_date"),
+        "race_metrics": race.get("race_metrics", {}),
         "grade_tier": tier,
         "field_size": len(field),
         "strength_score": total,

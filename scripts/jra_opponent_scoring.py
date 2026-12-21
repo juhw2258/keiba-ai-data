@@ -100,6 +100,7 @@ def main():
             sum(weight for _, weight in weighted_followups)
             if weighted_followups else grade_score
         )
+        vals = [x["career_best_points"] for x in top3_rows if x["career_best_points"] is not None]
         # Later G1/G2/G3 achievements by the original top-three finishers
         # are strong evidence of the reference race's actual depth.
         raw = 0.40 * grade_score + 0.25 * field_score + 0.35 * follow_score

@@ -195,7 +195,7 @@ class JRAClient:
             except (AttributeError, TypeError, ValueError):
                 horse_number = None
             result_detail = cells[3].get_text(" ", strip=True)
-            final_3f_match = re.search(r"/\s*([\d.]+)", result_detail)
+            final_3f_match = re.search(r"/\s*([\d.]+)\s*$", result_detail)
             time_match = re.search(r"(\d+:\d{2}\.\d+)", result_detail)
             runners.append({
                 "finish": cells[0].get_text(" ", strip=True),

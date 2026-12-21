@@ -27,7 +27,7 @@ permissions:
   contents: read
 concurrency:
   group: jra-all-race-ranking
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   collect-and-rank:
     runs-on: ubuntu-latest

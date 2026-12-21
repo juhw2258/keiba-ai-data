@@ -40,12 +40,23 @@ def prior_best_class(prior_races):
     return max((GRADE_POINTS[t] for t in tiers), default=GRADE_POINTS["UNKNOWN"])
 
 def followup_points(run):
-    summary = str(run.get("result_summary", ""))
-    pos = finish_position(summary)
-    if pos is None: return None
-    base = {1: 88.0, 2: 76.0, 3: 68.0, 4: 60.0, 5: 54.0}.get(pos, 45.0 if pos <= 9 else 35.0)
+    """Score a later career result by class first, then placing."""
+    pos = finish_position(run.get("result_summary", ""))
+    if pos is None:
+        return None
     tier = class_tier(run.get("race_summary", ""))
-    return min(100.0, base + max(0.0, GRADE_POINTS[tier] - 56.0) * 0.25)
+    class_base = GRADE_POINTS[tier]
+    placing_bonus = {1: 8.0, 2: 4.0, 3: 1.0, 4: -3.0, 5: -6.0}.get(pos, -12.0)
+    return max(20.0, min(100.0, class_base + placing_bonus))
+
+def best_career_result(horse):
+    career = horse.get("subsequent_career_results") or horse.get("next_starts", [])
+    scored = [(followup_points(run), run) for run in career]
+    scored = [(points, run) for points, run in scored if points is not None]
+    if not scored:
+        return None, None
+    points, run = max(scored, key=lambda item: item[0])
+    return points, run
 
 def main():
     p = argparse.ArgumentParser()
@@ -68,19 +79,32 @@ def main():
         # All runners contribute; missing history is neutral, never treated as proof of weakness.
         field_score = sum(x["best_prior_class_points"] for x in field_rows) / len(field_rows) if field_rows else 56.0
         top3_rows = []
+        finish_weights = {1: 1.00, 2: 0.90, 3: 0.80}
+        weighted_followups = []
         for h in race.get("top3_followup", []):
-            valid = [followup_points(x) for x in h.get("next_starts", [])[:2]]
-            valid = [x for x in valid if x is not None]
-            follow = valid[0] if valid else None
-            top3_rows.append({"horse_name": h.get("horse_name"), "finish": h.get("finish"),
-                              "followup_points": follow,
-                              "evidence": h.get("next_starts", [])[:2]})
-        vals = [x["followup_points"] for x in top3_rows if x["followup_points"] is not None]
-        follow_score = sum(vals) / len(vals) if vals else grade_score
-        # Blend official grade, full-field prior class profile, and top-three next-start evidence.
-        raw = 0.45 * grade_score + 0.35 * field_score + 0.20 * follow_score
-        # A high-grade race keeps a meaningful floor; next-start noise cannot erase its class.
-        score = round(max(raw, grade_score - 6.0), 1)
+            career_score, best_result = best_career_result(h)
+            next_scores = [followup_points(x) for x in h.get("next_starts", [])]
+            next_scores = [x for x in next_scores if x is not None]
+            pos = finish_position(h.get("finish"))
+            weight = finish_weights.get(pos, 0.8)
+            if career_score is not None:
+                weighted_followups.append((career_score, weight))
+            top3_rows.append({
+                "horse_name": h.get("horse_name"), "finish": h.get("finish"),
+                "career_best_points": career_score, "best_subsequent_result": best_result,
+                "next_start_points": next_scores[0] if next_scores else None,
+                "career_result_count": len(h.get("subsequent_career_results", [])),
+                "evidence": h.get("subsequent_career_results", h.get("next_starts", [])),
+            })
+        follow_score = (
+            sum(points * weight for points, weight in weighted_followups) /
+            sum(weight for _, weight in weighted_followups)
+            if weighted_followups else grade_score
+        )
+        # Later G1/G2/G3 achievements by the original top-three finishers
+        # are strong evidence of the reference race's actual depth.
+        raw = 0.40 * grade_score + 0.25 * field_score + 0.35 * follow_score
+        score = round(max(raw, grade_score - 5.0), 1)
         coverage = len(vals) / 3
         scored_race = {
             "race_url": race.get("race_url"), "race_summary": race.get("race_summary"),
@@ -112,7 +136,7 @@ def main():
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official website; race grade, full-field prior class records, top-three follow-up",
-        "scoring_version": "0.2",
+        "scoring_version": "0.3",
         "target_date": source.get("requested_date"),
         "target_runner_entries": source.get("runner_entries", 0),
         "unique_reference_races": len(scored),
@@ -120,11 +144,11 @@ def main():
         "reference_races_without_followup_evidence": sum(x["evidence_count"] == 0 for x in scored),
         "horse_count_with_reference_scores": len(horses),
         "reference_races": scored, "horses": horses,
-        "scoring_weights": {"race_grade": 0.45, "whole_field_prior_class": 0.35, "top3_followup": 0.20},
+        "scoring_weights": {"race_grade": 0.40, "whole_field_prior_class": 0.25, "top3_career_achievements": 0.35},
         "limitations": [
             "レース格を基礎点として先に反映し、次走成績だけで重賞評価が逆転しない下限を設定。",
             "出走全馬の過去最高クラス実績をメンバー構成点に反映。過去履歴がない馬は中立点。",
-            "上位3頭の次走成績は補助材料。次走がない場合は重賞格を下げず、中立扱い。",
+            "上位3頭は次走だけでなく、その後の全キャリア成績を追跡。後年のG1勝利などを強いレース水準の証拠として反映。",
             "ラップ・展開・馬場・着差の詳細補正は未統合。能力ランキングの過去走100点評価とは別指標。",
         ],
     }

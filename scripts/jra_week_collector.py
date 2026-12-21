@@ -229,11 +229,13 @@ def main() -> None:
                 if race_match:
                     current_label = f"{race_match.group(1)}R"
                     break
-            if current_label:
+            current_number = race_number_from_cname(meeting_cname)
+            if current_number is None and current_label:
                 current_number = int(current_label[:-1])
+            if current_number is not None:
                 races[meeting_cname] = {
                     "cname": meeting_cname, "date": meeting["date"],
-                    "venue": meeting["label"], "race_label": current_label,
+                    "venue": meeting["label"], "race_label": f"{current_number}R",
                     "race_number": current_number, "url": card_url(meeting_cname),
                 }
             # Some JRA race-selector controls are image-only elements with no

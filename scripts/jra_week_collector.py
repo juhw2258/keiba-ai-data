@@ -190,6 +190,9 @@ def main() -> None:
                     continue
                 meetings[cname] = meeting
         except Exception as exc:
+            status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            if status_code == 404:
+                continue
             errors.append({
                 "kind": "meeting_discovery",
                 "date": day.strftime("%Y-%m-%d"),

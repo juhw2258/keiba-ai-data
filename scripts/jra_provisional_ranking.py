@@ -27,7 +27,7 @@ def gap_lengths(detail):
     f=re.search(r"(\d+(?:\.\d+)?)",s)
     return float(f.group(1))*0.2 if f else None
 
-def score_past_run(row, race, race_level):
+def score_past_run(row, race, race_level, past_summary=""):
     pos=number(row.get("finish"))
     field=race.get("runners") or race.get("field",[])
     n=len(field)
@@ -36,24 +36,84 @@ def score_past_run(row, race, race_level):
     gap_score=max(0,min(100,90-gap*18)) if gap is not None else 50.0
     tier=opponent.class_tier(race.get("race_summary",""))
     class_score=opponent.CLASS_POINTS[tier]
-    # Required six dimensions; verified inputs only. Unavailable dimensions stay neutral.
+
+    # JRA official result pages provide 3/4-corner positions and each runner's
+    # estimated final 3F. These are real race observations, not guessed values.
+    corners=row.get("corner_positions") or {}
+    early=number(corners.get("3")) or number(corners.get("4"))
+    late=number(corners.get("4")) or early
+    position_score=50.0
+    position_status="未取得：個別通過順位"
+    position_evidence={}
+    if early is not None and late is not None and n:
+        advance=early-late
+        position_score=max(0,min(100,50+advance*5))
+        position_status="検証済み：3・4コーナー位置"
+        position_evidence={"3コーナー":early,"4コーナー":late,"位置上昇":advance}
+
+    metrics=race.get("race_metrics") or {}
+    pace_shape=metrics.get("pace_shape")
+    pace_score=50.0
+    pace_status="未取得：区間ラップ・ペース"
+    pace_evidence={}
+    if pace_shape and early is not None and pos is not None and n:
+        early_ratio=(early-1)/max(1,n-1)
+        if pace_shape=="前傾":
+            pace_score=78.0 if early_ratio<=0.25 and pos<=3 else 35.0 if early_ratio<=0.25 and pos>n/2 else 62.0 if early_ratio>=0.6 and pos<=3 else 50.0
+        elif pace_shape=="後傾":
+            pace_score=78.0 if early_ratio>=0.6 and pos<=3 else 35.0 if early_ratio>=0.6 and pos>n/2 else 62.0 if early_ratio<=0.25 and pos<=3 else 50.0
+        else:
+            pace_score=50.0
+        pace_status="検証済み：公式ラップと通過順"
+        pace_evidence={"pace_shape":pace_shape,"early_position_ratio":round(early_ratio,3)}
+
+    final_3f=row.get("final_3f")
+    if final_3f is None:
+        m=re.search(r"(?:3F|/)\s*([\d.]+)",str(row.get("result_detail","")))
+        final_3f=float(m.group(1)) if m else None
+    field_3fs=[]
+    for runner in field:
+        value=runner.get("final_3f")
+        if value is None:
+            m=re.search(r"(?:3F|/)\s*([\d.]+)",str(runner.get("result_detail","")))
+            value=float(m.group(1)) if m else None
+        if value is not None:
+            field_3fs.append(float(value))
+    effort_score=50.0
+    effort_status="未取得：個別上り3F比較"
+    effort_evidence={}
+    if final_3f is not None and len(field_3fs)>=3:
+        faster=sum(1 for x in field_3fs if x<float(final_3f))
+        effort_score=100*(faster/max(1,len(field_3fs)-1))
+        effort_status="検証済み：出走馬内の上り3F順位"
+        effort_evidence={"final_3f":float(final_3f),"field_final_3f_count":len(field_3fs),"faster_horses":faster}
+
+    # Only explicit official incident words count as trouble evidence.
+    incident_text=f"{past_summary} {row.get('result_detail','')}"
+    incident=re.search(r"出遅れ|躓|接触|挟まれ|進路が狭|不利",incident_text)
+    trouble_score=65.0 if incident else 50.0
+    trouble_status="検証済み：公式記載あり" if incident else "未取得：不利・ロスの公式記載"
+    trouble_evidence={"official_incident_text":incident.group(0)} if incident else {}
+
     dimensions={
       "走破内容":(25,0.60*placing+0.20*gap_score+0.20*class_score,"着順・着差・レース格"),
       "着差":(15,gap_score,"着差"),
-      "位置取り":(15,50.0,"未取得：個別通過順位"),
-      "ペース・展開":(15,50.0,"未取得：区間ラップ・ペース"),
-      "走りの質・余力":(15,50.0,"未取得：余力・仕掛け・映像評価"),
-      "不利条件":(15,50.0,"未取得：不利・ロスの検証"),
+      "位置取り":(15,position_score,position_status),
+      "ペース・展開":(15,pace_score,pace_status),
+      "走りの質・余力":(15,effort_score,effort_status),
+      "不利条件":(15,trouble_score,trouble_status),
     }
     raw=sum(weight*value/100 for weight,value,_ in dimensions.values())
-    # Race level is an additional bounded adjustment, not a substitute for performance.
     adj=max(-5,min(5,(race_level-50)*0.10))
     score=max(0,min(100,raw+adj))
     missing=[name for name,(_,_,status) in dimensions.items() if status.startswith("未取得")]
     return round(score,1),{
       "finish":pos,"field_size":n,"gap_lengths":gap,"race_level":race_level,
       "class_tier":tier,"dimension_points":{k:round(w*v/100,2) for k,(w,v,_) in dimensions.items()},
-      "missing_evidence":missing,"race_level_adjustment":round(adj,2)
+      "dimension_raw_scores":{k:round(v,1) for k,(_,v,_) in dimensions.items()},
+      "missing_evidence":missing,"race_level_adjustment":round(adj,2),
+      "position_evidence":position_evidence,"pace_evidence":pace_evidence,
+      "effort_evidence":effort_evidence,"trouble_evidence":trouble_evidence
     }
 
 def main():
@@ -93,7 +153,7 @@ def main():
             runs.append({"race_summary":past.get("race_summary"),"score":None,"status":"missing_runner_result"})
             continue
           race_score=levels.get(url,{}).get("race_strength_score",50.0)
-          val,evidence=score_past_run(row,rawrace,race_score)
+          val,evidence=score_past_run(row,rawrace,race_score,past.get("race_summary",""))
           runs.append({"race_summary":past.get("race_summary"),"race_url":url,"score":val,"evidence":evidence})
         vals=[x["score"] for x in runs if x.get("score") is not None]
         avg=sum(vals)/len(vals) if vals else None

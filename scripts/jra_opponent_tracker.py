@@ -151,6 +151,8 @@ def main() -> None:
 
     print(json.dumps({"stage": "top3_profiles", "reference_races_fetched": len(reference_results), "unique_top3_profiles": len(profile_jobs), "reference_failures": len(failures)}, ensure_ascii=False), flush=True)
 
+    reused_target_profiles = sum(1 for url in profile_jobs if url in target_profile_histories)
+
     # Save a durable intermediate result before the potentially long profile stage.
     # GitHub Actions can upload this file even if a later step times out.
     checkpoint = {
@@ -182,7 +184,6 @@ def main() -> None:
         except Exception as exc:
             return profile_url, {"history": []}, str(exc)
 
-    reused_target_profiles = sum(1 for url in profile_jobs if url in target_profile_histories)
     profile_rows = []
     horse_profiles = {}
     with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 2))) as pool:

@@ -132,7 +132,7 @@ def main():
           rr=nav.post(base,data={"cname":race_links[0]["cname"]},timeout=(10,25))
           rr.raise_for_status(); rr.encoding=rr.apparent_encoding or "utf-8"
           rs=BeautifulSoup(rr.text,"html.parser")
-          profile_links=[{"name":a.get_text(" ",strip=True),"href":a.get("href","")} for a in rs.select("a[href*=\\'accessU.html\\']")]; report["navigation_test"]["sample_race_page"]={"label":race_links[0]["label"],"cname":race_links[0]["cname"],"title":rs.title.get_text(" ",strip=True) if rs.title else "","text_sample":rs.get_text(" ",strip=True)[:1000],"tables":len(rs.find_all("table")),"horse_profile_link_count":len(profile_links),"horse_profile_links":profile_links[:25]}
+          profile_links=[{"name":a.get_text(" ",strip=True),"href":a.get("href","")} for a in rs.find_all("a",href=re.compile(r"accessU\\.html"))]; report["navigation_test"]["sample_race_page"]={"label":race_links[0]["label"],"cname":race_links[0]["cname"],"title":rs.title.get_text(" ",strip=True) if rs.title else "","text_sample":rs.get_text(" ",strip=True)[:1000],"tables":len(rs.find_all("table")),"horse_profile_link_count":len(profile_links),"horse_profile_links":profile_links[:25]}
     except Exception as e:
       report["navigation_test_error"]=str(e)
 

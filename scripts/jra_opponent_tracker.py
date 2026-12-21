@@ -169,6 +169,7 @@ def main() -> None:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official website",
         "target_race_url": source["race"]["url"],
+        "target_race_count": len(source["race"].get("races", [])) or 1,
         "target_runner_count": len(runners),
         "target_history_count": sum(len(x.get("recent_history", [])) for x in runners),
         "unique_reference_race_count": len(references),

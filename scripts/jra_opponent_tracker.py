@@ -155,19 +155,39 @@ def main() -> None:
 
     reused_target_profiles = sum(1 for url in profile_jobs if url in target_profile_histories)
     profile_rows = []
+    horse_profiles = {}
     with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 2))) as pool:
         futures = [pool.submit(fetch_profile, item) for item in profile_jobs.items()]
         for completed, future in enumerate(as_completed(futures), 1):
-            profile_rows.append(future.result())
+            profile_url, profile, error = future.result()
+            profile_rows.append((profile_url, profile, error))
+            horse_profiles[profile_url] = profile
+            if error:
+                failures.append({"kind": "horse_profile", "url": profile_url, "error": error})
             if completed % 25 == 0 or completed == len(futures):
-                print(json.dumps({"stage": "top3_profile_progress", "completed": completed, "total": len(futures)}, ensure_ascii=False), flush=True)
+                # Persist completed profiles in the same artifact path so partial
+                # progress survives a runner timeout or cancellation.
+                progress = {
+                    "generated_at": datetime.now(timezone.utc).isoformat(),
+                    "source": "JRA official website",
+                    "target_race_url": source["race"]["url"],
+                    "target_runner_count": len(runners),
+                    "unique_reference_race_count": len(references),
+                    "reference_races_fetched": len(reference_results),
+                    "unique_top3_horse_profiles": len(profile_jobs),
+                    "profiles_completed": completed,
+                    "profiles_pending": len(futures) - completed,
+                    "stage": "top3_profile_tracking_in_progress",
+                    "failures": failures,
+                    "reference_races": reference_results,
+                    "horse_profiles": horse_profiles,
+                }
+                Path(args.output).write_text(
+                    json.dumps(progress, ensure_ascii=False, indent=2), encoding="utf-8"
+                )
+                print(json.dumps({"stage": "top3_profile_progress", "completed": completed, "total": len(futures), "checkpoint_saved": True}, ensure_ascii=False), flush=True)
 
     print(json.dumps({"stage": "profile_results", "profiles_fetched": len(profile_rows)}, ensure_ascii=False), flush=True)
-    horse_profiles = {}
-    for profile_url, profile, error in profile_rows:
-        horse_profiles[profile_url] = profile
-        if error:
-            failures.append({"kind": "horse_profile", "url": profile_url, "error": error})
 
     tracked = []
     next_start_counts = Counter()

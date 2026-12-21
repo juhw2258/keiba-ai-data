@@ -15,7 +15,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
-ALLOWED_HOSTS = {"sp.jra.jp", "www.jra.go.jp", "jra.go.jp"}
+ALLOWED_HOSTS = {"app.jra.jp", "sp.jra.jp", "www.jra.go.jp", "jra.go.jp"}
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
@@ -90,8 +90,11 @@ class JRAClient:
         """Navigate JRA's official smartphone race-card menu via its cname form."""
         if not re.fullmatch(r"[A-Za-z0-9/]+", cname):
             raise ValueError(f"Invalid JRA CNAME: {cname}")
-        url = "https://sp.jra.jp/JRADB/accessD.html"
-        cache_path = self._cache_path("POST:" + url + "?cname=" + cname)
+        # Current JRA race pages are served from app.jra.jp. The old
+        # sp.jra.jp POST endpoint now returns a generic/error page.
+        from urllib.parse import quote
+        url = "https://app.jra.jp/JRADB/accessD.html?CNAME=" + quote(cname, safe="/")
+        cache_path = self._cache_path(url)
         ttl_seconds = 60 * 60 if "dli" in cname or "drl" in cname else 6 * 60 * 60
         if cache_path.exists():
             try:
@@ -106,9 +109,7 @@ class JRAClient:
             elapsed = time.monotonic() - self._last_request
             if self._last_request and elapsed < self.delay_seconds:
                 time.sleep(self.delay_seconds - elapsed)
-            response = self.session.post(
-                url, data={"cname": cname}, timeout=(10, self.timeout)
-            )
+            response = self.session.get(url, timeout=(10, self.timeout))
             self._last_request = time.monotonic()
         response.raise_for_status()
         response.encoding = response.apparent_encoding or "utf-8"

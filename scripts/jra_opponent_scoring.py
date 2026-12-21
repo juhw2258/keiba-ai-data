@@ -78,9 +78,9 @@ def class_tier(summary: str) -> str:
     raw = str(summary or "")
     s = raw.upper().replace("Ｇ", "G").replace("Ⅰ", "I").replace("Ⅱ", "II").replace("Ⅲ", "III")
     # Match explicit grade tokens without confusing G1 with race numbers.
-    if re.search(r"G\\s*(?:1|I)(?![A-Z0-9])", s): return "G1"
-    if re.search(r"G\\s*(?:2|II)(?![A-Z0-9])", s): return "G2"
-    if re.search(r"G\\s*(?:3|III)(?![A-Z0-9])", s): return "G3"
+    if re.search(r"G\s*(?:1|I)(?![A-Z0-9])", s): return "G1"
+    if re.search(r"G\s*(?:2|II)(?![A-Z0-9])", s): return "G2"
+    if re.search(r"G\s*(?:3|III)(?![A-Z0-9])", s): return "G3"
     for tier, names in NAMED_GRADED_RACES.items():
         if any(name in raw for name in names): return tier
     if "リステッド" in raw or re.search(r"(?<![A-Z])L(?![A-Z])", s): return "LISTED"

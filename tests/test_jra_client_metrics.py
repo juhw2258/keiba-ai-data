@@ -9,12 +9,12 @@ from jra_client import parse_corner_order, parse_race_metrics
 class JRARaceMetricsTests(unittest.TestCase):
     def test_corner_order_groups_share_the_same_rank(self):
         positions = parse_corner_order("16(6,12)(10,11)(7,14)(4,8,9)(2,13)(3,1)-(5,15)")
-        self.assertEqual(positions[16], 1)
-        self.assertEqual(positions[6], 2)
-        self.assertEqual(positions[12], 2)
-        self.assertEqual(positions[10], 4)
-        self.assertEqual(positions[11], 4)
-        self.assertEqual(positions[4], 8)
+        self.assertEqual(positions["16"], 1)
+        self.assertEqual(positions["6"], 2)
+        self.assertEqual(positions["12"], 2)
+        self.assertEqual(positions["10"], 4)
+        self.assertEqual(positions["11"], 4)
+        self.assertEqual(positions["4"], 8)
 
     def test_official_laps_and_corner_positions_are_extracted(self):
         text = (

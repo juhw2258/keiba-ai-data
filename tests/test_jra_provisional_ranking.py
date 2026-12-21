@@ -22,6 +22,30 @@ class ProvisionalRankingTests(unittest.TestCase):
         fourth_score,_=ranking.score_past_run(fourth,race,72.0)
         self.assertGreater(win_score,fourth_score)
 
+    def test_verified_corner_and_closing_speed_evidence_is_used(self):
+        field = [
+            {"finish": str(i), "final_3f": 36.0 + i * 0.2}
+            for i in range(1, 9)
+        ]
+        race = {
+            "race_summary": "2026年12月20日 中山 2歳未勝利",
+            "runners": field,
+            "race_metrics": {"pace_shape": "前傾"},
+        }
+        row = {
+            "finish": "2",
+            "result_detail": "1:12.2 (４) / 37.8",
+            "final_3f": 37.8,
+            "corner_positions": {"3": 6, "4": 3},
+        }
+        score, evidence = ranking.score_past_run(row, race, 70.0)
+        self.assertGreaterEqual(score, 0)
+        self.assertLessEqual(score, 100)
+        self.assertNotIn("位置取り", evidence["missing_evidence"])
+        self.assertNotIn("ペース・展開", evidence["missing_evidence"])
+        self.assertNotIn("走りの質・余力", evidence["missing_evidence"])
+        self.assertEqual(evidence["position_evidence"]["位置上昇"], 3)
+
     def test_missing_data_is_explicit(self):
         race={"race_summary":"1勝クラス","runners":[{"finish":"1"},{"finish":"2"}]}
         score,evidence=ranking.score_past_run({"finish":"1","result_detail":"1:34.0"},race,50)

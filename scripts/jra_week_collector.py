@@ -18,7 +18,9 @@ from bs4 import BeautifulSoup
 from jra_client import JRAClient
 
 BASE = "https://app.jra.jp/JRADB/accessD.html"
-HOME = "https://www.jra.go.jp/keiba/"
+HOME = "https://www.jra.go.jp/"
+CALENDAR_BASE = "https://www.jra.go.jp/keiba/calendar{year}/{year}/{month}/{date}.html"
+TRACK_CODES = {"札幌":"01","函館":"02","福島":"03","新潟":"04","東京":"05","中山":"06","中京":"07","京都":"08","阪神":"09","小倉":"10"}
 
 
 def cname_from_tag(tag) -> str | None:
@@ -57,13 +59,13 @@ def card_url(cname: str) -> str:
 
 def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     tables = soup.find_all("table")
-    if not tables:
+    # JRA's responsive page places navigation tables before the entry table.
+    table = max(tables, key=lambda t: len(t.select("a[href*='accessU.html']")), default=None)
+    if table is None or not table.select("a[href*='accessU.html']"):
         return []
     runners = []
     seen = set()
-    # The first table contains current entrants. Each entrant is followed by
-    # a separate "前４走成績" row; later tables contain unrelated history links.
-    rows = tables[0].find_all("tr")
+    rows = table.find_all("tr")
     for index, row in enumerate(rows):
         links = [
             a for a in row.find_all("a")
@@ -135,91 +137,109 @@ def main() -> None:
     target_date = normalize_date(args.date)
 
     main_client = JRAClient(delay_seconds=args.delay, cache_dir=args.cache_dir)
-    # Establish the official JRA session before submitting its navigation form.
-    main_client.get_soup(HOME)
-    menu = main_client.post_cname("sw01dli00/80")
-
-    all_meetings = {}
-    for tag in menu.find_all(["a", "area"]):
-        cname = cname_from_tag(tag)
-        if cname and "drl" in cname:
-            all_meetings[cname] = {
-                "label": tag.get_text(" ", strip=True),
-                "date": date_from_cname(cname),
-            }
-
     errors = []
-    if target_date is not None:
-        meetings = {
-            cname: meeting for cname, meeting in all_meetings.items()
-            if meeting["date"] == target_date
-        }
-    else:
-        today_jst = datetime.now(ZoneInfo("Asia/Tokyo")).date()
-        upcoming_dates = set()
-        for meeting in all_meetings.values():
-            if not meeting["date"]:
+
+    def calendar_meetings(day):
+        url = CALENDAR_BASE.format(
+            year=day.year, month=f"{day.month:02d}", date=f"{day.month:02d}{day.day:02d}"
+        )
+        soup = main_client.get_soup(url)
+        page_text = soup.get_text(" ", strip=True)
+        found = []
+        pattern = r"(\d+)回(札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)(\d+)日"
+        for match in re.finditer(pattern, page_text):
+            meeting_no, venue, day_no = match.groups()
+            found.append({
+                "venue": venue,
+                "meeting_no": int(meeting_no),
+                "day_no": int(day_no),
+                "track_code": TRACK_CODES[venue],
+            })
+        unique = {(x["venue"], x["meeting_no"], x["day_no"]): x for x in found}
+        return list(unique.values())
+
+    today_jst = datetime.now(ZoneInfo("Asia/Tokyo")).date()
+    days = [datetime.strptime(target_date, "%Y%m%d").date()] if target_date else [
+        today_jst + timedelta(days=i) for i in range(15)
+    ]
+
+    meetings = {}
+    for day in days:
+        try:
+            day_key = day.strftime("%Y%m%d")
+            day_meetings = calendar_meetings(day)
+            if not day_meetings:
                 continue
-            meeting_day = datetime.strptime(meeting["date"], "%Y%m%d").date()
-            if today_jst <= meeting_day <= today_jst + timedelta(days=14):
-                upcoming_dates.add(meeting["date"])
-        meetings = {
-            cname: meeting for cname, meeting in all_meetings.items()
-            if meeting["date"] in upcoming_dates
-        }
-        if not meetings:
+            first = day_meetings[0]
+            seed_cname = (
+                f"sw01dde1{first['track_code']}{day.year}"
+                f"{first['meeting_no']:02d}{first['day_no']:02d}01{day_key}/DC"
+            )
+            seed_page = main_client.post_cname(seed_cname)
+            selector_rows = {}
+            for tag in seed_page.find_all(["a", "area"]):
+                cname = cname_from_tag(tag)
+                if not cname or "dde" not in cname or date_from_cname(cname) != day_key:
+                    continue
+                label = tag.get_text(" ", strip=True)
+                if label in TRACK_CODES:
+                    selector_rows[cname] = {"label": label, "date": day_key}
+            selector_rows.setdefault(seed_cname, {"label": first["venue"], "date": day_key})
+            for cname, meeting in selector_rows.items():
+                if args.venue and args.venue not in meeting["label"]:
+                    continue
+                meetings[cname] = meeting
+        except Exception as exc:
             errors.append({
                 "kind": "meeting_discovery",
-                "error": "JRA公式メニューに今後4日以内の開催がありません。出馬表公開前の可能性があります。",
-                "today_jst": today_jst.isoformat(),
-                "menu_dates": sorted({m["date"] for m in all_meetings.values() if m["date"]}),
+                "date": day.strftime("%Y-%m-%d"),
+                "error": str(exc),
             })
 
-    if target_date is not None and not meetings:
+    if not meetings:
         errors.append({
             "kind": "meeting_discovery",
-            "error": "指定日に一致する開催がJRA公式出馬表メニューにありません。出馬表公開前、または開催日が異なる可能性があります。",
+            "error": "JRA公式開催日程から開催を特定できませんでした。出馬表公開前、またはCNAME仕様変更の可能性があります。",
             "requested_date": target_date,
-        "requested_venue": args.venue,
-        "requested_race_number": args.race_number,
+            "today_jst": today_jst.isoformat(),
         })
 
     races = {}
     for meeting_cname, meeting in meetings.items():
         try:
             page = main_client.post_cname(meeting_cname)
+            current_label = ""
+            for heading in page.find_all(["h1", "h2", "h3"]):
+                heading_text = heading.get_text(" ", strip=True)
+                race_match = re.search(r"(\d{1,2})R", heading_text)
+                if race_match:
+                    current_label = f"{race_match.group(1)}R"
+                    break
+            if current_label:
+                current_number = int(current_label[:-1])
+                races[meeting_cname] = {
+                    "cname": meeting_cname, "date": meeting["date"],
+                    "venue": meeting["label"], "race_label": current_label,
+                    "race_number": current_number, "url": card_url(meeting_cname),
+                }
             for tag in page.find_all(["a", "area"]):
                 cname = cname_from_tag(tag)
-                if not cname or "dde" not in cname:
-                    continue
-                actual_date = date_from_cname(cname)
-                if target_date is not None and actual_date != target_date:
+                if not cname or "ddd" not in cname or date_from_cname(cname) != meeting["date"]:
                     continue
                 label = tag.get_text(" ", strip=True)
-                if re.match(r"^\d{1,2}R\b", label):
-                    races[cname] = {
-                        "cname": cname,
-                        "date": actual_date,
-                        "venue": meeting["label"],
-                        "race_label": label,
-                        "race_number": int(re.match(r"^(\d{1,2})R", label).group(1)),
-                        "url": card_url(cname),
-                    }
-                elif cname not in races:
-                    races[cname] = {
-                        "cname": cname,
-                        "date": actual_date,
-                        "venue": meeting["label"],
-                        "race_label": "",
-                        "race_number": None,
-                        "url": card_url(cname),
-                    }
+                match = re.match(r"^(\d{1,2})R\b", label)
+                if not match:
+                    continue
+                number = int(match.group(1))
+                races[cname] = {
+                    "cname": cname, "date": meeting["date"],
+                    "venue": meeting["label"], "race_label": label,
+                    "race_number": number, "url": card_url(cname),
+                }
         except Exception as exc:
             errors.append({
-                "kind": "meeting_page",
-                "cname": meeting_cname,
-                "venue": meeting["label"],
-                "error": str(exc),
+                "kind": "meeting_page", "cname": meeting_cname,
+                "venue": meeting["label"], "error": str(exc),
             })
 
     # Meeting pages may expose non-race CNAME links alongside numbered races.

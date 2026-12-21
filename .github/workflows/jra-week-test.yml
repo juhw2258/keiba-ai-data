@@ -70,13 +70,13 @@ jobs:
           path: jra_week_data.json
           if-no-files-found: warn
           retention-days: 30
-      - name: Track unique reference races and full-field career records
+      - name: Track unique reference races and top-three / relevant fourth-fifth follow-ups
         run: >-
           python scripts/jra_opponent_tracker.py
           --input jra_week_data.json
           --history-limit 100
           --delay 0.75
-          --workers 4
+          --workers 6
           --cache-dir .cache/jra
           --output jra_opponent_data.json
       - name: Save opponent-tracking checkpoint

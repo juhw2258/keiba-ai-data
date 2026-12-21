@@ -357,6 +357,14 @@ def main() -> None:
         "top3_entries_with_next_start": next_start_counts["found"],
         "top3_entries_without_later_start_in_profile_history": next_start_counts["no_later_start_in_profile_history"],
         "top3_entries_with_profile_error": next_start_counts["profile_fetch_failed"],
+        "relevant_4_5_entries": sum(
+            1 for race in reference_results for horse in race["runners"]
+            if finish_position(horse.get("finish")) in (4, 5)
+        ),
+        "relevant_4_5_entries_with_later_start": sum(
+            1 for race in tracked for horse in race["relevant_4_5_followup"]
+            if horse.get("career_tracking_status") == "found"
+        ),
         "next_start_records": sum(len(h["next_starts"]) for r in tracked for h in r["top3_followup"]),
         "cache_hits": cache_hits,
         "network_requests": network_requests,
@@ -369,7 +377,8 @@ def main() -> None:
         "target_runner_count", "target_history_count", "unique_reference_race_count",
         "reference_races_fetched", "unique_reference_priority_horse_profiles", "top3_entries",
         "top3_entries_with_next_start", "top3_entries_without_later_start_in_profile_history",
-        "top3_entries_with_profile_error", "next_start_records", "cache_hits",
+        "top3_entries_with_profile_error", "relevant_4_5_entries",
+        "relevant_4_5_entries_with_later_start", "next_start_records", "cache_hits",
         "network_requests", "elapsed_seconds"
     ]} | {"failures": len(failures), "output": args.output}, ensure_ascii=False, indent=2))
 

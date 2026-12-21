@@ -124,6 +124,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", help="JRA開催日 YYYY-MM-DD（省略時はメニュー掲載中の全開催日）")
     parser.add_argument("--history-limit", type=int, default=4)
+    parser.add_argument("--venue", help="開催場名の絞り込み（例：中山）")
+    parser.add_argument("--race-number", type=int, help="レース番号の絞り込み（例：9）")
     parser.add_argument("--delay", type=float, default=1.0)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--cache-dir", default=".cache/jra")
@@ -178,6 +180,8 @@ def main() -> None:
             "kind": "meeting_discovery",
             "error": "指定日に一致する開催がJRA公式出馬表メニューにありません。出馬表公開前、または開催日が異なる可能性があります。",
             "requested_date": target_date,
+        "requested_venue": args.venue,
+        "requested_race_number": args.race_number,
         })
 
     races = {}
@@ -217,6 +221,11 @@ def main() -> None:
                 "venue": meeting["label"],
                 "error": str(exc),
             })
+
+    if args.venue:
+        races = {k: v for k, v in races.items() if args.venue in v.get("venue", "")}
+    if args.race_number is not None:
+        races = {k: v for k, v in races.items() if v.get("race_number") == args.race_number}
 
     race_rows = []
     profile_jobs = {}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deduplicate JRA reference races and follow top-three finishers.
+"""Deduplicate JRA reference races and track the full field plus top-three career results.
 
 Date-wide runs use checkpointed progress and four profile workers.
 
@@ -210,7 +210,7 @@ def main() -> None:
                     "unique_top3_horse_profiles": len(profile_jobs),
                     "profiles_completed": completed,
                     "profiles_pending": len(futures) - completed,
-                    "stage": "top3_profile_tracking_in_progress",
+                    "stage": "full_field_profile_tracking_in_progress",
                     "failures": failures,
                     "reference_races": reference_results,
                     "horse_profiles": horse_profiles,
@@ -282,14 +282,30 @@ def main() -> None:
             profile_url = horse.get("horse_profile_url")
             profile = horse_profiles.get(profile_url or "")
             prior = []
+            subsequent = []
             if profile:
                 for run in profile.get("history", []):
                     run_date = parse_jra_date(run.get("race_summary", ""))
-                    if run_date and race_date and run_date < race_date:
-                        prior.append({"race_summary": run.get("race_summary", ""),
-                                      "result_summary": run.get("result_summary", "")})
-            field_rows.append({"finish": horse.get("finish"), "horse_name": horse.get("horse_name"),
-                               "result_detail": horse.get("result_detail", ""), "prior_races": prior[:8]})
+                    if not run_date or not race_date:
+                        continue
+                    record = {"race_summary": run.get("race_summary", ""),
+                              "result_summary": run.get("result_summary", ""),
+                              "date": run_date.isoformat()}
+                    if run_date < race_date:
+                        prior.append(record)
+                    elif run_date > race_date and run.get("race_result_url"):
+                        subsequent.append(record)
+            subsequent.sort(key=lambda x: x["date"])
+            field_rows.append({
+                "finish": horse.get("finish"),
+                "horse_name": horse.get("horse_name"),
+                "result_detail": horse.get("result_detail", ""),
+                "prior_races": prior[:8],
+                "subsequent_career_results": subsequent,
+                "career_tracking_status": "found" if subsequent else (
+                    "no_later_start_in_profile_history" if profile else "profile_fetch_failed"
+                ),
+            })
         tracked.append({
             "race_url": reference["url"],
             "race_summary": reference["race_summary"],

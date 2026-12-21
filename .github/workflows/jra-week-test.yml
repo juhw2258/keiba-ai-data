@@ -1,10 +1,6 @@
 name: JRA date-wide collector test
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/jra-week-test.yml"
   workflow_dispatch:
 
 permissions:

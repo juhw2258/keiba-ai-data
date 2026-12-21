@@ -104,10 +104,10 @@ def main():
     target_url = source_data.get("race", {}).get("url", "")
     if not target_url and source_data.get("race", {}).get("runners"):
         target_url = source_data["race"]["runners"][0].get("recent_history", [{}])[0].get("race_url", "")
-    date_match = re.search(r"(20\\d{6})", target_url)
+    date_matches = re.findall(r"(20\\d{6})", target_url)
     inferred_date = (
-        datetime.strptime(date_match.group(1), "%Y%m%d").date().isoformat()
-        if date_match else None
+        datetime.strptime(date_matches[-1], "%Y%m%d").date().isoformat()
+        if date_matches else None
     )
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),

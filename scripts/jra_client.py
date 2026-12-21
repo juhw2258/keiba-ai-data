@@ -51,7 +51,12 @@ class JRAClient:
             raise ValueError(f"Refusing non-JRA URL: {url}")
 
         cache_path = self._cache_path(url)
-        ttl_seconds = 30 * 24 * 60 * 60 if "accessS.html" in parsed.path else 18 * 60 * 60
+        if "accessS.html" in parsed.path:
+            ttl_seconds = 30 * 24 * 60 * 60
+        elif "accessU.html" in parsed.path:
+            ttl_seconds = 3 * 24 * 60 * 60
+        else:
+            ttl_seconds = 18 * 60 * 60
         if cache_path.exists():
             try:
                 cached = json.loads(cache_path.read_text(encoding="utf-8"))

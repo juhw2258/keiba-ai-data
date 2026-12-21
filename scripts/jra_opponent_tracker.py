@@ -22,7 +22,7 @@ from jra_client import JRAClient
 
 
 def finish_position(value) -> int | None:
-    match = re.search(r"\\d+", str(value or ""))
+    match = re.search(r"\d+", str(value or ""))
     return int(match.group(0)) if match else None
 
 

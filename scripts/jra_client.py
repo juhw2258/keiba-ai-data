@@ -31,8 +31,8 @@ def parse_corner_order(value: str) -> dict[int, int]:
     """Map horse number to its position in a JRA corner-order string."""
     positions = {}
     rank = 1
-    for grouped, single in re.findall(r"\\(([^)]+)\\)|(\\d+)", value or ""):
-        numbers = [int(x) for x in re.findall(r"\\d+", grouped)] if grouped else [int(single)]
+    for grouped, single in re.findall(r"\(([^)]+)\)|(\d+)", value or ""):
+        numbers = [int(x) for x in re.findall(r"\d+", grouped)] if grouped else [int(single)]
         for number in numbers:
             positions[number] = rank
         rank += len(numbers)
@@ -42,14 +42,14 @@ def parse_corner_order(value: str) -> dict[int, int]:
 def parse_race_metrics(page_text: str) -> dict:
     """Extract JRA's official lap splits, closing sectionals and corner order."""
     lap_match = re.search(
-        r"ハロンタイム\\s*((?:\\d+(?:\\.\\d+)?\\s*-\\s*)+\\d+(?:\\.\\d+)?)",
+        r"ハロンタイム\s*((?:\d+(?:\.\d+)?\s*-\s*)+\d+(?:\.\d+)?)",
         page_text or "",
     )
     laps = [float(x) for x in re.findall(r"\\d+(?:\\.\\d+)?", lap_match.group(1))] if lap_match else []
-    uphill_match = re.search(r"上り\\s*4F\\s*([\\d.]+)\\s*-\\s*3F\\s*([\\d.]+)", page_text or "")
+    uphill_match = re.search(r"上り\s*4F\s*([\d.]+)\s*-\s*3F\s*([\d.]+)", page_text or "")
     corner_maps = {}
     for corner in (3, 4):
-        match = re.search(rf"{corner}コーナー\\s*(.*?)(?=\\s*[1-4]コーナー|\\s*払戻金|$)", page_text or "")
+        match = re.search(rf"{corner}コーナー\s*(.*?)(?=\s*[1-4]コーナー|\s*払戻金|$)", page_text or "")
         if match:
             corner_maps[str(corner)] = parse_corner_order(match.group(1))
     first3 = sum(laps[:3]) if len(laps) >= 3 else None
@@ -195,8 +195,8 @@ class JRAClient:
             except (AttributeError, TypeError, ValueError):
                 horse_number = None
             result_detail = cells[3].get_text(" ", strip=True)
-            final_3f_match = re.search(r"/\\\\s*([\\\\d.]+)", result_detail)
-            time_match = re.search(r"(\\\\d+:\\\\d{2}\\\\.\\\\d+)", result_detail)
+            final_3f_match = re.search(r"/\s*([\d.]+)", result_detail)
+            time_match = re.search(r"(\d+:\d{2}\.\d+)", result_detail)
             runners.append({
                 "finish": cells[0].get_text(" ", strip=True),
                 "frame": cells[1].get_text(" ", strip=True),

@@ -294,7 +294,7 @@ def score_reference_race(race: dict) -> dict:
         "grade_tier": tier,
         "field_size": len(field),
         "strength_score": total,
-        "strength_band": "最上位" if total >= 85 else "上位" if total >= 75 else "やや上位" if total >= 65 else "標準" if total >= 50 else "低め",
+        "strength_band": "最上位" if total >= 85 else "高水準・大" if total >= 72 else "高水準・中" if total >= 65 else "高水準・小" if total >= 58 else "標準上位" if total >= 53 else "標準" if total >= 47 else "低め",
         "score_components": components,
         "component_raw_scores": {
             "race_grade": grade_value,

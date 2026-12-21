@@ -194,9 +194,12 @@ def main() -> None:
     client = JRAClient(delay_seconds=args.delay)
     race = client.race_result(args.race_url)
     for runner in race["runners"]:
-        runner["recent_history"] = client.horse_history(
-            runner["horse_profile_url"], limit=args.history_limit
+        history = client.horse_history(
+            runner["horse_profile_url"], limit=max(args.history_limit, 100)
         )["history"]
+        runner["recent_history"] = [
+            item for item in history if item.get("race_result_url")
+        ][:args.history_limit]
     result = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official website",

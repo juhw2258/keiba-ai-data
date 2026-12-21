@@ -45,7 +45,7 @@ def parse_race_metrics(page_text: str) -> dict:
         r"ハロンタイム\s*((?:\d+(?:\.\d+)?\s*-\s*)+\d+(?:\.\d+)?)",
         page_text or "",
     )
-    laps = [float(x) for x in re.findall(r"\\d+(?:\\.\\d+)?", lap_match.group(1))] if lap_match else []
+    laps = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", lap_match.group(1))] if lap_match else []
     uphill_match = re.search(r"上り\s*4F\s*([\d.]+)\s*-\s*3F\s*([\d.]+)", page_text or "")
     corner_maps = {}
     for corner in (3, 4):
@@ -54,7 +54,7 @@ def parse_race_metrics(page_text: str) -> dict:
             corner_maps[str(corner)] = parse_corner_order(match.group(1))
     first3 = sum(laps[:3]) if len(laps) >= 3 else None
     last3 = sum(laps[-3:]) if len(laps) >= 3 else None
-    delta = round(first3 - last3, 2) if first3 is not None and last3 is not None else None
+    delta = round(last3 - first3, 2) if first3 is not None and last3 is not None else None
     pace = ("前傾" if delta >= 0.6 else "後傾" if delta <= -0.6 else "均衡") if delta is not None else None
     return {
         "lap_times": laps,

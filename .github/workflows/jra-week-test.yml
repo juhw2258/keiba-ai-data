@@ -1,6 +1,11 @@
 name: JRA date-wide collector test
 
 on:
+  push:
+    paths:
+      - 'scripts/jra_opponent_tracker.py'
+      - 'scripts/jra_opponent_scoring.py'
+      - '.github/workflows/jra-week-test.yml'
   workflow_dispatch:
     inputs:
       date:

@@ -152,7 +152,7 @@ def main() -> None:
             if profile_url:
                 profile_jobs.setdefault(profile_url, horse.get("horse_name", ""))
 
-    print(json.dumps({"stage": "top3_profiles", "reference_races_fetched": len(reference_results), "unique_top3_profiles": len(profile_jobs), "reference_failures": len(failures)}, ensure_ascii=False), flush=True)
+    print(json.dumps({"stage": "full_field_profiles", "reference_races_fetched": len(reference_results), "unique_reference_field_profiles": len(profile_jobs), "reference_failures": len(failures)}, ensure_ascii=False), flush=True)
 
     reused_target_profiles = sum(1 for url in profile_jobs if url in target_profile_histories)
 
@@ -167,7 +167,7 @@ def main() -> None:
         "target_history_count": sum(len(x.get("recent_history", [])) for x in runners),
         "unique_reference_race_count": len(references),
         "reference_races_fetched": len(reference_results),
-        "unique_top3_horse_profiles": len(profile_jobs),
+        "unique_reference_field_horse_profiles": len(profile_jobs),
         "reused_target_runner_profiles": reused_target_profiles,
         "stage": "reference_races_complete_top3_profiles_pending",
         "failures": failures,
@@ -207,7 +207,7 @@ def main() -> None:
                     "target_runner_count": len(runners),
                     "unique_reference_race_count": len(references),
                     "reference_races_fetched": len(reference_results),
-                    "unique_top3_horse_profiles": len(profile_jobs),
+                    "unique_reference_field_horse_profiles": len(profile_jobs),
                     "profiles_completed": completed,
                     "profiles_pending": len(futures) - completed,
                     "stage": "full_field_profile_tracking_in_progress",
@@ -327,7 +327,7 @@ def main() -> None:
         "target_history_count": sum(len(x.get("recent_history", [])) for x in runners),
         "unique_reference_race_count": len(references),
         "reference_races_fetched": len(reference_results),
-        "unique_top3_horse_profiles": len(profile_jobs),
+        "unique_reference_field_horse_profiles": len(profile_jobs),
         "reused_target_runner_profiles": reused_target_profiles,
         "top3_entries": sum(len(x["top3"]) for x in reference_results),
         "top3_entries_with_next_start": next_start_counts["found"],
@@ -343,7 +343,7 @@ def main() -> None:
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: output[k] for k in [
         "target_runner_count", "target_history_count", "unique_reference_race_count",
-        "reference_races_fetched", "unique_top3_horse_profiles", "top3_entries",
+        "reference_races_fetched", "unique_reference_field_horse_profiles", "top3_entries",
         "top3_entries_with_next_start", "top3_entries_without_later_start_in_profile_history",
         "top3_entries_with_profile_error", "next_start_records", "cache_hits",
         "network_requests", "elapsed_seconds"

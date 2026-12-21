@@ -24,14 +24,15 @@ TRACK_CODES = {"札幌":"01","函館":"02","福島":"03","新潟":"04","東京":
 
 
 def cname_from_tag(tag) -> str | None:
-    onclick = tag.get("onclick", "")
-    match = re.search(
-        r"doAction\(\s*['\"]/JRADB/accessD\.html['\"]\s*,\s*['\"]([^'\"]+)['\"]",
-        onclick,
-    )
-    if match:
-        return match.group(1)
     href = tag.get("href", "")
+    onclick = tag.get("onclick", "")
+    for source in (href, onclick):
+        match = re.search(
+            r"doAction\(\s*['\"][^'\"]*accessD\.html['\"]\s*,\s*['\"]([^'\"]+)['\"]",
+            source,
+        )
+        if match:
+            return unquote(match.group(1))
     if "accessD.html" in href and "CNAME=" in href:
         values = parse_qs(urlparse(href).query)
         value = values.get("CNAME", [None])[0]
@@ -256,6 +257,17 @@ def main() -> None:
                 "kind": "meeting_page", "cname": meeting_cname,
                 "venue": meeting["label"], "error": str(exc),
             })
+
+    # The selector page itself may be a 1R card while also exposing a
+    # separate 1R race-card CNAME. Prefer the race-specific CNAME and keep
+    # exactly one row per date/venue/race number.
+    deduplicated = {}
+    for item in races.values():
+        key = (item["date"], item["venue"], item["race_number"])
+        previous = deduplicated.get(key)
+        if previous is None or ("ddd" in item["cname"] and "ddd" not in previous["cname"]):
+            deduplicated[key] = item
+    races = {item["cname"]: item for item in deduplicated.values()}
 
     # Meeting pages may expose non-race CNAME links alongside numbered races.
     # Keep only actual numbered race cards before fetching entrants.

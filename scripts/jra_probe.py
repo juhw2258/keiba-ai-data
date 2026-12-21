@@ -62,7 +62,7 @@ def inspect(url: str, session: requests.Session) -> dict:
         "bytes": len(response.content),
         "links": list(unique.values())[:250],
         "forms": forms,
-        "jr ad b_tokens_found": bool(re.search(r"JRADB|pw01", response.text, re.I)),
+        "jradb_tokens_found": bool(re.search(r"JRADB|pw01", response.text, re.I)),
     }
 
 def main() -> None:

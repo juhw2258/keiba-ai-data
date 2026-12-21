@@ -106,6 +106,9 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
                         "result_summary": summary,
                         "race_result_url": urljoin(page_url, result_link.get("href", "")),
                     })
+                date_count = len(re.findall(r"20\d{2}年", history_text))
+                if date_count > len(history):
+                    history_status = "missing"
 
         runners.append({
             "horse_number": int(number_match.group(0)) if number_match else None,

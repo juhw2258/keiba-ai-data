@@ -83,10 +83,10 @@ def score_past_run(row, race, race_level, past_summary=""):
     effort_status="未取得：個別上り3F比較"
     effort_evidence={}
     if final_3f is not None and len(field_3fs)>=3:
-        faster=sum(1 for x in field_3fs if x<float(final_3f))
-        effort_score=100*(faster/max(1,len(field_3fs)-1))
+        slower=sum(1 for x in field_3fs if x>float(final_3f))
+        effort_score=100*(slower/max(1,len(field_3fs)-1))
         effort_status="検証済み：出走馬内の上り3F順位"
-        effort_evidence={"final_3f":float(final_3f),"field_final_3f_count":len(field_3fs),"faster_horses":faster}
+        effort_evidence={"final_3f":float(final_3f),"field_final_3f_count":len(field_3fs),"slower_horses":slower}
 
     # Only explicit official incident words count as trouble evidence.
     incident_text=f"{past_summary} {row.get('result_detail','')}"

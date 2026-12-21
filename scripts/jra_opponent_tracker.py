@@ -186,7 +186,7 @@ def main() -> None:
 
     profile_rows = []
     horse_profiles = {}
-    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 2))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 4))) as pool:
         futures = [pool.submit(fetch_profile, item) for item in profile_jobs.items()]
         for completed, future in enumerate(as_completed(futures), 1):
             profile_url, profile, error = future.result()

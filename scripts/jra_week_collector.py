@@ -17,8 +17,8 @@ from bs4 import BeautifulSoup
 
 from jra_client import JRAClient
 
-BASE = "https://sp.jra.jp/JRADB/accessD.html"
-HOME = "https://sp.jra.jp/"
+BASE = "https://app.jra.jp/JRADB/accessD.html"
+HOME = "https://www.jra.go.jp/keiba/"
 
 
 def cname_from_tag(tag) -> str | None:

@@ -81,7 +81,7 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
             number_text = cells[1].get_text(" ", strip=True)
         elif len(cells) == 2:
             number_text = cells[0].get_text(" ", strip=True)
-        number_match = re.match(r"\\d+", number_text)
+        number_match = re.match(r"\d+", number_text)
 
         history = []
         history_status = "missing"
@@ -99,7 +99,7 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
                         ),
                         None,
                     )
-                    if not result_link or not re.search(r"20\\d{2}年", summary):
+                    if not result_link or not re.search(r"20\d{2}年", summary):
                         continue
                     history.append({
                         "race_summary": summary,

@@ -145,8 +145,9 @@ def main() -> None:
             "race_date": row["race_date"].isoformat() if row["race_date"] else None,
             "race_title": result.get("title", ""),
             "top3": result["top3"],
+            "runners": result["runners"],
         })
-        for horse in result["top3"]:
+        for horse in result["runners"]:
             profile_url = horse.get("horse_profile_url")
             if profile_url:
                 profile_jobs.setdefault(profile_url, horse.get("horse_name", ""))
@@ -258,11 +259,25 @@ def main() -> None:
                 "next_starts": next_starts,
                 "next_start_status": status,
             })
+        field_rows = []
+        for horse in reference["runners"]:
+            profile_url = horse.get("horse_profile_url")
+            profile = horse_profiles.get(profile_url or "")
+            prior = []
+            if profile:
+                for run in profile.get("history", []):
+                    run_date = parse_jra_date(run.get("race_summary", ""))
+                    if run_date and race_date and run_date < race_date:
+                        prior.append({"race_summary": run.get("race_summary", ""),
+                                      "result_summary": run.get("result_summary", "")})
+            field_rows.append({"finish": horse.get("finish"), "horse_name": horse.get("horse_name"),
+                               "result_detail": horse.get("result_detail", ""), "prior_races": prior[:8]})
         tracked.append({
             "race_url": reference["url"],
             "race_summary": reference["race_summary"],
             "race_date": reference["race_date"],
             "appearances_in_target_field": reference["appearances"],
+            "field": field_rows,
             "top3_followup": tracked_top3,
         })
 

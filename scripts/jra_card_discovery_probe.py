@@ -120,7 +120,7 @@ def main():
         for tag in ms.find_all(["a","area"]):
           onclick=tag.get("onclick","")
           href=tag.get("href","")
-        m=re.search(r"doAction\(\s*'(/JRADB/accessD\.html)'\s*,\s*'([^']+)'",onclick)
+          m=re.search(r"doAction\(\s*'(/JRADB/accessD\.html)'\s*,\s*'([^']+)'",onclick)
           cname=m.group(2) if m else None
           if not cname:
             hm=re.search(r"CNAME=([^&]+)",href)

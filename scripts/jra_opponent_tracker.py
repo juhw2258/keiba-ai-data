@@ -164,7 +164,7 @@ def main() -> None:
             if profile_url:
                 profile_jobs.setdefault(profile_url, horse.get("horse_name", ""))
 
-    print(json.dumps({"stage": "full_field_profiles", "reference_races_fetched": len(reference_results), "unique_reference_field_profiles": len(profile_jobs), "reference_failures": len(failures)}, ensure_ascii=False), flush=True)
+    print(json.dumps({"stage": "full_field_profiles", "reference_races_fetched": len(reference_results), "unique_reference_priority_profiles": len(profile_jobs), "reference_failures": len(failures)}, ensure_ascii=False), flush=True)
 
     reused_target_profiles = sum(1 for url in profile_jobs if url in target_profile_histories)
 
@@ -179,7 +179,6 @@ def main() -> None:
         "target_history_count": sum(len(x.get("recent_history", [])) for x in runners),
         "unique_reference_race_count": len(references),
         "reference_races_fetched": len(reference_results),
-        "unique_reference_field_horse_profiles": len(profile_jobs),
         "unique_reference_priority_horse_profiles": len(profile_jobs),
         "reused_target_runner_profiles": reused_target_profiles,
         "stage": "reference_races_complete_priority_profiles_pending",
@@ -220,10 +219,10 @@ def main() -> None:
                     "target_runner_count": len(runners),
                     "unique_reference_race_count": len(references),
                     "reference_races_fetched": len(reference_results),
-                    "unique_reference_field_horse_profiles": len(profile_jobs),
+                    "unique_reference_priority_horse_profiles": len(profile_jobs),
                     "profiles_completed": completed,
                     "profiles_pending": len(futures) - completed,
-                    "stage": "full_field_profile_tracking_in_progress",
+                    "stage": "priority_profile_tracking_in_progress",
                     "failures": failures,
                     "reference_races": reference_results,
                     "horse_profiles": horse_profiles,
@@ -335,6 +334,9 @@ def main() -> None:
             "appearances_in_target_field": reference["appearances"],
             "field": field_rows,
             "top3_followup": tracked_top3,
+            "relevant_4_5_followup": [
+                row for row in field_rows if finish_position(row.get("finish")) in (4, 5)
+            ],
         })
 
     cache_hits = sum(c.cache_hits for c in clients)

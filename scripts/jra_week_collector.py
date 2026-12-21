@@ -161,7 +161,7 @@ def main() -> None:
             if not meeting["date"]:
                 continue
             meeting_day = datetime.strptime(meeting["date"], "%Y%m%d").date()
-            if today_jst <= meeting_day <= today_jst + timedelta(days=4):
+            if today_jst <= meeting_day <= today_jst + timedelta(days=14):
                 upcoming_dates.add(meeting["date"])
         meetings = {
             cname: meeting for cname, meeting in all_meetings.items()
@@ -222,6 +222,9 @@ def main() -> None:
                 "error": str(exc),
             })
 
+    # Meeting pages may expose non-race CNAME links alongside numbered races.
+    # Keep only actual numbered race cards before fetching entrants.
+    races = {k: v for k, v in races.items() if v.get("race_number") is not None}
     if args.venue:
         races = {k: v for k, v in races.items() if args.venue in v.get("venue", "")}
     if args.race_number is not None:

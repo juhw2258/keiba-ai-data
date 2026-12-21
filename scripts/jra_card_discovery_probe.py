@@ -107,7 +107,7 @@ def main():
       meeting_links=[]
       for tag in first_soup.find_all(["a","area"]):
         onclick=tag.get("onclick","")
-        m=re.search(r"doAction\\(\\s*['\\\"](/JRADB/accessD\\.html)['\\\"]\\s*,\\s*['\\\"]([^'\\\"]+)['\\\"]",onclick)
+        m=re.search(r"doAction\(\s*'(/JRADB/accessD\.html)'\s*,\s*'([^']+)'",onclick)
         if m and "drl" in m.group(2):
           meeting_links.append({"label":tag.get_text(" ",strip=True),"cname":m.group(2)})
       report["navigation_test"]={"menu_title":first_soup.title.get_text(" ",strip=True) if first_soup.title else "","meeting_links":meeting_links,"meeting_pages":[]}
@@ -120,7 +120,7 @@ def main():
         for tag in ms.find_all(["a","area"]):
           onclick=tag.get("onclick","")
           href=tag.get("href","")
-          m=re.search(r"doAction\\(\\s*['\\\"](/JRADB/accessD\\.html)['\\\"]\\s*,\\s*['\\\"]([^'\\\"]+)['\\\"]",onclick)
+        m=re.search(r"doAction\(\s*'(/JRADB/accessD\.html)'\s*,\s*'([^']+)'",onclick)
           cname=m.group(2) if m else None
           if not cname:
             hm=re.search(r"CNAME=([^&]+)",href)

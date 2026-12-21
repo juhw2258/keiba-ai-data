@@ -6,6 +6,7 @@ on:
       - 'scripts/jra_week_collector.py'
       - 'scripts/jra_opponent_tracker.py'
       - 'scripts/jra_opponent_scoring.py'
+      - 'tests/**'
       - '.github/workflows/jra-week-test.yml'
   workflow_dispatch:
     inputs:
@@ -50,6 +51,8 @@ jobs:
           save-always: true
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+      - name: Validate opponent scoring rules
+        run: python -m unittest discover -s tests -v
       - name: Collect all JRA races for selected date
         env:
           JRA_DATE: ${{ github.event_name == 'push' && '2026-12-20' || inputs.date }}
@@ -61,7 +64,7 @@ jobs:
           if [ -n "$JRA_VENUE" ]; then FILTER_ARGS+=(--venue "$JRA_VENUE"); fi
           if [ -n "$JRA_RACE_NUMBER" ]; then FILTER_ARGS+=(--race-number "$JRA_RACE_NUMBER"); fi
           python scripts/jra_week_collector.py --date "$JRA_DATE" --history-limit 4 --delay 1 --workers 4 --cache-dir .cache/jra --output jra_week_data.json "${FILTER_ARGS[@]}"
-      - name: Track top-three finishers and their next starts
+      - name: Track full reference-race fields and career achievements
         run: >-
           python scripts/jra_opponent_tracker.py
           --input jra_week_data.json
@@ -70,7 +73,7 @@ jobs:
           --workers 4
           --cache-dir .cache/jra
           --output jra_opponent_data.json
-      - name: Score reference-race opponent level
+      - name: Score reference-race quality and opponent level
         if: success() && hashFiles('jra_opponent_data.json') != ''
         run: |
           python scripts/jra_opponent_scoring.py --input jra_opponent_data.json --source jra_week_data.json --output jra_opponent_scored.json

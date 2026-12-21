@@ -17,8 +17,11 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(scoring.class_tier("3勝クラス"), "3WIN")
 
     def test_later_g1_win_is_major_evidence(self):
-        result = {"race_summary": "秋華賞 GⅠ", "result_summary": "1着"}
-        self.assertEqual(scoring.performance_points(result), 100.0)
+        win = {"race_summary": "秋華賞 GⅠ", "result_summary": "1着"}
+        fourth = {"race_summary": "秋華賞 GⅠ", "result_summary": "4着"}
+        self.assertEqual(scoring.performance_points(win), 100.0)
+        self.assertEqual(scoring.performance_points(fourth), 91.0)
+        self.assertGreater(scoring.performance_points(win), scoring.performance_points(fourth))
 
     def test_later_career_changes_race_score(self):
         base = {

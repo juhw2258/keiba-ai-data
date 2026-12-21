@@ -80,6 +80,30 @@ NAMED_GRADED_RACES = {
     ),
 }
 
+# Many JRA special races omit the formal class in horse-profile summaries.
+# These aliases cover common named 1-win/2-win/3-win races; unknown names remain
+# neutral rather than being guessed.
+NAMED_CLASS_RACES = {
+    "3WIN": (
+        "日高S", "奥羽S", "晩秋S", "秋色S", "ユートピアS", "飛鳥S",
+        "むらさき賞", "難波S", "六甲アイランドS", "サンタクロースS",
+        "納屋橋S", "長岡S", "多摩川S", "フリーウェイS", "紅葉S",
+        "豊明S", "オークランドサマー",
+    ),
+    "2WIN": (
+        "チバテレ杯", "摩周湖特別", "御宿特別", "tvk賞", "精進湖特別",
+        "山中湖特別", "かもめ島特別", "五色沼特別", "茨城新聞杯",
+        "松島特別", "HTB杯", "テレビ山梨杯", "羊ヶ丘特別", "尾張特別",
+        "初凪賞", "中京日経賞", "西湖特別", "三鷹特別", "国立特別",
+        "清里特別", "木更津特別", "鷹巣山特別", "北野特別", "堀川特別",
+    ),
+    "1WIN": (
+        "柏崎特別", "赤松賞", "ベゴニア賞", "ひいらぎ賞", "黒松賞",
+        "寒椿賞", "こうやまき賞", "万両賞", "つわぶき賞", "葉牡丹賞",
+        "サフラン賞", "アスター賞", "紫菊賞", "りんどう賞",
+    ),
+}
+
 
 def class_tier(summary: str) -> str:
     raw = str(summary or "")
@@ -89,6 +113,8 @@ def class_tier(summary: str) -> str:
     if re.search(r"G\s*(?:2|II)(?![A-Z0-9])", s): return "G2"
     if re.search(r"G\s*(?:3|III)(?![A-Z0-9])", s): return "G3"
     for tier, names in NAMED_GRADED_RACES.items():
+        if any(name in raw for name in names): return tier
+    for tier, names in NAMED_CLASS_RACES.items():
         if any(name in raw for name in names): return tier
     if "リステッド" in raw or re.search(r"(?<![A-Z])L(?![A-Z])", s): return "LISTED"
     if "オープン" in raw or re.search(r"(?<![A-Z])OP(?![A-Z])", s): return "OPEN"
@@ -317,7 +343,7 @@ def main():
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official race results and horse profiles",
-        "scoring_version": "1.2",
+        "scoring_version": "1.3",
         "target_date": source.get("requested_date"),
         "target_runner_entries": source.get("runner_entries", 0),
         "unique_reference_races": len(scored),

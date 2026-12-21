@@ -300,12 +300,12 @@ def score_reference_race(race: dict) -> dict:
             "race_grade": grade_value,
             "field_pre_race_ability": round(field_pre_score, 1),
             "top3_later_achievements": round(top3_score, 1),
-            "whole_field_later_depth": round(lower_score, 1),
+            "relevant_4_5_later_achievements": round(lower_score, 1),
             "race_content": round(content_score, 1),
         },
         "evidence_coverage": coverage,
         "top3_career_evidence": top3_rows,
-        "lower_field_career_evidence": [
+        "relevant_4_5_career_evidence": [
             {k: v for k, v in x.items() if not k.startswith("_")} for x in lower_rows
         ],
         "field_pre_race_evidence": [

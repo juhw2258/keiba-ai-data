@@ -58,6 +58,16 @@ def main() -> None:
                 "horse_number": runner.get("horse_number"),
             })
 
+    # Reuse target-runner histories already downloaded by the date collector.
+    target_profile_histories = {
+        runner.get("horse_profile_url"): {
+            "url": runner.get("horse_profile_url"),
+            "horse_name": runner.get("horse_name", ""),
+            "history": runner.get("recent_history", []),
+        }
+        for runner in runners if runner.get("horse_profile_url")
+    }
+
     thread_state = threading.local()
     clients = []
     clients_lock = threading.Lock()
@@ -114,11 +124,14 @@ def main() -> None:
 
     def fetch_profile(item):
         profile_url, horse_name = item
+        if profile_url in target_profile_histories:
+            return profile_url, target_profile_histories[profile_url], None
         try:
             return profile_url, get_client().horse_history(profile_url, limit=args.history_limit), None
         except Exception as exc:
             return profile_url, {"history": []}, str(exc)
 
+    reused_target_profiles = sum(1 for url in profile_jobs if url in target_profile_histories)
     profile_rows = []
     with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 2))) as pool:
         futures = [pool.submit(fetch_profile, item) for item in profile_jobs.items()]
@@ -192,6 +205,7 @@ def main() -> None:
         "unique_reference_race_count": len(references),
         "reference_races_fetched": len(reference_results),
         "unique_top3_horse_profiles": len(profile_jobs),
+        "reused_target_runner_profiles": reused_target_profiles,
         "top3_entries": sum(len(x["top3"]) for x in reference_results),
         "top3_entries_with_next_start": next_start_counts["found"],
         "top3_entries_without_later_start_in_profile_history": next_start_counts["no_later_start_in_profile_history"],

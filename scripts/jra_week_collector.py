@@ -328,14 +328,15 @@ def main() -> None:
             })
 
     # A venue's initial selector CNAME can be a menu shell rather than the
-    # actual 1R card. A numbered race page (usually 2R) exposes the canonical
-    # 1R selector CNAME, so recover it when the first pass did not find 1R.
+    # canonical 1R card. Always inspect a numbered page (normally 2R), which
+    # exposes the canonical 1R selector link, and prefer that link if present.
     for meeting in meetings.values():
         venue_rows = [
             item for item in races.values()
             if item["venue"] == meeting["label"] and item["date"] == meeting["date"]
+            and item["race_number"] > 1
         ]
-        if any(item["race_number"] == 1 for item in venue_rows) or not venue_rows:
+        if not venue_rows:
             continue
         seed_race = min(venue_rows, key=lambda item: item["race_number"])
         try:
@@ -349,15 +350,25 @@ def main() -> None:
                     r"sw01dde[A-Za-z0-9/%]+", str(selector_page)
                 )
             )
-            for cname in selector_cnames:
-                if not cname.startswith("sw01dde") or date_from_cname(cname) != meeting["date"]:
-                    continue
-                if race_number_from_cname(cname) == 1:
-                    races[cname] = {
-                        "cname": cname, "date": meeting["date"],
-                        "venue": meeting["label"], "race_label": "1R",
-                        "race_number": 1, "url": card_url(cname),
-                    }
+            first_race_cname = next((
+                cname for cname in selector_cnames
+                if cname.startswith("sw01dde")
+                and date_from_cname(cname) == meeting["date"]
+                and race_number_from_cname(cname) == 1
+            ), None)
+            if first_race_cname:
+                for old_cname, item in list(races.items()):
+                    if (
+                        item["venue"] == meeting["label"]
+                        and item["date"] == meeting["date"]
+                        and item["race_number"] == 1
+                    ):
+                        del races[old_cname]
+                races[first_race_cname] = {
+                    "cname": first_race_cname, "date": meeting["date"],
+                    "venue": meeting["label"], "race_label": "1R",
+                    "race_number": 1, "url": card_url(first_race_cname),
+                }
         except Exception as exc:
             errors.append({
                 "kind": "first_race_discovery", "venue": meeting["label"],

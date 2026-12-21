@@ -53,7 +53,7 @@ jobs:
           --cache-dir .cache/jra
           --output jra_opponent_data.json
       - name: Score reference-race opponent level
-        if: always() && hashFiles('jra_opponent_data.json') != ''
+        if: success() && hashFiles('jra_opponent_data.json') != ''
         run: |
           python scripts/jra_opponent_scoring.py --input jra_opponent_data.json --source jra_week_data.json --output jra_opponent_scored.json
       - name: Save test data (including partial progress)

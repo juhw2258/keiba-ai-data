@@ -49,12 +49,13 @@ jobs:
           --workers 2
           --cache-dir .cache/jra
           --output jra_opponent_data.json
-      - name: Save test data
+      - name: Save test data (including partial progress)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: jra-week-test-${{ github.run_id }}
           path: |
             jra_week_data.json
             jra_opponent_data.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7

@@ -1,0 +1,76 @@
+name: JRA scoring from saved collection
+
+on:
+  push:
+    paths:
+      - "score-trigger/508913"
+
+concurrency:
+  group: jra-all-race-ranking
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Download verified JRA collection
+        uses: actions/download-artifact@v4
+        with:
+          name: jra-collection-50891381794
+          path: .
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: \${{ github.repository }}
+          run-id: 50891381794
+
+      - name: Download completed opponent tracking
+        uses: actions/download-artifact@v4
+        with:
+          name: jra-opponent-tracking-50891381794
+          path: .
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: \${{ github.repository }}
+          run-id: 50891381794
+
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Score opponent and reference-race levels
+        run: >-
+          python scripts/jra_opponent_scoring.py
+          --input jra_opponent_data.json
+          --source jra_week_data.json
+          --output jra_opponent_scored.json
+
+      - name: Build provisional rankings for all collected races
+        run: >-
+          python scripts/jra_provisional_ranking.py
+          --source jra_week_data.json
+          --opponent-data jra_opponent_data.json
+          --opponents jra_opponent_scored.json
+          --output jra_provisional_ranking.json
+
+      - name: Upload final scoring and ranking results
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-provisional-ranking-final-50891381794
+          path: |
+            jra_opponent_scored.json
+            jra_provisional_ranking.json
+          if-no-files-found: error
+          retention-days: 30

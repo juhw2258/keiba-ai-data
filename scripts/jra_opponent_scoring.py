@@ -31,7 +31,7 @@ PERFORMANCE_CLASS_BASE = {
 GRADE_WEIGHT = 0.15
 FIELD_PRE_WEIGHT = 0.20
 TOP3_CAREER_WEIGHT = 0.35
-FIELD_CAREER_WEIGHT = 0.20
+RELEVANT_4_5_WEIGHT = 0.20
 RACE_CONTENT_WEIGHT = 0.10
 
 
@@ -247,8 +247,8 @@ def score_reference_race(race: dict) -> dict:
         })
     top3_score, top3_coverage = weighted_average(top3_values)
 
-    # Career depth among 4th place and lower: the race is stronger when later
-    # success is spread through the field, not concentrated in one star.
+    # Follow-up achievements of relevant 4th/5th finishers add supporting evidence
+    # without exhaustively crawling the entire tail of the field.
     lower_rows = []
     for horse in field:
         pos = finish_position(horse.get("finish"))
@@ -274,7 +274,7 @@ def score_reference_race(race: dict) -> dict:
         "race_grade": round(grade_value * GRADE_WEIGHT, 2),
         "field_pre_race_ability": round(field_pre_score * FIELD_PRE_WEIGHT, 2),
         "top3_later_achievements": round(top3_score * TOP3_CAREER_WEIGHT, 2),
-        "relevant_4_5_later_achievements": round(lower_score * FIELD_CAREER_WEIGHT, 2),
+        "relevant_4_5_later_achievements": round(lower_score * RELEVANT_4_5_WEIGHT, 2),
         "race_content": round(content_score * RACE_CONTENT_WEIGHT, 2),
     }
     total = round(sum(components.values()), 1)

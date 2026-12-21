@@ -29,8 +29,8 @@ PERFORMANCE_CLASS_BASE = {
     "MAIDEN": 36.0, "DEBUT": 32.0, "UNKNOWN": 40.0,
 }
 GRADE_WEIGHT = 0.15
-FIELD_PRE_WEIGHT = 0.25
-TOP3_CAREER_WEIGHT = 0.30
+FIELD_PRE_WEIGHT = 0.20
+TOP3_CAREER_WEIGHT = 0.35
 FIELD_CAREER_WEIGHT = 0.20
 RACE_CONTENT_WEIGHT = 0.10
 
@@ -223,9 +223,11 @@ def score_reference_race(race: dict) -> dict:
             "evidence_status": "found" if prior_best is not None else "insufficient_history",
             "_value": value,
         })
-    field_pre_score, field_pre_coverage = weighted_average(
-        [(x["_value"], 1.0) for x in field_pre_rows]
-    )
+    tracked_prior_values = [
+        (x["_value"], 1.0) for x in field_pre_rows if x["prior_race_count"] > 0
+    ]
+    field_pre_score, _tracked_coverage = weighted_average(tracked_prior_values)
+    field_pre_coverage = len(tracked_prior_values) / len(field) if field else 0.0
 
     top3 = race.get("top3_followup", []) or []
     top3_values = []

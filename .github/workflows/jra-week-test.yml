@@ -3,12 +3,9 @@ name: JRA all-race provisional ranking
 on:
   push:
     paths:
+      - 'scripts/jra_client.py'
       - 'scripts/jra_week_collector.py'
       - 'scripts/jra_opponent_tracker.py'
-      - 'scripts/jra_opponent_scoring.py'
-      - 'scripts/jra_provisional_ranking.py'
-      - 'tests/**'
-      - '.github/workflows/jra-week-test.yml'
   workflow_dispatch:
     inputs:
       date:
@@ -53,7 +50,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Collect selected date and race cards
         env:
-          JRA_DATE: ${{ inputs.date || '2026-12-20' }}
+          JRA_DATE: ${{ inputs.date }}
           JRA_VENUE: ${{ inputs.venue }}
           JRA_RACE_NUMBER: ${{ inputs.race_number }}
         run: |

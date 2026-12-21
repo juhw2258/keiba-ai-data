@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Probe JRA official English race-result pages from GitHub Actions."""
+"""Verify access to actual JRA official public pages from GitHub Actions.
+
+Tests the official smartphone domain (sp.jra.jp), a known race result page,
+a horse profile page, and the official annual results index. No bulk crawling.
+"""
 from __future__ import annotations
 import json
 from datetime import datetime, timezone
@@ -8,14 +12,18 @@ import requests
 from bs4 import BeautifulSoup
 
 TESTS = [
-    ("jra_english_home", "https://jra.jp/JRAEN/AP/common/main"),
-    ("known_official_english_result",
-     "https://jra.jp/JRAEN/AP/kaisai/running?raceHi=07&raceJoCd=05&raceKai=02&raceNo=11&raceYmd=20240511"),
-    ("jra_public_faq", "https://jra.jp/faq/pop02/1_6.html"),
+    ("jra_smartphone_home", "https://sp.jra.jp/"),
+    ("known_official_race_result",
+     "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1003202503050120251122%2FDD"),
+    ("official_horse_profile",
+     "https://sp.jra.jp/JRADB/accessU.html?CNAME=sj01ude101988104366%2FCE"),
+    ("official_annual_results_index",
+     "https://www.jra.go.jp/datafile/seiseki/report/2025.html"),
 ]
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; keiba-ai-data/0.1; official JRA public page test)",
+    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
     "Accept": "text/html,application/xhtml+xml",
+    "Accept-Language": "ja,en-US;q=0.8,en;q=0.6",
 }
 
 def main() -> None:
@@ -23,29 +31,24 @@ def main() -> None:
     session.headers.update(HEADERS)
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source": "JRA official domains only",
+        "source": "JRA official domains listed in JRA site terms",
         "steps": [],
     }
     for name, url in TESTS:
         try:
-            response = session.get(url, timeout=(10, 20))
-            response.raise_for_status()
+            response = session.get(url, timeout=(10, 25))
             response.encoding = response.apparent_encoding or "utf-8"
             soup = BeautifulSoup(response.text, "html.parser")
             report["steps"].append({
                 "step": name,
-                "status": response.status_code,
+                "http_status": response.status_code,
                 "final_url": response.url,
                 "title": soup.title.get_text(" ", strip=True) if soup.title else "",
                 "bytes": len(response.content),
                 "tables_found": len(soup.find_all("table")),
-                "text_sample": soup.get_text(" ", strip=True)[:2200],
-                "links": [
-                    {"label": a.get_text(" ", strip=True), "url": a.get("href")}
-                    for a in soup.select("a[href]")[:30]
-                ],
-                "iframes": [x.get("src") for x in soup.select("iframe[src]")],
-                "scripts": [x.get("src") for x in soup.select("script[src]")[:30]],
+                "has_race_result_text": "レース結果" in soup.get_text(" ", strip=True),
+                "has_known_horse_name": "ウィングブルー" in soup.get_text(" ", strip=True),
+                "text_sample": soup.get_text(" ", strip=True)[:900],
             })
         except Exception as exc:
             report["steps"].append({"step": name, "error": f"{type(exc).__name__}: {exc}"})

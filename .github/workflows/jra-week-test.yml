@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   collect:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

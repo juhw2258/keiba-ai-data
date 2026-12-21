@@ -96,8 +96,48 @@ def main():
       except Exception as e:
         report["post_tests"].append({"cname":cname,"error":str(e)})
 
+    # Follow JRA's own navigation: top menu -> meeting -> race.
+    try:
+      nav=requests.Session(); nav.headers.update(HEADERS)
+      nav.get("https://sp.jra.jp/",timeout=(10,25))
+      base="https://sp.jra.jp/JRADB/accessD.html"
+      first=nav.post(base,data={"cname":"sw01dli00/80"},timeout=(10,25))
+      first.raise_for_status(); first.encoding=first.apparent_encoding or "utf-8"
+      first_soup=BeautifulSoup(first.text,"html.parser")
+      meeting_links=[]
+      for tag in first_soup.find_all(["a","area"]):
+        onclick=tag.get("onclick","")
+        m=re.search(r"doAction\\(\\s*['\\\"](/JRADB/accessD\\.html)['\\\"]\\s*,\\s*['\\\"]([^'\\\"]+)['\\\"]",onclick)
+        if m and "drl" in m.group(2):
+          meeting_links.append({"label":tag.get_text(" ",strip=True),"cname":m.group(2)})
+      report["navigation_test"]={"menu_title":first_soup.title.get_text(" ",strip=True) if first_soup.title else "","meeting_links":meeting_links,"meeting_pages":[]}
+      if meeting_links:
+        ml=meeting_links[0]
+        mr=nav.post(base,data={"cname":ml["cname"]},timeout=(10,25))
+        mr.raise_for_status(); mr.encoding=mr.apparent_encoding or "utf-8"
+        ms=BeautifulSoup(mr.text,"html.parser")
+        race_links=[]
+        for tag in ms.find_all(["a","area"]):
+          onclick=tag.get("onclick","")
+          href=tag.get("href","")
+          m=re.search(r"doAction\\(\\s*['\\\"](/JRADB/accessD\\.html)['\\\"]\\s*,\\s*['\\\"]([^'\\\"]+)['\\\"]",onclick)
+          cname=m.group(2) if m else None
+          if not cname:
+            hm=re.search(r"CNAME=([^&]+)",href)
+            if hm: cname=hm.group(1)
+          if cname and "dde" in cname:
+            race_links.append({"label":tag.get_text(" ",strip=True),"cname":cname})
+        report["navigation_test"]["meeting_pages"].append({"label":ml["label"],"cname":ml["cname"],"title":ms.title.get_text(" ",strip=True) if ms.title else "","race_link_count":len(race_links),"race_links":race_links[:30]})
+        if race_links:
+          rr=nav.post(base,data={"cname":race_links[0]["cname"]},timeout=(10,25))
+          rr.raise_for_status(); rr.encoding=rr.apparent_encoding or "utf-8"
+          rs=BeautifulSoup(rr.text,"html.parser")
+          report["navigation_test"]["sample_race_page"]={"label":race_links[0]["label"],"cname":race_links[0]["cname"],"title":rs.title.get_text(" ",strip=True) if rs.title else "","text_sample":rs.get_text(" ",strip=True)[:1000],"tables":len(rs.find_all("table"))}
+    except Exception as e:
+      report["navigation_test_error"]=str(e)
+
     Path("jra_card_discovery.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps({"pages":[{"url":p["url"],"status":p["status"],"title":p["title"],"found_count":len(p["found"]),"accessD_mentions":p["html_mentions_accessD"],"cname_mentions":p["html_mentions_CNAME"],"forms":p["forms"],"found":p["found"][:35],"scripts":p["scripts"][:25]} for p in report["pages"]],"post_tests":report["post_tests"],"script_samples":report["script_samples"],"errors":report["errors"]},ensure_ascii=False,indent=2))
+    print(json.dumps({"pages":[{"url":p["url"],"status":p["status"],"title":p["title"],"found_count":len(p["found"]),"accessD_mentions":p["html_mentions_accessD"],"cname_mentions":p["html_mentions_CNAME"],"forms":p["forms"],"found":p["found"][:35],"scripts":p["scripts"][:25]} for p in report["pages"]],"post_tests":report["post_tests"],"script_samples":report["script_samples"],"navigation_test":report.get("navigation_test"),"navigation_test_error":report.get("navigation_test_error"),"errors":report["errors"]},ensure_ascii=False,indent=2))
 
 if __name__=="__main__":
     main()

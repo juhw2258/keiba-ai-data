@@ -53,7 +53,7 @@ NAMED_GRADED_RACES = {
         "デイリー杯2歳S", "アルゼンチン共和国杯", "ステイヤーズS",
         "阪神C", "阪神カップ", "弥生賞", "弥生賞ディープインパクト記念",
         "青葉賞", "京都新聞杯", "目黒記念", "オールカマー",
-        "毎日杯", "札幌記念", "中山記念",
+        "札幌記念", "中山記念",
     ),
     "G3": (
         "中山金杯", "京都金杯", "シンザン記念", "フェアリーS",
@@ -61,7 +61,7 @@ NAMED_GRADED_RACES = {
         "ダイヤモンドS", "阪急杯", "オーシャンS", "中山牝馬S",
         "ファルコンS", "フラワーC", "マーチS", "ダービー卿CT",
         "アンタレスS", "福島牝馬S", "新潟大賞典", "平安S",
-        "葵S", "エプソムC", "函館スプリントS", "ラジオNIKKEI賞",
+        "毎日杯", "葵S", "エプソムC", "函館スプリントS", "ラジオNIKKEI賞",
         "CBC賞", "七夕賞", "函館記念", "中京記念", "関屋記念",
         "小倉記念", "キーンランドC", "新潟記念", "京成杯AH",
         "紫苑S", "シリウスS", "サウジアラビアRC", "アルテミスS",
@@ -299,7 +299,7 @@ def main():
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official race results and horse profiles",
-        "scoring_version": "1.0",
+        "scoring_version": "1.1",
         "target_date": source.get("requested_date"),
         "target_runner_entries": source.get("runner_entries", 0),
         "unique_reference_races": len(scored),

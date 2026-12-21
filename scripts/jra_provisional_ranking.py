@@ -117,6 +117,47 @@ def score_past_run(row, race, race_level, past_summary=""):
       "effort_evidence":effort_evidence,"trouble_evidence":trouble_evidence
     }
 
+
+def score_condition_fit(history, target_conditions, target_venue):
+    if not history or not target_conditions:
+        return None, {"status": "not_available"}
+    target_surface=target_conditions.get("surface")
+    target_distance=target_conditions.get("distance_m")
+    target_going=target_conditions.get("going")
+    if not target_surface or not target_distance:
+        return None, {"status": "target_conditions_incomplete"}
+    scores=[]
+    evidence=[]
+    for past in history[:4]:
+        summary=f"{past.get('race_summary','')} {past.get('result_summary','')}"
+        surface_match=re.search(r"(芝|ダート)\s*([\d,]+)", summary)
+        if not surface_match:
+            continue
+        past_surface=surface_match.group(1)
+        past_distance=int(surface_match.group(2).replace(",",""))
+        points=30 if past_surface==target_surface else 0
+        distance_gap=abs(past_distance-int(target_distance))
+        points += 30 if distance_gap<=200 else 20 if distance_gap<=400 else 10 if distance_gap<=600 else 0
+        venue_match=bool(target_venue and target_venue in summary)
+        points += 20 if venue_match else 0
+        going_match=bool(target_going and target_going in summary)
+        if target_going:
+            points += 10 if going_match else 0
+        scores.append(points)
+        evidence.append({
+            "surface":past_surface,"distance_m":past_distance,
+            "distance_gap_m":distance_gap,"same_venue":venue_match,
+            "same_going":going_match if target_going else None,
+            "match_score":points,
+        })
+    if not scores:
+        return None, {"status": "past_conditions_not_parsed"}
+    return round(sum(scores)/len(scores),1), {
+        "status":"scored","runs_compared":len(scores),"run_evidence":evidence,
+        "target":target_conditions,
+    }
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--source",default="jra_week_data.json")
@@ -165,20 +206,31 @@ def main():
         workout_score=workout.get("score") if isinstance(workout,dict) else None
         try: workout_score=float(workout_score) if workout_score is not None else None
         except (TypeError,ValueError): workout_score=None
-        # Explicitly keep non-JRA workout/condition evidence unavailable unless supplied.
-        # Provisional ability is based on past runs; workouts/conditions are not silently imputed.
+        # Keep ability separate from target-condition suitability.
         provisional=(0.60*avg+0.25*peak+0.15*recent) if vals else None
         if provisional is not None and workout_score is not None:
           provisional=0.90*provisional+0.10*workout_score
+        elif provisional is None and workout_score is not None:
+          provisional=workout_score
+        fit_score,fit_evidence=score_condition_fit(
+          h.get("recent_history",[]),race.get("conditions",{}),race.get("venue")
+        )
+        ability_status=(
+          "SCORED" if vals else "WORKOUT_ONLY" if workout_score is not None
+          else "NO_PAST_RUNS" if not h.get("recent_history")
+          else "MISSING_RESULT_EVIDENCE"
+        )
         rows.append({
           "horse_number":h.get("horse_number"),"horse_name":h.get("horse_name"),
+          "ability_status":ability_status,
+          "ability_note":"過去走・調教データに基づく能力点" if vals else "過去走なし。調教点のみ。" if workout_score is not None else "過去走なし／調教データ未取得のため能力点は保留",
           "past_run_peak":round(peak,1) if peak is not None else None,
           "past_run_average":round(avg,1) if avg is not None else None,
           "recent_score":round(recent,1) if recent is not None else None,
           "trend":round(trend,1) if trend is not None else None,
           "opponent_level_average":hs.get("opponent_level_average"),
           "opponent_level_peak":hs.get("opponent_level_peak"),
-          "workout_score":workout_score,"condition_fit_score":None,
+          "workout_score":workout_score,"condition_fit_score":fit_score,"condition_fit_evidence":fit_evidence,
           "provisional_score":round(provisional,1) if provisional is not None else None,
           "past_runs":runs,
           "coverage":{"past_runs":len(vals),"required_past_runs":min(4,len(h.get("recent_history",[]))),
@@ -196,7 +248,7 @@ def main():
         if x["provisional_score"] is None:x["rank"]=None
       out_races.append({"date":race.get("date") or src.get("requested_date"),"venue":race.get("venue"),
         "race_number":race.get("race_number"),"race_title":race.get("race_title") or race.get("race_label"),
-        "runner_count":len(rows),"ranked_count":len(ranked),"ranking":ranked+
+        "runner_count":len(rows),"ranked_count":len(ranked),"conditions":race.get("conditions",{}),"ranking":ranked+
         [x for x in rows if x["rank"] is None]})
     out={"schema_version":"0.2.0","source":"JRA official race cards/results/horse profiles",
       "generated_at":src.get("generated_at"),"status":"PARTIAL_EVIDENCE",

@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-"""Small, polite client for publicly accessible JRA smartphone pages.
-
-This first version parses a race-result page and each runner's recent horse
-history. It does not crawl in bulk; requests are paced and limited to JRA.
-"""
+"""Polite JRA smartphone-page client with a local persistent HTML cache."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,25 +28,58 @@ HEADERS = {
 
 
 class JRAClient:
-    def __init__(self, delay_seconds: float = 1.0, timeout: int = 25):
+    def __init__(self, delay_seconds: float = 1.0, timeout: int = 25,
+                 cache_dir: str = ".cache/jra"):
         self.session = requests.Session()
         self.session.headers.update(HEADERS)
-        self.delay_seconds = max(0.5, delay_seconds)
+        self.delay_seconds = max(0.75, delay_seconds)
         self.timeout = timeout
         self._last_request = 0.0
+        self._lock = threading.Lock()
+        self.cache_dir = Path(cache_dir)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        self.cache_hits = 0
+        self.network_requests = 0
+
+    def _cache_path(self, url: str) -> Path:
+        key = hashlib.sha256(url.encode("utf-8")).hexdigest()
+        return self.cache_dir / f"{key}.json"
 
     def get_soup(self, url: str) -> BeautifulSoup:
         parsed = urlparse(url)
         if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS:
             raise ValueError(f"Refusing non-JRA URL: {url}")
-        elapsed = time.monotonic() - self._last_request
-        if self._last_request and elapsed < self.delay_seconds:
-            time.sleep(self.delay_seconds - elapsed)
-        response = self.session.get(url, timeout=(10, self.timeout))
-        self._last_request = time.monotonic()
+
+        cache_path = self._cache_path(url)
+        ttl_seconds = 30 * 24 * 60 * 60 if "accessS.html" in parsed.path else 18 * 60 * 60
+        if cache_path.exists():
+            try:
+                cached = json.loads(cache_path.read_text(encoding="utf-8"))
+                age = time.time() - float(cached["fetched_at"])
+                if age <= ttl_seconds and cached.get("html"):
+                    self.cache_hits += 1
+                    return BeautifulSoup(cached["html"], "html.parser")
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+
+        with self._lock:
+            elapsed = time.monotonic() - self._last_request
+            if self._last_request and elapsed < self.delay_seconds:
+                time.sleep(self.delay_seconds - elapsed)
+            response = self.session.get(url, timeout=(10, self.timeout))
+            self._last_request = time.monotonic()
         response.raise_for_status()
         response.encoding = response.apparent_encoding or "utf-8"
-        return BeautifulSoup(response.text, "html.parser")
+        html = response.text
+        self.network_requests += 1
+        try:
+            cache_path.write_text(json.dumps({
+                "fetched_at": time.time(),
+                "html": html,
+            }, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
+        return BeautifulSoup(html, "html.parser")
 
     def race_result(self, url: str) -> dict:
         soup = self.get_soup(url)
@@ -81,7 +112,7 @@ class JRAClient:
             "top3": [x for x in runners if x["finish"] in {"1", "2", "3"}],
         }
 
-    def horse_history(self, profile_url: str, limit: int = 4) -> dict:
+    def horse_history(self, profile_url: str, limit: int = 100) -> dict:
         soup = self.get_soup(profile_url)
         history_table = None
         for table in soup.find_all("table"):
@@ -142,6 +173,8 @@ def main() -> None:
         "runners": len(race["runners"]),
         "runners_with_history": sum(bool(x["recent_history"]) for x in race["runners"]),
         "history_rows": sum(len(x["recent_history"]) for x in race["runners"]),
+        "cache_hits": client.cache_hits,
+        "network_requests": client.network_requests,
         "output": args.output,
     }, ensure_ascii=False, indent=2))
 

@@ -45,6 +45,11 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertNotIn("ペース・展開", evidence["missing_evidence"])
         self.assertNotIn("走りの質・余力", evidence["missing_evidence"])
         self.assertEqual(evidence["position_evidence"]["位置上昇"], 3)
+        fast_row = {**row, "final_3f": 36.0, "result_detail": "1:11.8 / 36.0"}
+        fast_score, fast_evidence = ranking.score_past_run(fast_row, race, 70.0)
+        self.assertGreater(fast_evidence["dimension_raw_scores"]["走りの質・余力"],
+                           evidence["dimension_raw_scores"]["走りの質・余力"])
+        self.assertGreater(fast_score, score)
 
     def test_missing_data_is_explicit(self):
         race={"race_summary":"1勝クラス","runners":[{"finish":"1"},{"finish":"2"}]}

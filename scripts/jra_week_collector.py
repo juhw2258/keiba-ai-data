@@ -375,9 +375,11 @@ def main() -> None:
         json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     if not race_rows:
-        raise SystemExit(
-            "ERROR: 取得レース数が0件です。開催日またはJRA公式メニューを確認してください。"
-        )
+        raise SystemExit("ERROR: 取得レース数が0件です。 " + json.dumps({
+            "requested_date": target_date,
+            "meeting_count": len(meetings),
+            "errors": errors,
+        }, ensure_ascii=False))
     print(json.dumps({
         k: output[k] for k in [
             "status", "requested_date", "meeting_count", "race_count",

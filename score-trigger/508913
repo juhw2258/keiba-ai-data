@@ -3,3 +3,5 @@ Run opponent scoring and provisional rankings from completed JRA artifacts in wo
 Retry scoring-only after fixing artifact token expressions.
 
 Rebuild ranking output with corrected coverage labels and schema v0.3.0.
+
+Recalculate opponent strength bands using high-level large/medium/small thresholds.

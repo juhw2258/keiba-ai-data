@@ -34,7 +34,7 @@ def parse_corner_order(value: str) -> dict[int, int]:
     for grouped, single in re.findall(r"\(([^)]+)\)|(\d+)", value or ""):
         numbers = [int(x) for x in re.findall(r"\d+", grouped)] if grouped else [int(single)]
         for number in numbers:
-            positions[number] = rank
+            positions[str(number)] = rank
         rank += len(numbers)
     return positions
 
@@ -206,7 +206,7 @@ class JRAClient:
                 "race_time": time_match.group(1) if time_match else None,
                 "final_3f": float(final_3f_match.group(1)) if final_3f_match else None,
                 "corner_positions": {
-                    corner: positions.get(horse_number)
+                    corner: positions.get(str(horse_number))
                     for corner, positions in metrics["corner_positions"].items()
                 } if horse_number is not None else {},
                 "horse_profile_url": profile_url,

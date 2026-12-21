@@ -38,6 +38,13 @@ jobs:
           --history-limit 4
           --delay 1
           --output jra_race_data.json
+      - name: Deduplicate reference races and track top-three next starts
+        run: >-
+          python scripts/jra_opponent_tracker.py
+          --input jra_race_data.json
+          --history-limit 15
+          --delay 1
+          --output jra_opponent_data.json
       - name: Save diagnostic and sample data
         uses: actions/upload-artifact@v4
         with:
@@ -45,5 +52,6 @@ jobs:
           path: |
             jra_probe.json
             jra_race_data.json
+            jra_opponent_data.json
           if-no-files-found: error
           retention-days: 7

@@ -223,7 +223,7 @@ def main():
         rows.append({
           "horse_number":h.get("horse_number"),"horse_name":h.get("horse_name"),
           "ability_status":ability_status,
-          "ability_note":"過去走・調教データに基づく能力点" if vals else "過去走なし。調教点のみ。" if workout_score is not None else "過去走なし／調教データ未取得のため能力点は保留",
+          "ability_note":("過去走・調教データに基づく能力点" if workout_score is not None else "過去走データに基づく能力点（調教評価は未取得）") if vals else "過去走なし。調教点のみ。" if workout_score is not None else "過去走なし／調教データ未取得のため能力点は保留",
           "past_run_peak":round(peak,1) if peak is not None else None,
           "past_run_average":round(avg,1) if avg is not None else None,
           "recent_score":round(recent,1) if recent is not None else None,
@@ -235,7 +235,7 @@ def main():
           "past_runs":runs,
           "coverage":{"past_runs":len(vals),"required_past_runs":min(4,len(h.get("recent_history",[]))),
             "workout":"provided" if workout_score is not None else "not_available",
-            "condition_fit":"not_scored",
+            "condition_fit":"scored" if fit_score is not None else "not_scored",
             "positioning":sum("位置取り" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
             "lap_pace":sum("ペース・展開" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
             "closing_speed":sum("走りの質・余力" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
@@ -250,12 +250,12 @@ def main():
         "race_number":race.get("race_number"),"race_title":race.get("race_title") or race.get("race_label"),
         "runner_count":len(rows),"ranked_count":len(ranked),"conditions":race.get("conditions",{}),"ranking":ranked+
         [x for x in rows if x["rank"] is None]})
-    out={"schema_version":"0.2.0","source":"JRA official race cards/results/horse profiles",
-      "generated_at":src.get("generated_at"),"status":"PARTIAL_EVIDENCE",
+    out={"schema_version":"0.3.0","source":"JRA official race cards/results/horse profiles",
+      "generated_at":src.get("generated_at"),"target_date_cutoff":src.get("requested_date"),"status":"PARTIAL_EVIDENCE",
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
       "ranking_formula":"0.60*past-run average + 0.25*past-run peak + 0.15*most recent past-run score; optional verified workout score applies a 10% blend.",
       "limitations":["JRA result-page lap splits and 3/4-corner positions are parsed where the official result page exposes them; historical pages without these fields remain explicitly unscored.",
-        "Condition-fit still needs structured target race surface/distance/course/going/track-bias fields.",
+        "Condition-fit uses available surface/distance/venue/going fields; course-variant and target-day track-bias evidence are not fully represented.",
         "JRA public source currently supplies no verified workout score in this pipeline; workout_score remains null unless a documented input file is provided.",
         "Officially recorded trouble keywords are detected when present; unrecorded trip loss is not guessed."],
       "races":out_races}

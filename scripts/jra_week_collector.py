@@ -267,7 +267,7 @@ def main() -> None:
 
     race_rows = []
     profile_jobs = {}
-    for race in races.values():
+    for race in sorted(races.values(), key=lambda item: (item["date"], TRACK_CODES.get(item["venue"], "99"), item["race_number"] or 0)):
         try:
             page = main_client.post_cname(race["cname"])
             runners = parse_runners(page, race["url"])

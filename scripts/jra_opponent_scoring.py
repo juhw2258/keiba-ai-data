@@ -22,10 +22,9 @@ def finish_position(value):
 
 def class_tier(summary):
     s = str(summary or "").upper().replace("Ｇ", "G")
-    if re.search(r"G\s*I{1,3}\b|G[ⅠⅡⅢ]", s):
-        if re.search(r"G\s*I\b|G[Ⅰ]", s): return "G1"
-        if re.search(r"G\s*II\b|G[Ⅱ]", s): return "G2"
-        return "G3"
+    if re.search(r"G\s*(?:1|I)\b|GⅠ", s): return "G1"
+    if re.search(r"G\s*(?:2|II)\b|GⅡ", s): return "G2"
+    if re.search(r"G\s*(?:3|III)\b|GⅢ", s): return "G3"
     if "リステッド" in s or re.search(r"\bL\b", s): return "LISTED"
     if "オープン" in s or re.search(r"\bOP\b", s): return "OPEN"
     if "3勝クラス" in s or "1600万" in s: return "3WIN"

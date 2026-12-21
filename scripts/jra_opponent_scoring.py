@@ -250,7 +250,7 @@ def score_reference_race(race: dict) -> dict:
     lower_rows = []
     for horse in field:
         pos = finish_position(horse.get("finish"))
-        if pos is None or pos <= 3:
+        if pos not in (4, 5):
             continue
         career = horse.get("subsequent_career_results", [])
         best, best_run = best_performance(career)
@@ -272,7 +272,7 @@ def score_reference_race(race: dict) -> dict:
         "race_grade": round(grade_value * GRADE_WEIGHT, 2),
         "field_pre_race_ability": round(field_pre_score * FIELD_PRE_WEIGHT, 2),
         "top3_later_achievements": round(top3_score * TOP3_CAREER_WEIGHT, 2),
-        "whole_field_later_depth": round(lower_score * FIELD_CAREER_WEIGHT, 2),
+        "relevant_4_5_later_achievements": round(lower_score * FIELD_CAREER_WEIGHT, 2),
         "race_content": round(content_score * RACE_CONTENT_WEIGHT, 2),
     }
     total = round(sum(components.values()), 1)
@@ -281,7 +281,7 @@ def score_reference_race(race: dict) -> dict:
     coverage = {
         "field_prior_history": round(field_pre_coverage / len(field), 3) if field else 0.0,
         "top3_career": round(top3_coverage / len(top3), 3) if top3 else 0.0,
-        "lower_field_career": round(lower_coverage / len(lower_rows), 3) if lower_rows else 0.0,
+        "relevant_4_5_career": round(lower_coverage / len(lower_rows), 3) if lower_rows else 0.0,
         "race_content": bool(content_evidence),
     }
     return {

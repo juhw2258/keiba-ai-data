@@ -372,7 +372,7 @@ def main():
             "race_grade": GRADE_WEIGHT,
             "field_pre_race_ability": FIELD_PRE_WEIGHT,
             "top3_later_achievements": TOP3_CAREER_WEIGHT,
-            "whole_field_later_depth": FIELD_CAREER_WEIGHT,
+            "relevant_4_5_later_achievements": RELEVANT_4_5_WEIGHT,
             "race_content": RACE_CONTENT_WEIGHT,
         },
         "method": [

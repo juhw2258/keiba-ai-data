@@ -36,6 +36,7 @@ def main() -> None:
     parser.add_argument("--history-limit", type=int, default=100)
     parser.add_argument("--delay", type=float, default=1.0)
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--cache-dir", default=".cache/jra")
     args = parser.parse_args()
     started = time.monotonic()
 
@@ -63,7 +64,7 @@ def main() -> None:
 
     def get_client() -> JRAClient:
         if not hasattr(thread_state, "client"):
-            thread_state.client = JRAClient(delay_seconds=args.delay, timeout=15)
+            thread_state.client = JRAClient(delay_seconds=args.delay, timeout=15, cache_dir=args.cache_dir)
             with clients_lock:
                 clients.append(thread_state.client)
         return thread_state.client
@@ -81,6 +82,7 @@ def main() -> None:
         except Exception as exc:
             return {"reference": reference, "race_date": None, "result": None, "error": str(exc)}
 
+    print(json.dumps({"stage": "reference_races", "unique_reference_races": len(references)}, ensure_ascii=False), flush=True)
     with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 2))) as pool:
         race_rows = list(pool.map(fetch_race, references.items()))
 
@@ -103,6 +105,8 @@ def main() -> None:
             if profile_url:
                 profile_jobs.setdefault(profile_url, horse.get("horse_name", ""))
 
+    print(json.dumps({"stage": "top3_profiles", "reference_races_fetched": len(reference_results), "unique_top3_profiles": len(profile_jobs), "reference_failures": len(failures)}, ensure_ascii=False), flush=True)
+
     def fetch_profile(item):
         profile_url, horse_name = item
         try:
@@ -113,6 +117,7 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 2))) as pool:
         profile_rows = list(pool.map(fetch_profile, profile_jobs.items()))
 
+    print(json.dumps({"stage": "profile_results", "profiles_fetched": len(profile_rows)}, ensure_ascii=False), flush=True)
     horse_profiles = {}
     for profile_url, profile, error in profile_rows:
         horse_profiles[profile_url] = profile

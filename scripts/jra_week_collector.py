@@ -8,7 +8,8 @@ import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlparse, parse_qs
 
@@ -136,19 +137,43 @@ def main() -> None:
     main_client.get_soup(HOME)
     menu = main_client.post_cname("sw01dli00/80")
 
-    meetings = {}
+    all_meetings = {}
     for tag in menu.find_all(["a", "area"]):
         cname = cname_from_tag(tag)
         if cname and "drl" in cname:
-            actual_date = date_from_cname(cname)
-            if target_date is None or actual_date == target_date:
-                meetings[cname] = {
-                    "label": tag.get_text(" ", strip=True),
-                    "date": actual_date,
-                }
+            all_meetings[cname] = {
+                "label": tag.get_text(" ", strip=True),
+                "date": date_from_cname(cname),
+            }
 
     errors = []
-    if not meetings:
+    if target_date is not None:
+        meetings = {
+            cname: meeting for cname, meeting in all_meetings.items()
+            if meeting["date"] == target_date
+        }
+    else:
+        today_jst = datetime.now(ZoneInfo("Asia/Tokyo")).date()
+        upcoming_dates = set()
+        for meeting in all_meetings.values():
+            if not meeting["date"]:
+                continue
+            meeting_day = datetime.strptime(meeting["date"], "%Y%m%d").date()
+            if today_jst <= meeting_day <= today_jst + timedelta(days=4):
+                upcoming_dates.add(meeting["date"])
+        meetings = {
+            cname: meeting for cname, meeting in all_meetings.items()
+            if meeting["date"] in upcoming_dates
+        }
+        if not meetings:
+            errors.append({
+                "kind": "meeting_discovery",
+                "error": "JRA公式メニューに今後4日以内の開催がありません。出馬表公開前の可能性があります。",
+                "today_jst": today_jst.isoformat(),
+                "menu_dates": sorted({m["date"] for m in all_meetings.values() if m["date"]}),
+            })
+
+    if target_date is not None and not meetings:
         errors.append({
             "kind": "meeting_discovery",
             "error": "指定日に一致する開催がJRA公式出馬表メニューにありません。出馬表公開前、または開催日が異なる可能性があります。",

@@ -244,7 +244,7 @@ def main() -> None:
                 value for value in (cname_from_tag(tag) for tag in page.find_all(True))
                 if value
             }
-            candidate_cnames.update(re.findall(r"sw01ddd[A-Za-z0-9/]+", str(page)))
+            candidate_cnames.update(unquote(x) for x in re.findall(r"sw01ddd[A-Za-z0-9/%]+", str(page)))
             if len(candidate_cnames) < 12:
                 relevant_elements = []
                 for element in page.find_all(True):

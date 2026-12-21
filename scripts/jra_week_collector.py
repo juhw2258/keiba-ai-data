@@ -267,6 +267,11 @@ def main() -> None:
                     "meeting_cname": meeting_cname,
                     "candidate_cnames": sorted(candidate_cnames),
                     "elements": relevant_elements[:40],
+                    "scripts": [
+                        script.get_text(" ", strip=True)[:1200]
+                        for script in page.find_all("script")
+                        if any(token in script.get_text() for token in ("CNAME", "accessD.html", "doAction"))
+                    ][:5],
                 })
             for cname in candidate_cnames:
                 if "ddd" not in cname or date_from_cname(cname) != meeting["date"]:

@@ -62,6 +62,14 @@ jobs:
           if [ -n "$JRA_VENUE" ]; then FILTER_ARGS+=(--venue "$JRA_VENUE"); fi
           if [ -n "$JRA_RACE_NUMBER" ]; then FILTER_ARGS+=(--race-number "$JRA_RACE_NUMBER"); fi
           python scripts/jra_week_collector.py --history-limit 4 --delay 1 --workers 4 --cache-dir .cache/jra --output jra_week_data.json "${FILTER_ARGS[@]}"
+      - name: Save JRA collection checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-collection-${{ github.run_id }}
+          path: jra_week_data.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Track unique reference races and full-field career records
         run: >-
           python scripts/jra_opponent_tracker.py
@@ -71,12 +79,28 @@ jobs:
           --workers 4
           --cache-dir .cache/jra
           --output jra_opponent_data.json
+      - name: Save opponent-tracking checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-opponent-tracking-${{ github.run_id }}
+          path: jra_opponent_data.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Score opponent and reference-race level
         run: >-
           python scripts/jra_opponent_scoring.py
           --input jra_opponent_data.json
           --source jra_week_data.json
           --output jra_opponent_scored.json
+      - name: Save opponent-scoring checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-opponent-scored-${{ github.run_id }}
+          path: jra_opponent_scored.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Build provisional ability rankings for every selected race
         run: >-
           python scripts/jra_provisional_ranking.py

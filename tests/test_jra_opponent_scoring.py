@@ -1,0 +1,89 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import jra_opponent_scoring as scoring
+
+
+class OpponentScoringTests(unittest.TestCase):
+    def test_grade_parser(self):
+        self.assertEqual(scoring.class_tier("2026年 ローズステークス GⅡ"), "G2")
+        self.assertEqual(scoring.class_tier("秋華賞（GⅠ）"), "G1")
+        self.assertEqual(scoring.class_tier("GⅢ"), "G3")
+        self.assertEqual(scoring.class_tier("3勝クラス"), "3WIN")
+
+    def test_later_g1_win_is_major_evidence(self):
+        result = {"race_summary": "秋華賞 GⅠ", "result_summary": "1着"}
+        self.assertEqual(scoring.performance_points(result), 100.0)
+
+    def test_later_career_changes_race_score(self):
+        base = {
+            "race_summary": "ローズステークス GⅡ",
+            "field": [
+                {"finish": "1", "horse_name": "A", "prior_races": []},
+                {"finish": "2", "horse_name": "B", "prior_races": []},
+                {"finish": "3", "horse_name": "C", "prior_races": []},
+                {"finish": "4", "horse_name": "D", "prior_races": []},
+            ],
+            "top3_followup": [
+                {"finish": "1", "horse_name": "A", "subsequent_career_results": [
+                    {"race_summary": "秋華賞 GⅠ", "result_summary": "1着"}]},
+                {"finish": "2", "horse_name": "B", "subsequent_career_results": []},
+                {"finish": "3", "horse_name": "C", "subsequent_career_results": []},
+            ],
+        }
+        with_star = scoring.score_reference_race(base)
+        base["top3_followup"][0]["subsequent_career_results"] = []
+        without_star = scoring.score_reference_race(base)
+        self.assertGreater(with_star["strength_score"], without_star["strength_score"])
+
+    def test_lower_finishers_later_success_affects_full_field_score(self):
+        race = {
+            "race_summary": "1勝クラス",
+            "field": [
+                {"finish": "1", "horse_name": "A", "prior_races": []},
+                {"finish": "2", "horse_name": "B", "prior_races": []},
+                {"finish": "3", "horse_name": "C", "prior_races": []},
+                {"finish": "4", "horse_name": "D", "prior_races": [],
+                 "subsequent_career_results": [
+                     {"race_summary": "GⅡ", "result_summary": "1着"}]},
+                {"finish": "5", "horse_name": "E", "prior_races": [],
+                 "subsequent_career_results": [
+                     {"race_summary": "GⅢ", "result_summary": "2着"}]},
+            ],
+            "top3_followup": [
+                {"finish": "1", "horse_name": "A", "subsequent_career_results": []},
+                {"finish": "2", "horse_name": "B", "subsequent_career_results": []},
+                {"finish": "3", "horse_name": "C", "subsequent_career_results": []},
+            ],
+        }
+        score = scoring.score_reference_race(race)
+        self.assertGreater(score["component_raw_scores"]["whole_field_later_depth"], 50)
+
+    def test_grade_is_not_an_automatic_winner(self):
+        g1 = {
+            "race_summary": "GⅠ",
+            "field": [{"finish": str(i), "horse_name": str(i), "prior_races": []}
+                      for i in range(1, 9)],
+            "top3_followup": [{"finish": str(i), "horse_name": str(i),
+                              "subsequent_career_results": []} for i in range(1, 4)],
+        }
+        quality_conditions = {
+            "race_summary": "3勝クラス",
+            "field": [{"finish": str(i), "horse_name": str(i),
+                       "prior_races": [{"race_summary": "GⅠ", "result_summary": "2着"}]}
+                      for i in range(1, 9)],
+            "top3_followup": [{"finish": str(i), "horse_name": str(i),
+                              "subsequent_career_results": [
+                                  {"race_summary": "GⅠ", "result_summary": "1着"}]}
+                              for i in range(1, 4)],
+        }
+        self.assertGreater(
+            scoring.score_reference_race(quality_conditions)["strength_score"],
+            scoring.score_reference_race(g1)["strength_score"],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

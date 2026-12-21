@@ -1,93 +1,115 @@
 #!/usr/bin/env python3
-"""Inspect publicly reachable JRA official pages without bulk crawling.
+"""Discover JRA's official monthly results index and one result page.
 
-This is a discovery/diagnostic step, not a race-data importer. It records
-official-page links and form metadata so the next importer can use verified
-JRA navigation rather than guessed endpoints.
+Only JRA-owned pages are requested. This is a low-volume verification probe,
+not a full historical crawler.
 """
 from __future__ import annotations
-
 import json
 import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
-
+from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
-BASE_URLS = [
-    "https://www.jra.go.jp/",
-    "https://www.jra.go.jp/keiba/",
-    "https://www.jra.go.jp/datafile/seiseki/",
-    "https://www.jra.go.jp/faq/pop02/1_6.html",
-]
-ALLOWED_HOSTS = {"www.jra.go.jp", "jra.jp", "own.jra.jp"}
-KEYWORDS = ("race", "result", "shutuba", "horse", "JRADB", "seiseki", "access")
+BASE = "https://www.jra.go.jp"
+ACCESS = BASE + "/JRADB/accessS.html"
+SENTINEL = "pw01skl00999999/B3"
+HEADERS = {
+    "User-Agent": "keiba-ai-data/0.1 (JRA official public-page probe)",
+    "Accept": "text/html,application/xhtml+xml",
+}
 
-def inspect(url: str, session: requests.Session) -> dict:
-    response = session.get(url, timeout=25)
+def post_cname(session: requests.Session, cname: str) -> requests.Response:
+    response = session.post(ACCESS, data={"cname": cname}, timeout=(10, 20))
     response.raise_for_status()
-    soup = BeautifulSoup(response.content, "html.parser")
-    title = soup.title.get_text(" ", strip=True) if soup.title else ""
-    links = []
-    for anchor in soup.select("a[href]"):
-        href = urljoin(response.url, anchor.get("href", ""))
-        parsed = urlparse(href)
-        label = anchor.get_text(" ", strip=True)
-        if parsed.scheme not in ("http", "https") or parsed.hostname not in ALLOWED_HOSTS:
-            continue
-        if any(word.lower() in (href + " " + label).lower() for word in KEYWORDS):
-            links.append({"label": label[:160], "url": href})
-    forms = []
-    for form in soup.find_all("form"):
-        forms.append({
-            "action": urljoin(response.url, form.get("action", "")),
-            "method": (form.get("method") or "get").lower(),
-            "inputs": [
-                {"name": item.get("name"), "type": item.get("type", "text")}
-                for item in form.find_all(["input", "select"])
-                if item.get("name")
-            ],
-        })
-    # Preserve unique URLs while keeping source order.
-    unique = {item["url"]: item for item in links}
-    return {
-        "requested_url": url,
-        "final_url": response.url,
-        "status": response.status_code,
-        "title": title,
-        "content_type": response.headers.get("content-type", ""),
-        "bytes": len(response.content),
-        "links": list(unique.values())[:250],
-        "forms": forms,
-        "jradb_tokens_found": bool(re.search(r"JRADB|pw01", response.text, re.I)),
-    }
+    response.encoding = response.apparent_encoding or "shift_jis"
+    return response
 
 def main() -> None:
     session = requests.Session()
-    session.headers.update({
-        "User-Agent": "keiba-ai-data/0.1 (public JRA page inspection; low request rate)",
-        "Accept": "text/html,application/xhtml+xml",
-    })
-    results = []
-    for index, url in enumerate(BASE_URLS):
-        try:
-            results.append(inspect(url, session))
-        except Exception as exc:  # record failures for diagnosis, do not hide them
-            results.append({"requested_url": url, "error": f"{type(exc).__name__}: {exc}"})
-        if index + 1 < len(BASE_URLS):
-            time.sleep(2)
-    output = {
+    session.headers.update(HEADERS)
+    report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "purpose": "JRA official source discovery only; no third-party racing sites",
-        "pages": results,
+        "source": "JRA official website only",
+        "steps": [],
     }
+    try:
+        token_page = post_cname(session, SENTINEL)
+        token_html = token_page.text
+        matches = re.findall(
+            r"""objParam\s*\[\s*["'](\d{6})["']\s*\]\s*=\s*["']([^"']+)["']""",
+            token_html,
+        )
+        month_codes = dict(matches)
+        token_soup = BeautifulSoup(token_html, "html.parser")
+        report["steps"].append({
+            "step": "official_month_code_table",
+            "status": token_page.status_code,
+            "final_url": token_page.url,
+            "title": token_soup.title.get_text(" ", strip=True) if token_soup.title else "",
+            "month_codes_found": len(month_codes),
+            "sample_months": list(month_codes.items())[:8],
+        })
+        if not month_codes:
+            raise RuntimeError("JRA month-code table was not found in the official response")
+
+        now = datetime.now()
+        wanted = now.strftime("%Y%m")
+        month = wanted if wanted in month_codes else sorted(month_codes)[-1]
+        month_cname = f"pw01skl10{month}/{month_codes[month]}"
+        time.sleep(1)
+        month_page = post_cname(session, month_cname)
+        soup = BeautifulSoup(month_page.text, "html.parser")
+        race_links = []
+        for a in soup.select("a[href]"):
+            href = urljoin(month_page.url, a.get("href", ""))
+            if "JRADB/accessS.html?CNAME=pw01sde" in href:
+                race_links.append({"label": a.get_text(" ", strip=True), "url": href})
+        seen = set()
+        race_links = [x for x in race_links if not (x["url"] in seen or seen.add(x["url"]))]
+        report["steps"].append({
+            "step": "official_monthly_results_index",
+            "month": month,
+            "status": month_page.status_code,
+            "final_url": month_page.url,
+            "title": soup.title.get_text(" ", strip=True) if soup.title else "",
+            "race_result_links_found": len(race_links),
+            "sample_race_links": race_links[:10],
+        })
+
+        if race_links:
+            time.sleep(1)
+            result_response = session.get(race_links[0]["url"], timeout=(10, 20))
+            result_response.raise_for_status()
+            result_response.encoding = result_response.apparent_encoding or "shift_jis"
+            result_soup = BeautifulSoup(result_response.text, "html.parser")
+            report["steps"].append({
+                "step": "one_official_race_result_page",
+                "status": result_response.status_code,
+                "final_url": result_response.url,
+                "title": result_soup.title.get_text(" ", strip=True) if result_soup.title else "",
+                "tables_found": len(result_soup.find_all("table")),
+                "horse_names_detected": sum(
+                    1 for a in result_soup.select("a[href]") if a.get_text(" ", strip=True)
+                ),
+                "text_sample": result_soup.get_text(" ", strip=True)[:1800],
+            })
+        else:
+            report["steps"].append({
+                "step": "one_official_race_result_page",
+                "status": "not_run",
+                "reason": "No race-result links were found on the monthly index",
+            })
+    except Exception as exc:
+        report["error"] = f"{type(exc).__name__}: {exc}"
+
     Path("jra_probe.json").write_text(
-        json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(json.dumps(output, ensure_ascii=False, indent=2))
+    print(json.dumps(report, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":
     main()

@@ -6,7 +6,7 @@ integrates the separately calculated opponent-level scores. Missing evidence is
 never invented: neutral placeholders and coverage flags are emitted.
 """
 from __future__ import annotations
-import argparse, json, re
+import argparse, json, re, unicodedata
 from pathlib import Path
 import jra_opponent_scoring as opponent
 
@@ -17,8 +17,11 @@ def number(value):
 def gap_lengths(detail):
     m=re.search(r"\(([^)]+)\)",str(detail or ""))
     if not m:return None
-    s=m.group(1).strip()
+    s=unicodedata.normalize("NFKC",m.group(1)).strip()
     if s in {"ハナ","アタマ","クビ"}: return {"ハナ":0.05,"アタマ":0.1,"クビ":0.15}[s]
+    # JRA prints mixed margins such as "１ 1/2" (one and a half lengths).
+    mixed=re.search(r"(\d+)\s+(\d+)\s*/\s*(\d+)",s)
+    if mixed:return (int(mixed.group(1))+int(mixed.group(2))/int(mixed.group(3)))*0.2
     f=re.search(r"(\d+)\s*/\s*(\d+)",s)
     if f:return int(f.group(1))/int(f.group(2))*0.2
     f=re.search(r"(\d+(?:\.\d+)?)",s)

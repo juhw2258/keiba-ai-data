@@ -28,10 +28,10 @@ jobs:
       - name: Restore test cache
         uses: actions/cache@v4
         with:
-          path: .cache/jra-week-test
-          key: jra-week-test-${{ runner.os }}-${{ github.run_id }}
+          path: .cache/jra
+          key: jra-pages-${{ runner.os }}-week-test-${{ github.run_id }}
           restore-keys: |
-            jra-week-test-${{ runner.os }}-
+            jra-pages-${{ runner.os }}-week-test-
           save-always: true
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
@@ -42,7 +42,7 @@ jobs:
           --history-limit 4
           --delay 1
           --workers 2
-          --cache-dir .cache/jra-week-test
+          --cache-dir .cache/jra
           --output jra_week_data.json
       - name: Track top-three finishers and their next starts
         run: >-
@@ -51,7 +51,7 @@ jobs:
           --history-limit 100
           --delay 1
           --workers 2
-          --cache-dir .cache/jra-week-test
+          --cache-dir .cache/jra
           --output jra_opponent_data.json
       - name: Save test data
         uses: actions/upload-artifact@v4

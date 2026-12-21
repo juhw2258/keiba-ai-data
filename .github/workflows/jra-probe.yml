@@ -7,11 +7,18 @@ on:
       - "scripts/**"
       - "requirements.txt"
       - ".github/workflows/jra-probe.yml"
+  schedule:
+    - cron: "30 7 * * 4"
+    - cron: "30 7 * * 5"
   workflow_dispatch:
     inputs:
+      race_date:
+        description: "開催日 YYYY-MM-DD（指定するとその日の全競馬場・全レースを取得）"
+        required: false
+        type: string
       race_url:
-        description: "JRA公式レース結果ページURL（sp.jra.jp）"
-        required: true
+        description: "単一レースだけ取得する場合のJRA公式レース結果URL（race_dateより優先度は低い）"
+        required: false
         type: string
 
 permissions:
@@ -24,7 +31,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -41,9 +48,18 @@ jobs:
             jra-pages-${{ runner.os }}-
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
-      - name: Discover official JRA race-card routes
-        run: python scripts/jra_card_discovery_probe.py
-      - name: Select race URL
+      - name: Collect all race cards on the selected date
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.race_date != '') || github.event_name == 'schedule' }}
+        env:
+          INPUT_RACE_DATE: ${{ inputs.race_date }}
+        run: |
+          if [ -n "$INPUT_RACE_DATE" ]; then
+            python scripts/jra_week_collector.py --date "$INPUT_RACE_DATE" --history-limit 4 --delay 1 --workers 2 --output jra_week_data.json
+          else
+            python scripts/jra_week_collector.py --history-limit 4 --delay 1 --workers 2 --output jra_week_data.json
+          fi
+      - name: Select single race URL
+        if: ${{ !( (github.event_name == 'workflow_dispatch' && inputs.race_date != '') || github.event_name == 'schedule' ) }}
         id: race
         env:
           INPUT_RACE_URL: ${{ inputs.race_url }}
@@ -53,17 +69,26 @@ jobs:
           else
             echo "url=https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1003202503050120251122%2FDD" >> "$GITHUB_OUTPUT"
           fi
-      - name: Collect all runners and their last four races
+      - name: Collect selected single race and its last four races
+        if: ${{ !( (github.event_name == 'workflow_dispatch' && inputs.race_date != '') || github.event_name == 'schedule' ) }}
         run: >-
           python scripts/jra_client.py
           --race-url "${{ steps.race.outputs.url }}"
           --history-limit 4
           --delay 1
           --output jra_race_data.json
+      - name: Select opponent tracker input
+        id: data
+        run: |
+          if [ -f jra_week_data.json ]; then
+            echo "file=jra_week_data.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "file=jra_race_data.json" >> "$GITHUB_OUTPUT"
+          fi
       - name: Deduplicate reference races and track top-three next starts
         run: >-
           python scripts/jra_opponent_tracker.py
-          --input jra_race_data.json
+          --input "${{ steps.data.outputs.file }}"
           --history-limit 100
           --delay 1
           --workers 2
@@ -74,7 +99,7 @@ jobs:
           name: jra-race-data-${{ github.run_id }}
           path: |
             jra_race_data.json
+            jra_week_data.json
             jra_opponent_data.json
-            jra_card_discovery.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30

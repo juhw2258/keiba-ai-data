@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Small, polite client for publicly accessible JRA smartphone pages.
+
+This first version parses a race-result page and each runner's recent horse
+history. It does not crawl in bulk; requests are paced and limited to JRA.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+
+import requests
+from bs4 import BeautifulSoup
+
+ALLOWED_HOSTS = {"sp.jra.jp", "www.jra.go.jp", "jra.go.jp"}
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
+        "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 "
+        "Mobile/15E148 Safari/604.1"
+    ),
+    "Accept": "text/html,application/xhtml+xml",
+    "Accept-Language": "ja,en-US;q=0.8,en;q=0.6",
+}
+
+
+class JRAClient:
+    def __init__(self, delay_seconds: float = 1.0, timeout: int = 25):
+        self.session = requests.Session()
+        self.session.headers.update(HEADERS)
+        self.delay_seconds = max(0.5, delay_seconds)
+        self.timeout = timeout
+        self._last_request = 0.0
+
+    def get_soup(self, url: str) -> BeautifulSoup:
+        parsed = urlparse(url)
+        if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS:
+            raise ValueError(f"Refusing non-JRA URL: {url}")
+        elapsed = time.monotonic() - self._last_request
+        if self._last_request and elapsed < self.delay_seconds:
+            time.sleep(self.delay_seconds - elapsed)
+        response = self.session.get(url, timeout=(10, self.timeout))
+        self._last_request = time.monotonic()
+        response.raise_for_status()
+        response.encoding = response.apparent_encoding or "utf-8"
+        return BeautifulSoup(response.text, "html.parser")
+
+    def race_result(self, url: str) -> dict:
+        soup = self.get_soup(url)
+        tables = soup.find_all("table")
+        if not tables:
+            raise RuntimeError(f"No result table found: {url}")
+        runners = []
+        for row in tables[0].find_all("tr")[1:]:
+            cells = row.find_all(["th", "td"])
+            if len(cells) < 4:
+                continue
+            link = row.select_one("a[href*='accessU.html']")
+            if not link:
+                continue
+            profile_url = urljoin(url, link.get("href", ""))
+            runners.append({
+                "finish": cells[0].get_text(" ", strip=True),
+                "frame": cells[1].get_text(" ", strip=True),
+                "horse_number": cells[2].get_text(" ", strip=True),
+                "horse_name": link.get_text(" ", strip=True),
+                "result_detail": cells[3].get_text(" ", strip=True),
+                "horse_profile_url": profile_url,
+            })
+        if not runners:
+            raise RuntimeError(f"No runner rows with JRA horse links found: {url}")
+        return {
+            "url": url,
+            "title": soup.title.get_text(" ", strip=True) if soup.title else "",
+            "runners": runners,
+            "top3": [x for x in runners if x["finish"] in {"1", "2", "3"}],
+        }
+
+    def horse_history(self, profile_url: str, limit: int = 4) -> dict:
+        soup = self.get_soup(profile_url)
+        history_table = None
+        for table in soup.find_all("table"):
+            first = table.find("tr")
+            if first and "年月日" in first.get_text(" ", strip=True):
+                history_table = table
+                break
+        if history_table is None:
+            raise RuntimeError(f"JRA horse history table not found: {profile_url}")
+        history = []
+        for row in history_table.find_all("tr")[1:]:
+            cells = row.find_all(["th", "td"])
+            if len(cells) < 2:
+                continue
+            text = cells[0].get_text(" ", strip=True)
+            if not re.search(r"20\d{2}年", text):
+                continue
+            result_link = row.select_one("a[href*='accessS.html']")
+            history.append({
+                "race_summary": text,
+                "result_summary": cells[1].get_text(" ", strip=True),
+                "race_result_url": urljoin(profile_url, result_link.get("href", "")) if result_link else None,
+            })
+            if len(history) >= limit:
+                break
+        return {
+            "url": profile_url,
+            "title": soup.title.get_text(" ", strip=True) if soup.title else "",
+            "horse_name": soup.select_one("h1").get_text(" ", strip=True) if soup.select_one("h1") else "",
+            "history": history,
+        }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--race-url", required=True, help="JRA official race-result URL")
+    parser.add_argument("--history-limit", type=int, default=4)
+    parser.add_argument("--delay", type=float, default=1.0)
+    parser.add_argument("--output", default="jra_race_data.json")
+    args = parser.parse_args()
+
+    client = JRAClient(delay_seconds=args.delay)
+    race = client.race_result(args.race_url)
+    for runner in race["runners"]:
+        runner["recent_history"] = client.horse_history(
+            runner["horse_profile_url"], limit=args.history_limit
+        )["history"]
+    result = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "source": "JRA official website",
+        "race": race,
+    }
+    Path(args.output).write_text(
+        json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(json.dumps({
+        "race_title": race["title"],
+        "runners": len(race["runners"]),
+        "runners_with_history": sum(bool(x["recent_history"]) for x in race["runners"]),
+        "history_rows": sum(len(x["recent_history"]) for x in race["runners"]),
+        "output": args.output,
+    }, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

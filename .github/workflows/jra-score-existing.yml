@@ -34,8 +34,8 @@ jobs:
         with:
           name: jra-collection-50891381794
           path: .
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           run-id: 50891381794
 
       - name: Download completed opponent tracking
@@ -43,8 +43,8 @@ jobs:
         with:
           name: jra-opponent-tracking-50891381794
           path: .
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           run-id: 50891381794
 
       - name: Run regression tests

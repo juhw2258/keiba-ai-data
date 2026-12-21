@@ -152,7 +152,7 @@ def race_content_points(race: dict) -> tuple[float, list]:
                           int(match.group(1)) * 60 + float(match.group(2))))
     evidence = []
     if len(times) >= 2:
-        spread = max(x[1] for x in times) - min(x[1] for x in times)
+        spread = round(max(x[1] for x in times) - min(x[1] for x in times), 2)
         # This small component describes how tightly contested the top finish
         # was; it is not treated as a substitute for pace or sectional analysis.
         raw = 75.0 if spread <= 0.2 else 65.0 if spread <= 0.4 else 55.0 if spread <= 0.7 else 50.0 if spread <= 1.0 else 40.0
@@ -317,7 +317,7 @@ def main():
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official race results and horse profiles",
-        "scoring_version": "1.1",
+        "scoring_version": "1.2",
         "target_date": source.get("requested_date"),
         "target_runner_entries": source.get("runner_entries", 0),
         "unique_reference_races": len(scored),

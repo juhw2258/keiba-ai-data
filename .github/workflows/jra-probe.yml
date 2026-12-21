@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "scripts/**"
+      - "tests/**"
       - "requirements.txt"
       - ".github/workflows/jra-probe.yml"
   schedule:
@@ -49,6 +50,8 @@ jobs:
           save-always: true
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+      - name: Validate opponent scoring rules
+        run: python -m unittest discover -s tests -v
       - name: Collect all race cards on the selected date
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.race_date != '') || github.event_name == 'schedule' }}
         env:
@@ -87,7 +90,7 @@ jobs:
           else
             echo "file=jra_race_data.json" >> "$GITHUB_OUTPUT"
           fi
-      - name: Deduplicate reference races and track top-three next starts
+      - name: Deduplicate reference races and track full-field career achievements
         run: >-
           python scripts/jra_opponent_tracker.py
           --input "${{ steps.data.outputs.file }}"
@@ -96,7 +99,7 @@ jobs:
           --workers 2
           --cache-dir .cache/jra-week-test
           --output jra_opponent_data.json
-      - name: Score reference-race opponent level
+      - name: Score reference-race quality and opponent level
         if: success()
         run: |
           python scripts/jra_opponent_scoring.py --input jra_opponent_data.json --source "${{ steps.data.outputs.file }}" --output jra_opponent_scored.json

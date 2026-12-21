@@ -44,6 +44,13 @@ def date_from_cname(cname: str) -> str | None:
     return tokens[-1] if tokens else None
 
 
+def race_number_from_cname(cname: str) -> int | None:
+    # JRA card CNAMEs encode the race number between the meeting code
+    # (YYYYMMDD) and the target race date (YYYYMMDD).
+    match = re.search(r"20\d{6}(\d{2})20\d{6}", cname)
+    return int(match.group(1)) if match else None
+
+
 def normalize_date(value: str | None) -> str | None:
     if not value:
         return None
@@ -225,18 +232,23 @@ def main() -> None:
                     "venue": meeting["label"], "race_label": current_label,
                     "race_number": current_number, "url": card_url(meeting_cname),
                 }
-            for tag in page.find_all(["a", "area"]):
-                cname = cname_from_tag(tag)
-                if not cname or "ddd" not in cname or date_from_cname(cname) != meeting["date"]:
+            # Some JRA race-selector controls are image-only elements with no
+            # visible label. Scan every element and the raw HTML for CNAMEs,
+            # then recover the race number from the official CNAME structure.
+            candidate_cnames = {
+                value for value in (cname_from_tag(tag) for tag in page.find_all(True))
+                if value
+            }
+            candidate_cnames.update(re.findall(r"sw01ddd[A-Za-z0-9/]+", str(page)))
+            for cname in candidate_cnames:
+                if "ddd" not in cname or date_from_cname(cname) != meeting["date"]:
                     continue
-                label = tag.get_text(" ", strip=True)
-                match = re.match(r"^(\d{1,2})R\b", label)
-                if not match:
+                number = race_number_from_cname(cname)
+                if number is None:
                     continue
-                number = int(match.group(1))
                 races[cname] = {
                     "cname": cname, "date": meeting["date"],
-                    "venue": meeting["label"], "race_label": label,
+                    "venue": meeting["label"], "race_label": f"{number}R",
                     "race_number": number, "url": card_url(cname),
                 }
         except Exception as exc:

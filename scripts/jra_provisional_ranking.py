@@ -26,7 +26,7 @@ def gap_lengths(detail):
 
 def score_past_run(row, race, race_level):
     pos=number(row.get("finish"))
-    field=race.get("field",[])
+    field=race.get("runners") or race.get("field",[])
     n=len(field)
     placing=100*(1-(pos-1)/max(1,n-1)) if pos and n else 50.0
     gap=gap_lengths(row.get("result_detail"))

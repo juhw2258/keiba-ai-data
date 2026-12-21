@@ -41,6 +41,8 @@ jobs:
             jra-pages-${{ runner.os }}-
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+      - name: Discover official JRA race-card routes
+        run: python scripts/jra_card_discovery_probe.py
       - name: Select race URL
         id: race
         env:
@@ -73,5 +75,6 @@ jobs:
           path: |
             jra_race_data.json
             jra_opponent_data.json
+            jra_card_discovery.json
           if-no-files-found: error
           retention-days: 30

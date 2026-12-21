@@ -1,0 +1,65 @@
+name: JRA date-wide opponent tracking verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/jra-datewide-verify.yml
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "JRA開催日（YYYY-MM-DD）"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jra-datewide-verify
+  cancel-in-progress: false
+
+jobs:
+  collect-and-track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore JRA page cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/jra
+          key: jra-pages-${{ runner.os }}-datewide-${{ github.run_id }}
+          restore-keys: |
+            jra-pages-${{ runner.os }}-
+          save-always: true
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Collect all JRA races for selected date
+        env:
+          JRA_DATE: ${{ github.event_name == 'push' && '2026-12-20' || inputs.date }}
+        run: |
+          python scripts/jra_week_collector.py --date "$JRA_DATE" --history-limit 4 --delay 1 --workers 2 --cache-dir .cache/jra --output jra_week_data.json
+      - name: Track all unique reference races and top-three follow-ups
+        run: |
+          python scripts/jra_opponent_tracker.py --input jra_week_data.json --history-limit 100 --delay 0.75 --workers 4 --cache-dir .cache/jra --output jra_opponent_data.json
+      - name: Score reference-race opponent level for every runner
+        if: success()
+        run: |
+          python scripts/jra_opponent_scoring.py --input jra_opponent_data.json --source jra_week_data.json --output jra_opponent_scored.json
+      - name: Save full and partial results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-datewide-${{ github.run_id }}
+          path: |
+            jra_week_data.json
+            jra_opponent_data.json
+            jra_opponent_scored.json
+          if-no-files-found: warn
+          retention-days: 7

@@ -104,7 +104,7 @@ def main():
     target_url = source_data.get("race", {}).get("url", "")
     if not target_url and source_data.get("race", {}).get("runners"):
         target_url = source_data["race"]["runners"][0].get("recent_history", [{}])[0].get("race_url", "")
-    date_matches = re.findall(r"(20\\d{6})", target_url)
+    date_matches = re.findall(r"(20\d{6})", target_url)
     inferred_date = (
         datetime.strptime(date_matches[-1], "%Y%m%d").date().isoformat()
         if date_matches else None
@@ -112,7 +112,8 @@ def main():
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official website; top-three finishers' JRA follow-up records",
-        "scoring_version": "0.1", "target_date": source_data.get("requested_date") or source_data.get("race", {}).get("race_date") or inferred_date,\n        "target_race_url": target_url or None,
+        "scoring_version": "0.1", "target_date": source_data.get("requested_date") or source_data.get("race", {}).get("race_date") or inferred_date,
+        "target_race_url": target_url or None,
         "target_runner_entries": source_data.get("runner_entries") or len(source_data.get("race", {}).get("runners", [])),
         "unique_reference_races": len(tracked),
         "reference_races_with_followup_evidence": sum(bool(x["evidence_count"]) for x in scored_races),

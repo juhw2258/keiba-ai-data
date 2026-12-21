@@ -172,7 +172,7 @@ def main() -> None:
                 continue
             first = day_meetings[0]
             seed_cname = (
-                f"sw01dde1{first['track_code']}{day.year}"
+                f"sw01dde10{first['track_code']}{day.year}"
                 f"{first['meeting_no']:02d}{first['day_no']:02d}01{day_key}/DC"
             )
             seed_page = main_client.post_cname(seed_cname)

@@ -281,7 +281,7 @@ def score_reference_race(race: dict) -> dict:
     # Keep a clearly identified class baseline, but do not force a G1 to rank
     # above a genuinely stronger lower-class race.
     coverage = {
-        "field_prior_history": round(field_pre_coverage / len(field), 3) if field else 0.0,
+        "field_prior_history": round(field_pre_coverage, 3) if field else 0.0,
         "top3_career": round(top3_coverage / len(top3), 3) if top3 else 0.0,
         "relevant_4_5_career": round(lower_coverage / len(lower_rows), 3) if lower_rows else 0.0,
         "race_content": bool(content_evidence),

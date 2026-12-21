@@ -327,6 +327,43 @@ def main() -> None:
                 "venue": meeting["label"], "error": str(exc),
             })
 
+    # A venue's initial selector CNAME can be a menu shell rather than the
+    # actual 1R card. A numbered race page (usually 2R) exposes the canonical
+    # 1R selector CNAME, so recover it when the first pass did not find 1R.
+    for meeting in meetings.values():
+        venue_rows = [
+            item for item in races.values()
+            if item["venue"] == meeting["label"] and item["date"] == meeting["date"]
+        ]
+        if any(item["race_number"] == 1 for item in venue_rows) or not venue_rows:
+            continue
+        seed_race = min(venue_rows, key=lambda item: item["race_number"])
+        try:
+            selector_page = main_client.post_cname(seed_race["cname"])
+            selector_cnames = {
+                value for value in (cname_from_tag(tag) for tag in selector_page.find_all(True))
+                if value
+            }
+            selector_cnames.update(
+                unquote(value) for value in re.findall(
+                    r"sw01dde[A-Za-z0-9/%]+", str(selector_page)
+                )
+            )
+            for cname in selector_cnames:
+                if not cname.startswith("sw01dde") or date_from_cname(cname) != meeting["date"]:
+                    continue
+                if race_number_from_cname(cname) == 1:
+                    races[cname] = {
+                        "cname": cname, "date": meeting["date"],
+                        "venue": meeting["label"], "race_label": "1R",
+                        "race_number": 1, "url": card_url(cname),
+                    }
+        except Exception as exc:
+            errors.append({
+                "kind": "first_race_discovery", "venue": meeting["label"],
+                "seed_cname": seed_race["cname"], "error": str(exc),
+            })
+
     # The selector page itself may be a 1R card while also exposing a
     # separate 1R race-card CNAME. Prefer the race-specific CNAME and keep
     # exactly one row per date/venue/race number.

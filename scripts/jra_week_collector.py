@@ -245,8 +245,12 @@ def main() -> None:
         profile_url, horse_name = item
         try:
             profile = get_profile_client().horse_history(
-                profile_url, limit=args.history_limit
+                profile_url, limit=max(args.history_limit, 100)
             )
+            profile["history"] = [
+                item for item in profile.get("history", [])
+                if item.get("race_result_url")
+            ][:args.history_limit]
             return profile_url, profile, None
         except Exception as exc:
             return profile_url, {"horse_name": horse_name, "history": []}, str(exc)

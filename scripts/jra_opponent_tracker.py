@@ -149,6 +149,13 @@ def main() -> None:
             "runners": result["runners"],
         })
         for horse in result["runners"]:
+            finish_match = re.search(r"\\d+", str(horse.get("finish", "")))
+            finish_pos = int(finish_match.group(0)) if finish_match else None
+            # Stage ⑧ follows 1st-3rd every time and 4th-5th as the relevant
+            # supporting group. Lower finishers remain in the official field
+            # data but are not exhaustively profile-crawled.
+            if finish_pos is None or finish_pos > 5:
+                continue
             profile_url = horse.get("horse_profile_url")
             if profile_url:
                 profile_jobs.setdefault(profile_url, horse.get("horse_name", ""))
@@ -169,8 +176,9 @@ def main() -> None:
         "unique_reference_race_count": len(references),
         "reference_races_fetched": len(reference_results),
         "unique_reference_field_horse_profiles": len(profile_jobs),
+        "unique_reference_priority_horse_profiles": len(profile_jobs),
         "reused_target_runner_profiles": reused_target_profiles,
-        "stage": "reference_races_complete_top3_profiles_pending",
+        "stage": "reference_races_complete_priority_profiles_pending",
         "failures": failures,
         "reference_races": reference_results,
     }
@@ -310,7 +318,9 @@ def main() -> None:
                 "prior_races": prior[:8],
                 "subsequent_career_results": subsequent,
                 "career_tracking_status": "found" if subsequent else (
-                    "no_later_start_in_profile_history" if profile else "profile_fetch_failed"
+                    "no_later_start_in_profile_history" if profile else
+                    "not_priority" if finish_position(horse.get("finish")) not in (1, 2, 3, 4, 5)
+                    else "profile_fetch_failed"
                 ),
             })
         tracked.append({

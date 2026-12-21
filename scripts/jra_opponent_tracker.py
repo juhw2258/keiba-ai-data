@@ -209,8 +209,12 @@ def main() -> None:
 
     def fetch_profile(item):
         profile_url, horse_name = item
-        if profile_url in target_profile_histories:
-            return profile_url, target_profile_histories[profile_url], None
+        cached_target_profile = target_profile_histories.get(profile_url)
+        # The date collector stores only the last four starts. That is not
+        # enough to inspect all follow-up starts from an older reference race.
+        # Reuse only a genuinely complete profile history; otherwise fetch it.
+        if cached_target_profile and len(cached_target_profile.get("history", [])) >= args.history_limit:
+            return profile_url, cached_target_profile, None
         try:
             return profile_url, get_client().horse_history(profile_url, limit=args.history_limit), None
         except Exception as exc:

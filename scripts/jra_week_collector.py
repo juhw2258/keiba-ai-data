@@ -219,6 +219,7 @@ def main() -> None:
         })
 
     races = {}
+    selector_debug = []
     for meeting_cname, meeting in meetings.items():
         try:
             page = main_client.post_cname(meeting_cname)
@@ -244,6 +245,29 @@ def main() -> None:
                 if value
             }
             candidate_cnames.update(re.findall(r"sw01ddd[A-Za-z0-9/]+", str(page)))
+            if len(candidate_cnames) < 12:
+                relevant_elements = []
+                for element in page.find_all(True):
+                    attrs = element.attrs
+                    attr_text = str(attrs)
+                    text_value = element.get_text(" ", strip=True)
+                    if (
+                        "accessD.html" in attr_text or "CNAME" in attr_text
+                        or "doAction" in attr_text
+                        or re.fullmatch(r"\d{1,2}R", str(attrs.get("value", "")))
+                        or re.fullmatch(r"\d{1,2}R", str(attrs.get("aria-label", "")))
+                    ):
+                        relevant_elements.append({
+                            "tag": element.name,
+                            "attrs": {k: str(v)[:240] for k, v in attrs.items()},
+                            "text": text_value[:80],
+                        })
+                selector_debug.append({
+                    "venue": meeting["label"],
+                    "meeting_cname": meeting_cname,
+                    "candidate_cnames": sorted(candidate_cnames),
+                    "elements": relevant_elements[:40],
+                })
             for cname in candidate_cnames:
                 if "ddd" not in cname or date_from_cname(cname) != meeting["date"]:
                     continue
@@ -388,6 +412,7 @@ def main() -> None:
         "network_requests": network_requests,
         "elapsed_seconds": round(time.monotonic() - started, 2),
         "errors": errors,
+        "selector_debug": selector_debug,
         "races": race_rows,
         "race": {
             "url": race_rows[0]["url"] if race_rows else BASE,

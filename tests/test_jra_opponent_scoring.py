@@ -46,7 +46,7 @@ class OpponentScoringTests(unittest.TestCase):
         without_star = scoring.score_reference_race(base)
         self.assertGreater(with_star["strength_score"], without_star["strength_score"])
 
-    def test_lower_finishers_later_success_affects_full_field_score(self):
+    def test_relevant_fourth_and_fifth_later_success_affects_race_score(self):
         race = {
             "race_summary": "1勝クラス",
             "field": [
@@ -67,7 +67,7 @@ class OpponentScoringTests(unittest.TestCase):
             ],
         }
         score = scoring.score_reference_race(race)
-        self.assertGreater(score["component_raw_scores"]["whole_field_later_depth"], 50)
+        self.assertGreater(score["component_raw_scores"]["relevant_4_5_later_achievements"], 50)
 
     def test_grade_is_not_an_automatic_winner(self):
         g1 = {

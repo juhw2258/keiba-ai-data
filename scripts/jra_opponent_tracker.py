@@ -12,7 +12,7 @@ import re
 import threading
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -83,8 +83,13 @@ def main() -> None:
             return {"reference": reference, "race_date": None, "result": None, "error": str(exc)}
 
     print(json.dumps({"stage": "reference_races", "unique_reference_races": len(references)}, ensure_ascii=False), flush=True)
+    race_rows = []
     with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 2))) as pool:
-        race_rows = list(pool.map(fetch_race, references.items()))
+        futures = [pool.submit(fetch_race, item) for item in references.items()]
+        for completed, future in enumerate(as_completed(futures), 1):
+            race_rows.append(future.result())
+            if completed % 25 == 0 or completed == len(futures):
+                print(json.dumps({"stage": "reference_race_progress", "completed": completed, "total": len(futures)}, ensure_ascii=False), flush=True)
 
     reference_results = []
     failures = []
@@ -114,8 +119,13 @@ def main() -> None:
         except Exception as exc:
             return profile_url, {"history": []}, str(exc)
 
+    profile_rows = []
     with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 2))) as pool:
-        profile_rows = list(pool.map(fetch_profile, profile_jobs.items()))
+        futures = [pool.submit(fetch_profile, item) for item in profile_jobs.items()]
+        for completed, future in enumerate(as_completed(futures), 1):
+            profile_rows.append(future.result())
+            if completed % 25 == 0 or completed == len(futures):
+                print(json.dumps({"stage": "top3_profile_progress", "completed": completed, "total": len(futures)}, ensure_ascii=False), flush=True)
 
     print(json.dumps({"stage": "profile_results", "profiles_fetched": len(profile_rows)}, ensure_ascii=False), flush=True)
     horse_profiles = {}

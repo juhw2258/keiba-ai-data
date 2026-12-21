@@ -69,13 +69,13 @@ def score_past_run(row, race, race_level, past_summary=""):
 
     final_3f=row.get("final_3f")
     if final_3f is None:
-        m=re.search(r"(?:3F|/)\s*([\d.]+)",str(row.get("result_detail","")))
+        m=re.search(r"(?:3F\s*|/\s*)([\d.]+)\s*$",str(row.get("result_detail","")))
         final_3f=float(m.group(1)) if m else None
     field_3fs=[]
     for runner in field:
         value=runner.get("final_3f")
         if value is None:
-            m=re.search(r"(?:3F|/)\s*([\d.]+)",str(runner.get("result_detail","")))
+            m=re.search(r"(?:3F\s*|/\s*)([\d.]+)\s*$",str(runner.get("result_detail","")))
             value=float(m.group(1)) if m else None
         if value is not None:
             field_3fs.append(float(value))

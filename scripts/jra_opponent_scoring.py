@@ -146,7 +146,7 @@ def race_content_points(race: dict) -> tuple[float, list]:
     times = []
     for horse in top3:
         detail = str(horse.get("result_detail", ""))
-        match = re.search(r"(?<!\\d)(\\d{1,2}):(\\d{2}\\.\\d)", detail)
+        match = re.search(r"(?<!\d)(\d{1,2}):(\d{2}\.\d)", detail)
         if match:
             times.append((finish_position(horse.get("finish")),
                           int(match.group(1)) * 60 + float(match.group(2))))

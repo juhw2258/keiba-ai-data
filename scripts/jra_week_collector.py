@@ -338,13 +338,16 @@ def main() -> None:
                     )
             title = ""
             for heading in page.find_all(["h1", "h2", "h3"]):
-                text = heading.get_text(" ", strip=True)
-                if text and text != "出馬表":
-                    title = text
+                heading_text = heading.get_text(" ", strip=True)
+                if heading_text and re.search(r"\\d{1,2}R", heading_text):
+                    title = heading_text
                     break
+            if not title:
+                title = race.get("race_label", "")
             race_rows.append({
                 **race,
                 "race_title": title,
+                "conditions": parse_race_conditions(page),
                 "runner_count": len(runners),
                 "runners": runners,
             })

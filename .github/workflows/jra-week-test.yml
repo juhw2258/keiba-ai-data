@@ -17,7 +17,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,6 +32,7 @@ jobs:
           key: jra-week-test-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             jra-week-test-${{ runner.os }}-
+          save-always: true
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Collect all JRA races on 2026-12-20
@@ -43,10 +44,21 @@ jobs:
           --workers 2
           --cache-dir .cache/jra-week-test
           --output jra_week_data.json
+      - name: Track top-three finishers and their next starts
+        run: >-
+          python scripts/jra_opponent_tracker.py
+          --input jra_week_data.json
+          --history-limit 100
+          --delay 1
+          --workers 2
+          --cache-dir .cache/jra-week-test
+          --output jra_opponent_data.json
       - name: Save test data
         uses: actions/upload-artifact@v4
         with:
           name: jra-week-test-${{ github.run_id }}
-          path: jra_week_data.json
+          path: |
+            jra_week_data.json
+            jra_opponent_data.json
           if-no-files-found: error
           retention-days: 7

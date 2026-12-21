@@ -82,8 +82,8 @@ def main():
         ps=requests.Session(); ps.headers.update(HEADERS)
         start="https://sp.jra.jp/" if cname.startswith("sw") else "https://www.jra.go.jp/keiba/calendar2026/2026/12/1226.html"
         ps.get(start,timeout=(10,25))
-        target="https://sp.jra.jp/JRADB/accessD.html"
-        resp=ps.post(target,data={"CNAME":cname,"EXPIRE":"","xJ01":"","xW02":""},timeout=(10,25))
+        target=("https://sp.jra.jp/JRADB/accessD.html" if cname.startswith("sw") else "https://www.jra.go.jp/JRADB/accessD.html")
+        resp=ps.post(target,data={"cname":cname},timeout=(10,25))
         resp.raise_for_status()
         resp.encoding=resp.apparent_encoding or "utf-8"
         psoup=BeautifulSoup(resp.text,"html.parser")

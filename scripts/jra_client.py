@@ -27,7 +27,7 @@ HEADERS = {
 }
 
 
-def parse_corner_order(value: str) -> dict[int, int]:
+def parse_corner_order(value: str) -> dict[str, int]:
     """Map horse number to its position in a JRA corner-order string."""
     positions = {}
     rank = 1

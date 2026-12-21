@@ -36,6 +36,21 @@ def parse_jra_date(value: str) -> date | None:
         return None
 
 
+def parse_target_date(value) -> date | None:
+    if isinstance(value, str):
+        compact = re.fullmatch(r"(20\d{2})(\d{2})(\d{2})", value.strip())
+        if compact:
+            try:
+                return date(*(int(x) for x in compact.groups()))
+            except ValueError:
+                return None
+        try:
+            return date.fromisoformat(value.strip())
+        except ValueError:
+            pass
+    return parse_jra_date(str(value or ""))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", default="jra_race_data.json")
@@ -48,6 +63,7 @@ def main() -> None:
     started = time.monotonic()
 
     source = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    target_date = parse_target_date(source.get("requested_date"))
     runners = source["race"]["runners"]
     references: dict[str, dict] = {}
     for runner in runners:
@@ -123,6 +139,7 @@ def main() -> None:
                     "generated_at": datetime.now(timezone.utc).isoformat(),
                     "source": "JRA official website",
                     "target_race_url": source["race"]["url"],
+        "target_date_cutoff": target_date.isoformat() if target_date else None,
                     "target_runner_count": len(runners),
                     "target_history_count": sum(len(x.get("recent_history", [])) for x in runners),
                     "unique_reference_race_count": len(references),
@@ -248,7 +265,10 @@ def main() -> None:
                     if not run.get("race_result_url"):
                         continue
                     run_date = parse_jra_date(run.get("race_summary", ""))
-                    if race_date and run_date and run_date > race_date:
+                    if (
+                        race_date and run_date and run_date > race_date
+                        and (target_date is None or run_date < target_date)
+                    ):
                         later_runs.append({**run, "date": run_date.isoformat()})
             later_runs.sort(key=lambda x: x["date"])
             next_starts = later_runs[:2]
@@ -308,7 +328,11 @@ def main() -> None:
                               "date": run_date.isoformat()}
                     if run_date < race_date:
                         prior.append(record)
-                    elif run_date > race_date and run.get("race_result_url"):
+                    elif (
+                        run_date > race_date
+                        and (target_date is None or run_date < target_date)
+                        and run.get("race_result_url")
+                    ):
                         subsequent.append(record)
             subsequent.sort(key=lambda x: x["date"])
             field_rows.append({

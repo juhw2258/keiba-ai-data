@@ -136,19 +136,30 @@ def weighted_average(rows: list[tuple[float, float]], neutral: float = 50.0) -> 
     return sum(v * w for v, w in rows) / sum(w for _, w in rows), len(rows)
 
 
-def race_content_points(race: dict) -> tuple[float, list[str]]:
-    """Use only actual parsed race-content evidence; do not invent lap/pace data."""
+def race_content_points(race: dict) -> tuple[float, list]:
+    """Score only observable result tightness; lap/pace remain unscored."""
+    field = race.get("field", []) or []
+    top3 = sorted(
+        [h for h in field if finish_position(h.get("finish")) in (1, 2, 3)],
+        key=lambda h: finish_position(h.get("finish")),
+    )
+    times = []
+    for horse in top3:
+        detail = str(horse.get("result_detail", ""))
+        match = re.search(r"(?<!\\d)(\\d{1,2}):(\\d{2}\\.\\d)", detail)
+        if match:
+            times.append((finish_position(horse.get("finish")),
+                          int(match.group(1)) * 60 + float(match.group(2))))
     evidence = []
-    # Current JRA result parser provides placings and horse rows, but not verified
-    # sectional laps or pace classification. Keep a neutral score until those
-    # fields are explicitly parsed and validated.
+    if len(times) >= 2:
+        spread = max(x[1] for x in times) - min(x[1] for x in times)
+        # This small component describes how tightly contested the top finish
+        # was; it is not treated as a substitute for pace or sectional analysis.
+        raw = 75.0 if spread <= 0.2 else 65.0 if spread <= 0.4 else 55.0 if spread <= 0.7 else 50.0 if spread <= 1.0 else 40.0
+        evidence.append({"kind": "top3_time_spread_seconds", "value": round(spread, 2)})
+        return raw, evidence
     if race.get("lap_data") or race.get("pace_classification"):
-        evidence.append("verified_lap_or_pace_data")
-        # Reserved for a later calibrated pace/lap evaluator.
-        return 50.0, evidence
-    if race.get("margin_data"):
-        evidence.append("verified_margin_data")
-        return 50.0, evidence
+        evidence.append({"kind": "verified_lap_or_pace_data"})
     return 50.0, evidence
 
 

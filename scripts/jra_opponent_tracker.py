@@ -99,7 +99,36 @@ def main() -> None:
         for completed, future in enumerate(as_completed(futures), 1):
             race_rows.append(future.result())
             if completed % 25 == 0 or completed == len(futures):
-                print(json.dumps({"stage": "reference_race_progress", "completed": completed, "total": len(futures)}, ensure_ascii=False), flush=True)
+                # Preserve race-result progress as well as the later profile stage.
+                partial_races = []
+                partial_failures = []
+                for row in race_rows:
+                    if row["error"]:
+                        partial_failures.append({"kind": "reference_race", "url": row["reference"]["url"], "error": row["error"]})
+                    else:
+                        partial_races.append({
+                            **row["reference"],
+                            "race_date": row["race_date"].isoformat() if row["race_date"] else None,
+                            "race_title": row["result"].get("title", ""),
+                            "top3": row["result"]["top3"],
+                        })
+                progress = {
+                    "generated_at": datetime.now(timezone.utc).isoformat(),
+                    "source": "JRA official website",
+                    "target_race_url": source["race"]["url"],
+                    "target_runner_count": len(runners),
+                    "target_history_count": sum(len(x.get("recent_history", [])) for x in runners),
+                    "unique_reference_race_count": len(references),
+                    "reference_races_completed": completed,
+                    "reference_races_pending": len(futures) - completed,
+                    "stage": "reference_race_results_in_progress",
+                    "failures": partial_failures,
+                    "reference_races": partial_races,
+                }
+                Path(args.output).write_text(
+                    json.dumps(progress, ensure_ascii=False, indent=2), encoding="utf-8"
+                )
+                print(json.dumps({"stage": "reference_race_progress", "completed": completed, "total": len(futures), "checkpoint_saved": True}, ensure_ascii=False), flush=True)
 
     reference_results = []
     failures = []

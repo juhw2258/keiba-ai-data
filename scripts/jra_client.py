@@ -188,10 +188,11 @@ def main() -> None:
     parser.add_argument("--race-url", required=True, help="JRA official race-result URL")
     parser.add_argument("--history-limit", type=int, default=4)
     parser.add_argument("--delay", type=float, default=1.0)
+    parser.add_argument("--cache-dir", default=".cache/jra")
     parser.add_argument("--output", default="jra_race_data.json")
     args = parser.parse_args()
 
-    client = JRAClient(delay_seconds=args.delay)
+    client = JRAClient(delay_seconds=args.delay, cache_dir=args.cache_dir)
     race = client.race_result(args.race_url)
     for runner in race["runners"]:
         history = client.horse_history(

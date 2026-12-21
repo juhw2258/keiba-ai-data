@@ -339,6 +339,10 @@ def main() -> None:
     Path(args.output).write_text(
         json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    if not race_rows:
+        raise SystemExit(
+            "ERROR: 取得レース数が0件です。開催日またはJRA公式メニューを確認してください。"
+        )
     print(json.dumps({
         k: output[k] for k in [
             "status", "requested_date", "meeting_count", "race_count",

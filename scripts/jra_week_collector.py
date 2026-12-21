@@ -46,6 +46,9 @@ def date_from_cname(cname: str) -> str | None:
 
 
 def race_number_from_cname(cname: str) -> int | None:
+    # Only race-card CNAMEs use the ddd prefix; meeting selectors use dde.
+    if "ddd" not in cname:
+        return None
     # JRA card CNAMEs encode the race number between the meeting code
     # (YYYYMMDD) and the target race date (YYYYMMDD).
     match = re.search(r"20\d{6}(\d{2})20\d{6}", cname)

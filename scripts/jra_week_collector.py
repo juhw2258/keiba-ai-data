@@ -245,7 +245,11 @@ def main() -> None:
                 if value
             }
             candidate_cnames.update(unquote(x) for x in re.findall(r"sw01ddd[A-Za-z0-9/%]+", str(page)))
-            if len(candidate_cnames) < 12:
+            race_cname_candidates = sorted(
+                value for value in candidate_cnames
+                if race_number_from_cname(value) is not None
+            )
+            if len(race_cname_candidates) < 12:
                 relevant_elements = []
                 for element in page.find_all(True):
                     attrs = element.attrs
@@ -265,7 +269,7 @@ def main() -> None:
                 selector_debug.append({
                     "venue": meeting["label"],
                     "meeting_cname": meeting_cname,
-                    "candidate_cnames": sorted(candidate_cnames),
+                    "candidate_cnames": race_cname_candidates,
                     "elements": relevant_elements[:40],
                     "scripts": [
                         script.get_text(" ", strip=True)[:1200]

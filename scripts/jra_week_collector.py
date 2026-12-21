@@ -280,7 +280,7 @@ def main() -> None:
         except Exception as exc:
             return profile_url, {"horse_name": horse_name, "history": []}, str(exc)
 
-    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 2))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 4))) as pool:
         profile_rows = list(pool.map(fetch_profile, profile_jobs.items()))
 
     profiles = {}

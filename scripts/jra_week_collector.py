@@ -46,11 +46,10 @@ def date_from_cname(cname: str) -> str | None:
 
 
 def race_number_from_cname(cname: str) -> int | None:
-    # Only race-card CNAMEs use the ddd prefix; meeting selectors use dde.
-    if "ddd" not in cname:
+    # JRA's per-race selector cards use dde; ddd is the separate detailed-card view.
+    if not cname.startswith(("sw01dde", "sw01ddd")):
         return None
-    # JRA card CNAMEs encode the race number between the meeting code
-    # (YYYYMMDD) and the target race date (YYYYMMDD).
+    # CNAMEs encode the race number between meeting code and target race date.
     match = re.search(r"20\d{6}(\d{2})20\d{6}", cname)
     return int(match.group(1)) if match else None
 
@@ -244,7 +243,7 @@ def main() -> None:
                 value for value in (cname_from_tag(tag) for tag in page.find_all(True))
                 if value
             }
-            candidate_cnames.update(unquote(x) for x in re.findall(r"sw01ddd[A-Za-z0-9/%]+", str(page)))
+            candidate_cnames.update(unquote(x) for x in re.findall(r"sw01dde[A-Za-z0-9/%]+", str(page)))
             race_cname_candidates = sorted(
                 value for value in candidate_cnames
                 if race_number_from_cname(value) is not None
@@ -287,7 +286,7 @@ def main() -> None:
                     ][:5],
                 })
             for cname in candidate_cnames:
-                if "ddd" not in cname or date_from_cname(cname) != meeting["date"]:
+                if not cname.startswith("sw01dde") or date_from_cname(cname) != meeting["date"]:
                     continue
                 number = race_number_from_cname(cname)
                 if number is None:

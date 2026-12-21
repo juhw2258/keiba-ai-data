@@ -94,7 +94,7 @@ def main() -> None:
 
     print(json.dumps({"stage": "reference_races", "unique_reference_races": len(references)}, ensure_ascii=False), flush=True)
     race_rows = []
-    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 2))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 4))) as pool:
         futures = [pool.submit(fetch_race, item) for item in references.items()]
         for completed, future in enumerate(as_completed(futures), 1):
             race_rows.append(future.result())

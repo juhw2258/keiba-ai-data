@@ -132,7 +132,15 @@ def main():
           rr=nav.post(base,data={"cname":race_links[0]["cname"]},timeout=(10,25))
           rr.raise_for_status(); rr.encoding=rr.apparent_encoding or "utf-8"
           rs=BeautifulSoup(rr.text,"html.parser")
-          profile_links=[{"name":a.get_text(" ",strip=True),"href":a.get("href","")} for a in rs.find_all("a") if "accessU.html" in a.get("href","")]; report["navigation_test"]["sample_race_page"]={"label":race_links[0]["label"],"cname":race_links[0]["cname"],"title":rs.title.get_text(" ",strip=True) if rs.title else "","text_sample":rs.get_text(" ",strip=True)[:1000],"tables":len(rs.find_all("table")),"horse_profile_link_count":len(profile_links),"horse_profile_links":profile_links[:25]}
+          profile_links=[{"name":a.get_text(" ",strip=True),"href":a.get("href","")} for a in rs.find_all("a") if "accessU.html" in a.get("href","")]; table_rows=[]
+          for ti,table in enumerate(rs.find_all("table")):
+            rows=[]
+            for tr in table.find_all("tr")[:30]:
+              cells=[x.get_text(" ",strip=True)[:120] for x in tr.find_all(["th","td"])]
+              links=[{"name":a.get_text(" ",strip=True),"href":a.get("href","")} for a in tr.find_all("a") if "accessU.html" in a.get("href","")]
+              if cells or links: rows.append({"cells":cells,"profile_links":links})
+            table_rows.append({"table_index":ti,"rows":rows})
+          report["navigation_test"]["sample_race_page"]={"label":race_links[0]["label"],"cname":race_links[0]["cname"],"title":rs.title.get_text(" ",strip=True) if rs.title else "","text_sample":rs.get_text(" ",strip=True)[:1000],"tables":len(rs.find_all("table")),"horse_profile_link_count":len(profile_links),"horse_profile_links":profile_links[:25],"table_rows":table_rows}
     except Exception as e:
       report["navigation_test_error"]=str(e)
 

@@ -67,6 +67,29 @@ def card_url(cname: str) -> str:
     return BASE + "?CNAME=" + quote(cname, safe="/")
 
 
+def parse_race_conditions(soup) -> dict:
+    text = soup.get_text(" ", strip=True)
+    course = re.search(
+        r"コース\s*([\d,]+)\s*m\s*(芝|ダート)(?:\s*[・ ]\s*(左|右))?(?:\s*(内|外))?",
+        text,
+    )
+    turf_going = re.search(r"芝[:：]\s*(良|稍重|重|不良)", text)
+    dirt_going = re.search(r"ダート[:：]\s*(良|稍重|重|不良)", text)
+    weather = re.search(r"天候[:：]\s*(晴|曇|小雨|雨|雪)", text)
+    return {
+        "distance_m": int(course.group(1).replace(",", "")) if course else None,
+        "surface": course.group(2) if course else None,
+        "direction": course.group(3) if course else None,
+        "course_variant": course.group(4) if course else None,
+        "going": (
+            turf_going.group(1) if course and course.group(2) == "芝" and turf_going
+            else dirt_going.group(1) if course and course.group(2) == "ダート" and dirt_going
+            else None
+        ),
+        "weather": weather.group(1) if weather else None,
+    }
+
+
 def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     tables = soup.find_all("table")
     # JRA's responsive page places navigation tables before the entry table.
@@ -339,7 +362,7 @@ def main() -> None:
             title = ""
             for heading in page.find_all(["h1", "h2", "h3"]):
                 heading_text = heading.get_text(" ", strip=True)
-                if heading_text and re.search(r"\\d{1,2}R", heading_text):
+                if heading_text and re.search(r"\d{1,2}R", heading_text):
                     title = heading_text
                     break
             if not title:

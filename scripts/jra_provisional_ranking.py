@@ -67,7 +67,7 @@ def main():
     src=json.loads(Path(a.source).read_text(encoding="utf-8"))
     raw=json.loads(Path(a.opponent_data).read_text(encoding="utf-8"))
     opp=json.loads(Path(a.opponents).read_text(encoding="utf-8"))
-    raw_refs={r.get("url"):r for r in raw.get("reference_races",[])}
+    raw_refs={(r.get("race_url") or r.get("url")):r for r in raw.get("reference_races",[]) if (r.get("race_url") or r.get("url"))}
     scored_refs={r.get("race_url"):r for r in opp.get("reference_races",[])}
     horse_strengths={}
     for h in opp.get("horses",[]):
@@ -87,7 +87,7 @@ def main():
         for past in h.get("recent_history",[])[:4]:
           url=past.get("race_result_url")
           rawrace=raw_refs.get(url,{})
-          row=next((x for x in rawrace.get("runners",[]) if x.get("horse_name")==h.get("horse_name")),None)
+          row=next((x for x in (rawrace.get("runners") or rawrace.get("field",[])) if x.get("horse_name")==h.get("horse_name")),None)
           if row is None:
             # No matching official result row: do not fabricate a performance score.
             runs.append({"race_summary":past.get("race_summary"),"score":None,"status":"missing_runner_result"})

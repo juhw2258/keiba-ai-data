@@ -290,7 +290,8 @@ def main() -> None:
         "meeting_count": len(meetings),
         "race_count": len(race_rows),
         "runner_entries": len(flat_runners),
-        "unique_horse_profiles": len(profile_jobs),
+        "unique_target_horse_profiles": len({r["horse_profile_url"] for r in flat_runners}),
+        "fallback_profile_fetches": len(profile_jobs),
         "history_rows": sum(len(r.get("recent_history", [])) for r in flat_runners),
         "cache_hits": cache_hits,
         "network_requests": network_requests,
@@ -312,7 +313,7 @@ def main() -> None:
     print(json.dumps({
         k: output[k] for k in [
             "status", "requested_date", "meeting_count", "race_count",
-            "runner_entries", "unique_horse_profiles", "history_rows",
+            "runner_entries", "unique_target_horse_profiles", "fallback_profile_fetches", "history_rows",
             "cache_hits", "network_requests", "elapsed_seconds",
         ]
     } | {"errors": len(errors), "output": args.output},

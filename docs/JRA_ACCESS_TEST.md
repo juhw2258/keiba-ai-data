@@ -1,23 +1,25 @@
-# JRA access test
+# JRA公式ページ接続テスト
 
-最終確認: 2026-12-22 (UTC+9)
+## 結果の訂正
 
-## 結果
+初期テストではPC版のJRADB URLや誤った英語版URLを使用し、403を確認しました。しかし、その結果だけでJRA全体がアクセス拒否していると判断したのは誤りでした。
 
-GitHub Actions の ubuntu-latest 実行環境から、以下のJRA公式ページへHTTPSアクセスを試しました。
+JRA公式の利用案内にはスマートフォン版サイトとして sp.jra.jp が明記されています。実際のJRA公式スマートフォン版URLをGitHub Actionsから試したところ、トップページ、レース結果、競走馬情報の各ページでHTTP 200を確認しました。また、www.jra.go.jpの年度別全成績ページもHTTP 200でした。
 
-- JRA公式のJRADB月別検索入口
-- JRA公式の既知レース結果URL
-- JRA公式英語版のレース結果ページ
-- JRA公式FAQページ
+## 検証済みURL
 
-いずれもHTTP 403 Forbiddenとなりました。JRA側がこの実行環境からのアクセスを拒否しているため、現状のGitHub Actionsだけでは公式データの自動取得を開始できません。
+- https://sp.jra.jp/
+- https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1003202503050120251122%2FDD
+- https://sp.jra.jp/JRADB/accessU.html?CNAME=sj01ude102023105317/31
+- https://www.jra.go.jp/datafile/seiseki/report/2025.html
 
-## 大事な点
+## 確認できたデータ構造
 
-- GitHub Actions自体は起動し、Python依存関係の導入と診断プログラム実行は成功しました。
-- ただし、JRAのレースデータは1件も取得できていません。
-- 403を回避するための偽装・制限回避は行いません。
-- JRA公式情報を維持するには、日本国内の通常のブラウザ/ネットワークから取得する経路を別途検証する必要があります。
+- レース結果ページに出走馬一覧・着順・馬番・馬名・タイム等がある。
+- 出走馬名からJRA公式の競走馬情報ページへリンクしている。
+- 競走馬情報ページに過去レース履歴があり、各過去レースの公式結果ページへリンクしている。
+- 公式結果ページにラップ情報が掲載されるレースがある。
 
-診断結果JSONはGitHub Actionsの「jra-official-source-probe」artifactに保存されます。
+## 次の検証
+
+全出走馬の近4走を自動取得し、履歴データを保存できるかをサンプルレースでテストする。

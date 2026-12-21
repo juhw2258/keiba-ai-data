@@ -1,16 +1,6 @@
 name: JRA race data pipeline
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/**"
-      - "tests/**"
-      - "requirements.txt"
-      - ".github/workflows/jra-probe.yml"
-  schedule:
-    - cron: "30 7 * * 4"
-    - cron: "30 7 * * 5"
   workflow_dispatch:
     inputs:
       race_date:

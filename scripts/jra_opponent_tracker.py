@@ -145,6 +145,8 @@ def main() -> None:
             later_runs = []
             if profile:
                 for run in profile.get("history", []):
+                    if not run.get("race_result_url"):
+                        continue
                     run_date = parse_jra_date(run.get("race_summary", ""))
                     if race_date and run_date and run_date > race_date:
                         later_runs.append({**run, "date": run_date.isoformat()})

@@ -104,8 +104,8 @@ def main():
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official website; top-three finishers' JRA follow-up records",
-        "scoring_version": "0.1", "target_date": source_data.get("requested_date"),
-        "target_runner_entries": source_data.get("runner_entries"),
+        "scoring_version": "0.1", "target_date": source_data.get("requested_date") or source_data.get("race", {}).get("race_date"),
+        "target_runner_entries": source_data.get("runner_entries") or len(source_data.get("race", {}).get("runners", [])),
         "unique_reference_races": len(tracked),
         "reference_races_with_followup_evidence": sum(bool(x["evidence_count"]) for x in scored_races),
         "reference_races_without_followup_evidence": sum(not x["evidence_count"] for x in scored_races),

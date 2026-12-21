@@ -91,5 +91,22 @@ class OpponentScoringTests(unittest.TestCase):
         )
 
 
+    def test_result_time_spread_is_used_for_race_content(self):
+        race = {
+            "race_summary": "1勝クラス",
+            "field": [
+                {"finish": "1", "horse_name": "A", "result_detail": "A 1:34.0 / 34.0"},
+                {"finish": "2", "horse_name": "B", "result_detail": "B 1:34.1 (クビ) / 34.0"},
+                {"finish": "3", "horse_name": "C", "result_detail": "C 1:34.3 (１ 1/4) / 34.1"},
+            ],
+            "top3_followup": [],
+        }
+        points, evidence = scoring.race_content_points(race)
+        self.assertGreater(points, 50)
+        self.assertEqual(evidence[0]["kind"], "top3_time_spread_seconds")
+        race["field"][2]["result_detail"] = "C 1:34.7 (１ 1/4) / 34.1"
+        points_at_boundary, _ = scoring.race_content_points(race)
+        self.assertEqual(points_at_boundary, 55.0)
+
 if __name__ == "__main__":
     unittest.main()

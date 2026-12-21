@@ -144,6 +144,7 @@ def main() -> None:
             **row["reference"],
             "race_date": row["race_date"].isoformat() if row["race_date"] else None,
             "race_title": result.get("title", ""),
+            "race_metrics": result.get("race_metrics", {}),
             "top3": result["top3"],
             "runners": result["runners"],
         })
@@ -256,6 +257,9 @@ def main() -> None:
                 "horse_number": horse.get("horse_number"),
                 "horse_name": horse.get("horse_name"),
                 "horse_profile_url": profile_url,
+                "corner_positions": horse.get("corner_positions", {}),
+                "final_3f": horse.get("final_3f"),
+                "race_time": horse.get("race_time"),
                 "next_starts": next_starts,
                 "subsequent_career_results": later_runs,
                 "best_subsequent_result": max(
@@ -300,6 +304,9 @@ def main() -> None:
                 "finish": horse.get("finish"),
                 "horse_name": horse.get("horse_name"),
                 "result_detail": horse.get("result_detail", ""),
+                "corner_positions": horse.get("corner_positions", {}),
+                "final_3f": horse.get("final_3f"),
+                "race_time": horse.get("race_time"),
                 "prior_races": prior[:8],
                 "subsequent_career_results": subsequent,
                 "career_tracking_status": "found" if subsequent else (
@@ -310,6 +317,7 @@ def main() -> None:
             "race_url": reference["url"],
             "race_summary": reference["race_summary"],
             "race_date": reference["race_date"],
+            "race_metrics": reference.get("race_metrics", {}),
             "appearances_in_target_field": reference["appearances"],
             "field": field_rows,
             "top3_followup": tracked_top3,

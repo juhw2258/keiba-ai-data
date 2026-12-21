@@ -51,6 +51,19 @@ class ProvisionalRankingTests(unittest.TestCase):
                            evidence["dimension_raw_scores"]["走りの質・余力"])
         self.assertGreater(fast_score, score)
 
+    def test_condition_fit_is_scored_separately_from_ability(self):
+        history = [{
+            "race_summary": "2026年12月5日 中山 2歳未勝利 ダート1800 良 12頭",
+            "result_summary": "3着 1:56.0 38.0",
+        }]
+        score, evidence = ranking.score_condition_fit(
+            history,
+            {"surface": "ダート", "distance_m": 1800, "going": "良"},
+            "中山",
+        )
+        self.assertEqual(score, 90.0)
+        self.assertEqual(evidence["status"], "scored")
+
     def test_missing_data_is_explicit(self):
         race={"race_summary":"1勝クラス","runners":[{"finish":"1"},{"finish":"2"}]}
         score,evidence=ranking.score_past_run({"finish":"1","result_detail":"1:34.0"},race,50)

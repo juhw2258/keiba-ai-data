@@ -21,6 +21,11 @@ from pathlib import Path
 from jra_client import JRAClient
 
 
+def finish_position(value) -> int | None:
+    match = re.search(r"\\d+", str(value or ""))
+    return int(match.group(0)) if match else None
+
+
 def parse_jra_date(value: str) -> date | None:
     match = re.search(r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日", value)
     if not match:
@@ -149,8 +154,7 @@ def main() -> None:
             "runners": result["runners"],
         })
         for horse in result["runners"]:
-            finish_match = re.search(r"\\d+", str(horse.get("finish", "")))
-            finish_pos = int(finish_match.group(0)) if finish_match else None
+            finish_pos = finish_position(horse.get("finish"))
             # Stage ⑧ follows 1st-3rd every time and 4th-5th as the relevant
             # supporting group. Lower finishers remain in the official field
             # data but are not exhaustively profile-crawled.

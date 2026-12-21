@@ -182,8 +182,11 @@ def main():
           "past_runs":runs,
           "coverage":{"past_runs":len(vals),"required_past_runs":min(4,len(h.get("recent_history",[]))),
             "workout":"provided" if workout_score is not None else "not_available",
-            "condition_fit":"not_scored","lap_pace":"not_structured",
-            "positioning":"not_structured","trip_trouble":"not_verified"}
+            "condition_fit":"not_scored",
+            "positioning":sum("位置取り" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
+            "lap_pace":sum("ペース・展開" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
+            "closing_speed":sum("走りの質・余力" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
+            "trip_trouble":sum("不利条件" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None)}
         })
       ranked=[x for x in rows if x["provisional_score"] is not None]
       ranked.sort(key=lambda x:(x["provisional_score"],x["past_run_average"] or 0,x["past_run_peak"] or 0),reverse=True)
@@ -198,10 +201,10 @@ def main():
       "generated_at":src.get("generated_at"),"status":"PARTIAL_EVIDENCE",
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
       "ranking_formula":"0.60*past-run average + 0.25*past-run peak + 0.15*most recent past-run score; optional verified workout score applies a 10% blend.",
-      "limitations":["Individual corner positions and sectional/lap pace are not yet parsed into horse-level evidence.",
-        "Condition-fit needs structured target race surface/distance/course/going/track-bias fields.",
+      "limitations":["JRA result-page lap splits and 3/4-corner positions are parsed where the official result page exposes them; historical pages without these fields remain explicitly unscored.",
+        "Condition-fit still needs structured target race surface/distance/course/going/track-bias fields.",
         "JRA public source currently supplies no verified workout score in this pipeline; workout_score remains null unless a documented input file is provided.",
-        "Trip/effort/trouble needs verified structured data and is not guessed."],
+        "Officially recorded trouble keywords are detected when present; unrecorded trip loss is not guessed."],
       "races":out_races}
     Path(a.output).write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"status":out["status"],"races":len(out_races),

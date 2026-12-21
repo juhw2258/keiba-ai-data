@@ -2,6 +2,11 @@ name: JRA date-wide collector test
 
 on:
   workflow_dispatch:
+    inputs:
+      date:
+        description: "JRA開催日（YYYY-MM-DD。空欄ならメニュー掲載中の開催日）"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -31,15 +36,15 @@ jobs:
           save-always: true
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
-      - name: Collect all JRA races on 2026-12-20
-        run: >-
-          python scripts/jra_week_collector.py
-          --date 2026-12-20
-          --history-limit 4
-          --delay 1
-          --workers 2
-          --cache-dir .cache/jra
-          --output jra_week_data.json
+      - name: Collect all JRA races for selected date
+        env:
+          JRA_DATE: ${{ inputs.date }}
+        run: |
+          DATE_ARGS=()
+          if [ -n "$JRA_DATE" ]; then DATE_ARGS=(--date "$JRA_DATE"); fi
+          python scripts/jra_week_collector.py "${DATE_ARGS[@]}" \\
+            --history-limit 4 --delay 1 --workers 2 \\
+            --cache-dir .cache/jra --output jra_week_data.json
       - name: Track top-three finishers and their next starts
         run: >-
           python scripts/jra_opponent_tracker.py

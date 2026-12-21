@@ -1,5 +1,8 @@
 import sys
 import unittest
+import json
+import subprocess
+import tempfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import jra_provisional_ranking as ranking
@@ -25,5 +28,30 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertTrue(evidence["missing_evidence"])
         self.assertGreaterEqual(score,0)
         self.assertLessEqual(score,100)
+
+
+    def test_pipeline_joins_tracked_reference_race_schema(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            source={"generated_at":"2026-12-22T00:00:00Z","requested_date":"20261222",
+              "races":[{"date":"20261222","venue":"中山","race_number":1,"race_title":"テスト",
+                "runners":[{"horse_number":1,"horse_name":"テスト馬","recent_history":[
+                  {"race_summary":"2026年12月1日 ローズS","race_result_url":"https://sp.jra.jp/test"}
+                ]}]}]}
+            tracked={"reference_races":[{"race_url":"https://sp.jra.jp/test","race_summary":"2026年12月1日 ローズS",
+              "field":[{"horse_name":"テスト馬","finish":"2","result_detail":"1:46.0 (クビ)"}]}]}
+            scored={"horses":[{"horse_number":1,"horse_name":"テスト馬","opponent_level_average":78.0,
+              "opponent_level_peak":82.0,"reference_races":[{"race_url":"https://sp.jra.jp/test",
+              "race_strength_score":78.0}]}]}
+            for name,data in [("source.json",source),("tracked.json",tracked),("scored.json",scored)]:
+                (root/name).write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
+            subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/"scripts"/"jra_provisional_ranking.py"),
+              "--source",str(root/"source.json"),"--opponent-data",str(root/"tracked.json"),
+              "--opponents",str(root/"scored.json"),"--output",str(root/"out.json")],check=True,capture_output=True,text=True)
+            result=json.loads((root/"out.json").read_text(encoding="utf-8"))
+            horse=result["races"][0]["ranking"][0]
+            self.assertEqual(horse["horse_name"],"テスト馬")
+            self.assertIsNotNone(horse["past_runs"][0]["score"])
+            self.assertEqual(horse["opponent_level_average"],78.0)
 
 if __name__=="__main__": unittest.main()

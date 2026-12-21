@@ -55,7 +55,7 @@ jobs:
           INPUT_RACE_DATE: ${{ inputs.race_date }}
         run: |
           if [ -n "$INPUT_RACE_DATE" ]; then
-            python scripts/jra_week_collector.py --date "$INPUT_RACE_DATE" --history-limit 4 --delay 1 --workers 2 --output jra_week_data.json
+            python scripts/jra_week_collector.py --date "$INPUT_RACE_DATE" --history-limit 4 --delay 1 --workers 2 --cache-dir .cache/jra-week-test --output jra_week_data.json
           else
             python scripts/jra_week_collector.py --history-limit 4 --delay 1 --workers 2 --output jra_week_data.json
           fi

@@ -266,11 +266,20 @@ def main() -> None:
                             "attrs": {k: str(v)[:240] for k, v in attrs.items()},
                             "text": text_value[:80],
                         })
+                selector_nodes = page.find_all(string=re.compile("開催・レース選択"))
+                selector_html = ""
+                if selector_nodes:
+                    ancestor = selector_nodes[0].parent
+                    for _ in range(4):
+                        if ancestor and ancestor.parent:
+                            ancestor = ancestor.parent
+                    selector_html = str(ancestor)[:12000] if ancestor else ""
                 selector_debug.append({
                     "venue": meeting["label"],
                     "meeting_cname": meeting_cname,
                     "candidate_cnames": race_cname_candidates,
-                    "elements": relevant_elements[:40],
+                    "elements": relevant_elements[:60],
+                    "selector_html": selector_html,
                     "scripts": [
                         script.get_text(" ", strip=True)[:1200]
                         for script in page.find_all("script")

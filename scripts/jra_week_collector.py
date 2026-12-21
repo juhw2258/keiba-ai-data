@@ -60,9 +60,10 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
         return []
     runners = []
     seen = set()
-    # JRA's first table is the current race field. Later tables can contain
-    # horse links from historical form lines and must not be treated as entrants.
-    for row in tables[0].find_all("tr"):
+    # The first table contains current entrants. Each entrant is followed by
+    # a separate "前４走成績" row; later tables contain unrelated history links.
+    rows = tables[0].find_all("tr")
+    for index, row in enumerate(rows):
         links = [
             a for a in row.find_all("a")
             if "accessU.html" in a.get("href", "")
@@ -80,14 +81,40 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
             number_text = cells[1].get_text(" ", strip=True)
         elif len(cells) == 2:
             number_text = cells[0].get_text(" ", strip=True)
-        number_match = re.match(r"\d+", number_text)
+        number_match = re.match(r"\\d+", number_text)
+
+        history = []
+        history_status = "missing"
+        if index + 1 < len(rows):
+            history_row = rows[index + 1]
+            history_text = history_row.get_text(" ", strip=True)
+            if "前４走成績" in history_text or "前4走成績" in history_text:
+                history_status = "parsed"
+                for item in history_row.find_all("li"):
+                    summary = item.get_text(" ", strip=True)
+                    result_link = next(
+                        (
+                            a for a in item.find_all("a")
+                            if "accessS.html" in a.get("href", "")
+                        ),
+                        None,
+                    )
+                    if not result_link or not re.search(r"20\\d{2}年", summary):
+                        continue
+                    history.append({
+                        "race_summary": summary,
+                        "result_summary": summary,
+                        "race_result_url": urljoin(page_url, result_link.get("href", "")),
+                    })
+
         runners.append({
             "horse_number": int(number_match.group(0)) if number_match else None,
             "horse_name": link.get_text(" ", strip=True),
             "horse_profile_url": profile_url,
+            "recent_history": history,
+            "history_parse_status": history_status,
         })
     return runners
-
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -172,9 +199,10 @@ def main() -> None:
             if not runners:
                 raise RuntimeError("出馬表の出走馬リンクを抽出できませんでした")
             for runner in runners:
-                profile_jobs.setdefault(
-                    runner["horse_profile_url"], runner["horse_name"]
-                )
+                if runner.get("history_parse_status") != "parsed":
+                    profile_jobs.setdefault(
+                        runner["horse_profile_url"], runner["horse_name"]
+                    )
             title = ""
             for heading in page.find_all(["h1", "h2", "h3"]):
                 text = heading.get_text(" ", strip=True)
@@ -236,9 +264,11 @@ def main() -> None:
     flat_runners = []
     for race in race_rows:
         for runner in race["runners"]:
-            runner["recent_history"] = profiles.get(
-                runner["horse_profile_url"], {}
-            ).get("history", [])
+            if runner.get("history_parse_status") != "parsed":
+                runner["recent_history"] = profiles.get(
+                    runner["horse_profile_url"], {}
+                ).get("history", [])
+            runner.pop("history_parse_status", None)
             runner["race_date"] = race["date"]
             runner["race_number"] = race["race_number"]
             runner["race_label"] = race["race_label"]

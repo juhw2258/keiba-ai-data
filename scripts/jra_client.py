@@ -27,6 +27,49 @@ HEADERS = {
 }
 
 
+def parse_corner_order(value: str) -> dict[int, int]:
+    """Map horse number to its position in a JRA corner-order string."""
+    positions = {}
+    rank = 1
+    for grouped, single in re.findall(r"\\(([^)]+)\\)|(\\d+)", value or ""):
+        numbers = [int(x) for x in re.findall(r"\\d+", grouped)] if grouped else [int(single)]
+        for number in numbers:
+            positions[number] = rank
+        rank += len(numbers)
+    return positions
+
+
+def parse_race_metrics(page_text: str) -> dict:
+    """Extract JRA's official lap splits, closing sectionals and corner order."""
+    lap_match = re.search(
+        r"ハロンタイム\\s*((?:\\d+(?:\\.\\d+)?\\s*-\\s*)+\\d+(?:\\.\\d+)?)",
+        page_text or "",
+    )
+    laps = [float(x) for x in re.findall(r"\\d+(?:\\.\\d+)?", lap_match.group(1))] if lap_match else []
+    uphill_match = re.search(r"上り\\s*4F\\s*([\\d.]+)\\s*-\\s*3F\\s*([\\d.]+)", page_text or "")
+    corner_maps = {}
+    for corner in (3, 4):
+        match = re.search(rf"{corner}コーナー\\s*(.*?)(?=\\s*[1-4]コーナー|\\s*払戻金|$)", page_text or "")
+        if match:
+            corner_maps[str(corner)] = parse_corner_order(match.group(1))
+    first3 = sum(laps[:3]) if len(laps) >= 3 else None
+    last3 = sum(laps[-3:]) if len(laps) >= 3 else None
+    delta = round(first3 - last3, 2) if first3 is not None and last3 is not None else None
+    pace = ("前傾" if delta >= 0.6 else "後傾" if delta <= -0.6 else "均衡") if delta is not None else None
+    return {
+        "lap_times": laps,
+        "closing_4f": float(uphill_match.group(1)) if uphill_match else None,
+        "closing_3f": float(uphill_match.group(2)) if uphill_match else None,
+        "corner_positions": corner_maps,
+        "first_3f_sum": round(first3, 2) if first3 is not None else None,
+        "last_3f_sum": round(last3, 2) if last3 is not None else None,
+        "early_late_delta": delta,
+        "pace_shape": pace,
+        "lap_data_verified": bool(laps),
+        "corner_data_verified": bool(corner_maps),
+    }
+
+
 class JRAClient:
     def __init__(self, delay_seconds: float = 1.0, timeout: int = 25,
                  cache_dir: str = ".cache/jra"):
@@ -129,8 +172,16 @@ class JRAClient:
         tables = soup.find_all("table")
         if not tables:
             raise RuntimeError(f"No result table found: {url}")
+        # The current JRA responsive result page can place navigation tables
+        # before the result table. Choose the table containing the most horse links.
+        table = max(tables, key=lambda t: len(t.select("a[href*='accessU.html']")), default=None)
+        if table is None or not table.select("a[href*='accessU.html']"):
+            raise RuntimeError(f"No result rows with JRA horse links found: {url}")
+
+        page_text = soup.get_text(" ", strip=True)
+        metrics = parse_race_metrics(page_text)
         runners = []
-        for row in tables[0].find_all("tr")[1:]:
+        for row in table.find_all("tr")[1:]:
             cells = row.find_all(["th", "td"])
             if len(cells) < 4:
                 continue
@@ -138,12 +189,26 @@ class JRAClient:
             if not link:
                 continue
             profile_url = urljoin(url, link.get("href", ""))
+            horse_number = number_text = cells[2].get_text(" ", strip=True)
+            try:
+                horse_number = int(re.search(r"\d+", number_text).group(0))
+            except (AttributeError, TypeError, ValueError):
+                horse_number = None
+            result_detail = cells[3].get_text(" ", strip=True)
+            final_3f_match = re.search(r"/\\\\s*([\\\\d.]+)", result_detail)
+            time_match = re.search(r"(\\\\d+:\\\\d{2}\\\\.\\\\d+)", result_detail)
             runners.append({
                 "finish": cells[0].get_text(" ", strip=True),
                 "frame": cells[1].get_text(" ", strip=True),
-                "horse_number": cells[2].get_text(" ", strip=True),
+                "horse_number": horse_number,
                 "horse_name": link.get_text(" ", strip=True),
-                "result_detail": cells[3].get_text(" ", strip=True),
+                "result_detail": result_detail,
+                "race_time": time_match.group(1) if time_match else None,
+                "final_3f": float(final_3f_match.group(1)) if final_3f_match else None,
+                "corner_positions": {
+                    corner: positions.get(horse_number)
+                    for corner, positions in metrics["corner_positions"].items()
+                } if horse_number is not None else {},
                 "horse_profile_url": profile_url,
             })
         if not runners:
@@ -151,6 +216,7 @@ class JRAClient:
         return {
             "url": url,
             "title": soup.title.get_text(" ", strip=True) if soup.title else "",
+            "race_metrics": metrics,
             "runners": runners,
             "top3": [x for x in runners if x["finish"] in {"1", "2", "3"}],
         }

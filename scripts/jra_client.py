@@ -150,7 +150,7 @@ class JRAClient:
         if not re.fullmatch(r"[A-Za-z0-9/]+", cname):
             raise ValueError(f"Invalid JRA CNAME: {cname}")
         from urllib.parse import quote
-        is_menu = "drl" in cname
+        is_menu = any(token in cname for token in ("dli", "drl"))
         if is_menu:
             # The live JRA smartphone menu uses doAction() to POST the CNAME
             # to the same-origin endpoint. A guessed GET query returns
@@ -177,7 +177,7 @@ class JRAClient:
                 time.sleep(self.delay_seconds - elapsed)
             if is_menu:
                 response = self.session.post(
-                    url, data={"CNAME": cname}, timeout=(10, self.timeout)
+                    url, data={"cname": cname}, timeout=(10, self.timeout)
                 )
             else:
                 response = self.session.get(url, timeout=(10, self.timeout))

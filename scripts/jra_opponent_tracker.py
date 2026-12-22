@@ -55,7 +55,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", default="jra_race_data.json")
     parser.add_argument("--output", default="jra_opponent_data.json")
-    parser.add_argument("--history-limit", type=int, default=100)
+    parser.add_argument("--history-limit", type=int, default=3)
     parser.add_argument("--delay", type=float, default=1.0)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--cache-dir", default=".cache/jra")

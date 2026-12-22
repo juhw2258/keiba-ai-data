@@ -308,10 +308,10 @@ def score_condition_fit(history, target_conditions, target_venue):
     evidence=[]
     for past in history[:4]:
         summary=f"{past.get('race_summary','')} {past.get('result_summary','')}"
-        surface_match=re.search(r"(芝|ダート)\s*([\d,]+)", summary)
+        surface_match=re.search(r"(芝|ダート|ダ)\s*([\d,]+)", summary)
         if not surface_match:
             continue
-        past_surface=surface_match.group(1)
+        past_surface="ダート" if surface_match.group(1) == "ダ" else surface_match.group(1)
         past_distance=int(surface_match.group(2).replace(",",""))
         points=30 if past_surface==target_surface else 0
         distance_gap=abs(past_distance-int(target_distance))

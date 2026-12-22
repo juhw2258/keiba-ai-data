@@ -87,6 +87,20 @@ class JRAWeekCollectorTests(unittest.TestCase):
         self.assertEqual(len(past), 1)
         self.assertIn("12月19日", past[0]["race_summary"])
 
+    def test_history_rows_before_target_accepts_spacing_and_sorts_newest_first(self):
+        rows = [
+            {"race_summary": "2026年 11月 1日 東京 芝1800m"},
+            {"race_summary": "2026年 12月 19日 中山 芝2000m"},
+            {"race_summary": "2026年 10月 1日 東京 芝1800m"},
+        ]
+        past = collector.history_rows_before_target(rows, "20261220")
+        self.assertEqual(
+            [row["race_summary"] for row in past],
+            ["2026年 12月 19日 中山 芝2000m",
+             "2026年 11月 1日 東京 芝1800m",
+             "2026年 10月 1日 東京 芝1800m"],
+        )
+
     def test_actual_history_skips_excluded_and_cancelled_entries(self):
         rows = [
             {"race_summary": "2026年12月1日 中山 芝2000m 1着"},

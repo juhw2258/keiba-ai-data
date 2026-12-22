@@ -18,6 +18,8 @@ print({"probe":"sp_home","status":home.status_code,"final_url":home.url,"cookies
 s.headers["Referer"] = home.url
 tests = [
     ("sp_menu","https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dli00%2F80"),
+    ("sp_public_menu","https://sp.jra.jp/JRADB/accessD.html?CNAME=pw01dli00%2FF3"),
+    ("app_public_menu","https://app.jra.jp/JRADB/accessD.html?CNAME=pw01dli00%2FF3"),
     ("app_menu","https://app.jra.jp/JRADB/accessD.html?CNAME=sw01dli00%2F80"),
     ("sp_nakayama","https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde1006202605060120261220%2FDC"),
     ("app_nakayama","https://app.jra.jp/JRADB/accessD.html?CNAME=sw01dde1006202605060120261220%2FDC"),

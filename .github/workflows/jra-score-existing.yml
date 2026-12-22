@@ -1,4 +1,4 @@
-name: JRA scoring from saved collection
+name: JRA 12-stage ranking from saved collection
 
 on:
   push:
@@ -7,16 +7,16 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "GitHub Actions run ID containing jra-collection artifact"
+        description: "元データを取得したJRA全レース実行ID"
         required: true
         type: string
       venue:
-        description: "Target venue (e.g. 中山); enter all for every venue"
+        description: "対象開催場（例：中山）。allで全開催場"
         required: false
         default: "中山"
         type: string
       race_number:
-        description: "Target race number; enter all for every race"
+        description: "対象レース番号。allで全レース"
         required: false
         default: "9"
         type: string
@@ -34,29 +34,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      SOURCE_RUN_ID: ${{ inputs.run_id || '50985989181' }}
+      SOURCE_RUN_ID: ${{ inputs.run_id }}
       SOURCE_VENUE: ${{ inputs.venue || '中山' }}
       SOURCE_RACE_NUMBER: ${{ inputs.race_number || '9' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Restore JRA cache
         uses: actions/cache@v4
         with:
           path: .cache/jra
-          key: jra-data-v2-${{ runner.os }}-${{ env.SOURCE_RUN_ID }}
+          key: jra-pages-${{ runner.os }}-selected-${{ github.run_id }}
           restore-keys: |
-            jra-data-v2-${{ runner.os }}-
-
+            jra-pages-${{ runner.os }}-
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
-
       - name: Download verified JRA collection
         uses: actions/download-artifact@v4
         with:
@@ -65,10 +61,8 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: ${{ env.SOURCE_RUN_ID }}
-
       - name: Run regression tests
         run: python -m unittest discover -s tests -v
-
       - name: Select target race(s) from verified collection
         run: >-
           python scripts/jra_select_race.py
@@ -76,49 +70,80 @@ jobs:
           --output jra_week_data_selected.json
           --venue "$SOURCE_VENUE"
           --race-number "$SOURCE_RACE_NUMBER"
-
-      - name: Track unique reference races and relevant top-five follow-ups
+      - name: Track four-run reference races and opponent follow-ups
         run: >-
-          python scripts/jra_opponent_tracker_fast.py
-          --input jra_week_data_selected.json
+          python scripts/jra_opponent_tracker.py
+          --source jra_week_data_selected.json
           --output jra_opponent_data.json
-          --history-limit 30
-          --delay 1
-          --workers 4
+          --history-limit 4
+          --delay 0.75
+          --workers 6
           --cache-dir .cache/jra
-
-      - name: Save opponent-tracking checkpoint
-        uses: actions/upload-artifact@v4
-        with:
-          name: jra-opponent-tracking-${{ env.SOURCE_RUN_ID }}
-          path: |
-            jra_opponent_data.json
-            jra_week_data_selected.json
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Score opponent and reference-race levels
+      - name: Score deduplicated opponent and reference-race levels
         run: >-
           python scripts/jra_opponent_scoring.py
           --input jra_opponent_data.json
           --source jra_week_data_selected.json
           --output jra_opponent_scored.json
-
-      - name: Build provisional rankings for selected race(s)
+      - name: Build base ability ranking
         run: >-
           python scripts/jra_provisional_ranking.py
           --source jra_week_data_selected.json
           --opponent-data jra_opponent_data.json
           --opponents jra_opponent_scored.json
+          --output jra_base_provisional_ranking.json
+      - name: Collect public workout-video listings
+        continue-on-error: true
+        run: >-
+          python scripts/jra_workout_video_collector.py
+          --source jra_week_data_selected.json
+          --output jra_workout_videos.json
+      - name: Collect publicly visible workout clocks and provider grades
+        run: >-
+          python scripts/jra_netkeiba_workout_collector.py
+          --source jra_week_data_selected.json
+          --output jra_workout_observations.json
+          --workers 4
+          --delay 0.35
+      - name: Enrich workout partners against base ability
+        run: >-
+          python scripts/jra_workout_partner_enricher.py
+          --input jra_workout_observations.json
+          --ranking jra_base_provisional_ranking.json
+          --output jra_workout_observations_enriched.json
+      - name: Score workout evidence
+        run: >-
+          python scripts/jra_workout_scoring.py
+          --input jra_workout_observations_enriched.json
+          --output jra_workouts.json
+      - name: Collect official JRA daily track conditions
+        continue-on-error: true
+        run: >-
+          python scripts/jra_track_condition_collector.py
+          --source jra_week_data_selected.json
+          --output jra_track_conditions.json
+      - name: Finalize 12-stage provisional ability ranking
+        run: >-
+          python scripts/jra_provisional_ranking.py
+          --source jra_week_data_selected.json
+          --opponent-data jra_opponent_data.json
+          --opponents jra_opponent_scored.json
+          --workouts jra_workouts.json
           --output jra_provisional_ranking.json
-
-      - name: Upload final scoring and ranking results
+      - name: Upload 12-stage ranking evidence and results
         uses: actions/upload-artifact@v4
         with:
-          name: jra-provisional-ranking-final-${{ env.SOURCE_RUN_ID }}
+          name: jra-provisional-ranking-final-${{ github.run_id }}
           path: |
-            jra_opponent_scored.json
-            jra_provisional_ranking.json
             jra_week_data_selected.json
+            jra_opponent_data.json
+            jra_opponent_scored.json
+            jra_base_provisional_ranking.json
+            jra_workout_videos.json
+            jra_workout_observations.json
+            jra_workout_observations_enriched.json
+            jra_workouts.json
+            jra_track_conditions.json
+            jra_provisional_ranking.json
           if-no-files-found: error
           retention-days: 30

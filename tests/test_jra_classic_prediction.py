@@ -108,6 +108,20 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertEqual(status, "saved_baseline_not_day_verified")
         self.assertEqual(bias["front"], 0.0)
 
+    def test_date_and_surface_specific_bias_is_verified(self):
+        race = {"date": "20261220", "venue": "中山",
+                "conditions": {"surface": "芝"}}
+        override = {"surface_races": {
+            "2026-12-20|中山|芝": {
+                "bias": {"front": 1.5, "closer": -0.5},
+                "note": "当日確認",
+            }
+        }}
+        bias, note, status = classic.track_bias_for_race(race, override)
+        self.assertEqual(status, "verified_override")
+        self.assertEqual(bias["front"], 1.5)
+        self.assertEqual(bias["closer"], -0.5)
+
     def test_explicit_day_bias_overrides_saved_baseline(self):
         race = {"date": "2026-12-20", "venue": "中山", "race_number": 9,
                 "conditions": {"surface": "芝"}}

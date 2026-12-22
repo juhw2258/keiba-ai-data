@@ -27,6 +27,46 @@ def finish_position(value) -> int | None:
     return int(match.group(0)) if match else None
 
 
+def result_time_seconds(row: dict) -> float | None:
+    value = str(row.get("race_time") or row.get("result_detail") or "")
+    match = re.search(r"(\\d+):(\\d{2}\\.\\d+)", value)
+    return int(match.group(1)) * 60 + float(match.group(2)) if match else None
+
+
+def is_relevant_followup_horse(horse: dict, field: list[dict]) -> bool:
+    """Follow top five plus midpack runners close to third or with a top-three final 3F."""
+    position = finish_position(horse.get("finish"))
+    if position is None:
+        return False
+    if position <= 5:
+        return True
+    third = next((row for row in field if finish_position(row.get("finish")) == 3), None)
+    horse_time = result_time_seconds(horse)
+    third_time = result_time_seconds(third or {})
+    close_to_third = (
+        horse_time is not None and third_time is not None
+        and abs(horse_time - third_time) <= 0.5
+    )
+    try:
+        final_3f = float(horse.get("final_3f"))
+    except (TypeError, ValueError):
+        final_3f = None
+    field_final_3fs = []
+    for row in field:
+        try:
+            value = float(row.get("final_3f"))
+        except (TypeError, ValueError):
+            continue
+        if 30.0 <= value <= 45.0:
+            field_final_3fs.append(value)
+    fast_closer = (
+        final_3f is not None and 30.0 <= final_3f <= 45.0
+        and len(field_final_3fs) >= 3
+        and final_3f <= sorted(field_final_3fs)[2]
+    )
+    return close_to_third or fast_closer
+
+
 def needs_followup_enrichment(run: dict) -> bool:
     """Fetch an official result page only when the JRA profile row lacks a scoreable class or placing."""
     result_text = str(run.get("result_summary", ""))
@@ -248,15 +288,13 @@ def main():
             "race_date": row["race_date"].isoformat() if row["race_date"] else None,
             "race_title": result.get("title", ""),
             "race_metrics": result.get("race_metrics", {}),
+            "race_events_checked": result.get("race_events_checked", False),
+            "race_events": result.get("race_events", []),
             "top3": result["top3"],
             "runners": result["runners"],
         })
         for horse in result["runners"]:
-            finish_pos = finish_position(horse.get("finish"))
-            # Stage ⑧ follows 1st-3rd every time and 4th-5th as the relevant
-            # supporting group. Lower finishers remain in the official field
-            # data but are not exhaustively profile-crawled.
-            if finish_pos is None or finish_pos > 5:
+            if not is_relevant_followup_horse(horse, result["runners"]):
                 continue
             profile_url = horse.get("horse_profile_url")
             profile_key = horse_profile_key(profile_url)
@@ -412,8 +450,10 @@ def main():
                     ):
                         subsequent.append(record)
             subsequent.sort(key=lambda x: x["date"])
+            followup_relevant = is_relevant_followup_horse(horse, reference["runners"])
             field_rows.append({
                 "finish": horse.get("finish"),
+                "followup_relevant": followup_relevant,
                 "horse_name": horse.get("horse_name"),
                 "result_detail": horse.get("result_detail", ""),
                 "corner_positions": horse.get("corner_positions", {}),
@@ -424,7 +464,7 @@ def main():
                 "career_tracking_status": "found" if subsequent else (
                     "target_date_cutoff_missing" if reference_cutoff is None else
                     "no_later_start_in_profile_history" if profile else
-                    "not_priority" if finish_position(horse.get("finish")) not in (1, 2, 3, 4, 5)
+                    "not_priority" if not followup_relevant
                     else "profile_fetch_failed"
                 ),
             })
@@ -438,7 +478,8 @@ def main():
             "field": field_rows,
             "top3_followup": tracked_top3,
             "relevant_4_5_followup": [
-                row for row in field_rows if finish_position(row.get("finish")) in (4, 5)
+                row for row in field_rows
+                if row.get("followup_relevant") and finish_position(row.get("finish")) > 3
             ],
         })
 

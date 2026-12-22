@@ -253,10 +253,20 @@ def score_reference_race(race: dict) -> dict:
         weight = finish_weights.get(pos, 0.8)
         if best is not None:
             top3_values.append((best, weight))
+        followup_tier = class_tier(best_run.get("race_summary", "")) if best_run else None
+        followup_pos = finish_position(best_run.get("result_summary", "")) if best_run else None
+        followup_class_points = PERFORMANCE_CLASS_BASE.get(followup_tier) if followup_tier else None
+        followup_placing_points = (
+            {1: 10.0, 2: 7.0, 3: 4.0, 4: 1.0, 5: -1.0}.get(followup_pos, -7.0)
+            if followup_pos is not None else None
+        )
         top3_rows.append({
             "horse_name": horse.get("horse_name"), "finish": pos,
             "followup_points": best, "followup_result": best_run,
             "followup_basis": followup_basis, "next_start_count": len(next_starts),
+            "followup_class_tier": followup_tier,
+            "followup_class_points": followup_class_points,
+            "followup_placing_points": followup_placing_points,
             "evidence_status": "found" if best is not None else horse.get("next_start_status", "insufficient_history"),
         })
     top3_score, top3_count = weighted_average(top3_values)

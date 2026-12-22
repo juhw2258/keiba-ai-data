@@ -896,7 +896,7 @@ def main():
                   len(eligible_past_runs), f"自身の走破・着差・位置・展開・上がり・公式不利情報を確認。採点済み{len(scored_past_runs)}走／対象{len(eligible_past_runs)}走"),
         stage_row(6, "過去対戦相手の次走・次々走調査",
                   followup_checked, len(all_opponent_followups),
-                  "1〜3着馬と必要な4・5着馬を確認。次走・次々走または公式プロフィールで後続出走なしを確認。取得失敗は未完了"),
+                  "1〜3着馬、4・5着馬、3着とのタイム差0.5秒以内または上がり3F上位3位の中団馬を確認。次走・次々走または後続出走なしを確認。取得失敗は未完了"),
         stage_row(7, "過去対戦レベル100点評価", opponent_scored_references,
                   len(opponent_reference_rows), "重複排除した参考レースの採点"),
         stage_row(8, "過去走6項目100点採点", six_dimension_complete_runs,

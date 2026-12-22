@@ -11,6 +11,8 @@ on:
       - 'tests/test_jra_opponent_scoring.py'
       - 'tests/test_jra_provisional_ranking.py'
       - '.github/workflows/jra-week-test.yml'
+  schedule:
+    - cron: '30 7 * * 4' # Thursday 16:30 JST, after JRA entry-list publication
   workflow_dispatch:
     inputs:
       date:
@@ -28,7 +30,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: jra-nakayama9-ranking
+  group: jra-all-races-ranking
   cancel-in-progress: true
 jobs:
   collect-and-rank:

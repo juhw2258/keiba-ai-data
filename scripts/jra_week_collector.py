@@ -186,6 +186,25 @@ def actual_start_history(history: list[dict]) -> list[dict]:
     return [item for item in (history or []) if not is_non_start_history(item)]
 
 
+def is_jra_official_result_history(item: dict) -> bool:
+    """Only central JRA race-result links enter the ability-history window.
+
+    JRA horse profiles can also list NAR/local starts and transfer notices.
+    Those rows are deliberately excluded rather than occupying one of the
+    latest-four JRA slots.
+    """
+    url = str(item.get("race_result_url") or "").strip()
+    if not url:
+        return False
+    parsed = urlparse(url)
+    return (
+        parsed.scheme == "https"
+        and parsed.hostname == "app.jra.jp"
+        and parsed.path.endswith("/JRADB/accessS.html")
+        and "CNAME=" in parsed.query
+    )
+
+
 def history_rows_before_target(history: list[dict], target_date: str) -> list[dict]:
     """Keep date-verified official history rows strictly before target, newest first."""
     target = normalize_date(target_date)
@@ -688,7 +707,7 @@ def main() -> None:
         profile_url, horse_name = item
         try:
             profile = get_profile_client().horse_history(
-                profile_url, limit=max(args.history_limit, 100)
+                profile_url, limit=max(args.history_limit, 500)
             )
             profile_name = unicodedata.normalize(
                 "NFKC", re.sub(r"\s+", " ", str(profile.get("horse_name") or "")).strip()
@@ -740,10 +759,21 @@ def main() -> None:
                 non_start_rows = [
                     item for item in all_past_profile_history if is_non_start_history(item)
                 ]
-                past_profile_history = actual_start_history(all_past_profile_history)
-                runner["recent_history"] = past_profile_history[:args.history_limit]
+                actual_profile_starts = actual_start_history(all_past_profile_history)
+                # The horse profile may interleave JRA starts, NAR starts and
+                # transfer notices. Keep only JRA official result links BEFORE
+                # taking the latest four, otherwise local races can hide older
+                # central starts and create false missing-history gaps.
+                jra_profile_starts = [
+                    item for item in actual_profile_starts
+                    if is_jra_official_result_history(item)
+                ]
+                runner["recent_history"] = jra_profile_starts[:args.history_limit]
                 runner["history_checked"] = True
-                runner["history_total_starts"] = len(past_profile_history)
+                runner["history_total_starts"] = len(jra_profile_starts)
+                runner["history_jra_starts_in_profile_window"] = len(jra_profile_starts)
+                runner["history_excluded_non_jra_records"] = len(actual_profile_starts) - len(jra_profile_starts)
+                runner["history_scope"] = "JRA_official_only"
                 runner["history_non_start_records"] = [
                     item.get("race_summary") for item in non_start_rows
                 ]

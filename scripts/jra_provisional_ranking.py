@@ -267,6 +267,9 @@ def main():
         workout_score=workout.get("score") if isinstance(workout,dict) else None
         try: workout_score=float(workout_score) if workout_score is not None else None
         except (TypeError,ValueError): workout_score=None
+        fit_score,fit_evidence=score_condition_fit(
+          eligible_history,race.get("conditions",{}),race.get("venue")
+        )
         # Keep ability separate from target-condition suitability.
         provisional=(0.60*avg+0.25*peak+0.15*recent) if vals else None
         if provisional is not None:
@@ -278,9 +281,6 @@ def main():
             provisional=0.90*provisional+0.10*workout_score
         elif workout_score is not None:
           provisional=workout_score
-        fit_score,fit_evidence=score_condition_fit(
-          eligible_history,race.get("conditions",{}),race.get("venue")
-        )
         ability_status=(
           "SCORED" if vals else "WORKOUT_ONLY" if workout_score is not None
           else "NO_PAST_RUNS" if not eligible_history

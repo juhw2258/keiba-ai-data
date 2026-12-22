@@ -90,17 +90,8 @@ def beaten_lengths_from_winner(row, race):
     target_pos = number(row.get("finish"))
     if target_pos is None or not field:
         return None
-    target_number = number(row.get("horse_number"))
-    target_name = str(row.get("horse_name") or "")
-    target_index = next((
-        i for i, runner in enumerate(field)
-        if target_number is not None and number(runner.get("horse_number")) == target_number
-    ), None)
-    if target_index is None and target_name:
-        target_index = next((
-            i for i, runner in enumerate(field)
-            if runner.get("horse_name") == target_name
-        ), None)
+    matched_runner = match_runner_result(field, row)
+    target_index = field.index(matched_runner) if matched_runner is not None else None
     if target_index is None:
         return None
 

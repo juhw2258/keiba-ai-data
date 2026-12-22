@@ -1042,6 +1042,26 @@ def main():
       key=(str(race.get("date") or src.get("requested_date")),str(race.get("venue")),str(race.get("race_number")))
       reusable_race=base_races.get(key)
       reusable_horses={(str(x.get("horse_number")),x.get("horse_name")):x for x in reusable_race.get("ranking",[])} if reusable_race else {}
+      # Resolve race-level condition metadata before the horse loop so cached
+      # finalization has the same output context as a full rebuild.
+      target_conditions=dict(race.get("conditions",{}) or {})
+      target_date_raw=str(race.get("date") or src.get("requested_date") or "")
+      target_date_digits="".join(ch for ch in target_date_raw if ch.isdigit())[:8]
+      target_date_iso=(f"{target_date_digits[:4]}-{target_date_digits[4:6]}-{target_date_digits[6:8]}"
+                       if len(target_date_digits)==8 else target_date_raw)
+      venue_condition=track_venues.get(race.get("venue"), {})
+      venue_meeting_date=str(venue_condition.get("meeting_date") or "")
+      official_condition_date_matched=bool(
+        venue_condition.get("matches_target_date") is True
+        and venue_meeting_date == target_date_iso
+        and str(track_data.get("target_date") or "") == target_date_iso
+      )
+      surface_key=track_surface_key(target_conditions.get("surface"))
+      declared_going=(venue_condition.get("declared_going") or {}).get(
+        surface_key
+      ) if official_condition_date_matched and surface_key else None
+      resolved_going, going_conflict=resolve_target_going(target_conditions,declared_going)
+      official_condition_matched=bool(official_condition_date_matched and declared_going and not going_conflict)
       for h in race.get("runners",[]):
         if reusable_race:
           cached=reusable_horses.get((str(h.get("horse_number")),h.get("horse_name")))

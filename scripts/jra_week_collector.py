@@ -565,7 +565,11 @@ def main() -> None:
                 # latest-four window. Fewer than four rows must be checked against
                 # the official horse profile to distinguish a genuinely short
                 # career from a truncated/missing card history.
-                if runner.get("history_parse_status") != "parsed" or len(runner.get("recent_history", [])) < args.history_limit:
+                if (
+                    runner.get("history_parse_status") != "parsed"
+                    or len(runner.get("recent_history", [])) < args.history_limit
+                    or any(not item.get("race_result_url") for item in runner.get("recent_history", [])[:args.history_limit])
+                ):
                     profile_jobs.setdefault(
                         runner["horse_profile_url"], runner["horse_name"]
                     )

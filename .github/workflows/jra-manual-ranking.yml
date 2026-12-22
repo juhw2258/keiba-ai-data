@@ -155,9 +155,9 @@ jobs:
         continue-on-error: true
         run: |
           rm -f data/jra_probability_calibration.json
-          python scripts/jra_probability_calibration.py
-          --input data/jra_probability_backtest.json
-          --output data/jra_probability_calibration.json
+          python scripts/jra_probability_calibration.py \
+            --input data/jra_probability_backtest.json \
+            --output data/jra_probability_calibration.json
       - name: Persist prediction calibration history
         if: success()
         run: |

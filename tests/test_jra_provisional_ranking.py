@@ -147,6 +147,25 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(full_evidence["race_level_confidence_scale"],1.0)
         self.assertEqual(partial_evidence["race_level_confidence_scale"],0.5)
 
+    def test_running_style_and_target_pace_use_verified_corner_history(self):
+        rows=[]
+        for i in range(3):
+            rows.append({"past_runs":[
+                {"evidence":{"position_evidence":{"3コーナー":1},"field_size":10}},
+                {"evidence":{"position_evidence":{"3コーナー":2},"field_size":10}},
+            ]})
+        for i in range(5):
+            rows.append({"past_runs":[
+                {"evidence":{"position_evidence":{"3コーナー":7},"field_size":10}},
+                {"evidence":{"position_evidence":{"3コーナー":8},"field_size":10}},
+            ]})
+        pace=ranking.forecast_pace(rows)
+        self.assertEqual(pace["scenario"],"ハイペース想定")
+        self.assertEqual(rows[0]["running_style"],"逃げ")
+        self.assertEqual(rows[-1]["running_style"],"追込")
+        self.assertEqual(rows[0]["pace_fit_score"],50)
+        self.assertEqual(rows[-1]["pace_fit_score"],90)
+
     def test_condition_fit_is_scored_separately_from_ability(self):
         history = [{
             "race_summary": "2026年12月5日 中山 2歳未勝利 ダート1800 良 12頭",

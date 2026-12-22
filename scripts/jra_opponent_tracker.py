@@ -404,8 +404,14 @@ def main():
             profile_url = horse.get("horse_profile_url")
             profile = horse_profiles.get(horse_profile_key(profile_url))
             later_runs = []
+            profile_history = profile.get("history", []) if profile else []
+            reference_url = str(reference.get("url") or "").strip()
+            reference_seen = bool(reference_url) and any(
+                str(run.get("race_result_url") or "").strip() == reference_url
+                for run in profile_history
+            )
             if profile:
-                for run in profile.get("history", []):
+                for run in profile_history:
                     if not run.get("race_result_url"):
                         continue
                     run_date = parse_jra_date(run.get("race_summary", ""))
@@ -424,6 +430,11 @@ def main():
             elif reference_cutoff is None:
                 status = "target_date_cutoff_missing"
                 next_start_counts["target_date_cutoff_missing"] += 1
+            elif not reference_seen:
+                # A profile page that does not contain the reference race cannot
+                # prove that its later-start window is complete for this race.
+                status = "reference_race_not_found_in_profile_history"
+                next_start_counts["reference_race_not_found_in_profile_history"] += 1
             elif next_starts:
                 status = "found"
                 next_start_counts["found"] += 1
@@ -440,6 +451,7 @@ def main():
                 "race_time": horse.get("race_time"),
                 "next_starts": next_starts,
                 "next_start_status": status,
+                "reference_race_verified_in_profile": reference_seen,
             })
         field_rows = []
         for horse in reference["runners"]:

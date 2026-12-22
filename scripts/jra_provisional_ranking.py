@@ -536,14 +536,24 @@ def past_run_self_analysis_complete(run: dict) -> bool:
 
 
 def past_run_six_dimension_complete(run: dict) -> bool:
-    """Stage 8 is complete only when all six weighted dimensions are evidenced."""
+    """Stage 8 accepts evidence-weighted scoring; unknown dimensions stay unscored.
+
+    A past run is countable when the scorer emitted a valid score from at least
+    the configured minimum verified weight. Missing dimensions (notably
+    adversity when no horse-specific official incident exists) are not filled
+    with neutral points; the remaining verified dimensions are re-normalized.
+    """
     evidence = run.get("evidence") or {}
-    raw = evidence.get("dimension_raw_scores") or {}
-    required = (
-        "走破内容", "着差", "位置取り", "ペース・展開",
-        "相手レベル・走りの質", "不利条件",
-    )
-    return bool(run.get("score") is not None and all(raw.get(name) is not None for name in required))
+    if run.get("score") is None or evidence.get("scoring_status") in {
+        "not_started", "incomplete_run",
+    }:
+        return False
+    try:
+        verified = float(evidence.get("verified_weight") or 0)
+        minimum = float(evidence.get("minimum_verified_weight") or 40)
+    except (TypeError, ValueError):
+        return False
+    return verified >= minimum
 
 
 def aggregate_past_run_scores(runs):

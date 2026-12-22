@@ -372,24 +372,30 @@ def main():
 
     horses = []
     for (name, number), rows in by_horse.items():
-        values = [x["race_strength_score"] for x in rows]
+        values = [x["race_strength_score"] for x in rows if x.get("race_strength_score") is not None]
         horses.append({
             "horse_name": name, "horse_number": number,
             "reference_race_count": len(rows),
-            "opponent_level_average": round(sum(values) / len(values), 1),
-            "opponent_level_peak": round(max(values), 1),
+            "scored_reference_race_count": len(values),
+            "opponent_level_coverage": round(len(values) / len(rows), 3) if rows else 0.0,
+            "opponent_level_average": round(sum(values) / len(values), 1) if values else None,
+            "opponent_level_peak": round(max(values), 1) if values else None,
             "reference_races": rows,
         })
-    horses.sort(key=lambda x: (x["opponent_level_average"], x["opponent_level_peak"]), reverse=True)
+    horses.sort(key=lambda x: (
+        x["opponent_level_average"] if x["opponent_level_average"] is not None else -1,
+        x["opponent_level_peak"] if x["opponent_level_peak"] is not None else -1
+    ), reverse=True)
 
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official race results and horse profiles",
-        "scoring_version": "1.4",
+        "scoring_version": "1.5",
         "target_date": source.get("requested_date"),
         "target_runner_entries": source.get("runner_entries", 0),
         "unique_reference_races": len(scored),
-        "horse_count_with_reference_scores": len(horses),
+        "horse_count_with_reference_scores": sum(1 for h in horses if h["opponent_level_average"] is not None),
+        "reference_races_with_scores": sum(1 for r in scored if r["strength_score"] is not None),
         "reference_races": scored,
         "horses": horses,
         "scoring_weights": {
@@ -410,7 +416,7 @@ def main():
             "算出したレース水準を、そのレースに出走した対象馬全員の過去対戦レベルに反映する。",
         ],
         "limitations": [
-            "現行JRA取得器ではラップ・通過順・馬場差の構造化取得が未実装。レース内容項目は現在中立点で、データ欠損を明示。",
+            "レース水準スコアは確認済み項目の加重平均。確認済み項目の合計ウェイトが40%未満の参考レースは数値化しない。",
             "キャリア追跡はJRA馬プロフィールに掲載された範囲（取得上限100走）に依存する。",
             "これは過去対戦レベル指標。各馬の過去走100点能力採点・調教点との統合は別工程。",
         ],

@@ -394,6 +394,8 @@ def main():
         "race_number":race.get("race_number"),"race_title":race.get("race_title") or race.get("race_label"),
         "runner_count":len(rows),"ranked_count":len(ranked),"conditions":race.get("conditions",{}),
         "pace_forecast":pace_forecast,
+        "track_bias_status":"当日バイアス未入力のため未補正",
+        "course_variant_status":"内外回り等の詳細補正は未実装",
         "condition_ranked_count":len(condition_ranked),
         "condition_coverage":round(len(condition_ranked)/len(rows),3) if rows else 0.0,
         "condition_ranking":condition_ranked,

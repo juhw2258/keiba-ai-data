@@ -2,9 +2,7 @@ name: JRA all-race provisional ranking
 
 on:
   schedule:
-    - cron: '30 7 * * 4' # Thursday 16:30 JST, after JRA entry-list publication
-    - cron: '0 23 * * 4' # Friday 08:00 JST fallback if Thursday publication is delayed
-    - cron: '30 8 * * 4' # Thursday 17:30 JST retry if JRA publication is delayed
+    - cron: '30 7 * * 4' # Thursday 16:30 JST; the collector retries if cards are not published yet
   workflow_dispatch:
     inputs:
       date:
@@ -57,7 +55,22 @@ jobs:
           if [ -n "$JRA_DATE" ]; then FILTER_ARGS+=(--date "$JRA_DATE"); fi
           if [ -n "$JRA_VENUE" ]; then FILTER_ARGS+=(--venue "$JRA_VENUE"); fi
           if [ -n "$JRA_RACE_NUMBER" ]; then FILTER_ARGS+=(--race-number "$JRA_RACE_NUMBER"); fi
-          python scripts/jra_week_collector.py --history-limit 5 --delay 1 --workers 4 --cache-dir .cache/jra --output jra_week_data.json "${FILTER_ARGS[@]}"
+          ATTEMPT=1
+          while [ "$ATTEMPT" -le 3 ]; do
+            rm -f jra_week_data.json
+            if python scripts/jra_week_collector.py --history-limit 5 --delay 1 --workers 4 --cache-dir .cache/jra --output jra_week_data.json "${FILTER_ARGS[@]}"; then
+              if python -c 'import json,sys; d=json.load(open("jra_week_data.json")); sys.exit(0 if d.get("status")=="complete" and d.get("race_count",0)>0 else 1)'; then
+                exit 0
+              fi
+            fi
+            if [ "$ATTEMPT" -lt 3 ]; then
+              echo "JRA entry list is not complete yet; retrying in 10 minutes (attempt $ATTEMPT/3)."
+              sleep 600
+            fi
+            ATTEMPT=$((ATTEMPT+1))
+          done
+          echo "JRA data collection did not reach complete status after three attempts."
+          exit 1
       - name: Save JRA collection checkpoint
         if: always()
         uses: actions/upload-artifact@v4

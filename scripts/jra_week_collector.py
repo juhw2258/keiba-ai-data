@@ -199,7 +199,7 @@ def main() -> None:
     ]
 
     meetings = {}
-    # Discover race CNAMEs directly from JRA's official race database menu.
+    # Discover race CNAMEs directly from JRA's official race database menu (sw namespace).
     # The public calendar pages return 403 to automated clients; the menu
     # already carries the date, venue code and race number in each CNAME.
     requested_days = {day.strftime("%Y%m%d") for day in days}

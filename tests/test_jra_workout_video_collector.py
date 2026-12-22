@@ -39,6 +39,25 @@ class WorkoutVideoCollectorTests(unittest.TestCase):
         self.assertEqual(result["matched_video_count"], 1)
         self.assertEqual(result["horses"]["3"]["match_status"], "matched")
 
+    def test_duplicate_sections_merge_dates_for_same_horse_and_trainer(self):
+        source = {"races": [{"runners": [
+            {"horse_number": 4, "horse_name": "同一馬", "trainer": "調教師"}
+        ]}]}
+        base = {
+            "horse_name": "同一馬", "normalized_horse_name": "同一馬",
+            "trainer": "美浦・調教師", "video_available": True,
+            "source_url": collector.TRAINING_URL,
+        }
+        records = [
+            dict(base, training_dates=["12/9"], section="tra01", section_heading="重賞"),
+            dict(base, training_dates=["12/16"], section="pre01", section_heading="2歳"),
+        ]
+        result = collector.match_to_target(source, records)
+        item = result["horses"]["4"]
+        self.assertEqual(item["match_status"], "matched")
+        self.assertEqual(item["video_records"][0]["training_dates"], ["12/16", "12/9"])
+        self.assertEqual(item["video_records"][0]["sections"], ["pre01", "tra01"])
+
     def test_unlisted_horse_is_not_scored_as_bad_workout(self):
         result = collector.match_to_target({"races": [{"runners": [
             {"horse_number": 1, "horse_name": "未掲載馬"}

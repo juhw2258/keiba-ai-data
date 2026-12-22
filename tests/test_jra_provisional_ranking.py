@@ -234,6 +234,13 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(len(eligible), 1)
         self.assertIn("12月19日", eligible[0]["race_summary"])
 
+    def test_known_track_bias_is_applied_to_final_ranking_score(self):
+        self.assertEqual(ranking.apply_track_bias_adjustment(60.0, 1.5), 61.5)
+        self.assertEqual(ranking.apply_track_bias_adjustment(60.0, -1.0), 59.0)
+        self.assertEqual(ranking.apply_track_bias_adjustment(60.0, None), 60.0)
+        self.assertIsNone(ranking.apply_track_bias_adjustment(None, 1.5))
+        self.assertEqual(ranking.apply_track_bias_adjustment(99.5, 2.0), 100.0)
+
     def test_saved_track_bias_is_separate_and_venue_specific(self):
         front, note = ranking.track_bias_fit("中山", {"surface": "芝"}, "先行", "ミドルペース想定")
         closer, _ = ranking.track_bias_fit("中山", {"surface": "芝"}, "追込", "ミドルペース想定")

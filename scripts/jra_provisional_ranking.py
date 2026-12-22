@@ -160,12 +160,52 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
         effort_status="検証済み：出走馬内の上り3F順位"
         effort_evidence={"final_3f":float(final_3f),"field_final_3f_count":len(field_3fs),"slower_horses":slower,"tied_horses":ties}
 
-    # Absence of an incident note is not proof that the horse had a clean trip.
-    incident_text=f"{past_summary} {row.get('result_detail','')}"
-    incident=re.search(r"出遅れ|躓|接触|挟まれ|進路が狭|不利",incident_text)
-    trouble_score=65.0 if incident else None
-    trouble_status="検証済み：公式記載あり" if incident else "未取得：不利・ロスの公式記載"
-    trouble_evidence={"official_incident_text":incident.group(0)} if incident else {}
+    # Match JRA's official race-event notes to the affected horse. A checked
+    # section with no horse-specific note is recorded as checked-but-unreported,
+    # not scored as proof of a clean trip.
+    horse_name = str(row.get("horse_name") or "")
+    horse_number = number(row.get("horse_number"))
+    matched_events = []
+    adverse_terms = re.compile(r"出遅れ|躓|接触|挟まれ|進路が狭|不利|寄られ|故障|落馬|異常歩様|競走中止|前が壁")
+    for raw_event in race.get("race_events", []) or []:
+        event = str(raw_event)
+        normalized_event = unicodedata.normalize("NFKC", event)
+        victim_match = bool(
+            horse_number is not None
+            and re.search(rf"被害馬\s*[：:]\s*0*{horse_number}番", normalized_event)
+        )
+        named_adversity = bool(
+            horse_name and horse_name in normalized_event and adverse_terms.search(normalized_event)
+        )
+        if victim_match or named_adversity:
+            matched_events.append({
+                "text": event,
+                "relation": "named_victim" if victim_match else "named_horse_adverse_event",
+            })
+    legacy_incident = adverse_terms.search(f"{past_summary} {row.get('result_detail','')}")
+    race_events_checked = bool(race.get("race_events_checked"))
+    if matched_events:
+        trouble_score = 65.0
+        trouble_status = "JRA公式の競走中の出来事等で馬別の不利関連記録を確認"
+        trouble_evidence = {"status": "official_adverse_event_found", "events": matched_events}
+    elif legacy_incident:
+        trouble_score = 65.0
+        trouble_status = "JRA公式過去走欄に不利関連記録あり"
+        trouble_evidence = {
+            "status": "official_adverse_note_found",
+            "official_incident_text": legacy_incident.group(0),
+        }
+    elif race_events_checked:
+        trouble_score = None
+        trouble_status = "JRA公式の競走中の出来事等を確認。馬別の不利記録なし"
+        trouble_evidence = {
+            "status": "official_section_checked_no_specific_adverse_record",
+            "events_checked": len(race.get("race_events", []) or []),
+        }
+    else:
+        trouble_score = None
+        trouble_status = "未取得：JRA公式の競走中の出来事等を未確認"
+        trouble_evidence = {"status": "official_section_not_available"}
 
     try:
         race_level=float(race_level) if race_level is not None else None
@@ -263,11 +303,17 @@ def past_run_self_analysis_complete(run: dict) -> bool:
     evidence = run.get("evidence") or {}
     raw = evidence.get("dimension_raw_scores") or {}
     required = ("走破内容", "着差", "位置取り", "ペース・展開")
+    trouble_status = (evidence.get("trouble_evidence") or {}).get("status")
+    trouble_checked = trouble_status in {
+        "official_adverse_event_found",
+        "official_adverse_note_found",
+        "official_section_checked_no_specific_adverse_record",
+    }
     return bool(
         run.get("score") is not None
         and all(raw.get(name) is not None for name in required)
         and evidence.get("effort_evidence")
-        and evidence.get("trouble_evidence")
+        and trouble_checked
     )
 
 
@@ -850,7 +896,7 @@ def main():
                   len(eligible_past_runs), f"自身の走破・着差・位置・展開・上がり・公式不利情報を確認。採点済み{len(scored_past_runs)}走／対象{len(eligible_past_runs)}走"),
         stage_row(6, "過去対戦相手の次走・次々走調査",
                   followup_checked, len(all_opponent_followups),
-                  "1〜3着馬と必要な4・5着馬を確認。次走・次々走または公式プロフィールで後続出走なしを確認。取得失敗は未完了"),
+                  "1〜3着馬、4・5着馬、3着とのタイム差0.5秒以内または上がり3F上位3位の中団馬を確認。次走・次々走または後続出走なしを確認。取得失敗は未完了"),
         stage_row(7, "過去対戦レベル100点評価", opponent_scored_references,
                   len(opponent_reference_rows), "重複排除した参考レースの採点"),
         stage_row(8, "過去走6項目100点採点", six_dimension_complete_runs,

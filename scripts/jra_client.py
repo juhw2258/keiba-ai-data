@@ -52,6 +52,28 @@ def parse_final_3f(value: str) -> float | None:
     return result if 30.0 <= result <= 45.0 else None
 
 
+def parse_race_events(page_text: str) -> dict:
+    """Extract the official JRA '競走中の出来事等' section without inferring silence."""
+    text = re.sub(r"\s+", " ", page_text or "").strip()
+    marker = "競走中の出来事等"
+    if marker not in text:
+        return {"checked": False, "items": []}
+    body = text.split(marker, 1)[1]
+    for stop in ("開催選択へ", "開催選択へ戻る", "レース選択へ", "印刷用ページ", "ページトップへ"):
+        if stop in body:
+            body = body.split(stop, 1)[0]
+    body = re.split(r"\s+1R\s+2R\s+3R(?:\s+4R)?", body, maxsplit=1)[0]
+    body = body.replace("[Input]", "").strip()
+    if not body:
+        return {"checked": True, "items": []}
+    items = []
+    for item in re.split(r"\s*・\s*", body):
+        item = re.sub(r"\s+", " ", item).strip(" ・")
+        if item and not re.fullmatch(r"(?:[0-9]+R?\s*)+", item):
+            items.append(item)
+    return {"checked": True, "items": items}
+
+
 def parse_race_metrics(page_text: str) -> dict:
     """Extract JRA's official lap splits, closing sectionals and corner order."""
     lap_match = re.search(
@@ -246,6 +268,7 @@ class JRAClient:
 
         page_text = soup.get_text(" ", strip=True)
         metrics = parse_race_metrics(page_text)
+        race_events = parse_race_events(page_text)
         runners = []
         for row in table.find_all("tr")[1:]:
             cells = row.find_all(["th", "td"])
@@ -286,6 +309,8 @@ class JRAClient:
             # (e.g. "2歳 1勝クラス"), needed to score later performances.
             "race_summary": page_text[:1200],
             "race_metrics": metrics,
+            "race_events_checked": race_events["checked"],
+            "race_events": race_events["items"],
             "runners": runners,
             "top3": [x for x in runners if x["finish"] in {"1", "2", "3"}],
         }

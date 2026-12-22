@@ -209,7 +209,7 @@ def main() -> None:
         for menu_cname in sorted(menu_cnames):
             date_key = date_from_cname(menu_cname)
             meta = re.search(
-                r"(?:sw|pw)01drl(?:10|01)(\\d{2})20\\d{2}(\\d{2})(\\d{2})20\\d{6}",
+                r"(?:sw|pw)01drl(?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})20\d{6}",
                 menu_cname,
             )
             if not date_key or not meta:

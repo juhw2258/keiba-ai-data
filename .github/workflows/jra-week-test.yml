@@ -53,7 +53,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: jra-all-races-ranking-v3
+  group: jra-provisional-ranking-v4
   cancel-in-progress: true
 jobs:
   collect-and-rank:

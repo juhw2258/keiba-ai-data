@@ -1,0 +1,101 @@
+import unittest
+
+import jra_classic_prediction as classic
+
+
+class ClassicPredictionTests(unittest.TestCase):
+    def test_plackett_luce_probabilities_sum_to_one(self):
+        probs = classic.stable_softmax([90, 80, 70, 60])
+        win, top3 = classic.simulated_top3(probs, 123, trials=4000)
+        self.assertAlmostEqual(sum(win), 1.0, places=6)
+        self.assertTrue(all(0 <= x <= 1 for x in top3))
+        self.assertTrue(all(t >= w for t, w in zip(top3, win)))
+        self.assertGreater(win[0], win[-1])
+
+    def test_missing_market_does_not_invent_ev_or_roles(self):
+        race = {
+            "date": "2026-12-20", "venue": "中山", "race_number": 9,
+            "conditions": {"surface": "芝", "distance_m": 1800},
+            "pace_forecast": {"scenario": "ミドルペース想定"},
+            "opponent_level_coverage": 1.0,
+            "ranking": [
+                {"horse_number": 1, "horse_name": "A", "provisional_score": 90,
+                 "condition_adjusted_score": 90, "past_run_average": 85,
+                 "past_run_peak": 92, "opponent_level_average": 80,
+                 "opponent_level_peak": 90, "running_style": "先行"},
+                {"horse_number": 2, "horse_name": "B", "provisional_score": 80,
+                 "condition_adjusted_score": 80, "past_run_average": 78,
+                 "past_run_peak": 82, "opponent_level_average": 70,
+                 "opponent_level_peak": 82, "running_style": "差し"},
+                {"horse_number": 3, "horse_name": "C", "provisional_score": 70,
+                 "condition_adjusted_score": 70, "past_run_average": 69,
+                 "past_run_peak": 73, "opponent_level_average": 68,
+                 "opponent_level_peak": 74, "running_style": "追込"},
+            ],
+        }
+        result = classic.build_race(race, 0, {}, {}, {}, "2026-12-20")
+        self.assertEqual(result["roles"]["expected_value_s"], None)
+        self.assertEqual(result["roles"]["hole_s"], None)
+        self.assertTrue(all(x["expected_value"] is None for x in result["ranking"]))
+        self.assertLessEqual(len(result["buy_line"]), 5)
+        self.assertFalse(result["complete"])
+
+    def test_market_odds_required_for_expected_value_and_hole_roles(self):
+        race = {
+            "date": "2026-12-20", "venue": "中山", "race_number": 9,
+            "conditions": {"surface": "芝", "distance_m": 1800},
+            "pace_forecast": {"scenario": "ミドルペース想定"},
+            "opponent_level_coverage": 1.0,
+            "ranking": [
+                {"horse_number": 1, "horse_name": "A", "provisional_score": 92,
+                 "condition_adjusted_score": 92, "past_run_average": 88,
+                 "past_run_peak": 95, "opponent_level_average": 85,
+                 "opponent_level_peak": 92, "running_style": "先行"},
+                {"horse_number": 2, "horse_name": "B", "provisional_score": 82,
+                 "condition_adjusted_score": 82, "past_run_average": 80,
+                 "past_run_peak": 84, "opponent_level_average": 75,
+                 "opponent_level_peak": 86, "running_style": "差し"},
+                {"horse_number": 3, "horse_name": "C", "provisional_score": 75,
+                 "condition_adjusted_score": 75, "past_run_average": 74,
+                 "past_run_peak": 80, "opponent_level_average": 74,
+                 "opponent_level_peak": 82, "running_style": "追込"},
+            ],
+        }
+        market = {"horses": {"1": {"win_odds": 2.0}, "2": {"win_odds": 9.0}, "3": {"win_odds": 30.0}}}
+        result = classic.build_race(race, 0, market, {}, {}, "2026-12-20")
+        self.assertTrue(all(x["expected_value"] is not None for x in result["ranking"]))
+        self.assertTrue(all(x["win_probability"] is not None for x in result["ranking"]))
+        self.assertLessEqual(len(result["buy_line"]), 5)
+
+    def test_current_venue_bias_is_not_mislabeled_as_day_verified(self):
+        race = {"venue": "阪神", "conditions": {"surface": "ダート"}}
+        bias, note, status = classic.track_bias_for_race(race, {})
+        self.assertEqual(status, "saved_baseline_not_day_verified")
+        self.assertEqual(bias["front"], 0.0)
+
+    def test_explicit_day_bias_overrides_saved_baseline(self):
+        race = {"date": "2026-12-20", "venue": "中山", "race_number": 9,
+                "conditions": {"surface": "芝"}}
+        override = {"races": {"2026-12-20|中山|9": {"bias": {"front": 3, "closer": -2}, "note": "当日内前"} }}
+        bias, note, status = classic.track_bias_for_race(race, override)
+        self.assertEqual(status, "verified_override")
+        self.assertEqual(bias["front"], 3)
+
+    def test_axis_and_buy_line_are_deduplicated_and_limited(self):
+        rows = [
+            {"horse_number": i, "horse_name": str(i), "final_score": 100-i,
+             "past_run_average": 90-i, "past_run_peak": 95-i,
+             "opponent_level_peak": 80, "win_probability": 0.2}
+            for i in range(1, 9)
+        ]
+        roles = classic.role_selection(rows)
+        self.assertLessEqual(len(roles["axis"]), 3)
+        self.assertEqual(len(roles["pico"]), 5)
+
+    def test_probability_is_stable_for_same_race_identity(self):
+        p = classic.stable_softmax([80, 79, 75])
+        self.assertEqual(classic.simulated_top3(p, 20261220), classic.simulated_top3(p, 20261220))
+
+
+if __name__ == "__main__":
+    unittest.main()

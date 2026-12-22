@@ -70,6 +70,19 @@ def horse_profile_key(url: str | None) -> str | None:
     return match.group(1) if match else str(url)
 
 
+def latest_history_rows(history: list[dict] | None, limit: int = 4) -> list[dict]:
+    """Return date-verified starts in newest-first order."""
+    dated = []
+    for row in history or []:
+        race_date = parse_jra_date(row.get("race_summary", ""))
+        if race_date is not None:
+            dated.append((race_date, row))
+    return [
+        row for _, row in sorted(dated, key=lambda item: item[0], reverse=True)
+        [:max(1, limit)]
+    ]
+
+
 def build_reference_index(runners: list[dict], target_date: date | None) -> dict[str, dict]:
     """Deduplicate only verified past starts before each runner's target race."""
     references = {}
@@ -118,7 +131,9 @@ def main():
     # Keep the collector's fifth row available in cached profiles for next-start fallback,
     # but do not let it enter the target horse's reference-race index.
     reference_runners = [
-        {**runner, "recent_history": (runner.get("recent_history", []) or [])[:max(1, args.history_limit)]}
+        {**runner, "recent_history": latest_history_rows(
+            runner.get("recent_history", []), args.history_limit
+        )}
         for runner in runners
     ]
     references = build_reference_index(reference_runners, target_date)
@@ -381,7 +396,7 @@ def main():
                 "corner_positions": horse.get("corner_positions", {}),
                 "final_3f": horse.get("final_3f"),
                 "race_time": horse.get("race_time"),
-                "prior_races": prior[:4],
+                "prior_races": sorted(prior, key=lambda x: x["date"], reverse=True)[:4],
                 "next_starts": subsequent[:2],
                 "career_tracking_status": "found" if subsequent else (
                     "target_date_cutoff_missing" if reference_cutoff is None else

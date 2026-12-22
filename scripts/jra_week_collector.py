@@ -72,7 +72,7 @@ def card_url(cname: str) -> str:
 def parse_race_conditions(soup) -> dict:
     text = soup.get_text(" ", strip=True)
     course = re.search(
-        r"コース\s*[:：]?\s*([\d,]+)\s*(?:m|メートル)\s*[（(]\s*(芝|ダート)"
+        r"コース\s*[:：]?\s*([\d,]+)\s*(?:m|メートル)\s*[（(]?\s*(芝|ダート)"
         r"(?:\s*[・ ]\s*(左|右))?(?:\s*(内|外))?",
         text,
     )
@@ -477,7 +477,19 @@ def main() -> None:
             if title and race_label not in title:
                 title = f"{race_label} {title}"
             if not title:
-                title = race_label
+                page_text = page.get_text(" ", strip=True)
+                venue_pattern = r"(?:札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)"
+                title_match = re.search(
+                    r"20\d{2}年\s*\d{1,2}月\s*\d{1,2}日.*?\d+回"
+                    + venue_pattern + r"\d+日\s*"
+                    + re.escape(race_label)
+                    + r"\s*(.*?)\s*コース",
+                    page_text,
+                )
+                if title_match:
+                    title = f"{race_label} {title_match.group(1).strip()}"
+                else:
+                    title = race_label
             race_rows.append({
                 **race,
                 "race_title": title,

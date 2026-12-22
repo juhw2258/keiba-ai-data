@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Build the 13-stage Oakes AI Classic race decision package.
+
+This layer never fabricates workout scores, odds, same-day track bias or missing
+history. It emits provisional probabilities and explicit stage gates.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+from pathlib import Path
+from collections import Counter
+
+
+CURRENT_BIAS = {
+    ("中山", "芝"): {"front": 1.5, "closer": -0.5, "note": "内4頭目まで・イン前有利。外を回す差しは割引"},
+    ("中山", "ダート"): {"front": 1.0, "closer": -0.25, "note": "前有利。ハイペースなら差しを許容"},
+    ("阪神", "ダート"): {"front": 0.0, "closer": 0.0, "note": "フラット"},
+    ("中京", "芝"): {"front": 0.0, "closer": 0.0, "note": "フラット寄り。真ん中〜外をやや評価"},
+}
+
+
+def read_json(path):
+    if not path:
+        return {}
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def as_float(value):
+    try:
+        x = float(value)
+        return x if math.isfinite(x) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def horse_key(h):
+    return str(h.get("horse_number") or h.get("馬番") or "")
+
+
+def style_adjustment(style, bias):
+    if style in ("逃げ", "先行"):
+        return bias["front"]
+    if style in ("差し", "追込"):
+        return bias["closer"]
+    return None
+
+
+def stable_softmax(scores, temperature=5.5):
+    vals = [max(0.0, min(100.0, float(x))) for x in scores]
+    pivot = max(vals)
+    exps = [math.exp((x - pivot) / temperature) for x in vals]
+    total = sum(exps)
+    return [x / total for x in exps]
+
+
+def simulated_top3(probabilities, seed, trials=5000):
+    """Plackett-Luce sampling; returns empirical top-three finish probabilities."""
+    rng = random.Random(seed)
+    n = len(probabilities)
+    wins = [0] * n
+    top3 = [0] * n
+    for _ in range(trials):
+        remaining = list(range(n))
+        weights = list(probabilities)
+        places = []
+        for _place in range(min(3, n)):
+            total = sum(weights[i] for i in remaining)
+            pick = rng.random() * total
+            chosen = remaining[-1]
+            for i in remaining:
+                pick -= weights[i]
+                if pick <= 0:
+                    chosen = i
+                    break
+            places.append(chosen)
+            remaining.remove(chosen)
+        wins[places[0]] += 1
+        for i in places:
+            top3[i] += 1
+    return [wins[i] / trials for i in range(n)], [top3[i] / trials for i in range(n)]
+
+
+def track_bias_for_race(race, override):
+    venue = race.get("venue")
+    conditions = race.get("conditions") or {}
+    surface = conditions.get("surface")
+    key = f"{race.get('date')}|{venue}|{race.get('race_number')}"
+    supplied = (override.get("races") or {}).get(key, {})
+    if supplied.get("bias"):
+        return supplied["bias"], supplied.get("note", "当日入力バイアス"), "verified_override"
+    base = CURRENT_BIAS.get((venue, surface))
+    if base:
+        return base, base["note"], "saved_baseline_not_day_verified"
+    return None, "当日馬場バイアス未取得", "not_available"
+
+
+def probability_band(p):
+    if p is None:
+        return "未算出"
+    if p >= 0.25:
+        return "高"
+    if p >= 0.12:
+        return "中"
+    return "低"
+
+
+def role_selection(rows):
+    scored = [h for h in rows if h.get("final_score") is not None]
+    if not scored:
+        return {"axis": [], "expected_value_s": None, "win_bet": None,
+                "hole_s": None, "pico": [], "one_change_longshot": None}
+    ranked = sorted(scored, key=lambda h: (h["final_score"], h.get("past_run_average") or 0), reverse=True)
+    axis = [h for h in ranked if h.get("win_probability") is not None][:3]
+    # A single EV-S is only certified when market odds support a positive edge.
+    ev_candidates = [h for h in scored if h.get("expected_value") is not None
+                     and h["expected_value"] >= 1.05
+                     and h.get("win_probability", 0) > h.get("market_implied_probability", 1)]
+    expected = max(ev_candidates, key=lambda h: h["expected_value"]) if ev_candidates else None
+    win_bet = expected if expected and expected["win_probability"] >= 0.12 else None
+    # Hole-S requires actual market odds; no forced longshot tag without prices.
+    holes = [h for h in scored if h.get("win_odds") is not None and h["win_odds"] >= 8
+             and h.get("top3_probability", 0) >= 0.18
+             and h.get("opponent_level_average") is not None]
+    hole = max(holes, key=lambda h: h["top3_probability"] * math.log1p(h["win_odds"])) if holes else None
+    middle = len(ranked) // 2
+    pico = [h for h in ranked[middle:] if
+            (h.get("past_run_peak") or 0) >= (h.get("field_ability_average") or 0) + 4
+            and h.get("opponent_level_peak") is not None][:5]
+    one_change = [h for h in scored if (h.get("trend") or 0) >= 8
+                  and (h.get("workout_score") or 0) >= 90
+                  and (h.get("win_odds") or 0) >= 10]
+    return {
+        "axis": axis,
+        "expected_value_s": expected,
+        "win_bet": win_bet,
+        "hole_s": max([hole], key=lambda x: x["top3_probability"]) if hole else None,
+        "pico": pico,
+        "one_change_longshot": max(one_change, key=lambda h: h["trend"]) if one_change else None,
+    }
+
+
+def build_race(race, race_index, market, workouts, bias_data, source_date):
+    rows = race.get("ranking", [])
+    # Include horses with a ranking row even when their ability evidence is missing.
+    rows = [dict(h) for h in rows]
+    if not rows:
+        return None
+    bias, bias_note, bias_status = track_bias_for_race(race, bias_data)
+    known_scores = [as_float(h.get("condition_adjusted_score", h.get("provisional_score"))) for h in rows]
+    field_avg = sum(x for x in known_scores if x is not None) / max(1, sum(x is not None for x in known_scores))
+    for h in rows:
+        key = horse_key(h)
+        workout = (workouts.get("horses") or {}).get(key) or (workouts.get("horses") or {}).get(h.get("horse_name")) or {}
+        odds = (market.get("horses") or {}).get(key) or (market.get("horses") or {}).get(h.get("horse_name")) or {}
+        if isinstance(workout, (int, float)):
+            workout = {"score": workout}
+        if isinstance(odds, (int, float)):
+            odds = {"win_odds": odds}
+        h["workout_score"] = as_float(workout.get("score", h.get("workout_score")))
+        h["workout_evidence"] = workout.get("evidence", h.get("workout_evidence"))
+        h["win_odds"] = as_float(odds.get("win_odds", odds.get("単勝オッズ")))
+        h["place_odds"] = odds.get("place_odds")
+        h["market_implied_probability"] = 1 / h["win_odds"] if h["win_odds"] and h["win_odds"] > 0 else None
+        h["field_ability_average"] = round(field_avg, 1)
+        score = as_float(h.get("condition_adjusted_score", h.get("provisional_score")))
+        if score is not None and bias:
+            adj = style_adjustment(h.get("running_style"), bias)
+            h["day_bias_adjustment"] = adj
+            h["day_bias_note"] = bias_note
+            # Only apply day overrides as numeric adjustments. Saved baseline has already
+            # been partially applied upstream and must not be counted twice.
+            if bias_status == "verified_override" and adj is not None:
+                score = max(0, min(100, score + adj))
+        else:
+            h["day_bias_adjustment"] = None
+            h["day_bias_note"] = bias_note
+        h["final_score"] = round(score, 2) if score is not None else None
+
+    active = [h for h in rows if h.get("final_score") is not None]
+    if active:
+        probs = stable_softmax([h["final_score"] for h in active])
+        seed = sum(ord(ch) for ch in f"{source_date}|{race.get('venue')}|{race.get('race_number')}")
+        win_probs, top3_probs = simulated_top3(probs, seed)
+        for h, pwin, p3 in zip(active, win_probs, top3_probs):
+            h["win_probability"] = round(pwin, 4)
+            h["top3_probability"] = round(p3, 4)
+            h["win_probability_band"] = probability_band(pwin)
+            h["expected_value"] = round(pwin * h["win_odds"], 3) if h.get("win_odds") else None
+    for h in rows:
+        if h.get("final_score") is None:
+            h.update({"win_probability": None, "top3_probability": None,
+                      "win_probability_band": "未算出", "expected_value": None})
+    ranking = sorted(rows, key=lambda h: h.get("final_score") if h.get("final_score") is not None else -1,
+                     reverse=True)
+    for rank, h in enumerate(ranking, 1):
+        h["classic_rank"] = rank if h.get("final_score") is not None else None
+    roles = role_selection(ranking)
+    # Elimination is conservative: unknown-history/debut horses are never hard-eliminated.
+    hard_eliminations = []
+    if len(active) >= 5:
+        cutoff = sorted(h["final_score"] for h in active)[max(0, int(len(active) * 0.25) - 1)]
+        for h in ranking:
+            if h.get("final_score") is not None and h["final_score"] <= cutoff:
+                if (h.get("past_run_peak") or 0) < field_avg - 5 and (h.get("opponent_level_peak") or 0) < 65:
+                    hard_eliminations.append(h)
+    workout_coverage = sum(h.get("workout_score") is not None for h in rows) / len(rows)
+    odds_coverage = sum(h.get("win_odds") is not None for h in rows) / len(rows)
+    ability_coverage = len(active) / len(rows)
+    stage_rows = [
+        {"stage": 1, "name": "暫定能力ランキング", "status": "complete" if ability_coverage == 1 else "partial", "coverage": round(ability_coverage, 3)},
+        {"stage": 2, "name": "調教評価・調教ランキング", "status": "complete" if workout_coverage == 1 else "partial_or_missing", "coverage": round(workout_coverage, 3)},
+        {"stage": 3, "name": "展開・ペース", "status": "complete" if race.get("pace_forecast", {}).get("scenario") != "材料不足" else "partial", "evidence": race.get("pace_forecast", {})},
+        {"stage": 4, "name": "馬場・コース・距離・枠順適性", "status": "complete" if bias_status == "verified_override" else "partial", "bias_status": bias_status, "bias_note": bias_note},
+        {"stage": 5, "name": "参考レース取得", "status": "complete" if race.get("opponent_level_coverage", 0) >= 0.8 else "partial", "opponent_level_coverage": race.get("opponent_level_coverage", 0)},
+        {"stage": 6, "name": "参考レースで能力評価肉付け・修正", "status": "complete" if any(h.get("opponent_level_average") is not None for h in rows) else "partial"},
+        {"stage": 7, "name": "完全消し候補", "status": "complete", "candidates": [h.get("horse_name") for h in hard_eliminations], "rule": "能力下位25%かつピーク能力・対戦水準の裏付けが弱い馬のみ。デビュー馬・証拠不足馬は消さない"},
+        {"stage": 8, "name": "過去対戦レベル分析", "status": "complete" if race.get("opponent_level_coverage", 0) >= 0.8 else "partial"},
+        {"stage": 9, "name": "最終能力ランキング", "status": "complete" if ability_coverage == 1 else "partial"},
+        {"stage": 10, "name": "勝率・3着以内率", "status": "model_estimate" if active else "not_available", "calibration": "historical backtest calibration not yet established"},
+        {"stage": 11, "name": "能力＋条件総合", "status": "complete" if any(h.get("condition_fit_score") is not None for h in rows) else "partial"},
+        {"stage": 12, "name": "役割選定", "status": "complete" if roles["expected_value_s"] and roles["hole_s"] else "partial_market_data_missing", "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()}},
+        {"stage": 13, "name": "最終予想", "status": "complete" if odds_coverage == 1 and workout_coverage == 1 and bias_status == "verified_override" and ability_coverage == 1 else "partial", "odds_coverage": round(odds_coverage, 3)},
+    ]
+    complete = all(x["status"] == "complete" for x in stage_rows)
+    return {
+        "date": race.get("date") or source_date, "venue": race.get("venue"),
+        "race_number": race.get("race_number"), "race_title": race.get("race_title"),
+        "conditions": race.get("conditions", {}), "pace_forecast": race.get("pace_forecast"),
+        "stage_status": stage_rows, "complete": complete,
+        "coverage": {"ability": round(ability_coverage, 3), "workout": round(workout_coverage, 3),
+                     "odds": round(odds_coverage, 3), "opponent_level": race.get("opponent_level_coverage", 0),
+                     "day_bias": bias_status},
+        "hard_elimination_candidates": [h.get("horse_name") for h in hard_eliminations],
+        "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()},
+        "ranking": ranking,
+        "buy_line": [h.get("horse_name") for h in
+                     list(dict.fromkeys(roles["axis"] + [x for x in [roles["expected_value_s"], roles["hole_s"], roles["one_change_longshot"]] if x]))][:5],
+        "limitations": [
+            "勝率・3着以内率はPlackett-Luceシミュレーションによる未校正推定値。過去開催のバックテスト校正が必要。",
+            "調教点・単勝オッズ・当日馬場バイアスは入力データがない場合は算出・認定しない。",
+            "枠番・斤量・騎手・馬体重は現行JRA出馬表取得項目に未統合。該当適性は判定保留。",
+            "期待値S・穴Sは実オッズとモデル確率が揃い、閾値を満たす場合だけ認定する。",
+        ],
+    }
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--ranking", default="jra_provisional_ranking.json")
+    p.add_argument("--market", default="")
+    p.add_argument("--workouts", default="")
+    p.add_argument("--track-bias", default="")
+    p.add_argument("--output", default="jra_classic_prediction.json")
+    args = p.parse_args()
+    ranking = read_json(args.ranking)
+    market = read_json(args.market)
+    workouts = read_json(args.workouts)
+    bias = read_json(args.track_bias)
+    races = [build_race(r, i, market, workouts, bias, ranking.get("target_date_cutoff"))
+             for i, r in enumerate(ranking.get("races", []))]
+    races = [r for r in races if r]
+    complete_count = sum(r["complete"] for r in races)
+    output = {
+        "schema_version": "1.0.0",
+        "framework": "オークスAIクラシック基礎",
+        "priority": ["能力", "展開", "馬場バイアス補正", "オッズ期待値"],
+        "status": "complete" if races and complete_count == len(races) else "PARTIAL_EVIDENCE",
+        "race_count": len(races), "fully_completed_races": complete_count,
+        "stage_count": 13, "races": races,
+        "probability_method": "Plackett-Luce Monte Carlo 5,000 trials; uncalibrated until historical backtest",
+    }
+    Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({"status": output["status"], "races": len(races),
+                      "fully_completed_races": complete_count, "output": args.output},
+                     ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

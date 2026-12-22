@@ -112,9 +112,20 @@ class JRARaceMetricsTests(unittest.TestCase):
         self.assertEqual(metrics["pace_shape"], "後傾")
         self.assertEqual(metrics["pace_comparison_split_count"], 5)
 
+    def test_odd_lap_count_splits_the_middle_section_equally(self):
+        metrics = parse_race_metrics(
+            "ハロンタイム 12.0 - 12.0 - 14.0 - 16.0 - 16.0"
+        )
+        self.assertAlmostEqual(metrics["early_section_average"], 12.4)
+        self.assertAlmostEqual(metrics["late_section_average"], 15.6)
+        self.assertAlmostEqual(metrics["early_late_delta"], 3.2)
+        self.assertEqual(metrics["pace_shape"], "前傾")
+        self.assertTrue(metrics["lap_data_verified"])
+
     def test_too_few_lap_splits_do_not_receive_a_pace_label(self):
         metrics = parse_race_metrics("ハロンタイム 12.0 - 11.5 - 11.0")
-        self.assertTrue(metrics["lap_data_verified"])
+        self.assertTrue(metrics["lap_data_available"])
+        self.assertFalse(metrics["lap_data_verified"])
         self.assertIsNone(metrics["pace_shape"])
         self.assertIsNone(metrics["early_late_delta"])
 

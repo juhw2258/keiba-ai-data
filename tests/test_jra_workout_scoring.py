@@ -41,6 +41,23 @@ class WorkoutScoringTests(unittest.TestCase):
         slow = workout.partner_score({"partner_level_score": 80, "partner_result": "遅れ"})
         self.assertEqual(fast - slow, 16)
 
+    def test_provider_grade_is_low_confidence_fallback_only(self):
+        data = {
+            "format": "netkeiba_public", "target_date": "2026-12-20",
+            "horses": {
+                "A": {"workouts": [], "provider_rating": "A",
+                      "provider_comment": "気配上々", "provider_name": "公開評価"},
+                "B": {"workouts": [], "provider_rating": "B"},
+                "C": {"workouts": [], "provider_rating": "C"},
+                "D": {"workouts": [], "provider_rating": "D"},
+            },
+        }
+        result = workout.build(data, "2026-12-20")["horses"]
+        self.assertEqual([result[x]["score"] for x in ("A", "B", "C", "D")],
+                         [90.0, 75.0, 60.0, 45.0])
+        self.assertTrue(all(result[x]["status"] == "provider_grade_only" for x in result))
+        self.assertTrue(all(result[x]["confidence"] == 0.4 for x in result))
+
     def test_latest_two_workouts_are_weighted_and_future_is_excluded(self):
         data = {"horses": {"1": {"workouts": [
             {"date": "2026-12-01", "chase_score": 80, "partner_level_score": 80,

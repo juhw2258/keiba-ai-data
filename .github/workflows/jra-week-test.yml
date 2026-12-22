@@ -24,7 +24,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: jra-all-race-ranking
+  group: jra-nakayama9-ranking
   cancel-in-progress: true
 jobs:
   collect-and-rank:

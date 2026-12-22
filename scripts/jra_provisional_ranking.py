@@ -162,10 +162,12 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
     )
 
     corners=row.get("corner_positions") or {}
-    early=number(corners.get("3")) or number(corners.get("4"))
-    late=number(corners.get("4")) or early
+    # Never substitute one corner for the other: doing so invents a zero
+    # movement and can falsely certify the race-shape review.
+    early=number(corners.get("3"))
+    late=number(corners.get("4"))
     position_score=None
-    position_status="未取得：個別通過順位"
+    position_status="未取得：3・4コーナーの両方の個別通過順位"
     position_evidence={}
     if early is not None and late is not None and n:
         advance=early-late
@@ -173,7 +175,7 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
         # Reward both a useful position entering the straight and the ability
         # to advance; a front-runner holding position must not score as neutral.
         position_score=max(0,min(100,60+advance*3+frontness*20))
-        position_status="検証済み：3・4コーナー位置"
+        position_status="検証済み：3・4コーナー位置と位置変化"
         position_evidence={"3コーナー":early,"4コーナー":late,"位置上昇":advance,
                            "直線入口位置":round(frontness,3)}
 
@@ -348,16 +350,77 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
 
 def history_retrieval_is_complete(horse: dict, race_title: str = "",
                                     race_conditions: dict | None = None) -> bool:
-    """Require retrieved starts, except genuine first-start new/maiden entries."""
+    """Require official confirmation of how many starts exist and all required result links."""
     runs = horse.get("past_runs", []) or []
-    required = int((horse.get("coverage") or {}).get("required_past_runs", 0) or 0)
-    if len(runs) < required:
+    coverage = horse.get("coverage") or {}
+    required = int(coverage.get("required_past_runs", 0) or 0)
+    total_starts = horse.get("history_total_starts")
+    if horse.get("history_checked") is not True or total_starts is None:
         return False
-    if runs:
+    try:
+        expected = min(4, max(0, int(total_starts)))
+    except (TypeError, ValueError):
+        return False
+    if required != expected or len(runs) < expected:
+        return False
+    # A listed start without a resolvable official result is not a retrieved run.
+    if any(
+        run.get("status") == "missing_runner_result"
+        or not run.get("race_url")
+        for run in runs[:expected]
+    ):
+        return False
+    if expected > 0:
         return True
     conditions = race_conditions or {}
     race_context = f"{race_title} {conditions.get('class', '')}"
-    return "新馬" in race_context or "未勝利" in race_context
+    # Zero prior starts is accepted only when the official profile was checked
+    # and the target is a new/maiden race; a failed/empty scrape is never enough.
+    return horse.get("history_source") == "official_horse_profile" and (
+        "新馬" in race_context or "未勝利" in race_context
+    )
+
+
+def target_materials_complete(source: dict, race: dict) -> bool:
+    """Validate target identity, conditions and the complete official runner field."""
+    if source.get("status") != "complete":
+        return False
+    if source.get("errors"):
+        return False
+    if source.get("manual_input") and source["manual_input"].get("verified") is not True:
+        return False
+    date_text = str(race.get("date") or source.get("requested_date") or "")
+    digits = "".join(ch for ch in date_text if ch.isdigit())
+    if len(digits) < 8 or not race.get("venue") or not number(race.get("race_number")):
+        return False
+    conditions = race.get("conditions") or {}
+    if not conditions.get("surface") or not number(conditions.get("distance_m")):
+        return False
+    if not conditions.get("going"):
+        return False
+    runners = race.get("runners") or []
+    if not runners:
+        return False
+    numbers = [number(item.get("horse_number")) for item in runners]
+    names = [str(item.get("horse_name") or "").strip() for item in runners]
+    if any(value is None for value in numbers) or any(not value for value in names):
+        return False
+    if len(set(numbers)) != len(numbers) or len(set(names)) != len(names):
+        return False
+    declared_count = race.get("runner_count")
+    if declared_count is not None and int(declared_count) != len(runners):
+        return False
+    manual = source.get("manual_input") or {}
+    if manual:
+        target = manual.get("target") or {}
+        if (
+            str(target.get("date", "")) != digits[:8]
+            or target.get("venue") != race.get("venue")
+            or int(target.get("race_number") or 0) != int(race.get("race_number") or 0)
+            or int(manual.get("runner_count") or 0) != len(runners)
+        ):
+            return False
+    return True
 
 
 def followup_is_not_applicable(item: dict) -> bool:
@@ -892,7 +955,10 @@ def main():
           "condition_fit_score":fit_score,"condition_fit_evidence":fit_evidence,
           "provisional_score":round(provisional,1) if provisional is not None else None,
           "past_runs":runs,
-          "coverage":{"past_runs":sum(1 for run in runs if run.get("status") != "missing_runner_result"),"required_past_runs":min(4,len(eligible_history)),
+          "history_checked":h.get("history_checked") is True,
+          "history_total_starts":h.get("history_total_starts"),
+          "history_source":h.get("history_source"),
+          "coverage":{"past_runs":sum(1 for run in runs if run.get("status") != "missing_runner_result"),"required_past_runs":min(4,int(h.get("history_total_starts") or 0)) if h.get("history_checked") is True and h.get("history_total_starts") is not None else 4,
             "workout":"provided" if workout_score is not None else "not_available",
             "condition_fit":"scored" if fit_score is not None else "not_scored",
             "positioning":sum("位置取り" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
@@ -1093,8 +1159,9 @@ def main():
         }
     stage_audit = [
         stage_row(1, "資料・出走馬・条件の確定",
-                  len(all_horses) if src.get("status") == "complete" else 0,
-                  len(all_horses), "JRA公式出馬表と出走馬一覧"),
+                  sum(target_materials_complete(src, race) for race in out_races),
+                  len(out_races),
+                  "JRA公式取得成功・対象日/競馬場/R・芝ダート/距離/馬場・全馬の馬番/馬名重複なし・手入力時は公式照合済み"),
         stage_row(2, "全馬の過去4走取得", history_complete, len(all_horses),
                   "対象日より前の過去走。新馬・未勝利の初出走のみ履歴なしを適用外、それ以外の履歴0は未取得扱い"),
         stage_row(3, "参考レースのラップ・ペース分析", lap_verified_references,

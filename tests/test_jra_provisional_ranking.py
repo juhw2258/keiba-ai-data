@@ -6,8 +6,20 @@ import tempfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import jra_provisional_ranking as ranking
+import jra_week_collector as collector
 
 class ProvisionalRankingTests(unittest.TestCase):
+
+    def test_current_jra_course_format(self):
+        soup = collector.BeautifulSoup(
+            "<main><h2>2歳未勝利</h2><p>コース： 1,800メートル （ダート・右）</p></main>",
+            "html.parser",
+        )
+        conditions = collector.parse_race_conditions(soup)
+        self.assertEqual(conditions["distance_m"], 1800)
+        self.assertEqual(conditions["surface"], "ダート")
+        self.assertEqual(conditions["direction"], "右")
+
     def test_gap_parser(self):
         self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (クビ) / 34.0"),0.15)
         self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (１ 1/2) / 34.0"),0.3)

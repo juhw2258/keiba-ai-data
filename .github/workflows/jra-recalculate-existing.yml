@@ -10,7 +10,11 @@ on:
       - 'scripts/jra_workout_scoring.py'
       - 'scripts/jra_workout_video_collector.py'
       - 'scripts/jra_netkeiba_workout_collector.py'
+      - 'scripts/jra_workout_partner_enricher.py'
+      - 'scripts/jra_workout_scoring.py'
       - 'tests/test_jra_netkeiba_workout_collector.py'
+      - 'tests/test_jra_workout_partner_enricher.py'
+      - 'tests/test_jra_workout_scoring.py'
       - 'scripts/jra_track_condition_collector.py'
       - 'scripts/jra_probability_calibration.py'
       - 'scripts/jra_probability_backtest.py'
@@ -119,11 +123,31 @@ jobs:
           else
             echo "Not enough out-of-sample races yet; keep probabilities uncalibrated."
           fi
-      - name: Score public workout clock observations
+      - name: Re-score opponent and reference-race level
+        run: >-
+          python scripts/jra_opponent_scoring.py
+          --input jra_opponent_data.json
+          --source jra_week_data.json
+          --output jra_opponent_scored.json
+      - name: Build base ability ranking for workout-partner evaluation
+        run: >-
+          python scripts/jra_provisional_ranking.py
+          --source jra_week_data.json
+          --opponent-data jra_opponent_data.json
+          --opponents jra_opponent_scored.json
+          --output jra_base_provisional_ranking.json
+      - name: Enrich workout partners from verified base ability scores
         if: hashFiles('jra_workout_observations.json') != ''
         run: >-
-          python scripts/jra_workout_scoring.py
+          python scripts/jra_workout_partner_enricher.py
           --input jra_workout_observations.json
+          --ranking jra_base_provisional_ranking.json
+          --output jra_workout_observations_enriched.json
+      - name: Score workout clocks and matched partner baselines
+        if: hashFiles('jra_workout_observations_enriched.json') != ''
+        run: >-
+          python scripts/jra_workout_scoring.py
+          --input jra_workout_observations_enriched.json
           --output jra_workouts.json
       - name: Override with explicitly supplied structured workout data
         if: hashFiles('data/jra_workout_observations.json') != ''
@@ -131,12 +155,6 @@ jobs:
           python scripts/jra_workout_scoring.py
           --input data/jra_workout_observations.json
           --output jra_workouts.json
-      - name: Re-score opponent and reference-race level
-        run: >-
-          python scripts/jra_opponent_scoring.py
-          --input jra_opponent_data.json
-          --source jra_week_data.json
-          --output jra_opponent_scored.json
       - name: Rebuild provisional ability rankings
         run: |
           WORKOUT_ARGS=()
@@ -166,6 +184,8 @@ jobs:
             jra_week_data.json
             jra_workout_videos.json
             jra_workout_observations.json
+            jra_workout_observations_enriched.json
+            jra_base_provisional_ranking.json
             jra_workouts.json
             jra_track_conditions.json
             jra_opponent_data.json

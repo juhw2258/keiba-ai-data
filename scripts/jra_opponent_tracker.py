@@ -114,7 +114,14 @@ def main():
     runners = source.get("race", {}).get("runners", []) or []
     if not runners:
         raise SystemExit("ERROR: JRA source contains no target runners")
-    references = build_reference_index(runners, target_date)
+    # The provisional ranking baseline uses each target runner's latest four starts.
+    # Keep the collector's fifth row available in cached profiles for next-start fallback,
+    # but do not let it enter the target horse's reference-race index.
+    reference_runners = [
+        {**runner, "recent_history": (runner.get("recent_history", []) or [])[:max(1, args.history_limit)]}
+        for runner in runners
+    ]
+    references = build_reference_index(reference_runners, target_date)
     if not references:
         raise SystemExit("ERROR: no date-verified past reference races were found")
 

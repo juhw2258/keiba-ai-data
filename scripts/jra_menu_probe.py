@@ -26,6 +26,21 @@ tests = [
     ("sp_hanshin","https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0109202605060120261220%2FDB"),
     ("sp_chukyo","https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0107202604060120261220%2F16"),
 ]
+
+calendar_url = "https://jra.jp/keiba/calendar2026/2026/12/20.html"
+try:
+    cal = s.get(calendar_url, timeout=20)
+    soup = BeautifulSoup(cal.text, "html.parser")
+    links = []
+    for tag in soup.find_all(["a", "area"]):
+        href = tag.get("href", "")
+        onclick = tag.get("onclick", "")
+        if "accessD" in href or "accessD" in onclick or "CNAME=" in href:
+            links.append({"text": tag.get_text(" ", strip=True), "href": href, "onclick": onclick})
+    print({"probe":"calendar_links","status":cal.status_code,"url":cal.url,"links":links[:30]})
+except Exception as e:
+    print({"probe":"calendar_links","error":str(e)})
+
 for name,url in tests:
     try:
         r=s.get(url,timeout=20)

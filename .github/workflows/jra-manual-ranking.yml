@@ -81,6 +81,15 @@ jobs:
           --output jra_week_data.json
           --workouts-output jra_manual_workouts.json
           --observations-output jra_manual_workout_observations.json
+      - name: Collect official target-day JRA track conditions
+        continue-on-error: true
+        run: |
+          python scripts/jra_track_condition_collector.py \
+            --source jra_week_data.json \
+            --output jra_track_conditions.json
+          if [ ! -f jra_track_conditions.json ]; then
+            printf '{"source":"JRA official daily track-condition pages","venues":{},"matched_venues":0}' > jra_track_conditions.json
+          fi
       - name: Run scoring regression tests
         run: python -m unittest discover -s tests -v
       - name: Refresh deduplicated past-opponent and reference-race evidence
@@ -105,6 +114,7 @@ jobs:
           --source jra_week_data.json
           --opponent-data jra_opponent_data.json
           --opponents jra_opponent_scored.json
+          --track-conditions jra_track_conditions.json
           --output jra_base_provisional_ranking.json
       - name: Enrich supplied workout partners from base ability
         if: hashFiles('jra_manual_workout_observations.json') != ''
@@ -131,6 +141,7 @@ jobs:
             --source jra_week_data.json \
             --opponent-data jra_opponent_data.json \
             --opponents jra_opponent_scored.json \
+            --track-conditions jra_track_conditions.json \
             "${WORKOUT_ARGS[@]}" \
             --output jra_provisional_ranking.json
       - name: Save one-race ranking and audit
@@ -147,6 +158,7 @@ jobs:
             jra_workouts.json
             jra_opponent_data.json
             jra_opponent_scored.json
+            jra_track_conditions.json
             jra_provisional_ranking.json
           if-no-files-found: ignore
           retention-days: 30

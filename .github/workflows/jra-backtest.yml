@@ -94,7 +94,8 @@ jobs:
           if [ "$(python -c 'import json; print(json.load(open("data/jra_probability_backtest.json")).get("new_races_added", 0))')" -gt 0 ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/jra_probability_backtest.json data/jra_probability_calibration.json
+            git add data/jra_probability_backtest.json
+            if [ -f data/jra_probability_calibration.json ]; then git add data/jra_probability_calibration.json; fi
             git commit -m "Update out-of-sample JRA probability backtest"
             git push
           else

@@ -339,9 +339,9 @@ class ProvisionalRankingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
             source={"generated_at":"2026-12-22T00:00:00Z","requested_date":"20261222",
-              "races":[{"date":"20261222","venue":"中山","race_number":1,"race_title":"テスト",
+              "races":[{"date":"20261222","venue":"中山","race_number":1,"race_title":"テスト","conditions":{"surface":"芝","distance_m":1800,"going":"良"},
                 "runners":[{"horse_number":1,"horse_name":"テスト馬","recent_history":[
-                  {"race_summary":"2026年12月1日 ローズS","race_result_url":"https://sp.jra.jp/test"}
+                  {"race_summary":"2026年12月1日 中山 芝1800 良 ローズS","race_result_url":"https://sp.jra.jp/test"}
                 ]}]}]}
             tracked={"reference_races":[{"race_url":"https://sp.jra.jp/test","race_summary":"2026年12月1日 ローズS",
               "field":[{"horse_name":"テスト馬","finish":"2","result_detail":"1:46.0 (クビ)"}]}]}
@@ -350,11 +350,15 @@ class ProvisionalRankingTests(unittest.TestCase):
               "opponent_level_coverage":1.0,"reference_race_count":4,
               "scored_reference_race_count":4,
               "reference_races":[{"race_url":"https://sp.jra.jp/test","race_strength_score":78.0}]}]}
-            for name,data in [("source.json",source),("tracked.json",tracked),("scored.json",scored)]:
+            track_conditions={"target_date":"2026-12-22","venues":{"中山":{
+              "meeting_date":"2026-12-22","matches_target_date":True,
+              "declared_going":{"芝":"稍重"},"course_usage_text":"Aコース"}}}
+            for name,data in [("source.json",source),("tracked.json",tracked),("scored.json",scored),("track.json",track_conditions)]:
                 (root/name).write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
             run=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/"scripts"/"jra_provisional_ranking.py"),
               "--source",str(root/"source.json"),"--opponent-data",str(root/"tracked.json"),
-              "--opponents",str(root/"scored.json"),"--output",str(root/"out.json")],check=False,capture_output=True,text=True)
+              "--opponents",str(root/"scored.json"),"--track-conditions",str(root/"track.json"),
+              "--output",str(root/"out.json")],check=False,capture_output=True,text=True)
             self.assertEqual(run.returncode,0,run.stderr)
             result=json.loads((root/"out.json").read_text(encoding="utf-8"))
             horse=result["races"][0]["ranking"][0]
@@ -365,6 +369,9 @@ class ProvisionalRankingTests(unittest.TestCase):
             self.assertEqual(horse["opponent_level_coverage"],1.0)
             self.assertEqual(horse["opponent_reference_race_count"],4)
             self.assertEqual(horse["opponent_scored_reference_race_count"],4)
+            self.assertEqual(result["official_track_condition_coverage"],1.0)
+            self.assertEqual(result["races"][0]["track_condition_status"],"matched_date")
+            self.assertEqual(horse["condition_fit_evidence"]["target"]["going"],"稍重")
 
 
     def test_two_year_old_debut_maiden_workout_is_stronger(self):

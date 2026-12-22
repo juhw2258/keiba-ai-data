@@ -7,6 +7,7 @@ never invented: unknown dimensions are omitted and evidence coverage is emitted.
 """
 from __future__ import annotations
 import argparse, json, re, unicodedata, math
+from datetime import datetime, timezone
 from pathlib import Path
 import jra_opponent_scoring as opponent
 
@@ -559,7 +560,9 @@ def main():
         "ranking":ranked+
         [x for x in rows if x["rank"] is None]})
     out={"schema_version":"0.4.0","source":"JRA official race cards/results/horse profiles",
-      "generated_at":src.get("generated_at"),"target_date_cutoff":src.get("requested_date"),"status":"PARTIAL_EVIDENCE",
+      "generated_at":src.get("generated_at"),
+      "prediction_created_at":datetime.now(timezone.utc).isoformat(),
+      "target_date_cutoff":src.get("requested_date"),"status":"PARTIAL_EVIDENCE",
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
       "ranking_formula":"0.60*past-run average + 0.25*past-run peak + 0.15*most recent past-run score; each run's 15-point opponent-quality/effort dimension combines verified reference-race strength (confidence-adjusted) with within-race final-3F rank; verified condition fit applies 5%; workout influence is 20% for 2yo debut/maiden races and 5% otherwise.",
       "past_run_scoring_weights":{"performance":25,"margin":15,"position":15,"pace_and_shape":15,"effort":15,"adversity":15,"minimum_verified_weight":40},

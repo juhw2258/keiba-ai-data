@@ -152,10 +152,10 @@ class JRAClient:
         from urllib.parse import quote
         is_menu = any(token in cname for token in ("dli", "drl"))
         if is_menu:
-            # The live JRA smartphone menu uses doAction() to POST the CNAME
-            # to the same-origin endpoint. A guessed GET query returns
-            # ERR_GETMETHOD / param_error, so preserve the official method.
-            url = "https://sp.jra.jp/JRADB/accessD.html"
+            # Use the public JRA homepage host for the official POST menu. The old
+            # smartphone host began returning HTTP 403 to GitHub Actions;
+            # keep the official POST method and server-issued CNAME flow.
+            url = "https://www.jra.go.jp/JRADB/accessD.html"
             cache_key = url + "?POST_CNAME=" + quote(cname, safe="/")
         else:
             url = "https://app.jra.jp/JRADB/accessD.html?CNAME=" + quote(cname, safe="/")

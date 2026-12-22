@@ -264,6 +264,28 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
         })
     return runners
 
+
+def entry_field_coverage(runners: list[dict]) -> dict:
+    """Report verified JRA entry-field coverage without filling missing values."""
+    fields = {
+        "gate_number": lambda h: h.get("gate_number") is not None,
+        "carried_weight": lambda h: h.get("carried_weight") is not None,
+        "jockey": lambda h: bool(h.get("jockey")),
+        "horse_weight": lambda h: h.get("horse_weight") is not None,
+        "horse_weight_change": lambda h: h.get("horse_weight_change") is not None,
+        "win_odds": lambda h: h.get("win_odds") is not None,
+    }
+    total = len(runners)
+    return {
+        key: {
+            "count": sum(bool(check(h)) for h in runners),
+            "total": total,
+            "coverage": round(sum(bool(check(h)) for h in runners) / total, 3) if total else 0.0,
+        }
+        for key, check in fields.items()
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", help="JRA開催日 YYYY-MM-DD（省略時はメニュー掲載中の全開催日）")
@@ -651,6 +673,7 @@ def main() -> None:
         "unique_target_horse_profiles": len({r["horse_profile_url"] for r in flat_runners}),
         "fallback_profile_fetches": len(profile_jobs),
         "history_rows": sum(len(r.get("recent_history", [])) for r in flat_runners),
+        "entry_field_coverage": entry_field_coverage(flat_runners),
         "cache_hits": cache_hits,
         "network_requests": network_requests,
         "elapsed_seconds": round(time.monotonic() - started, 2),

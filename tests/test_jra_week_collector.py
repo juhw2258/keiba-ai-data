@@ -77,6 +77,16 @@ class JRAWeekCollectorTests(unittest.TestCase):
         self.assertIsNone(rows[0]["recent_history"][0]["race_result_url"])
         self.assertEqual(rows[0]["history_card_count"], 1)
 
+    def test_history_rows_before_target_excludes_target_day_and_future(self):
+        rows = [
+            {"race_summary": "2026年12月19日 中山 芝2000m"},
+            {"race_summary": "2026年12月20日 中山 芝2000m"},
+            {"race_summary": "2026年12月21日 中山 芝2000m"},
+        ]
+        past = collector.history_rows_before_target(rows, "20261220")
+        self.assertEqual(len(past), 1)
+        self.assertIn("12月19日", past[0]["race_summary"])
+
     def test_javascript_race_links_are_extracted(self):
         html = """<a href="javascript:doAction('/JRADB/accessD.html','sw01dde0106202605060720261220/AE')"></a>"""
         tag = BeautifulSoup(html, "html.parser").a

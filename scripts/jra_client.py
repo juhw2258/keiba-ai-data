@@ -15,7 +15,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
-ALLOWED_HOSTS = {"www.jra.go.jp", "jra.go.jp", "sp.jra.jp"}
+ALLOWED_HOSTS = {"www.jra.go.jp", "jra.go.jp", "sp.jra.jp", "app.jra.jp"}
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
@@ -133,9 +133,9 @@ class JRAClient:
         """Navigate JRA's official smartphone race-card menu via its cname form."""
         if not re.fullmatch(r"[A-Za-z0-9/]+", cname):
             raise ValueError(f"Invalid JRA CNAME: {cname}")
-        # JRA current race-card CNAMEs use the pw01 namespace on the main host.
+        # JRA race-card CNAMEs are served by the official race database host.
         from urllib.parse import quote
-        url = "https://www.jra.go.jp/JRADB/accessD.html?CNAME=" + quote(cname, safe="/")
+        url = "https://app.jra.jp/JRADB/accessD.html?CNAME=" + quote(cname, safe="/")
         cache_path = self._cache_path(url)
         ttl_seconds = 60 * 60 if "dli" in cname or "drl" in cname else 6 * 60 * 60
         if cache_path.exists():

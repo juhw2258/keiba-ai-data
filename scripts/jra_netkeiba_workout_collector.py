@@ -143,6 +143,7 @@ def parse_workout_page(html, race, source_url):
                 if current.get("horse_name") and current.get("date") and current.get("total_time_seconds") is not None:
                     records.append(current)
                 current = None
+        finish_current()
     return records
 
 

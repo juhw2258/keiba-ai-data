@@ -20,7 +20,7 @@ class WorkoutVideoCollectorTests(unittest.TestCase):
           </table>
         </div>
         """
-        rows = collector.parse_training_page(html)
+        rows = collector.parse_training_page(html.encode("utf-8"))
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["training_dates"], ["12/9", "12/16"])
         self.assertEqual(rows[0]["section"], "pre01")

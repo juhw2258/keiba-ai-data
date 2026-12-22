@@ -101,13 +101,14 @@ def percentile_score(value, cohort_values, minimum_cohort=5):
     return round(100.0 * (n - average_rank) / (n - 1), 1)
 
 
-def normalize_jvlink_data(data):
-    """Convert HC/WC raw clocks to same-day, same-center/course cohort percentiles."""
+def normalize_cohort_data(data):
+    """Normalize clocks only against same-day, same-center and same-course cohorts."""
     cohort_groups = {}
     for record in data.get("cohort_records", []):
         key = (
             record.get("date"), record.get("training_type"),
             record.get("center"), record.get("course"), record.get("direction"),
+            record.get("going"), record.get("total_distance_f"),
         )
         cohort_groups.setdefault(key, []).append(record)
 
@@ -118,14 +119,17 @@ def normalize_jvlink_data(data):
             group_key = (
                 raw.get("date"), raw.get("training_type"),
                 raw.get("center"), raw.get("course"), raw.get("direction"),
+                raw.get("going"), raw.get("total_distance_f"),
             )
             cohort = cohort_groups.get(group_key, [])
-            total_values = [x.get("total_4f_seconds") for x in cohort]
+            total_field = "total_time_seconds" if data.get("format") == "netkeiba_public" else "total_4f_seconds"
+            last2_field = "last_2f_seconds" if data.get("format") == "netkeiba_public" else "total_2f_seconds"
+            total_values = [x.get(total_field) for x in cohort]
             last1_values = [x.get("last_1f_seconds") for x in cohort]
-            last2_values = [x.get("total_2f_seconds") for x in cohort]
-            total_score = percentile_score(raw.get("total_4f_seconds"), total_values)
+            last2_values = [x.get(last2_field) for x in cohort]
+            total_score = percentile_score(raw.get(total_field), total_values)
             finish_score = percentile_score(raw.get("last_1f_seconds"), last1_values)
-            last2_score = percentile_score(raw.get("total_2f_seconds"), last2_values)
+            last2_score = percentile_score(raw.get(last2_field), last2_values)
             final_values = [x for x in (last2_score, finish_score) if x is not None]
             final_score = round(sum(final_values) / len(final_values), 1) if final_values else None
             sessions.append({
@@ -134,15 +138,19 @@ def normalize_jvlink_data(data):
                 "finish_score": finish_score,
                 "final_work_score": final_score,
                 "cohort_size": len(cohort),
-                "score_source": "same-day same-center same-course percentile",
+                "score_source": "same-day same-center same-course same-going percentile",
             })
         horses[str(key)] = {**horse, "workouts": sessions}
     return {**data, "horses": horses}
 
 
+# Backward-compatible function name for existing JV-Link integrations.
+normalize_jvlink_data = normalize_cohort_data
+
+
 def build(data, target_date):
-    if data.get("format") == "jvlink_raw":
-        data = normalize_jvlink_data(data)
+    if data.get("format") in ("jvlink_raw", "netkeiba_public"):
+        data = normalize_cohort_data(data)
     cutoff = parse_date(target_date)
     results = {}
     for key, horse in (data.get("horses") or {}).items():

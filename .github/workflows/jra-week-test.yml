@@ -1,10 +1,6 @@
 name: JRA all-race provisional ranking
 
 on:
-  push:
-    paths:
-      - 'scripts/jra_opponent_tracker.py'
-      - '.github/workflows/jra-week-test.yml'
       - '.github/workflows/jra-week-test.yml'
   schedule:
     - cron: '30 7 * * 4' # Thursday 16:30 JST, after JRA entry-list publication
@@ -27,7 +23,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: jra-provisional-test-${{ github.sha }}
+  group: jra-all-races-ranking
   cancel-in-progress: false
 jobs:
   collect-and-rank:
@@ -54,9 +50,9 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Collect selected date and race cards
         env:
-          JRA_DATE: ${{ inputs.date || (github.event_name == 'push' && '2026-12-20') || '' }}
-          JRA_VENUE: ${{ inputs.venue || (github.event_name == 'push' && '中山') || '' }}
-          JRA_RACE_NUMBER: ${{ inputs.race_number || (github.event_name == 'push' && '9') || '' }}
+          JRA_DATE: ${{ inputs.date || '' }}
+          JRA_VENUE: ${{ inputs.venue || '' }}
+          JRA_RACE_NUMBER: ${{ inputs.race_number || '' }}
         run: |
           FILTER_ARGS=()
           if [ -n "$JRA_DATE" ]; then FILTER_ARGS+=(--date "$JRA_DATE"); fi

@@ -45,7 +45,8 @@ class WorkoutScoringTests(unittest.TestCase):
         data = {
             "format": "netkeiba_public", "target_date": "2026-12-20",
             "horses": {
-                "S": {"workouts": [], "provider_rating": "S", "provider_pre_race_only": True,\n                      "provider_flags": {"volume": "○", "one_week_before": "○", "final": "○"},
+                "S": {"workouts": [], "provider_rating": "S", "provider_pre_race_only": True,
+                      "provider_flags": {"volume": "○", "one_week_before": "○", "final": "○"},
                       "provider_comment": "気配上々", "provider_name": "公開評価"},
                 "B": {"workouts": [], "provider_rating": "B"},
                 "C": {"workouts": [], "provider_rating": "C"},

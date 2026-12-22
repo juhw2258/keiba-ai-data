@@ -18,7 +18,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   manual-ranking:
@@ -144,6 +144,22 @@ jobs:
             --track-conditions jra_track_conditions.json \
             "${WORKOUT_ARGS[@]}" \
             --output jra_provisional_ranking.json
+      - name: Create immutable pre-race snapshot
+        if: success()
+        run: python scripts/jra_prediction_snapshot.py --prediction jra_provisional_ranking.json --ranking jra_provisional_ranking.json --history data/jra_prediction_snapshots.json --output data/jra_prediction_snapshots.json
+      - name: Collect outcomes for previously saved snapshots
+        if: success()
+        run: python scripts/jra_probability_backtest.py --source jra_week_data.json --prediction data/jra_prediction_snapshots.json --ranking jra_provisional_ranking.json --history data/jra_probability_backtest.json --output data/jra_probability_backtest.json
+      - name: Persist prediction calibration history
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/jra_prediction_snapshots.json data/jra_probability_backtest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist JRA pre-race prediction calibration history"
+            git push
+          fi
       - name: Save one-race ranking and audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -160,5 +176,7 @@ jobs:
             jra_opponent_scored.json
             jra_track_conditions.json
             jra_provisional_ranking.json
+            data/jra_prediction_snapshots.json
+            data/jra_probability_backtest.json
           if-no-files-found: ignore
           retention-days: 30

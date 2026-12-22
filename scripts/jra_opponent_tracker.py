@@ -78,12 +78,14 @@ def main() -> None:
     runners = source["race"]["runners"]
     references: dict[str, dict] = {}
     for runner in runners:
+        runner_target_date = parse_target_date(runner.get("race_date")) or target_date
         for past in runner.get("recent_history", []):
-            # A completed target race may already appear on the runners'
-            # current JRA profile. It is the race being analyzed, never a
-            # historical opponent-strength reference for itself.
+            # For date-wide collection, source.requested_date is blank. Use
+            # each runner's own target-race date so the target race itself
+            # (already present in the live profile) can never leak into its
+            # historical reference set.
             past_date = parse_jra_date(past.get("race_summary", ""))
-            if target_date and past_date == target_date:
+            if runner_target_date and past_date and past_date >= runner_target_date:
                 continue
             url = past.get("race_result_url")
             if not url:
@@ -93,7 +95,6 @@ def main() -> None:
                 "appearances": [],
                 "race_summary": past.get("race_summary", ""),
             })
-            runner_target_date = parse_target_date(runner.get("race_date")) or target_date
             item["appearances"].append({
                 "horse_name": runner.get("horse_name"),
                 "horse_number": runner.get("horse_number"),

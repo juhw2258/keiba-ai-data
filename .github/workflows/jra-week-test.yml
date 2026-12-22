@@ -2,7 +2,8 @@ name: JRA all-race provisional ranking
 
 on:
   schedule:
-    - cron: '30 7 * * 4' # Thursday 16:30 JST; the collector retries if cards are not published yet
+    - cron: '30 7 * * 4' # Thursday 16:30 JST after JRA card publication
+    - cron: '30 23 * * 4' # Friday 08:30 JST refresh
   workflow_dispatch:
     inputs:
       date:
@@ -52,6 +53,13 @@ jobs:
           JRA_RACE_NUMBER: ${{ inputs.race_number || '' }}
         run: |
           FILTER_ARGS=()
+          if [ -z "$JRA_DATE" ]; then
+            JST_DOW=$(TZ=Asia/Tokyo date +%u)
+            if [ "$JST_DOW" -lt 4 ]; then
+              echo "::error::JRAの今週分出馬表公開前です。木曜16時以降に再実行してください。過去日を指定する場合はdateを入力してください。"
+              exit 1
+            fi
+          fi
           if [ -n "$JRA_DATE" ]; then FILTER_ARGS+=(--date "$JRA_DATE"); fi
           if [ -n "$JRA_VENUE" ]; then FILTER_ARGS+=(--venue "$JRA_VENUE"); fi
           if [ -n "$JRA_RACE_NUMBER" ]; then FILTER_ARGS+=(--race-number "$JRA_RACE_NUMBER"); fi

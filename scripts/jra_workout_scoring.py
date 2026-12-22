@@ -86,7 +86,63 @@ def score_session(record):
     }
 
 
+def percentile_score(value, cohort_values, minimum_cohort=5):
+    try:
+        value = float(value)
+        values = sorted(float(x) for x in cohort_values if x is not None)
+    except (TypeError, ValueError):
+        return None
+    n = len(values)
+    if n < minimum_cohort or value not in values:
+        return None
+    less = sum(x < value for x in values)
+    equal = sum(x == value for x in values)
+    average_rank = less + (equal + 1) / 2.0
+    return round(100.0 * (n - average_rank) / (n - 1), 1)
+
+
+def normalize_jvlink_data(data):
+    """Convert HC/WC raw clocks to same-day, same-center/course cohort percentiles."""
+    cohort_groups = {}
+    for record in data.get("cohort_records", []):
+        key = (
+            record.get("date"), record.get("training_type"),
+            record.get("center"), record.get("course"), record.get("direction"),
+        )
+        cohort_groups.setdefault(key, []).append(record)
+
+    horses = {}
+    for key, horse in (data.get("horses") or {}).items():
+        sessions = []
+        for raw in horse.get("workouts", []):
+            group_key = (
+                raw.get("date"), raw.get("training_type"),
+                raw.get("center"), raw.get("course"), raw.get("direction"),
+            )
+            cohort = cohort_groups.get(group_key, [])
+            total_values = [x.get("total_4f_seconds") for x in cohort]
+            last1_values = [x.get("last_1f_seconds") for x in cohort]
+            last2_values = [x.get("total_2f_seconds") for x in cohort]
+            total_score = percentile_score(raw.get("total_4f_seconds"), total_values)
+            finish_score = percentile_score(raw.get("last_1f_seconds"), last1_values)
+            last2_score = percentile_score(raw.get("total_2f_seconds"), last2_values)
+            final_values = [x for x in (last2_score, finish_score) if x is not None]
+            final_score = round(sum(final_values) / len(final_values), 1) if final_values else None
+            sessions.append({
+                **raw,
+                "total_time_score": total_score,
+                "finish_score": finish_score,
+                "final_work_score": final_score,
+                "cohort_size": len(cohort),
+                "score_source": "same-day same-center same-course percentile",
+            })
+        horses[str(key)] = {**horse, "workouts": sessions}
+    return {**data, "horses": horses}
+
+
 def build(data, target_date):
+    if data.get("format") == "jvlink_raw":
+        data = normalize_jvlink_data(data)
     cutoff = parse_date(target_date)
     results = {}
     for key, horse in (data.get("horses") or {}).items():
@@ -100,7 +156,7 @@ def build(data, target_date):
                 sessions.append((day, score, evidence))
         sessions.sort(key=lambda x: x[0], reverse=True)
         if not sessions:
-            results[str(key)] = {"score": None, "status": "not_available",
+            results[str(key)] = {"score": None, "confidence": 0.0, "status": "not_available",
                                  "verified_sessions": 0, "evidence": []}
             continue
         # Latest session is primary; one prior session confirms repeatability.
@@ -109,8 +165,10 @@ def build(data, target_date):
             score = chosen[0][1]
         else:
             score = chosen[0][1] * 0.70 + chosen[1][1] * 0.30
+        confidence = sum(x[2].get("verified_weight", 0.0) for x in chosen) / len(chosen)
         results[str(key)] = {
-            "score": round(score, 1), "status": "scored",
+            "score": round(score, 1), "confidence": round(confidence, 3),
+            "status": "scored" if confidence >= 0.7 else "partial_evidence",
             "verified_sessions": len(chosen),
             "latest_date": chosen[0][0].isoformat(),
             "evidence": [x[2] for x in chosen],
@@ -126,6 +184,8 @@ def build(data, target_date):
             "追走差は追走相手との距離変化を馬身単位で入力。プラスは差を詰めた意味。",
             "併せ相手レベル・終い・全体時計・最終追い・条件適応は、コースと相手を考慮して0-100に正規化した入力値を使用。",
             "対象日以前28日以内の最新2本のみを使用し、最新70%・前回30%。",
+            "JV-Link HC/WCは追走差・併せ相手を収録しないため、時計の同日・同センター・同コース内順位のみを採点する。",
+            "JV-Linkの時計比較は同一コホート5頭以上の場合だけ行い、母数不足は欠損のままにする。",
         ],
     }
 

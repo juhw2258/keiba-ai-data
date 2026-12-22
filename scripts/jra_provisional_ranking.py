@@ -130,16 +130,55 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
             "dimension_raw_scores": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")},
         }
     if re.search(r"中止|失格", finish_text):
+        # A DNF/DSQ is not a normal performance score, but it remains an
+        # actual start and must still be included in stage-four race-shape
+        # coverage whenever official lap and corner evidence exists.
+        corners = row.get("corner_positions") or {}
+        third = number(corners.get("3"))
+        fourth = number(corners.get("4"))
+        metrics = race.get("race_metrics") or {}
+        position_evidence = {}
+        if third is not None and fourth is not None:
+            position_evidence = {
+                "3コーナー": third,
+                "4コーナー": fourth,
+                "位置上昇": third - fourth,
+                "finish_status": finish_text,
+            }
+        pace_evidence = {}
+        if (
+            metrics.get("lap_data_verified")
+            and metrics.get("pace_shape")
+            and third is not None
+            and fourth is not None
+        ):
+            pace_evidence = {
+                "pace_shape": metrics["pace_shape"],
+                "early_position": third,
+                "late_position": fourth,
+                "position_change": third - fourth,
+                "finish_status": finish_text,
+                "finish_position_unavailable": True,
+            }
+        missing = ["完走着順", "走破内容", "着差", "相手レベル・走りの質", "不利条件"]
+        if not position_evidence:
+            missing.append("位置取り")
+        if not pace_evidence:
+            missing.append("ペース・展開")
+        dimensions = ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")
         return None, {
             "finish": None,
             "scoring_status": "incomplete_run",
-            "not_scored_reason": "中止・失格のため通常の完走成績として100点採点しない",
-            "missing_evidence": ["完走着順"],
+            "not_scored_reason": "中止・失格のため通常の完走成績として採点しない。ただし実際の出走として工程④の確認対象に含める",
+            "missing_evidence": missing,
             "verified_weight": 0,
             "verified_coverage_pct": 0.0,
             "minimum_verified_weight": 40,
-            "dimension_points": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")},
-            "dimension_raw_scores": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")},
+            "dimension_points": {name: None for name in dimensions},
+            "dimension_raw_scores": {name: None for name in dimensions},
+            "position_evidence": position_evidence,
+            "pace_evidence": pace_evidence,
+            "trouble_evidence": {"status": "not_scored_incomplete_run"},
         }
     pos=number(row.get("finish"))
     field=race.get("runners") or race.get("field",[])
@@ -1119,9 +1158,13 @@ def main():
     )
     # Do not remove a run from the denominator merely because its lap or
     # corner data failed to load. Every eligible flat past run must be checked.
+    # Stage four covers every actual flat start, including a DNF/DSQ.
+    # Stage five/eight separately exclude incomplete performances from normal
+    # ability scoring, but that must not hide them from race-shape review.
     pace_required_runs = [
-        run for run in eligible_past_runs
-        if "障害" not in str(run.get("race_summary", ""))
+        run for run in all_past_runs
+        if run.get("evidence", {}).get("scoring_status") != "not_started"
+        and "障害" not in str(run.get("race_summary", ""))
     ]
     pace_verified_runs = sum(
         past_run_pace_analysis_complete(run) for run in pace_required_runs

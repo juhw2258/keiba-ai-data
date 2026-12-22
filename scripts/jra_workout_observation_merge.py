@@ -10,7 +10,7 @@ from pathlib import Path
 
 def norm_name(value):
     value = unicodedata.normalize("NFKC", str(value or ""))
-    return re.sub(r"[\\s\\u3000]+", "", value).replace("(外)", "").replace("（外）", "")
+    return re.sub(r"[\s\u3000]+", "", value).replace("(外)", "").replace("（外）", "")
 
 
 def merge_observations(manual, public):

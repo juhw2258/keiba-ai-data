@@ -54,6 +54,21 @@ class OpponentScoringTests(unittest.TestCase):
             [{"horse_name": "同名"}, {"horse_name": "同名"}], "同名"
         ))
 
+    def test_direct_head_to_head_matches_normalized_official_horse_names(self):
+        result = scoring.direct_head_to_head([{
+            "race_url": "jra-result-normalized",
+            "appearances_in_target_field": [
+                {"horse_name": "ABC ホース", "horse_number": 1},
+                {"horse_name": "ＢＢＢ号", "horse_number": 2},
+            ],
+            "field": [
+                {"horse_name": "ＡＢＣ 　ホース", "finish": "1"},
+                {"horse_name": "ＢＢＢ号", "finish": "2"},
+            ],
+        }])
+        self.assertEqual(result[("1", "ABC ホース")]["direct_head_to_head_wins"], 1)
+        self.assertEqual(result[("2", "ＢＢＢ号")]["direct_head_to_head_losses"], 1)
+
     def test_grade_parser(self):
         self.assertEqual(scoring.class_tier("2026年 ローズステークス GⅡ"), "G2")
         self.assertEqual(scoring.class_tier("秋華賞（GⅠ）"), "G1")

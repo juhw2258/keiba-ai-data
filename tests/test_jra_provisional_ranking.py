@@ -763,12 +763,12 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertLessEqual(score, 100)
         self.assertNotIn("位置取り", evidence["missing_evidence"])
         self.assertNotIn("ペース・展開", evidence["missing_evidence"])
-        self.assertNotIn("相手レベル・走りの質", evidence["missing_evidence"])
+        self.assertNotIn("走りの質・余力", evidence["missing_evidence"])
         self.assertEqual(evidence["position_evidence"]["位置上昇"], 3)
         fast_row = {**row, "final_3f": 36.0, "result_detail": "1:11.8 / 36.0"}
         fast_score, fast_evidence = ranking.score_past_run(fast_row, race, 70.0)
-        self.assertGreater(fast_evidence["dimension_raw_scores"]["相手レベル・走りの質"],
-                           evidence["dimension_raw_scores"]["相手レベル・走りの質"])
+        self.assertGreater(fast_evidence["dimension_raw_scores"]["走りの質・余力"],
+                           evidence["dimension_raw_scores"]["走りの質・余力"])
         self.assertGreater(fast_score, score)
 
     def test_unverified_dimensions_are_not_filled_with_neutral_50(self):
@@ -778,8 +778,8 @@ class ProvisionalRankingTests(unittest.TestCase):
         )
         self.assertIsNone(score)
         self.assertIsNone(evidence["dimension_raw_scores"]["位置取り"])
-        self.assertIsNone(evidence["dimension_raw_scores"]["不利条件"])
-        self.assertEqual(evidence["verified_weight"],25)
+        self.assertIsNone(evidence["dimension_raw_scores"]["不利・条件面"])
+        self.assertEqual(evidence["verified_weight"],30)
 
     def test_opponent_level_adjustment_is_scaled_by_evidence_coverage(self):
         race = {"race_summary":"GⅡ", "runners":[{"finish":"1"},{"finish":"2"},{"finish":"3"},{"finish":"4"}]}
@@ -800,8 +800,9 @@ class ProvisionalRankingTests(unittest.TestCase):
             row, race, 50.0, race_level_coverage=1.0
         )
         self.assertGreater(strong-neutral, 5.0)
-        self.assertEqual(strong_evidence["dimension_raw_scores"]["相手レベル・走りの質"],90.0)
-        self.assertEqual(neutral_evidence["dimension_raw_scores"]["相手レベル・走りの質"],50.0)
+        self.assertEqual(strong_evidence["opponent_level_weight"],0.25)
+        self.assertEqual(strong_evidence["confidence_adjusted_race_level"],90.0)
+        self.assertEqual(neutral_evidence["confidence_adjusted_race_level"],50.0)
 
     def test_running_style_and_target_pace_use_verified_corner_history(self):
         rows=[]
@@ -969,19 +970,19 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertTrue(ranking.is_two_year_old_new_or_maiden(race))
         strong, strong_weight = ranking.combine_ability_score(70, 80, 100, True)
         normal, normal_weight = ranking.combine_ability_score(70, 80, 100, False)
-        self.assertEqual(strong_weight, 0.20)
-        self.assertEqual(normal_weight, 0.05)
-        self.assertGreater(strong, normal)
+        self.assertEqual(strong_weight, 0.0)
+        self.assertEqual(normal_weight, 0.0)
+        self.assertEqual(strong, normal)
 
     def test_workout_only_debut_score_is_shrunk_by_evidence_coverage(self):
         score, weight = ranking.combine_ability_score(None, None, 90, True, 0.45)
-        self.assertEqual(score, 68.0)
-        self.assertAlmostEqual(weight, 0.09)
+        self.assertIsNone(score)
+        self.assertEqual(weight, 0.0)
 
     def test_partial_jvlink_workout_evidence_reduces_its_ability_weight(self):
         score, weight = ranking.combine_ability_score(70, None, 90, True, 0.45)
-        self.assertAlmostEqual(weight, 0.09)
-        self.assertAlmostEqual(score, 71.8)
+        self.assertEqual(weight, 0.0)
+        self.assertEqual(score, 70.0)
 
     def test_current_condition_fit_is_a_small_final_ranking_modifier(self):
         score, weight = ranking.combine_ability_score(70, 90, None, False)
@@ -991,8 +992,8 @@ class ProvisionalRankingTests(unittest.TestCase):
     def test_workout_is_supporting_only_in_ordinary_races(self):
         self.assertFalse(ranking.is_two_year_old_new_or_maiden({"race_title": "3歳1勝クラス"}))
         score, weight = ranking.combine_ability_score(80, None, 100, False)
-        self.assertEqual(weight, 0.05)
-        self.assertEqual(score, 81.0)
+        self.assertEqual(weight, 0.0)
+        self.assertEqual(score, 80.0)
 
     def test_target_history_excludes_abbreviated_jra_non_starts(self):
         history = [

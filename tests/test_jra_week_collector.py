@@ -8,6 +8,43 @@ from jra_week_collector import (cname_from_tag, race_number_from_cname, meeting_
 
 
 class JRAWeekCollectorTests(unittest.TestCase):
+    def test_race_card_extracts_odds_frame_jockey_and_weights(self):
+        html = """
+        <table>
+          <tr><th>枠</th><th>馬番</th><th>馬名 / 単勝オッズ</th></tr>
+          <tr>
+            <td rowspan="2" class="wban">1</td><td class="uban">1</td>
+            <td class="uma">
+              <a href="https://app.jra.jp/JRADB/accessU.html?CNAME=horse1"><span class="bamei">テストホースA</span></a>
+              <span class="tanOz">3.4 (2番人気)</span>
+              <span>牡2 / 鹿 <span class="batai">476kg(-4)</span></span>
+              <a href="#">石橋脩</a>(56.0)<a href="#">調教師A</a>
+            </td>
+          </tr>
+          <tr class="tr_kako"><td>前４走成績</td><td>なし</td></tr>
+          <tr>
+            <td class="uban">2</td>
+            <td class="uma">
+              <a href="https://app.jra.jp/JRADB/accessU.html?CNAME=horse2"><span class="bamei">テストホースB</span></a>
+              <span class="tanOz">12.5 (5番人気)</span>
+              <span>牝3 / 鹿 <span class="batai">440kg(+6)</span></span>
+              <a href="#">横山武史</a>(54.0)<a href="#">調教師B</a>
+            </td>
+          </tr>
+        </table>
+        """
+        rows = collector.parse_runners(BeautifulSoup(html, "html.parser"), "https://app.jra.jp/JRADB/accessD.html")
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["gate_number"], 1)
+        self.assertEqual(rows[1]["gate_number"], 1)
+        self.assertEqual(rows[0]["win_odds"], 3.4)
+        self.assertEqual(rows[1]["popularity"], 5)
+        self.assertEqual(rows[0]["horse_weight"], 476)
+        self.assertEqual(rows[0]["horse_weight_change"], -4)
+        self.assertEqual(rows[0]["jockey"], "石橋脩")
+        self.assertEqual(rows[0]["carried_weight"], 56.0)
+        self.assertEqual(rows[0]["trainer"], "調教師A")
+
     def test_javascript_race_links_are_extracted(self):
         html = """<a href="javascript:doAction('/JRADB/accessD.html','sw01dde0106202605060720261220/AE')"></a>"""
         tag = BeautifulSoup(html, "html.parser").a

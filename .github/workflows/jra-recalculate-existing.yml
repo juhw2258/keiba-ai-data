@@ -9,6 +9,7 @@ on:
     paths:
       - 'scripts/jra_opponent_scoring.py'
       - 'scripts/jra_manual_input.py'
+      - 'data/manual_race_input.json'
       - 'scripts/jra_opponent_tracker.py'
       - 'scripts/jra_provisional_ranking.py'
       - 'scripts/jra_workout_scoring.py'
@@ -59,8 +60,20 @@ jobs:
             jra-pages-${{ runner.os }}-
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+      - name: Resolve manual race input
+        id: manual
+        env:
+          MANUAL_INPUT_PATH: ${{ github.event.inputs.manual_input_path }}
+        run: |
+          if [ -n "$MANUAL_INPUT_PATH" ]; then
+            echo "path=$MANUAL_INPUT_PATH" >> "$GITHUB_OUTPUT"
+          elif [ -f data/manual_race_input.json ]; then
+            echo "path=data/manual_race_input.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=" >> "$GITHUB_OUTPUT"
+          fi
       - name: Find completed JRA source run
-        if: github.event_name != 'workflow_dispatch' || inputs.manual_input_path == ''
+        if: steps.manual.outputs.path == ''
         id: source
         uses: actions/github-script@v7
         with:
@@ -100,9 +113,9 @@ jobs:
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ github.token }}
       - name: Collect official JRA histories for pasted target race
-        if: github.event_name == 'workflow_dispatch' && inputs.manual_input_path != ''
+        if: steps.manual.outputs.path != ''
         env:
-          MANUAL_INPUT_PATH: ${{ inputs.manual_input_path }}
+          MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
         run: |
           python - <<'PY'
           import json, os, subprocess, sys
@@ -122,7 +135,7 @@ jobs:
         run: >-
           python scripts/jra_manual_input.py
           --source jra_week_data.json
-          --input ${{ inputs.manual_input_path }}
+          --input ${{ steps.manual.outputs.path }}
           --output jra_week_data.json
           --workouts-output jra_manual_workouts.json
       - name: Run scoring regression tests
@@ -138,11 +151,13 @@ jobs:
           --output jra_opponent_data.json
       - name: Refresh JRA Racing Viewer workout-video listings
         continue-on-error: true
+        if: steps.manual.outputs.path == ''
         run: >-
           python scripts/jra_workout_video_collector.py
           --source jra_week_data.json
           --output jra_workout_videos.json
       - name: Collect publicly visible final workout clocks
+        if: steps.manual.outputs.path == ''
         run: >-
           python scripts/jra_netkeiba_workout_collector.py
           --source jra_week_data.json
@@ -150,6 +165,7 @@ jobs:
           --workers 4
           --delay 0.35
       - name: Add White&Green pre-race workout fallback
+        if: steps.manual.outputs.path == ''
         run: >-
           python scripts/whitegreen_workout_collector.py
           --source jra_week_data.json
@@ -169,6 +185,7 @@ jobs:
           --source jra_week_data.json
           --output jra_opponent_scored.json
       - name: Build base ability ranking for workout-partner evaluation
+        if: steps.manual.outputs.path == ''
         run: >-
           python scripts/jra_provisional_ranking.py
           --source jra_week_data.json
@@ -176,14 +193,14 @@ jobs:
           --opponents jra_opponent_scored.json
           --output jra_base_provisional_ranking.json
       - name: Enrich workout partners from verified base ability scores
-        if: hashFiles('jra_workout_observations.json') != ''
+        if: steps.manual.outputs.path == ''
         run: >-
           python scripts/jra_workout_partner_enricher.py
           --input jra_workout_observations_fallback.json
           --ranking jra_base_provisional_ranking.json
           --output jra_workout_observations_enriched.json
       - name: Score workout clocks and matched partner baselines
-        if: hashFiles('jra_workout_observations_enriched.json') != ''
+        if: steps.manual.outputs.path == ''
         run: >-
           python scripts/jra_workout_scoring.py
           --input jra_workout_observations_enriched.json

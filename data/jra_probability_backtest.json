@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "source": "JRA official results joined to persisted pre-race snapshots",
+  "source": "JRA official pre-race predictions joined to official results",
   "updated_at": "2026-12-22T09:59:49.573835+00:00",
   "races": [],
   "new_races_added": 0,

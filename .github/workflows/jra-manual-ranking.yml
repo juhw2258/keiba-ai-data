@@ -129,10 +129,19 @@ jobs:
           python scripts/jra_workout_scoring.py
           --input jra_manual_workout_observations_enriched.json
           --output jra_workouts.json
+      - name: Merge raw workout scores with manual fallback scores
+        if: hashFiles('jra_workouts.json') != '' && hashFiles('jra_manual_workouts.json') != ''
+        run: >-
+          python scripts/jra_workout_merge.py
+          --raw jra_workouts.json
+          --fallback jra_manual_workouts.json
+          --output jra_merged_workouts.json
       - name: Build final provisional ability ranking
         run: |
           WORKOUT_ARGS=()
-          if [ -f jra_workouts.json ]; then
+          if [ -f jra_merged_workouts.json ]; then
+            WORKOUT_ARGS+=(--workouts jra_merged_workouts.json)
+          elif [ -f jra_workouts.json ]; then
             WORKOUT_ARGS+=(--workouts jra_workouts.json)
           elif [ -f jra_manual_workouts.json ]; then
             WORKOUT_ARGS+=(--workouts jra_manual_workouts.json)
@@ -198,6 +207,7 @@ jobs:
             jra_manual_workout_observations_enriched.json
             jra_base_provisional_ranking.json
             jra_workouts.json
+            jra_merged_workouts.json
             jra_opponent_data.json
             jra_opponent_scored.json
             jra_track_conditions.json

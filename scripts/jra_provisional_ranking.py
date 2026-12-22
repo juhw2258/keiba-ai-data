@@ -629,6 +629,8 @@ def main():
       out_races.append({"date":race.get("date") or src.get("requested_date"),"venue":race.get("venue"),
         "race_number":race.get("race_number"),"race_title":race.get("race_title") or race.get("race_label"),
         "runner_count":len(rows),"ranked_count":len(ranked),"conditions":race.get("conditions",{}),
+        "official_track_condition":venue_condition if official_condition_matched else None,
+        "track_condition_status":"matched_date" if official_condition_matched else "missing_or_stale",
         "pace_forecast":pace_forecast,
         "track_bias_status":"保存済み会場基準を脚質情報の範囲で部分適用（当日更新・走行レーン未取得）",
         "course_variant_status":"JRA出馬表から内外回りを取得できた場合のみ阪神芝で補正",

@@ -56,11 +56,27 @@ class ProvisionalRankingTests(unittest.TestCase):
              "result_detail": "1:34.1 (ハナ) / 34.1"},
             {"finish": "2", "horse_number": 3, "horse_name": "2着同着B",
              "result_detail": "1:34.1 (同着) / 34.0"},
-            {"finish": "3", "horse_number": 4, "horse_name": "3着馬",
+            {"finish": "4", "horse_number": 4, "horse_name": "4着馬",
              "result_detail": "1:34.2 (１／２) / 34.2"},
         ]}
         self.assertAlmostEqual(
             ranking.beaten_lengths_from_winner(race["runners"][3], race), 0.55
+        )
+
+    def test_dead_heat_for_first_has_zero_winner_margin(self):
+        race = {"runners": [
+            {"finish": "1", "horse_number": 1, "horse_name": "勝馬A",
+             "result_detail": "1:34.0 / 34.0"},
+            {"finish": "1", "horse_number": 2, "horse_name": "勝馬B",
+             "result_detail": "1:34.0 (同着) / 34.0"},
+            {"finish": "3", "horse_number": 3, "horse_name": "3着馬",
+             "result_detail": "1:34.2 (１) / 34.2"},
+        ]}
+        self.assertEqual(
+            ranking.beaten_lengths_from_winner(race["runners"][0], race), 0.0
+        )
+        self.assertAlmostEqual(
+            ranking.beaten_lengths_from_winner(race["runners"][2], race), 1.0
         )
 
     def test_winner_margin_is_unknown_when_second_place_gap_is_missing(self):

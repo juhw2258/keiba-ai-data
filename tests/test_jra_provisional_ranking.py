@@ -108,13 +108,21 @@ class ProvisionalRankingTests(unittest.TestCase):
         run["evidence"]["trouble_evidence"] = {"status": "official_section_not_available"}
         self.assertFalse(ranking.past_run_self_analysis_complete(run))
 
-    def test_stage_eight_requires_all_six_dimensions_including_opponent_level(self):
-        run = {"score": 80.0, "evidence": {"dimension_raw_scores": {
-            "走破内容": 80, "着差": 75, "位置取り": 70, "ペース・展開": 65,
-            "相手レベル・走りの質": 72, "不利条件": 65,
-        }}}
+    def test_stage_eight_accepts_weighted_score_when_adversity_is_unknown(self):
+        run = {"score": 80.0, "evidence": {
+            "scoring_status": "scored",
+            "verified_weight": 85,
+            "minimum_verified_weight": 40,
+            "dimension_raw_scores": {
+                "走破内容": 80, "着差": 75, "位置取り": 70, "ペース・展開": 65,
+                "相手レベル・走りの質": 72, "不利条件": None,
+            },
+        }}
         self.assertTrue(ranking.past_run_six_dimension_complete(run))
-        run["evidence"]["dimension_raw_scores"]["相手レベル・走りの質"] = None
+        run["evidence"]["verified_weight"] = 39
+        self.assertFalse(ranking.past_run_six_dimension_complete(run))
+        run["evidence"]["verified_weight"] = 85
+        run["evidence"]["scoring_status"] = "incomplete_run"
         self.assertFalse(ranking.past_run_six_dimension_complete(run))
 
     def test_stage_four_does_not_count_missing_pace_data_as_verified(self):

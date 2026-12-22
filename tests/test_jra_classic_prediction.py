@@ -130,6 +130,27 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertEqual(astatus, "verified_override_variant_unresolved")
         self.assertEqual(ab, {"front": 0.0, "closer": 0.0})
 
+    def test_reference_and_pace_stages_are_not_applicable_for_debutant_only_field(self):
+        race = {
+            "date": "2026-12-20", "venue": "中山", "race_number": 5,
+            "race_title": "2歳新馬",
+            "conditions": {"surface": "芝", "distance_m": 1600},
+            "pace_forecast": {"scenario": "材料不足"},
+            "opponent_level_coverage": 0.0,
+            "ranking": [
+                {"horse_number": i, "horse_name": f"Debut{i}",
+                 "provisional_score": 70+i, "condition_adjusted_score": 70+i,
+                 "past_run_average": None, "past_run_peak": None,
+                 "opponent_level_average": None, "opponent_level_peak": None,
+                 "workout_score": 80, "workout_confidence": 0.4}
+                for i in range(1, 6)
+            ],
+        }
+        result = classic.build_race(race, 0, {}, {}, {}, "2026-12-20")
+        stages = {x["stage"]: x["status"] for x in result["stage_status"]}
+        for stage in (3, 5, 6, 8):
+            self.assertEqual(stages[stage], "not_applicable_newcomers")
+
     def test_current_venue_bias_is_not_mislabeled_as_day_verified(self):
         race = {"venue": "阪神", "conditions": {"surface": "ダート"}}
         bias, note, status = classic.track_bias_for_race(race, {})

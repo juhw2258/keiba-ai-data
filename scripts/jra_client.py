@@ -59,7 +59,10 @@ def parse_race_events(page_text: str, result_page_valid: bool = False) -> dict:
     if marker not in text:
         return {
             "checked": bool(result_page_valid),
-            "status": "not_published" if result_page_valid else "not_available",
+            # On a validated JRA result page, the absence of this optional
+            # heading means no event note was reported on that page. It does
+            # not prove there was no unrecorded trip loss.
+            "status": "no_events_reported" if result_page_valid else "not_available",
             "items": [],
         }
     body = text.split(marker, 1)[1]
@@ -273,8 +276,8 @@ class JRAClient:
         page_text = soup.get_text(" ", strip=True)
         metrics = parse_race_metrics(page_text)
         # The result table was already validated above. If the optional event
-        # section is absent, record that the official page was checked and did
-        # not publish that section; do not infer that the horse had a clean trip.
+        # heading is absent, record that no event note was reported on this
+        # official page; later scoring uses only a low-confidence neutral value.
         race_events = parse_race_events(page_text, result_page_valid=True)
         runners = []
         for row in table.find_all("tr")[1:]:

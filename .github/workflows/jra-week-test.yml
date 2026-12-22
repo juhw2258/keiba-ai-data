@@ -186,13 +186,9 @@ jobs:
             jra_opponent_data.json
             jra_opponent_scored.json
             jra_provisional_ranking.json
-            jra_classic_prediction.json
             jra_workout_observations.json
             jra_workout_observations_enriched.json
             jra_base_provisional_ranking.json
             jra_workouts.json
-            jra_probability_calibration.json
-            data/jra_prediction_snapshots.json
-            data/jra_probability_backtest.json
           if-no-files-found: warn
           retention-days: 30

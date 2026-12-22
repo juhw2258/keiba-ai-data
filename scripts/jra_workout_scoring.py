@@ -71,21 +71,32 @@ def score_session(record):
         "condition_fit": record.get("condition_fit_score"),
     }
     valid = {}
+    effective_weights = {}
     for key, value in components.items():
         try:
             value = float(value) if value is not None else None
         except (TypeError, ValueError):
             value = None
         if value is not None and 0 <= value <= 100:
-            valid[key] = value
-    weight = sum(WEIGHTS[k] for k in valid)
+            confidence = 1.0
+            if key == "partner":
+                try:
+                    confidence = max(0.0, min(1.0, float(record.get("partner_level_confidence", 1.0))))
+                except (TypeError, ValueError):
+                    confidence = 0.0
+            effective = WEIGHTS[key] * confidence
+            if effective > 0:
+                valid[key] = value
+                effective_weights[key] = effective
+    weight = sum(effective_weights.values())
     if weight < 0.35:
         return None, {"components": valid, "verified_weight": round(weight, 3),
+                      "weights_used": effective_weights,
                       "status": "insufficient_verified_evidence"}
-    score = sum(WEIGHTS[k] * value for k, value in valid.items()) / weight
+    score = sum(effective_weights[k] * value for k, value in valid.items()) / weight
     return round(score, 1), {
         "components": valid, "verified_weight": round(weight, 3),
-        "weights_used": {k: WEIGHTS[k] for k in valid},
+        "weights_used": {k: round(v, 3) for k, v in effective_weights.items()},
         "status": "scored",
         "raw_observation": record,
     }

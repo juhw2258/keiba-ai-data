@@ -314,6 +314,26 @@ class ProvisionalRankingTests(unittest.TestCase):
         race["runners"][0]["horse_number"] = 0
         self.assertFalse(ranking.target_materials_complete(source, race))
 
+    def test_stage_one_normalizes_all_whitespace_before_duplicate_name_check(self):
+        source = {"source": "JRA official website"}
+        race = {
+            "date": "20261227", "venue": "中山", "race_number": 11,
+            "conditions": {"surface": "芝", "distance_m": 2500, "going": "良"},
+            "runners": [
+                {"horse_number": 1, "horse_name": "馬 A"},
+                {"horse_number": 2, "horse_name": "馬\tA"},
+            ],
+        }
+        self.assertFalse(ranking.target_materials_complete(source, race))
+
+    def test_history_dedup_normalizes_whitespace_in_summary(self):
+        history = [
+            {"race_summary": "2026年12月19日 中山 1R", "result_summary": "1着"},
+            {"race_summary": "2026年12月19日 中山\t1R", "result_summary": "1着"},
+        ]
+        result = ranking.history_before_target_date(history, "20261220")
+        self.assertEqual(len(result), 1)
+
     def test_failed_profile_lookup_is_not_treated_as_no_followup(self):
         self.assertTrue(ranking.followup_is_not_applicable({
             "followup_basis": "no_next_start",

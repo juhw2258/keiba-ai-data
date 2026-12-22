@@ -473,7 +473,7 @@ def target_materials_complete(source: dict, race: dict) -> bool:
     numbers = [number(item.get("horse_number")) for item in runners]
     names = [str(item.get("horse_name") or "").strip() for item in runners]
     normalized_names = [
-        re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", name)).strip()
+        re.sub(r"\s+", " ", unicodedata.normalize("NFKC", name)).strip()
         for name in names
     ]
     if any(value is None or value < 1 for value in numbers) or any(not value for value in normalized_names):
@@ -607,7 +607,7 @@ def history_before_target_date(history, target_date):
         result_url = str(item.get("race_result_url") or "").strip()
         identity = (
             ("url", result_url) if result_url
-            else ("summary", item_date, re.sub(r"\\s+", " ", str(item.get("race_summary") or "")).strip())
+            else ("summary", item_date, re.sub(r"\s+", " ", str(item.get("race_summary") or "")).strip())
         )
         if identity in seen:
             continue

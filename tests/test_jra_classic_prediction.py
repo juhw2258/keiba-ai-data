@@ -42,6 +42,8 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertTrue(all(x["expected_value"] is None for x in result["ranking"]))
         self.assertLessEqual(len(result["buy_line"]), 5)
         self.assertFalse(result["complete"])
+        self.assertTrue(result["execution_complete"])
+        self.assertFalse(result["evidence_complete"])
         self.assertEqual(result["stage_status"][9]["status"], "model_estimate")
 
     def test_market_odds_required_for_expected_value_and_hole_roles(self):

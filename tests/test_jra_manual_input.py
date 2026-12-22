@@ -45,6 +45,20 @@ class ManualInputTests(unittest.TestCase):
         self.assertEqual(workouts["horses"]["1"]["score"], 88.0)
         self.assertEqual(workouts["horses"]["2"]["confidence"], 0.6)
 
+    def test_only_the_verified_target_race_is_passed_downstream(self):
+        other = {
+            "date": "20261227", "venue": "阪神", "race_number": 1,
+            "runners": [{"horse_number": 1, "horse_name": "別レース馬"}],
+        }
+        source = dict(self.source)
+        source["races"] = [other, self.source["races"][0]]
+        source["race"] = {"runners": [*other["runners"], *self.source["races"][0]["runners"]]}
+        merged, _ = merge_source(source, self.manual)
+        self.assertEqual(len(merged["races"]), 1)
+        self.assertEqual(merged["races"][0]["venue"], "中山")
+        self.assertEqual(len(merged["race"]["runners"]), 2)
+        self.assertEqual(merged["runner_entries"], 2)
+
     def test_runner_number_mismatch_is_rejected(self):
         bad = dict(self.manual)
         bad["runners"] = [{"horse_number": 1, "horse_name": "テストホースA"}]

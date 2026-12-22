@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Attach pre-workout ability baselines to named training partners when available."""
+"""Attach pre-workout ability baselines to named training partners when available.
+
+This is a second-pass enrichment: the first ability ranking is built without
+workout points, preventing circular partner scoring.
+"""
 from __future__ import annotations
 
 import argparse

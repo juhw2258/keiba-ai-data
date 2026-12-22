@@ -655,6 +655,17 @@ def combine_ability_score(base, condition_fit, workout, strong_workout=False, wo
     return round(score, 1), workout_weight
 
 
+def resolve_target_going(target_conditions, declared_going):
+    """Keep race-specific official going; use daily track page only to fill a missing value."""
+    existing = target_conditions.get("going")
+    if existing not in (None, ""):
+        conflict = bool(declared_going and str(existing) != str(declared_going))
+        return existing, conflict
+    if declared_going:
+        target_conditions["going"] = declared_going
+    return target_conditions.get("going"), False
+
+
 def score_condition_fit(history, target_conditions, target_venue):
     if not history or not target_conditions:
         return None, {"status": "not_available"}
@@ -987,15 +998,16 @@ def main():
         declared_going=(venue_condition.get("declared_going") or {}).get(
           surface_key
         ) if official_condition_date_matched and surface_key else None
-        official_condition_matched=bool(official_condition_date_matched and declared_going)
-        if declared_going:
-          target_conditions["going"]=declared_going
+        resolved_going, going_conflict = resolve_target_going(target_conditions, declared_going)
+        official_condition_matched=bool(official_condition_date_matched and declared_going and not going_conflict)
         fit_score,fit_evidence=score_condition_fit(
           eligible_history,target_conditions,race.get("venue")
         )
         fit_evidence["official_track_condition"]={
-          "status":"matched_date" if official_condition_matched else "missing_or_stale",
+          "status":("race_condition_conflict" if going_conflict else "matched_date" if official_condition_matched else "missing_or_stale"),
           "declared_going":declared_going,
+          "race_specific_going":resolved_going,
+          "going_conflict":going_conflict,
           "course_usage_text":venue_condition.get("course_usage_text") if official_condition_matched else None,
           "turf_condition":venue_condition.get("turf_condition") if official_condition_matched else None,
           "weather":venue_condition.get("weather") if official_condition_matched else None,
@@ -1125,8 +1137,8 @@ def main():
         "race_number":race.get("race_number"),"race_title":race.get("race_title") or race.get("race_label"),
         "cname":race.get("cname"),"manual_input_verified":race.get("manual_input_verified") is True,
         "runner_count":len(rows),"ranked_count":len(ranked),"conditions":target_conditions,"entry_card_conditions":race.get("conditions",{}),
-        "official_track_condition":venue_condition if official_condition_matched else None,
-        "track_condition_status":"matched_date" if official_condition_matched else "missing_or_stale",
+        "official_track_condition":({**venue_condition, "going_conflict":going_conflict, "race_specific_going":resolved_going} if official_condition_date_matched else None),
+        "track_condition_status":("race_condition_conflict" if going_conflict else "matched_date" if official_condition_matched else "missing_or_stale"),
         "pace_forecast":pace_forecast,
         "track_bias_status":"保存済み会場基準を脚質情報の範囲で部分適用（当日更新・走行レーン未取得）",
         "course_variant_status":"JRA出馬表から内外回りを取得できた場合のみ阪神芝で補正",

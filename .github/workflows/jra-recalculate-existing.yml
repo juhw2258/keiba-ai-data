@@ -6,6 +6,8 @@ on:
     paths:
       - 'scripts/jra_opponent_scoring.py'
       - 'scripts/jra_provisional_ranking.py'
+      - 'scripts/jra_classic_prediction.py'
+      - 'tests/test_jra_classic_prediction.py'
       - 'tests/test_jra_opponent_scoring.py'
       - 'tests/test_jra_provisional_ranking.py'
       - '.github/workflows/jra-recalculate-existing.yml'
@@ -87,6 +89,11 @@ jobs:
           --opponent-data jra_opponent_data.json
           --opponents jra_opponent_scored.json
           --output jra_provisional_ranking.json
+      - name: Build 13-stage Oakes AI Classic prediction package
+        run: >-
+          python scripts/jra_classic_prediction.py
+          --ranking jra_provisional_ranking.json
+          --output jra_classic_prediction.json
       - name: Save recalculated outputs
         uses: actions/upload-artifact@v4
         with:
@@ -96,4 +103,5 @@ jobs:
             jra_opponent_data.json
             jra_opponent_scored.json
             jra_provisional_ranking.json
+            jra_classic_prediction.json
           retention-days: 30

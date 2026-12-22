@@ -61,7 +61,7 @@ jobs:
           if [ -n "$JRA_DATE" ]; then FILTER_ARGS+=(--date "$JRA_DATE"); fi
           if [ -n "$JRA_VENUE" ]; then FILTER_ARGS+=(--venue "$JRA_VENUE"); fi
           if [ -n "$JRA_RACE_NUMBER" ]; then FILTER_ARGS+=(--race-number "$JRA_RACE_NUMBER"); fi
-          python scripts/jra_week_collector.py --history-limit 4 --delay 1 --workers 4 --cache-dir .cache/jra --output jra_week_data.json "${FILTER_ARGS[@]}"
+          python scripts/jra_week_collector.py --history-limit 5 --delay 1 --workers 4 --cache-dir .cache/jra --output jra_week_data.json "${FILTER_ARGS[@]}"
       - name: Save JRA collection checkpoint
         if: always()
         uses: actions/upload-artifact@v4

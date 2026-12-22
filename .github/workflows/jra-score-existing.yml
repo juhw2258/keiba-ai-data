@@ -126,6 +126,7 @@ jobs:
           --opponent-data jra_opponent_data.json
           --opponents jra_opponent_scored.json
           --workouts jra_workouts.json
+          --track-conditions jra_track_conditions.json
           --output jra_provisional_ranking.json
       - name: Upload 12-stage ranking evidence and results
         uses: actions/upload-artifact@v4

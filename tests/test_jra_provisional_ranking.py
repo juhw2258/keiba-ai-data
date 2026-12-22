@@ -291,6 +291,12 @@ class ProvisionalRankingTests(unittest.TestCase):
         }
         self.assertTrue(ranking.target_materials_complete(source, race))
         verified_flag = race.pop("manual_input_verified")
+        runners = race.pop("runners")
+        race["ranking"] = runners
+        race["manual_input_verified"] = verified_flag
+        self.assertTrue(ranking.target_materials_complete(source, race))
+        race["runners"] = race.pop("ranking")
+        race.pop("manual_input_verified")
         self.assertFalse(ranking.target_materials_complete(source, race))
         race["manual_input_verified"] = verified_flag
         race["conditions"]["going"] = None

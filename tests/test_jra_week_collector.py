@@ -90,7 +90,7 @@ class JRAWeekCollectorTests(unittest.TestCase):
     def test_actual_history_skips_excluded_and_cancelled_entries(self):
         rows = [
             {"race_summary": "2026年12月1日 中山 芝2000m 1着"},
-            {"race_summary": "2026年11月1日 中山 芝2000m 除外"},
+            {"race_summary": "2026年11月1日 中山 芝2000m", "result_summary": "除 440kg"},
             {"race_summary": "2026年10月1日 東京 芝1800m 3着"},
             {"race_summary": "2026年9月1日 東京 芝1800m 取消"},
             {"race_summary": "2026年8月1日 新潟 芝1600m 2着"},

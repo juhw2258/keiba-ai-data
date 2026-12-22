@@ -11,6 +11,16 @@ import jra_opponent_scoring as opponent
 
 class ProvisionalRankingTests(unittest.TestCase):
 
+    def test_target_history_excludes_target_day_and_all_future_runs(self):
+        history = [
+            {"race_summary": "2026年12月19日 中山 1勝クラス"},
+            {"race_summary": "2026年12月20日 中山 2勝クラス"},
+            {"race_summary": "2026年12月21日 中山 オープン"},
+        ]
+        eligible = ranking.history_before_target_date(history, "20261220")
+        self.assertEqual(len(eligible), 1)
+        self.assertIn("12月19日", eligible[0]["race_summary"])
+
     def test_top3_followup_uses_next_start_and_rewards_g1_win(self):
         race = {
             "race_summary": "ローズS",

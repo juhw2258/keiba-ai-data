@@ -85,7 +85,7 @@ class JRAClient:
         self.network_requests = 0
 
     def _cache_path(self, url: str) -> Path:
-        key = hashlib.sha256(url.encode("utf-8")).hexdigest()
+        key = hashlib.sha256(("jra-shift-jis-v2|" + url).encode("utf-8")).hexdigest()
         return self.cache_dir / f"{key}.json"
 
     def get_soup(self, url: str) -> BeautifulSoup:
@@ -117,7 +117,7 @@ class JRAClient:
             response = self.session.get(url, timeout=(10, self.timeout))
             self._last_request = time.monotonic()
         response.raise_for_status()
-        response.encoding = response.apparent_encoding or "utf-8"
+        response.encoding = "shift_jis"
         html = response.text
         self.network_requests += 1
         try:
@@ -154,7 +154,7 @@ class JRAClient:
             response = self.session.get(url, timeout=(10, self.timeout))
             self._last_request = time.monotonic()
         response.raise_for_status()
-        response.encoding = response.apparent_encoding or "utf-8"
+        response.encoding = "shift_jis"
         html = response.text
         self.network_requests += 1
         try:

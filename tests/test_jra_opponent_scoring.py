@@ -82,7 +82,7 @@ class OpponentScoringTests(unittest.TestCase):
             "field": [{"finish": str(i), "horse_name": str(i), "prior_races": []}
                       for i in range(1, 9)],
             "top3_followup": [{"finish": str(i), "horse_name": str(i),
-                              "subsequent_career_results": []} for i in range(1, 4)],
+                              "next_starts": []} for i in range(1, 4)],
         }
         quality_conditions = {
             "race_summary": "3勝クラス",
@@ -90,7 +90,7 @@ class OpponentScoringTests(unittest.TestCase):
                        "prior_races": [{"race_summary": "GⅠ", "result_summary": "2着"}]}
                       for i in range(1, 9)],
             "top3_followup": [{"finish": str(i), "horse_name": str(i),
-                              "subsequent_career_results": [
+                              "next_starts": [
                                   {"race_summary": "GⅠ", "result_summary": "1着"}]}
                               for i in range(1, 4)],
         }

@@ -383,11 +383,22 @@ def history_retrieval_is_complete(horse: dict, race_title: str = "",
 
 def target_materials_complete(source: dict, race: dict) -> bool:
     """Validate target identity, conditions and the complete official runner field."""
-    if source.get("status") != "complete":
-        return False
-    if source.get("errors"):
+    # The target race card itself is the authority for stage one.
+    # Profile lookup failures belong to stage two and must not invalidate a
+    # correctly retrieved target field.
+    if source.get("source") != "JRA official website":
         return False
     if source.get("manual_input") and source["manual_input"].get("verified") is not True:
+        return False
+    if source.get("manual_input") and race.get("manual_input_verified") is not True:
+        return False
+    race_cname = race.get("cname")
+    card_errors = [
+        error for error in (source.get("errors") or [])
+        if error.get("kind") == "race_card"
+        and (not race_cname or error.get("cname") == race_cname)
+    ]
+    if card_errors:
         return False
     date_text = str(race.get("date") or source.get("requested_date") or "")
     digits = "".join(ch for ch in date_text if ch.isdigit())

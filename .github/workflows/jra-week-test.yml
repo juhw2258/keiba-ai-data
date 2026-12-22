@@ -11,6 +11,10 @@ on:
       - 'scripts/jra_netkeiba_workout_collector.py'
       - 'scripts/jra_workout_scoring.py'
       - 'scripts/jra_track_condition_collector.py'
+      - 'scripts/jra_probability_calibration.py'
+      - 'scripts/jra_probability_backtest.py'
+      - 'tests/test_jra_probability_calibration.py'
+      - 'tests/test_jra_probability_backtest.py'
       - 'tests/test_jra_netkeiba_workout_collector.py'
       - 'tests/test_jra_workout_scoring.py'
   schedule:

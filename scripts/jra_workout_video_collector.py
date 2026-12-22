@@ -71,7 +71,25 @@ def match_to_target(source, records):
                 trainer_matches = [x for x in candidates if trainer in normalize_name(x.get("trainer"))]
                 if trainer_matches:
                     candidates = trainer_matches
-            unique = candidates if len(candidates) == 1 else []
+            groups = {}
+            for record in candidates:
+                group_key = normalize_name(record.get("trainer"))
+                groups.setdefault(group_key, []).append(record)
+            unique = []
+            if len(groups) == 1 and candidates:
+                group = next(iter(groups.values()))
+                merged = dict(group[0])
+                merged["training_dates"] = sorted({
+                    day for record in group for day in record.get("training_dates", [])
+                })
+                merged["sections"] = sorted({
+                    record.get("section") for record in group if record.get("section")
+                })
+                merged["section_headings"] = sorted({
+                    record.get("section_heading") for record in group if record.get("section_heading")
+                })
+                merged["video_available"] = bool(merged["training_dates"])
+                unique = [merged]
             item = {
                 "horse_number": runner.get("horse_number"),
                 "horse_name": runner.get("horse_name"),

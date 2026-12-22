@@ -11,6 +11,19 @@ import jra_opponent_scoring as opponent
 
 class ProvisionalRankingTests(unittest.TestCase):
 
+    def test_past_run_ability_composite_is_average_75_peak_25(self):
+        result = ranking.aggregate_past_run_scores([
+            {"score": 80}, {"score": 60}, {"score": 70}, {"score": 90},
+            {"score": 100},
+        ])
+        self.assertEqual(result["used"], 4)
+        self.assertEqual(result["average"], 75.0)
+        self.assertEqual(result["peak"], 90.0)
+        self.assertEqual(result["composite"], 78.8)
+        self.assertIsNone(
+            ranking.aggregate_past_run_scores([{"score": None}])["composite"]
+        )
+
     def test_target_history_excludes_target_day_and_all_future_runs(self):
         history = [
             {"race_summary": "2026年12月19日 中山 1勝クラス"},

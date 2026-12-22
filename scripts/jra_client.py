@@ -54,7 +54,7 @@ def parse_final_3f(value: str) -> float | None:
 
 def parse_race_events(page_text: str) -> dict:
     """Extract the official JRA '競走中の出来事等' section without inferring silence."""
-    text = re.sub(r"\\s+", " ", page_text or "").strip()
+    text = re.sub(r"\s+", " ", page_text or "").strip()
     marker = "競走中の出来事等"
     if marker not in text:
         return {"checked": False, "items": []}
@@ -67,7 +67,7 @@ def parse_race_events(page_text: str) -> dict:
         return {"checked": True, "items": []}
     items = []
     for item in re.split(r"\\s*・\\s*", body):
-        item = re.sub(r"\\s+", " ", item).strip(" ・")
+        item = re.sub(r"\s+", " ", item).strip(" ・")
         if item and not re.fullmatch(r"(?:[0-9]+R?\\s*)+", item):
             items.append(item)
     return {"checked": True, "items": items}

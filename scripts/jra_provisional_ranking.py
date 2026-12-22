@@ -188,7 +188,16 @@ def main():
         hs=horse_strengths.get((str(h.get("horse_number")),h.get("horse_name")),{})
         levels={x.get("race_url"):x for x in hs.get("reference_races",[])}
         runs=[]
-        for past in h.get("recent_history",[])[:4]:
+        target_date = str(race.get("date") or src.get("requested_date") or "")
+        eligible_history = []
+        for item in h.get("recent_history",[]):
+          date_match = re.search(r"(20\\d{2})年(\\d{1,2})月(\\d{1,2})日", item.get("race_summary",""))
+          item_date = f"{date_match.group(1)}{int(date_match.group(2)):02d}{int(date_match.group(3)):02d}" if date_match else ""
+          # Horse profile pages reflect today's result; never score the target race itself.
+          if target_date and item_date == target_date:
+            continue
+          eligible_history.append(item)
+        for past in eligible_history[:4]:
           url=past.get("race_result_url")
           rawrace=raw_refs.get(url,{})
           row=next((x for x in (rawrace.get("runners") or rawrace.get("field",[])) if x.get("horse_name")==h.get("horse_name")),None)
@@ -215,11 +224,11 @@ def main():
         elif provisional is None and workout_score is not None:
           provisional=workout_score
         fit_score,fit_evidence=score_condition_fit(
-          h.get("recent_history",[]),race.get("conditions",{}),race.get("venue")
+          eligible_history,race.get("conditions",{}),race.get("venue")
         )
         ability_status=(
           "SCORED" if vals else "WORKOUT_ONLY" if workout_score is not None
-          else "NO_PAST_RUNS" if not h.get("recent_history")
+          else "NO_PAST_RUNS" if not eligible_history
           else "MISSING_RESULT_EVIDENCE"
         )
         rows.append({
@@ -235,7 +244,7 @@ def main():
           "workout_score":workout_score,"condition_fit_score":fit_score,"condition_fit_evidence":fit_evidence,
           "provisional_score":round(provisional,1) if provisional is not None else None,
           "past_runs":runs,
-          "coverage":{"past_runs":len(vals),"required_past_runs":min(4,len(h.get("recent_history",[]))),
+          "coverage":{"past_runs":len(vals),"required_past_runs":min(4,len(eligible_history)),
             "workout":"provided" if workout_score is not None else "not_available",
             "condition_fit":"scored" if fit_score is not None else "not_scored",
             "positioning":sum("位置取り" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),

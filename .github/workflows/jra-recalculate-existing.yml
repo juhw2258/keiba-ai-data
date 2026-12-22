@@ -6,7 +6,6 @@ on:
     paths:
       - 'scripts/jra_opponent_scoring.py'
       - 'scripts/jra_provisional_ranking.py'
-      - 'scripts/jra_classic_prediction.py'
       - 'scripts/jra_workout_scoring.py'
       - 'scripts/jra_workout_video_collector.py'
       - 'scripts/jra_netkeiba_workout_collector.py'
@@ -16,14 +15,9 @@ on:
       - 'tests/test_jra_workout_partner_enricher.py'
       - 'tests/test_jra_workout_scoring.py'
       - 'scripts/jra_track_condition_collector.py'
-      - 'scripts/jra_probability_calibration.py'
-      - 'scripts/jra_probability_backtest.py'
-      - 'tests/test_jra_classic_prediction.py'
       - 'tests/test_jra_workout_scoring.py'
       - 'tests/test_jra_workout_video_collector.py'
       - 'tests/test_jra_track_condition_collector.py'
-      - 'tests/test_jra_probability_calibration.py'
-      - 'tests/test_jra_probability_backtest.py'
       - 'data/jra_workout_observations.json'
       - 'data/jra_probability_backtest.json'
       - 'tests/test_jra_opponent_scoring.py'
@@ -113,16 +107,6 @@ jobs:
           python scripts/jra_track_condition_collector.py
           --source jra_week_data.json
           --output jra_track_conditions.json
-      - name: Fit optional out-of-sample probability calibration
-        if: hashFiles('data/jra_probability_backtest.json') != ''
-        run: |
-          if python scripts/jra_probability_calibration.py \
-            --input data/jra_probability_backtest.json \
-            --output data/jra_probability_calibration.json; then
-            echo "Calibration model ready."
-          else
-            echo "Not enough out-of-sample races yet; keep probabilities uncalibrated."
-          fi
       - name: Re-score opponent and reference-race level
         run: >-
           python scripts/jra_opponent_scoring.py
@@ -165,17 +149,6 @@ jobs:
             --opponents jra_opponent_scored.json \
             "${WORKOUT_ARGS[@]}" \
             --output jra_provisional_ranking.json
-      - name: Build 13-stage Oakes AI Classic prediction package
-        run: >-
-          python scripts/jra_classic_prediction.py
-          --ranking jra_provisional_ranking.json
-          --workouts jra_workouts.json
-          --market data/jra_market_odds.json
-          --workout-videos jra_workout_videos.json
-          --track-bias data/jra_track_bias.json
-          --track-conditions jra_track_conditions.json
-          --calibration data/jra_probability_calibration.json
-          --output jra_classic_prediction.json
       - name: Save recalculated outputs
         uses: actions/upload-artifact@v4
         with:
@@ -191,6 +164,4 @@ jobs:
             jra_opponent_data.json
             jra_opponent_scored.json
             jra_provisional_ranking.json
-            jra_classic_prediction.json
-            data/jra_probability_calibration.json
           retention-days: 30

@@ -11,27 +11,223 @@
     "class": "3歳以上2勝クラス"
   },
   "runners": [
-    {"horse_number":1,"horse_name":"ブラックルビー"},
-    {"horse_number":2,"horse_name":"グレイトクラウン"},
-    {"horse_number":3,"horse_name":"サラスヴァティー"},
-    {"horse_number":4,"horse_name":"ホウオウシンデレラ"},
-    {"horse_number":5,"horse_name":"オモイヲノセテ"},
-    {"horse_number":6,"horse_name":"レッセパッセ"},
-    {"horse_number":7,"horse_name":"ミラーダカリエンテ"},
-    {"horse_number":8,"horse_name":"ラブリーリディア"},
-    {"horse_number":9,"horse_name":"アメティスタ"},
-    {"horse_number":10,"horse_name":"ミツカネベネラ"},
-    {"horse_number":11,"horse_name":"カーヴドヴァン"},
-    {"horse_number":12,"horse_name":"アストリル"},
-    {"horse_number":13,"horse_name":"プリムツァール"},
-    {"horse_number":14,"horse_name":"マイスターヴェルク"},
-    {"horse_number":15,"horse_name":"アリスメティーク"},
-    {"horse_number":16,"horse_name":"イクシード"},
-    {"horse_number":17,"horse_name":"コスモイシュタル"},
-    {"horse_number":18,"horse_name":"フレキシブル"}
+    {
+      "horse_number": 1,
+      "horse_name": "ブラックルビー"
+    },
+    {
+      "horse_number": 2,
+      "horse_name": "グレイトクラウン"
+    },
+    {
+      "horse_number": 3,
+      "horse_name": "サラスヴァティー"
+    },
+    {
+      "horse_number": 4,
+      "horse_name": "ホウオウシンデレラ"
+    },
+    {
+      "horse_number": 5,
+      "horse_name": "オモイヲノセテ"
+    },
+    {
+      "horse_number": 6,
+      "horse_name": "レッセパッセ"
+    },
+    {
+      "horse_number": 7,
+      "horse_name": "ミラーダカリエンテ"
+    },
+    {
+      "horse_number": 8,
+      "horse_name": "ラブリーリディア"
+    },
+    {
+      "horse_number": 9,
+      "horse_name": "アメティスタ"
+    },
+    {
+      "horse_number": 10,
+      "horse_name": "ミツカネベネラ"
+    },
+    {
+      "horse_number": 11,
+      "horse_name": "カーヴドヴァン"
+    },
+    {
+      "horse_number": 12,
+      "horse_name": "アストリル"
+    },
+    {
+      "horse_number": 13,
+      "horse_name": "プリムツァール"
+    },
+    {
+      "horse_number": 14,
+      "horse_name": "マイスターヴェルク"
+    },
+    {
+      "horse_number": 15,
+      "horse_name": "アリスメティーク"
+    },
+    {
+      "horse_number": 16,
+      "horse_name": "イクシード"
+    },
+    {
+      "horse_number": 17,
+      "horse_name": "コスモイシュタル"
+    },
+    {
+      "horse_number": 18,
+      "horse_name": "フレキシブル"
+    }
   ],
   "workouts": {
-    "1":68,"2":77,"3":89,"4":77,"5":72,"6":77,"7":84,"8":82,"9":88,
-    "10":87,"11":84,"12":93,"13":74,"14":85,"15":93,"16":96,"17":90,"18":78
+    "1": {
+      "score": 68,
+      "confidence": 0.8,
+      "evidence": [
+        "12/10美W 67.7-51.8-37.4-11.9"
+      ],
+      "status": "user_supplied"
+    },
+    "2": {
+      "score": 77,
+      "confidence": 0.8,
+      "evidence": [
+        "12/10美W 84.9-68.4-52.5-37.5-11.9"
+      ],
+      "status": "user_supplied"
+    },
+    "3": {
+      "score": 89,
+      "confidence": 0.8,
+      "evidence": [
+        "12/10美W 83.6-66.8-51.4-36.9-11.3"
+      ],
+      "status": "user_supplied"
+    },
+    "4": {
+      "score": 77,
+      "confidence": 0.8,
+      "evidence": [
+        "12/9美W 68.1-52.6-38.1-11.6"
+      ],
+      "status": "user_supplied"
+    },
+    "5": {
+      "score": 72,
+      "confidence": 0.8,
+      "evidence": [
+        "12/10栗坂 58.2-42.1-27.2-13.4"
+      ],
+      "status": "user_supplied"
+    },
+    "6": {
+      "score": 77,
+      "confidence": 0.8,
+      "evidence": [
+        "12/10美W 85.5-68.7-53.0-37.9-11.7"
+      ],
+      "status": "user_supplied"
+    },
+    "7": {
+      "score": 84,
+      "confidence": 0.8,
+      "evidence": [
+        "12/9美W 83.7-66.9-51.8-37.1-11.9"
+      ],
+      "status": "user_supplied"
+    },
+    "8": {
+      "score": 82,
+      "confidence": 0.8,
+      "evidence": [
+        "12/10栗CW 81.2-65.5-51.6-37.0-12.1"
+      ],
+      "status": "user_supplied"
+    },
+    "9": {
+      "score": 88,
+      "confidence": 0.8,
+      "evidence": [
+        "12/9栗CW 84.0-67.6-52.2-37.2-11.7"
+      ],
+      "status": "user_supplied"
+    },
+    "10": {
+      "score": 87,
+      "confidence": 0.8,
+      "evidence": [
+        "12/9美W 83.4-67.8-52.4-37.6-11.8"
+      ],
+      "status": "user_supplied"
+    },
+    "11": {
+      "score": 84,
+      "confidence": 0.8,
+      "evidence": [
+        "12/9美坂 54.3-39.7-26.1-13.1"
+      ],
+      "status": "user_supplied"
+    },
+    "12": {
+      "score": 93,
+      "confidence": 0.8,
+      "evidence": [
+        "12/10美W 83.7-66.9-51.8-37.4-11.7"
+      ],
+      "status": "user_supplied"
+    },
+    "13": {
+      "score": 74,
+      "confidence": 0.8,
+      "evidence": [
+        "12/10美坂 56.6-40.8-26.8-13.8"
+      ],
+      "status": "user_supplied"
+    },
+    "14": {
+      "score": 85,
+      "confidence": 0.8,
+      "evidence": [
+        "12/9美W 84.1-67.5-52.9-38.2-12.1"
+      ],
+      "status": "user_supplied"
+    },
+    "15": {
+      "score": 93,
+      "confidence": 0.8,
+      "evidence": [
+        "12/10美W 80.4-64.5-50.2-36.2-11.4"
+      ],
+      "status": "user_supplied"
+    },
+    "16": {
+      "score": 96,
+      "confidence": 0.8,
+      "evidence": [
+        "12/9美W 7F 96.5、66.7-52.2-37.8-11.7"
+      ],
+      "status": "user_supplied"
+    },
+    "17": {
+      "score": 90,
+      "confidence": 0.8,
+      "evidence": [
+        "12/13美W 85.6-69.0-53.4-37.6-11.3"
+      ],
+      "status": "user_supplied"
+    },
+    "18": {
+      "score": 78,
+      "confidence": 0.8,
+      "evidence": [
+        "12/9美坂 53.5-39.2-25.7-12.8"
+      ],
+      "status": "user_supplied"
+    }
   }
 }

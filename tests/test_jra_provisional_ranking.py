@@ -832,11 +832,12 @@ class ProvisionalRankingTests(unittest.TestCase):
             self.assertEqual(horse["opponent_level_coverage"],1.0)
             self.assertEqual(horse["opponent_reference_race_count"],4)
             self.assertEqual(horse["opponent_scored_reference_race_count"],4)
-            self.assertEqual(result["official_track_condition_coverage"],1.0)
-            self.assertEqual(result["races"][0]["track_condition_status"],"matched_date")
-            self.assertEqual(result["races"][0]["conditions"]["going"],"稍重")
+            self.assertEqual(result["official_track_condition_coverage"],0.0)
+            self.assertEqual(result["races"][0]["track_condition_status"],"race_condition_conflict")
+            self.assertEqual(result["races"][0]["conditions"]["going"],"良")
             self.assertEqual(result["races"][0]["entry_card_conditions"]["going"],"良")
-            self.assertEqual(horse["condition_fit_evidence"]["target"]["going"],"稍重")
+            self.assertEqual(horse["condition_fit_evidence"]["target"]["going"],"良")
+            self.assertTrue(horse["condition_fit_evidence"]["official_track_condition"]["going_conflict"])
 
 
     def test_two_year_old_debut_maiden_workout_is_stronger(self):

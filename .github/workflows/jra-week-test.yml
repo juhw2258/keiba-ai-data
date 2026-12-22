@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/jra_client.py'
       - 'scripts/jra_provisional_ranking.py'
+      - 'scripts/jra_week_collector.py'
       - '.github/workflows/jra-week-test.yml'
   workflow_dispatch:
     inputs:

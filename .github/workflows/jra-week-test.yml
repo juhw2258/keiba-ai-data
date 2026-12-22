@@ -241,10 +241,13 @@ jobs:
             --output data/jra_probability_backtest.json
           git add data/jra_prediction_snapshots.json data/jra_probability_backtest.json
           if ! git diff --cached --quiet; then
-            git commit -m "Store pre-race prediction snapshots"
-            git push
+            git commit -m "Store pre-race prediction snapshots and JRA outcomes"
+            # Reconcile concurrent code commits before writing the data history.
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
           else
-            echo "No new pre-race snapshots to persist."
+            echo "No new prediction snapshots or official results to persist."
           fi
       - name: Save collected data, rankings and partial progress
         if: always()

@@ -1,15 +1,31 @@
 #!/usr/bin/env python3
 """Persist immutable pre-race score snapshots for future chronological calibration.
 
-Only races dated after the snapshot's JST calendar date are retained. Same-race
+Prior-day snapshots or same-day snapshots before 08:45 JST are retained. Same-race
 refreshes replace older snapshots, while completed/old races are never rewritten.
 """
 from __future__ import annotations
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import datetime, time, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+
+SAME_DAY_PRE_RACE_CUTOFF = time(8, 45)  # Conservative margin before JRA's first race.
+
+def is_pre_race_snapshot(created_at: str, race_day) -> bool:
+    """Accept prior-day snapshots and same-day snapshots before 08:45 JST."""
+    try:
+        created = datetime.fromisoformat(str(created_at).replace("Z", "+00:00"))
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        local = created.astimezone(ZoneInfo("Asia/Tokyo"))
+        return local.date() < race_day or (
+            local.date() == race_day and local.time().replace(tzinfo=None) < SAME_DAY_PRE_RACE_CUTOFF
+        )
+    except (TypeError, ValueError):
+        return False
 
 
 def snapshot(prediction: dict, ranking: dict, now: datetime | None = None) -> dict:
@@ -27,8 +43,8 @@ def snapshot(prediction: dict, ranking: dict, now: datetime | None = None) -> di
             race_day = datetime.strptime(raw_date[:10], "%Y-%m-%d").date() if "-" in raw_date else datetime.strptime(raw_date[:8], "%Y%m%d").date()
         except ValueError:
             continue
-        # Strictly pre-race calendar-day snapshots avoid post-race leakage.
-        if race_day <= today_jst:
+        # Same-day predictions are accepted only before the conservative 08:45 JST cutoff.
+        if race_day < today_jst or not is_pre_race_snapshot(created_at, race_day):
             continue
         active = [h for h in race.get("ranking", []) if h.get("final_score") is not None]
         if len(active) < 3:

@@ -172,6 +172,7 @@ jobs:
           --opponent-data jra_opponent_data.json
           --opponents jra_opponent_scored.json
           --workouts jra_workouts.json
+          --track-conditions jra_track_conditions.json
           --output jra_provisional_ranking.json
       - name: Save collected data, rankings and partial progress
         if: always()

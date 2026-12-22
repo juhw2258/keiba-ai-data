@@ -198,9 +198,10 @@ class ProvisionalRankingTests(unittest.TestCase):
               "race_strength_score":78.0}]}]}
             for name,data in [("source.json",source),("tracked.json",tracked),("scored.json",scored)]:
                 (root/name).write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
-            subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/"scripts"/"jra_provisional_ranking.py"),
+            run=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/"scripts"/"jra_provisional_ranking.py"),
               "--source",str(root/"source.json"),"--opponent-data",str(root/"tracked.json"),
-              "--opponents",str(root/"scored.json"),"--output",str(root/"out.json")],check=True,capture_output=True,text=True)
+              "--opponents",str(root/"scored.json"),"--output",str(root/"out.json")],check=False,capture_output=True,text=True)
+            self.assertEqual(run.returncode,0,run.stderr)
             result=json.loads((root/"out.json").read_text(encoding="utf-8"))
             horse=result["races"][0]["ranking"][0]
             self.assertEqual(horse["horse_name"],"テスト馬")

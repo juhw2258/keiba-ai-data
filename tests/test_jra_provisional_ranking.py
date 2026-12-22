@@ -80,6 +80,44 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(evidence["trouble_evidence"]["status"], "official_adverse_event_found")
         self.assertEqual(evidence["dimension_raw_scores"]["不利条件"], 65.0)
 
+    def test_checked_no_specific_adverse_record_gets_low_confidence_neutral_score(self):
+        race = {
+            "race_summary": "2026年12月1日 2勝クラス",
+            "race_events_checked": True,
+            "race_events_status": "published_empty",
+            "race_events": [],
+            "runners": [{"finish": "1"}, {"finish": "2"}, {"finish": "3"}],
+        }
+        _, evidence = ranking.score_past_run(
+            {"finish": "1", "horse_name": "対象馬", "horse_number": 1,
+             "result_detail": "1:34.5 (クビ) / 34.0"},
+            race,
+        )
+        self.assertEqual(evidence["dimension_raw_scores"]["不利条件"], 50.0)
+        self.assertEqual(
+            evidence["trouble_evidence"]["status"],
+            "official_section_checked_no_specific_adverse_record",
+        )
+        self.assertEqual(evidence["trouble_evidence"]["confidence"], "低")
+        self.assertIn("実際に不利がなかったことの証明ではない",
+                      evidence["trouble_evidence"]["score_interpretation"])
+
+    def test_unpublished_event_section_remains_unscored_for_adversity(self):
+        race = {
+            "race_summary": "2026年12月1日 2勝クラス",
+            "race_events_checked": True,
+            "race_events_status": "not_published",
+            "race_events": [],
+            "runners": [{"finish": "1"}, {"finish": "2"}, {"finish": "3"}],
+        }
+        _, evidence = ranking.score_past_run(
+            {"finish": "1", "horse_name": "対象馬", "horse_number": 1,
+             "result_detail": "1:34.5 (クビ) / 34.0"},
+            race,
+        )
+        self.assertIsNone(evidence["dimension_raw_scores"]["不利条件"])
+        self.assertIn("不利条件", evidence["missing_evidence"])
+
     def test_checked_official_event_section_is_distinct_from_unchecked(self):
         checked = {"score": 80.0, "evidence": {
             "dimension_raw_scores": {

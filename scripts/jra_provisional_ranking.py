@@ -33,26 +33,32 @@ def number(value):
 
 
 def match_runner_result(field, horse):
-    """Match a runner by official horse number first, then normalized name.
+    """Match a horse across different races by normalized identity, not race-local number.
 
-    Names can differ in whitespace/Unicode normalization between JRA profile
-    and result pages. A unique horse number is the stable race-local key.
+    A horse's saddlecloth number changes from race to race. Prefer its unique
+    normalized name; use the number only when the caller has no horse name.
+    If a supplied name cannot be matched, fail closed rather than selecting a
+    different horse that happened to carry the same number in that past race.
     """
     rows = list(field or [])
+    target_name = re.sub(
+        r"\s+", " ",
+        unicodedata.normalize("NFKC", str(horse.get("horse_name") or ""))
+    ).strip()
+    if target_name:
+        matches = [
+            row for row in rows
+            if re.sub(
+                r"\s+", " ",
+                unicodedata.normalize("NFKC", str(row.get("horse_name") or ""))
+            ).strip() == target_name
+        ]
+        return matches[0] if len(matches) == 1 else None
+
     target_number = number(horse.get("horse_number"))
-    if target_number is not None:
-        matches = [row for row in rows if number(row.get("horse_number")) == target_number]
-        if len(matches) == 1:
-            return matches[0]
-        if len(matches) > 1:
-            return None
-    target_name = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(horse.get("horse_name") or ""))).strip()
-    if not target_name:
+    if target_number is None:
         return None
-    matches = [
-        row for row in rows
-        if re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(row.get("horse_name") or ""))).strip() == target_name
-    ]
+    matches = [row for row in rows if number(row.get("horse_number")) == target_number]
     return matches[0] if len(matches) == 1 else None
 
 def parse_final_3f(value):

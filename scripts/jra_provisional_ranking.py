@@ -299,24 +299,15 @@ def past_run_pace_analysis_complete(run: dict) -> bool:
 
 
 def past_run_self_analysis_complete(run: dict) -> bool:
-    """Stage 5 checks the horse's run; unrecorded trouble remains explicitly unknown."""
+    """Stage 5 checks the horse's own performance; unknown trouble stays explicit."""
     evidence = run.get("evidence") or {}
     raw = evidence.get("dimension_raw_scores") or {}
     required = ("走破内容", "着差", "位置取り", "ペース・展開")
-    # Stage 5 can be complete as an analysis even when JRA publishes no
-    # incident note. Stage 8 separately remains incomplete until adversity
-    # evidence is actually available; an empty trouble object is not a clean trip.
     return bool(
         run.get("score") is not None
         and all(raw.get(name) is not None for name in required)
         and evidence.get("effort_evidence")
-        and "不利条件" in (evidence.get("missing_evidence") or [])
-            or (
-                run.get("score") is not None
-                and all(raw.get(name) is not None for name in required)
-                and evidence.get("effort_evidence")
-                and raw.get("不利条件") is not None
-            )
+        and "trouble_evidence" in evidence
     )
 
 

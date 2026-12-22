@@ -454,6 +454,7 @@ def main():
             followup_relevant = is_relevant_followup_horse(horse, reference["runners"])
             field_rows.append({
                 "finish": horse.get("finish"),
+                "horse_number": horse.get("horse_number"),
                 "followup_relevant": followup_relevant,
                 "horse_name": horse.get("horse_name"),
                 "result_detail": horse.get("result_detail", ""),

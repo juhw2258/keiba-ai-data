@@ -379,6 +379,7 @@ def main():
                         continue
                     record = {"race_summary": run.get("race_summary", ""),
                               "result_summary": run.get("result_summary", ""),
+                              "race_result_url": run.get("race_result_url"),
                               "date": run_date.isoformat()}
                     if run_date < race_date:
                         prior.append(record)
@@ -418,6 +419,71 @@ def main():
                 row for row in field_rows if finish_position(row.get("finish")) in (4, 5)
             ],
         })
+
+    # Fetch each unique later-start result page once. Horse-profile rows often
+    # omit the race class (e.g. "1勝クラス"), so the official result page is
+    # needed to score the next start reliably. Only starts strictly before the
+    # target cutoff were selected above, preventing target-result leakage.
+    followup_urls = {}
+    for race_row in tracked:
+        for horse_row in (
+            list(race_row.get("top3_followup", []))
+            + list(race_row.get("relevant_4_5_followup", []))
+        ):
+            for run in horse_row.get("next_starts", []):
+                url = run.get("race_result_url")
+                if url:
+                    followup_urls[url] = url
+
+    def fetch_followup_result(url):
+        try:
+            return url, get_client().race_result(url), None
+        except Exception as exc:
+            return url, None, str(exc)
+
+    followup_results = {}
+    if followup_urls:
+        with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 6))) as pool:
+            futures = [pool.submit(fetch_followup_result, url) for url in followup_urls]
+            for completed, future in enumerate(as_completed(futures), 1):
+                url, result, error = future.result()
+                if result:
+                    followup_results[url] = result
+                if error:
+                    failures.append({"kind": "followup_race_result", "url": url, "error": error})
+                if completed % 50 == 0 or completed == len(futures):
+                    print(json.dumps({
+                        "stage": "followup_result_pages",
+                        "completed": completed,
+                        "total": len(futures),
+                        "parsed": len(followup_results),
+                    }, ensure_ascii=False), flush=True)
+
+    def enrich_followup_group(horses):
+        for horse_row in horses:
+            horse_name = horse_row.get("horse_name")
+            for run in horse_row.get("next_starts", []):
+                result_page = followup_results.get(run.get("race_result_url"))
+                if not result_page:
+                    continue
+                runner_result = next(
+                    (item for item in result_page.get("runners", [])
+                     if item.get("horse_name") == horse_name),
+                    None,
+                )
+                if not runner_result:
+                    continue
+                run["race_summary"] = result_page.get("race_summary") or run.get("race_summary", "")
+                run["result_summary"] = (
+                    f"{runner_result.get('finish', '')}着 "
+                    f"{runner_result.get('result_detail', '')}"
+                ).strip()
+                run["official_result_verified"] = True
+                run["official_race_title"] = result_page.get("title", "")
+
+    for race_row in tracked:
+        enrich_followup_group(race_row.get("top3_followup", []))
+        enrich_followup_group(race_row.get("relevant_4_5_followup", []))
 
     cache_hits = sum(c.cache_hits for c in clients)
     network_requests = sum(c.network_requests for c in clients)

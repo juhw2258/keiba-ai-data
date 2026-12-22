@@ -21,9 +21,14 @@ class ProbabilityBacktestTests(unittest.TestCase):
                 "ranking": [{"horse_number": 1, "horse_name": "A", "final_score": 80},
                             {"horse_number": 2, "horse_name": "B", "final_score": 70},
                             {"horse_number": 3, "horse_name": "C", "final_score": 60}]}
-        result = {"runners": [{"finish": "1", "horse_number": 2, "horse_name": "B"}]}
+        result = {"runners": [
+            {"finish": "1", "horse_number": 2, "horse_name": "B"},
+            {"finish": "2", "horse_number": 1, "horse_name": "A"},
+            {"finish": "3", "horse_number": 3, "horse_name": "C"},
+        ]}
         entry = backtest.make_backtest_entry(pred, result, "2026-12-25T08:00:00+00:00")
         self.assertEqual(entry["winner_index"], 1)
+        self.assertEqual(entry["top3_indices"], [1, 0, 2])
         self.assertIsNone(backtest.make_backtest_entry(pred, result, "2026-12-27T08:00:00+00:00"))
 
     def test_unscored_winner_is_not_imputed(self):

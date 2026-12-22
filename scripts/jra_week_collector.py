@@ -187,14 +187,14 @@ def actual_start_history(history: list[dict]) -> list[dict]:
 
 
 def history_rows_before_target(history: list[dict], target_date: str) -> list[dict]:
-    """Keep only official horse-history rows strictly before the target date."""
+    """Keep date-verified official history rows strictly before target, newest first."""
     target = normalize_date(target_date)
     if not target:
         return []
-    rows = []
+    dated_rows = []
     for item in history or []:
         match = re.search(
-            r"(20\d{2})年(\d{1,2})月(\d{1,2})日",
+            r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日",
             str(item.get("race_summary") or ""),
         )
         if not match:
@@ -203,9 +203,9 @@ def history_rows_before_target(history: list[dict], target_date: str) -> list[di
             f"{match.group(1)}{int(match.group(2)):02d}{int(match.group(3)):02d}"
         )
         if row_date < target:
-            rows.append(item)
-    return rows
-
+            dated_rows.append((row_date, item))
+    dated_rows.sort(key=lambda pair: pair[0], reverse=True)
+    return [item for _, item in dated_rows]
 
 def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     tables = soup.find_all("table")

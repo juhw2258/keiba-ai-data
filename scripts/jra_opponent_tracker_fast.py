@@ -185,7 +185,7 @@ def main() -> None:
             None,
         )
         winner_time = race_time_seconds(winner.get("race_time")) if winner else None
-        young_or_maiden = bool(re.search(r"2歳|新馬|未勝利", reference.get("race_summary", "")))
+        young_or_maiden = bool(re.search(r"2歳|新馬|未勝利", row["reference"].get("race_summary", "")))
         for horse in result["runners"]:
             finish_pos = finish_position(horse.get("finish"))
             if finish_pos is None or finish_pos > 5:

@@ -38,22 +38,34 @@ def gap_lengths(detail):
     f=re.search(r"(\d+(?:\.\d+)?)",s)
     return float(f.group(1))*0.2 if f else None
 
-def score_past_run(row, race, race_level, past_summary=""):
+def score_past_run(row, race, race_level=None, past_summary=""):
+    """Score a past run only from verified evidence; unknown dimensions are omitted."""
     pos=number(row.get("finish"))
     field=race.get("runners") or race.get("field",[])
     n=len(field)
-    placing=100*(1-(pos-1)/max(1,n-1)) if pos and n else 50.0
+    placing=100*(1-(pos-1)/max(1,n-1)) if pos and n else None
     gap=gap_lengths(row.get("result_detail"))
-    gap_score=max(0,min(100,90-gap*18)) if gap is not None else 50.0
+    gap_score=max(0,min(100,90-gap*18)) if gap is not None else None
     tier=opponent.class_tier(race.get("race_summary",""))
-    class_score=opponent.CLASS_POINTS[tier]
+    class_score=opponent.CLASS_POINTS[tier] if tier != "UNKNOWN" else None
 
-    # JRA official result pages provide 3/4-corner positions and each runner's
-    # estimated final 3F. These are real race observations, not guessed values.
+    # The 25-point performance dimension uses only components that exist.
+    performance_parts=[]
+    if placing is not None:
+        performance_parts.append((0.70,placing))
+    if gap_score is not None:
+        performance_parts.append((0.15,gap_score))
+    if class_score is not None:
+        performance_parts.append((0.15,class_score))
+    performance_score=(
+        sum(w*v for w,v in performance_parts)/sum(w for w,_ in performance_parts)
+        if performance_parts else None
+    )
+
     corners=row.get("corner_positions") or {}
     early=number(corners.get("3")) or number(corners.get("4"))
     late=number(corners.get("4")) or early
-    position_score=50.0
+    position_score=None
     position_status="未取得：個別通過順位"
     position_evidence={}
     if early is not None and late is not None and n:
@@ -64,10 +76,10 @@ def score_past_run(row, race, race_level, past_summary=""):
 
     metrics=race.get("race_metrics") or {}
     pace_shape=metrics.get("pace_shape")
-    pace_score=50.0
-    pace_status="未取得：区間ラップ・ペース"
+    pace_score=None
+    pace_status="未取得：公式区間ラップ・ペース"
     pace_evidence={}
-    if pace_shape and early is not None and pos is not None and n:
+    if metrics.get("lap_data_verified") and pace_shape and early is not None and pos is not None and n:
         early_ratio=(early-1)/max(1,n-1)
         if pace_shape=="前傾":
             pace_score=78.0 if early_ratio<=0.25 and pos<=3 else 35.0 if early_ratio<=0.25 and pos>n/2 else 62.0 if early_ratio>=0.6 and pos<=3 else 50.0
@@ -102,7 +114,7 @@ def score_past_run(row, race, race_level, past_summary=""):
             value=parse_final_3f(runner.get("result_detail",""))
         if value is not None:
             field_3fs.append(float(value))
-    effort_score=50.0
+    effort_score=None
     effort_status="未取得：個別上り3F比較"
     effort_evidence={}
     if final_3f is not None and len(field_3fs)>=3:
@@ -112,30 +124,45 @@ def score_past_run(row, race, race_level, past_summary=""):
         effort_status="検証済み：出走馬内の上り3F順位"
         effort_evidence={"final_3f":float(final_3f),"field_final_3f_count":len(field_3fs),"slower_horses":slower,"tied_horses":ties}
 
-    # Only explicit official incident words count as trouble evidence.
+    # Absence of an incident note is not proof that the horse had a clean trip.
     incident_text=f"{past_summary} {row.get('result_detail','')}"
     incident=re.search(r"出遅れ|躓|接触|挟まれ|進路が狭|不利",incident_text)
-    trouble_score=65.0 if incident else 50.0
+    trouble_score=65.0 if incident else None
     trouble_status="検証済み：公式記載あり" if incident else "未取得：不利・ロスの公式記載"
     trouble_evidence={"official_incident_text":incident.group(0)} if incident else {}
 
     dimensions={
-      "走破内容":(25,0.60*placing+0.20*gap_score+0.20*class_score,"着順・着差・レース格"),
+      "走破内容":(25,performance_score,"着順・着差・レース格"),
       "着差":(15,gap_score,"着差"),
       "位置取り":(15,position_score,position_status),
       "ペース・展開":(15,pace_score,pace_status),
       "走りの質・余力":(15,effort_score,effort_status),
       "不利条件":(15,trouble_score,trouble_status),
     }
-    raw=sum(weight*value/100 for weight,value,_ in dimensions.values())
-    adj=max(-5,min(5,(race_level-50)*0.10))
-    score=max(0,min(100,raw+adj))
-    missing=[name for name,(_,_,status) in dimensions.items() if status.startswith("未取得")]
-    return round(score,1),{
+    available_weight=sum(weight for weight,value,_ in dimensions.values() if value is not None)
+    raw=(
+        sum(weight*value for weight,value,_ in dimensions.values() if value is not None)/available_weight
+        if available_weight else None
+    )
+    try:
+        race_level=float(race_level) if race_level is not None else None
+    except (TypeError,ValueError):
+        race_level=None
+    adj=max(-5,min(5,(race_level-50)*0.10)) if race_level is not None else 0.0
+    score=max(0,min(100,raw+adj)) if raw is not None and available_weight>=40 else None
+    missing=[name for name,(_,value,_) in dimensions.items() if value is None]
+    return (round(score,1) if score is not None else None),{
       "finish":pos,"field_size":n,"gap_lengths":gap,"race_level":race_level,
-      "class_tier":tier,"dimension_points":{k:round(w*v/100,2) for k,(w,v,_) in dimensions.items()},
-      "dimension_raw_scores":{k:round(v,1) for k,(_,v,_) in dimensions.items()},
-      "missing_evidence":missing,"race_level_adjustment":round(adj,2),
+      "dimension_points":{
+          k:(round(w*v/available_weight,2) if v is not None and available_weight else None)
+          for k,(w,v,_) in dimensions.items()
+      },
+      "dimension_raw_scores":{k:(round(v,1) if v is not None else None) for k,(_,v,_) in dimensions.items()},
+      "missing_evidence":missing,"verified_weight":available_weight,
+      "verified_coverage_pct":round(available_weight,1),
+      "minimum_verified_weight":40,
+      "scoring_status":"scored" if score is not None else "insufficient_verified_evidence",
+      "race_level_adjustment":round(adj,2),
       "position_evidence":position_evidence,"pace_evidence":pace_evidence,
       "effort_evidence":effort_evidence,"trouble_evidence":trouble_evidence
     }
@@ -228,7 +255,7 @@ def main():
             # No matching official result row: do not fabricate a performance score.
             runs.append({"race_summary":past.get("race_summary"),"score":None,"status":"missing_runner_result"})
             continue
-          race_score=levels.get(url,{}).get("race_strength_score",50.0)
+          race_score=levels.get(url,{}).get("race_strength_score")
           val,evidence=score_past_run(row,rawrace,race_score,past.get("race_summary",""))
           runs.append({"race_summary":past.get("race_summary"),"race_url":url,"score":val,"evidence":evidence})
         vals=[x["score"] for x in runs if x.get("score") is not None]
@@ -242,9 +269,14 @@ def main():
         except (TypeError,ValueError): workout_score=None
         # Keep ability separate from target-condition suitability.
         provisional=(0.60*avg+0.25*peak+0.15*recent) if vals else None
-        if provisional is not None and workout_score is not None:
-          provisional=0.90*provisional+0.10*workout_score
-        elif provisional is None and workout_score is not None:
+        if provisional is not None:
+          if fit_score is not None and workout_score is not None:
+            provisional=0.85*provisional+0.05*fit_score+0.10*workout_score
+          elif fit_score is not None:
+            provisional=0.95*provisional+0.05*fit_score
+          elif workout_score is not None:
+            provisional=0.90*provisional+0.10*workout_score
+        elif workout_score is not None:
           provisional=workout_score
         fit_score,fit_evidence=score_condition_fit(
           eligible_history,race.get("conditions",{}),race.get("venue")
@@ -287,7 +319,7 @@ def main():
     out={"schema_version":"0.3.0","source":"JRA official race cards/results/horse profiles",
       "generated_at":src.get("generated_at"),"target_date_cutoff":src.get("requested_date"),"status":"PARTIAL_EVIDENCE",
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
-      "ranking_formula":"0.60*past-run average + 0.25*past-run peak + 0.15*most recent past-run score; optional verified workout score applies a 10% blend.",
+      "ranking_formula":"0.60*past-run average + 0.25*past-run peak + 0.15*most recent past-run score; verified condition fit applies 5%, verified workout score applies 10%; missing dimensions are excluded and runs need at least 40/100 verified weight.",
       "limitations":["JRA result-page lap splits and 3/4-corner positions are parsed where the official result page exposes them; historical pages without these fields remain explicitly unscored.",
         "Condition-fit uses available surface/distance/venue/going fields; course-variant and target-day track-bias evidence are not fully represented.",
         "JRA public source currently supplies no verified workout score in this pipeline; workout_score remains null unless a documented input file is provided.",

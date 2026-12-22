@@ -153,7 +153,7 @@ class JRAClient:
         is_menu = any(token in cname for token in ("dli", "drl"))
         if is_menu:
             # Use the public JRA homepage host (www.jra.go.jp) for the official POST menu. The old
-            # smartphone host began returning HTTP 403 to GitHub Actions;
+            # smartphone host began returning HTTP 403 to GitHub Actions; this path is regression-tested.
             # keep the official POST method and server-issued CNAME flow.
             url = "https://www.jra.go.jp/JRADB/accessD.html"
             cache_key = url + "?POST_CNAME=" + quote(cname, safe="/")

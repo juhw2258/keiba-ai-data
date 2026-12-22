@@ -129,10 +129,14 @@ jobs:
           --output jra_workouts.json
       - name: Fit optional out-of-sample probability calibration
         if: hashFiles('data/jra_probability_backtest.json') != ''
-        run: >-
-          python scripts/jra_probability_calibration.py
-          --input data/jra_probability_backtest.json
-          --output jra_probability_calibration.json
+        run: |
+          if python scripts/jra_probability_calibration.py \
+            --input data/jra_probability_backtest.json \
+            --output data/jra_probability_calibration.json; then
+            echo "Calibration model ready."
+          else
+            echo "Not enough out-of-sample races yet; keep probabilities uncalibrated."
+          fi
       - name: Score opponent and reference-race level
         run: >-
           python scripts/jra_opponent_scoring.py

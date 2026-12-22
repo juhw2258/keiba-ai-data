@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.jra_manual_input import merge_source, normalize_manual
+from scripts.jra_manual_input import merge_source, normalize_manual, normalize_workout_observations
 
 
 class ManualInputTests(unittest.TestCase):
@@ -142,6 +142,37 @@ class ManualInputTests(unittest.TestCase):
         self.assertEqual(merged["races"][0]["conditions"]["surface"], "芝")
         self.assertEqual(merged["races"][0]["conditions"]["distance_m"], 2500)
         self.assertEqual(merged["races"][0]["conditions"]["going"], "良")
+
+    def test_raw_workout_observations_are_validated_for_target_horses(self):
+        data = {
+            "date": "2026-12-27",
+            "workout_observations": {
+                "format": "jvlink_raw",
+                "horses": {"1": {"workouts": [{"date": "2026-12-24", "total_4f_seconds": 52.1}]}}
+            }
+        }
+        result = normalize_workout_observations(data, {1, 2})
+        self.assertEqual(result["horses"]["1"]["workouts"][0]["total_4f_seconds"], 52.1)
+        bad = {
+            "date": "2026-12-27",
+            "workout_observations": {
+                "format": "jvlink_raw",
+                "horses": {"3": {"workouts": [{"date": "2026-12-24"}]}}
+            }
+        }
+        with self.assertRaisesRegex(ValueError, "出走馬に存在しません"):
+            normalize_workout_observations(bad, {1, 2})
+
+    def test_raw_workout_observations_reject_unknown_format(self):
+        data = {
+            "date": "2026-12-27",
+            "workout_observations": {
+                "format": "unknown",
+                "horses": {"1": {"workouts": [{"date": "2026-12-24"}]}}
+            }
+        }
+        with self.assertRaisesRegex(ValueError, "format"):
+            normalize_workout_observations(data, {1})
 
 
 if __name__ == "__main__":

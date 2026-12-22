@@ -276,6 +276,17 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(score, 90.0)
         self.assertEqual(evidence["status"], "scored")
 
+    def test_condition_fit_parses_jra_abbreviated_dirt_notation(self):
+        history = [{
+            "race_summary": "2026年12月5日 中山 2歳未勝利 ダ1800 良 12頭",
+            "result_summary": "3着 1:56.0 38.0",
+        }]
+        score, evidence = ranking.score_condition_fit(
+            history, {"surface": "ダート", "distance_m": 1800, "going": "良"}, "中山"
+        )
+        self.assertEqual(score, 90.0)
+        self.assertEqual(evidence["run_evidence"][0]["surface"], "ダート")
+
     def test_missing_data_is_explicit(self):
         race={"race_summary":"1勝クラス","runners":[{"finish":"1"},{"finish":"2"}]}
         score,evidence=ranking.score_past_run({"finish":"1","result_detail":"1:34.0"},race,None)

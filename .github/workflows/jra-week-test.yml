@@ -1,6 +1,16 @@
 name: JRA all-race provisional ranking
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/jra_client.py'
+      - 'scripts/jra_week_collector.py'
+      - 'scripts/jra_opponent_tracker.py'
+      - 'scripts/jra_opponent_scoring.py'
+      - 'scripts/jra_provisional_ranking.py'
+      - 'tests/**'
+      - '.github/workflows/jra-week-test.yml'
   schedule:
     - cron: '30 7 * * 4' # Thursday 16:30 JST after JRA card publication
     - cron: '30 23 * * 4' # Friday 08:30 JST refresh

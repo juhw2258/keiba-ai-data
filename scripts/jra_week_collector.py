@@ -68,6 +68,57 @@ def meeting_from_cname(cname: str) -> dict | None:
     }
 
 
+def race_meta_from_cname(cname: str) -> dict | None:
+    """Decode an official JRA race-card CNAME without inventing its suffix."""
+    if not cname or not cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd")):
+        return None
+    date_key = date_from_cname(cname)
+    race_number = race_number_from_cname(cname)
+    match = re.search(
+        r"(?:sw|pw)01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
+        cname,
+    )
+    if not date_key or race_number is None or not match:
+        return None
+    track_code, meeting_no, day_no = match.groups()
+    venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
+    if not venue:
+        return None
+    return {
+        "date": date_key, "venue": venue, "track_code": track_code,
+        "meeting_no": int(meeting_no), "day_no": int(day_no),
+        "race_number": race_number,
+    }
+
+
+def race_seed_meetings_from_schedule(schedule: dict, target_date: str | None = None,
+                                     venue_filter: str | None = None) -> dict:
+    """Choose one real JRA race-card CNAME per date/venue from official JSON."""
+    grouped = {}
+    for meeting_info in schedule.get("kaisai_info", []) or []:
+        for race in meeting_info.get("race", []) or []:
+            cname = race.get("para_sp")
+            meta = race_meta_from_cname(cname) if cname else None
+            if not meta:
+                continue
+            if target_date and meta["date"] != target_date:
+                continue
+            if venue_filter and venue_filter not in meta["venue"]:
+                continue
+            key = (meta["date"], meta["venue"])
+            current = grouped.get(key)
+            if current is None or meta["race_number"] < current["race_number"]:
+                grouped[key] = {**meta, "cname": cname}
+    return {
+        item["cname"]: {
+            "label": item["venue"], "date": item["date"],
+            "track_code": item["track_code"], "meeting_no": item["meeting_no"],
+            "day_no": item["day_no"],
+        }
+        for item in grouped.values()
+    }
+
+
 def race_number_from_cname(cname: str) -> int | None:
     # JRA's per-race selector cards use dde; ddd is the separate detailed-card view.
     if not cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd")):
@@ -217,34 +268,24 @@ def main() -> None:
 
     today_jst = datetime.now(ZoneInfo("Asia/Tokyo")).date()
 
-    # Start from the real JRA smartphone entry-list menu. Its venue/date
-    # controls contain server-issued DRL CNAMEs; never synthesize their suffix.
+    # JRA's own smartphone homepage calls accessJ.html with this published
+    # CNAME and renders the returned official para_sp race-card links.
+    # Use those server-issued CNAMEs rather than synthesizing any URL suffix.
     meetings = {}
-    menu_url = "https://sp.jra.jp/JRADB/accessD.html"
     try:
-        menu_page = main_client.get_soup(menu_url)
-        menu_cnames = {
-            value for value in (cname_from_tag(tag) for tag in menu_page.find_all(True))
-            if value and value.startswith(("sw01drl", "pw01drl"))
-        }
-        for menu_cname in sorted(menu_cnames):
-            meeting = meeting_from_cname(menu_cname)
-            if not meeting:
-                continue
-            if target_date and meeting["date"] != target_date:
-                continue
-            if args.venue and args.venue not in meeting["label"]:
-                continue
-            meetings[menu_cname] = meeting
+        schedule = main_client.post_json_cname("accessJ.html", "pw01iwtS3/CD")
+        meetings = race_seed_meetings_from_schedule(
+            schedule, target_date=target_date, venue_filter=args.venue
+        )
     except Exception as exc:
-        errors.append({"kind": "official_menu_discovery", "url": menu_url, "error": str(exc)})
+        errors.append({"kind": "official_schedule_api", "error": str(exc)})
 
     if not meetings:
         errors.append({
             "kind": "meeting_discovery",
             "error": (
-                "JRA公式の出馬表メニューから開催CNAMEを取得できませんでした。"
-                "開催週の木曜16時頃の出馬表公開後に再実行してください。"
+                "JRA公式の今週開催JSONから出馬表CNAMEを取得できませんでした。"
+                "出馬表公開前の可能性があります。通常は木曜16時頃の公開後に再実行してください。"
             ),
             "requested_date": target_date,
             "today_jst": today_jst.isoformat(),

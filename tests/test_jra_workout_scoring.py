@@ -58,6 +58,19 @@ class WorkoutScoringTests(unittest.TestCase):
         self.assertTrue(all(result[x]["status"] == "provider_grade_only" for x in result))
         self.assertTrue(all(result[x]["confidence"] == 0.4 for x in result))
 
+    def test_partner_weight_is_scaled_by_partner_baseline_confidence(self):
+        score, evidence = workout.score_session({
+            "partner_level_score": 80,
+            "partner_level_confidence": 0.25,
+            "partner_result": "先着",
+            "finish_score": 80,
+            "total_time_score": 80,
+            "final_work_score": 80,
+        })
+        self.assertIsNotNone(score)
+        self.assertAlmostEqual(evidence["verified_weight"], 0.505)
+        self.assertAlmostEqual(evidence["weights_used"]["partner"], 0.055)
+
     def test_latest_two_workouts_are_weighted_and_future_is_excluded(self):
         data = {"horses": {"1": {"workouts": [
             {"date": "2026-12-01", "chase_score": 80, "partner_level_score": 80,

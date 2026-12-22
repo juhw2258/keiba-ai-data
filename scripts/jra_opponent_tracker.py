@@ -36,6 +36,17 @@ def parse_jra_date(value: str) -> date | None:
         return None
 
 
+def reference_target_cutoff(reference: dict, explicit_target_date: date | None) -> date | None:
+    """Use the earliest target date among appearances to prevent future-result leakage."""
+    if explicit_target_date is not None:
+        return explicit_target_date
+    dates = [
+        parsed for item in reference.get("appearances", [])
+        if (parsed := parse_target_date(item.get("target_date"))) is not None
+    ]
+    return min(dates) if dates else None
+
+
 def parse_target_date(value) -> date | None:
     if isinstance(value, str):
         compact = re.fullmatch(r"(20\d{2})(\d{2})(\d{2})", value.strip())
@@ -82,9 +93,11 @@ def main() -> None:
                 "appearances": [],
                 "race_summary": past.get("race_summary", ""),
             })
+            runner_target_date = parse_target_date(runner.get("race_date")) or target_date
             item["appearances"].append({
                 "horse_name": runner.get("horse_name"),
                 "horse_number": runner.get("horse_number"),
+                "target_date": runner_target_date.isoformat() if runner_target_date else None,
             })
 
     # Reuse target-runner histories already downloaded by the date collector.
@@ -268,6 +281,7 @@ def main() -> None:
     next_start_counts = Counter()
     for reference in reference_results:
         race_date = date.fromisoformat(reference["race_date"]) if reference["race_date"] else None
+        reference_cutoff = reference_target_cutoff(reference, target_date)
         tracked_top3 = []
         for horse in reference["top3"]:
             profile_url = horse.get("horse_profile_url")

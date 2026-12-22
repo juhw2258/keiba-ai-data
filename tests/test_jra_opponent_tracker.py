@@ -79,6 +79,7 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         history = [
             {"race_summary": "2026年12月20日 中山1R", "race_result_url": "target"},
             {"race_summary": "2026年12月19日 中山1R", "race_result_url": "run1"},
+            {"race_summary": "2026年12月18日 中山1R", "result_summary": "除外", "race_result_url": "excluded"},
             {"race_summary": "2026年12月12日 中山1R", "race_result_url": "run2"},
             {"race_summary": "2026年12月5日 中山1R", "race_result_url": "run3"},
             {"race_summary": "2026年11月28日 中山1R", "race_result_url": "run4"},

@@ -29,10 +29,17 @@ class OpponentScoringTests(unittest.TestCase):
         base = {
             "race_summary": "ローズステークス GⅡ",
             "field": [
-                {"finish": "1", "horse_name": "A", "prior_races": []},
-                {"finish": "2", "horse_name": "B", "prior_races": []},
-                {"finish": "3", "horse_name": "C", "prior_races": []},
-                {"finish": "4", "horse_name": "D", "prior_races": []},
+                {"finish": "1", "horse_name": "A", "prior_races": [
+                    {"race_summary": "GⅢ", "result_summary": "2着"}],
+                 "result_detail": "A 1:34.0 / 34.0"},
+                {"finish": "2", "horse_name": "B", "prior_races": [
+                    {"race_summary": "GⅢ", "result_summary": "2着"}],
+                 "result_detail": "B 1:34.1 / 34.0"},
+                {"finish": "3", "horse_name": "C", "prior_races": [
+                    {"race_summary": "GⅢ", "result_summary": "2着"}],
+                 "result_detail": "C 1:34.3 / 34.1"},
+                {"finish": "4", "horse_name": "D", "prior_races": [
+                    {"race_summary": "GⅢ", "result_summary": "2着"}]},
             ],
             "top3_followup": [
                 {"finish": "1", "horse_name": "A", "next_starts": [
@@ -61,7 +68,7 @@ class OpponentScoringTests(unittest.TestCase):
                      {"race_summary": "GⅢ", "result_summary": "2着"}]},
             ],
             "top3_followup": [
-                {"finish": "1", "horse_name": "A", "subsequent_career_results": []},
+                {"finish": "1", "horse_name": "A", "next_starts": []},
                 {"finish": "2", "horse_name": "B", "subsequent_career_results": []},
                 {"finish": "3", "horse_name": "C", "subsequent_career_results": []},
             ],
@@ -87,10 +94,8 @@ class OpponentScoringTests(unittest.TestCase):
                                   {"race_summary": "GⅠ", "result_summary": "1着"}]}
                               for i in range(1, 4)],
         }
-        self.assertGreater(
-            scoring.score_reference_race(quality_conditions)["strength_score"],
-            scoring.score_reference_race(g1)["strength_score"],
-        )
+        self.assertIsNone(scoring.score_reference_race(g1)["strength_score"])
+        self.assertGreater(scoring.score_reference_race(quality_conditions)["strength_score"], 80)
 
 
     def test_result_time_spread_is_used_for_race_content(self):

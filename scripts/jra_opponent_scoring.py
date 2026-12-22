@@ -155,6 +155,20 @@ def best_performance(runs: list[dict] | None) -> tuple[float | None, dict | None
         return None, None
     return max(scored, key=lambda x: (x[0], str(x[1].get("date", ""))))
 
+def next_start_performance(next_starts: list[dict] | None) -> tuple[float | None, dict | None, str]:
+    """Score the immediate next start; use the next-next only if unreadable."""
+    runs = sorted((next_starts or []), key=lambda x: str(x.get("date", "")))
+    if not runs:
+        return None, None, "no_next_start"
+    score = performance_points(runs[0])
+    if score is not None:
+        return score, runs[0], "next_start"
+    if len(runs) > 1:
+        score = performance_points(runs[1])
+        if score is not None:
+            return score, runs[1], "next_next_fallback"
+    return None, None, "next_start_result_unreadable"
+
 
 def weighted_average(rows: list[tuple[float, float]], neutral: float = 50.0) -> tuple[float, int]:
     if not rows:
@@ -234,15 +248,15 @@ def score_reference_race(race: dict) -> dict:
     top3_rows = []
     finish_weights = {1: 1.0, 2: 0.9, 3: 0.8}
     for horse in top3:
-        career = horse.get("subsequent_career_results") or horse.get("next_starts", [])
-        best, best_run = best_performance(career)
+        next_starts = horse.get("next_starts", [])
+        best, best_run, followup_basis = next_start_performance(next_starts)
         pos = finish_position(horse.get("finish"))
         weight = finish_weights.get(pos, 0.8)
         top3_values.append((best if best is not None else 50.0, weight))
         top3_rows.append({
             "horse_name": horse.get("horse_name"), "finish": pos,
-            "career_best_points": best, "best_subsequent_result": best_run,
-            "career_result_count": len(career),
+            "followup_points": best, "followup_result": best_run,
+            "followup_basis": followup_basis, "next_start_count": len(next_starts),
             "evidence_status": "found" if best is not None else horse.get("next_start_status", "insufficient_history"),
         })
     top3_score, top3_coverage = weighted_average(top3_values)
@@ -254,13 +268,13 @@ def score_reference_race(race: dict) -> dict:
         pos = finish_position(horse.get("finish"))
         if pos not in (4, 5):
             continue
-        career = horse.get("subsequent_career_results", [])
-        best, best_run = best_performance(career)
+        career = horse.get("subsequent_career_results", [])[:2]
+        best, best_run, followup_basis = next_start_performance(career)
         weight = 1.0 / (1.0 + max(0, pos - 4) * 0.08)
         lower_rows.append({
             "horse_name": horse.get("horse_name"), "finish": pos,
-            "career_best_points": best, "best_subsequent_result": best_run,
-            "career_result_count": len(career),
+            "followup_points": best, "followup_result": best_run,
+            "followup_basis": followup_basis, "next_start_count": len(career),
             "evidence_status": "found" if best is not None else horse.get("career_tracking_status", "insufficient_history"),
             "_value": best if best is not None else 50.0,
             "_weight": weight,
@@ -361,7 +375,7 @@ def main():
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official race results and horse profiles",
-        "scoring_version": "1.3",
+        "scoring_version": "1.4",
         "target_date": source.get("requested_date"),
         "target_runner_entries": source.get("runner_entries", 0),
         "unique_reference_races": len(scored),
@@ -379,8 +393,8 @@ def main():
             "全参考レースをURLで重複排除して一度だけ採点する。",
             "レース格は15%。格だけでレース順位を決めない。",
             "出走全馬のレース前のクラス・着順実績を25%で評価する。",
-            "1〜3着馬の次走以降のキャリア最高実績を30%で評価する。",
-            "4着以下の全出走馬のその後の実績の広がりを20%で評価する。",
+            "1〜3着馬の次走実績を最優先し、次走の結果が判定不能な場合だけ次々走で補完する。G1勝利はG1のクラス点と1着加点で強く評価する。",
+            "4・5着馬は補助材料として次走を評価し、判定不能時のみ次々走で補完する。",
             "レース内容は検証済みラップ・ペース・着差データがある場合だけ評価し、未取得時は中立点と欠損を明示する。",
             "データ不足は低評価に置き換えず、中立点と根拠カバレッジを別々に記録する。",
             "算出したレース水準を、そのレースに出走した対象馬全員の過去対戦レベルに反映する。",

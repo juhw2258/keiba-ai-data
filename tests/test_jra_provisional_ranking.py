@@ -46,7 +46,7 @@ class ProvisionalRankingTests(unittest.TestCase):
 
     def test_jra_official_race_event_section_is_parsed(self):
         parsed = parse_race_events(
-            "結果 払戻金 競走中の出来事等 ・Ａ号は接触。 ・Ｂ号の騎手は斜行。（被害馬：１１番） 開催選択へ戻る"
+            "結果 払戻金 競走中の出来事等 ・Ａ号は接触。 ・Ｂ号の騎手は斜行。（被害馬：１１番） 1R 2R 3R 4R"
         )
         self.assertTrue(parsed["checked"])
         self.assertEqual(len(parsed["items"]), 2)

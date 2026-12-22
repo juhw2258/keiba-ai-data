@@ -796,6 +796,18 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(weight, 0.05)
         self.assertEqual(score, 81.0)
 
+    def test_target_history_excludes_abbreviated_jra_non_starts(self):
+        history = [
+            {"race_summary": "2026年12月19日 中山 2勝クラス", "result_summary": "2着"},
+            {"race_summary": "2026年12月18日 中山 2勝クラス", "result_summary": "除 440kg"},
+            {"race_summary": "2026年12月17日 中山 2勝クラス", "result_summary": "取 460kg"},
+            {"race_summary": "2026年12月16日 中山 2勝クラス", "result_summary": "3着"},
+        ]
+        eligible = ranking.history_before_target_date(history, "20261220")
+        self.assertEqual(len(eligible), 2)
+        self.assertIn("12月19日", eligible[0]["race_summary"])
+        self.assertIn("12月16日", eligible[1]["race_summary"])
+
     def test_target_history_is_sorted_newest_first(self):
         history = [
             {"race_summary": "2026年10月1日 中山 1勝クラス"},

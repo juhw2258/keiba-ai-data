@@ -12,6 +12,11 @@ import requests
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.jra.go.jp/keiba/baba/index.html"
+KNOWN_VENUE_URLS = {
+    "中山": "https://www.jra.go.jp/keiba/baba/index.html",
+    "阪神": "https://www.jra.go.jp/keiba/baba/index2.html",
+    "中京": "https://www.jra.go.jp/keiba/baba/index3.html",
+}
 
 
 def numeric(text):
@@ -105,16 +110,16 @@ def main():
     session.headers.update({"User-Agent": "Mozilla/5.0"})
     home = session.get(BASE_URL, timeout=25)
     home.raise_for_status()
-    venue_urls = discover_venues(home.text)
+    venue_urls = discover_venues(home.content)
     target_venues = sorted({r.get("venue") for r in source.get("races", []) if r.get("venue")})
     records = {}
     for venue in target_venues:
-        url = venue_urls.get(venue)
+        url = venue_urls.get(venue) or KNOWN_VENUE_URLS.get(venue)
         if not url:
             continue
         response = session.get(url, timeout=25)
         response.raise_for_status()
-        record = parse_venue_page(response.text, url, venue)
+        record = parse_venue_page(response.content, url, venue)
         if record:
             records[venue] = record
     target_date = str(source.get("requested_date") or "")
@@ -127,6 +132,8 @@ def main():
         "target_date": target_date,
         "venues": records,
         "matched_venues": sum(x.get("matches_target_date") for x in records.values()),
+        "requested_venues": target_venues,
+        "discovered_venues": sorted(venue_urls),
         "limitations": [
             "JRA公式の含水率・クッション値・使用コース・芝の状態を記録する。",
             "ページに明記されない芝・ダートの馬場状態や走行レーンの有利不利は推測しない。",

@@ -435,6 +435,10 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(len(eligible), 1)
         self.assertIn("12月19日", eligible[0]["race_summary"])
 
+    def test_missing_target_date_fails_closed_instead_of_using_unbounded_history(self):
+        history = [{"race_summary": "2026年12月19日 中山 1勝クラス"}]
+        self.assertEqual(ranking.history_before_target_date(history, ""), [])
+
     def test_draw_fit_uses_comparable_jra_race_fields(self):
         references = []
         frame_by_finish = {

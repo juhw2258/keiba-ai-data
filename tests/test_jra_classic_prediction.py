@@ -135,6 +135,31 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertEqual(stage4["horse_weight_coverage"], 1.0)
         self.assertTrue(stage4["course_fields_present"])
 
+    def test_stage_eight_reports_verified_direct_matchups(self):
+        race = {
+            "date": "2026-12-20", "venue": "中山", "race_number": 9,
+            "conditions": {"surface": "芝", "distance_m": 1800, "direction": "右", "course_variant": "A"},
+            "pace_forecast": {"scenario": "ミドルペース想定"},
+            "opponent_level_coverage": 1.0,
+            "ranking": [
+                {"horse_number": 1, "horse_name": "A", "provisional_score": 90,
+                 "condition_adjusted_score": 90, "past_run_average": 85, "past_run_peak": 92,
+                 "opponent_level_average": 80, "opponent_level_peak": 90,
+                 "direct_head_to_head_count": 2, "direct_head_to_head_score": 75},
+                {"horse_number": 2, "horse_name": "B", "provisional_score": 80,
+                 "condition_adjusted_score": 80, "past_run_average": 78, "past_run_peak": 82,
+                 "opponent_level_average": 70, "opponent_level_peak": 82,
+                 "direct_head_to_head_count": 2, "direct_head_to_head_score": 25},
+                {"horse_number": 3, "horse_name": "C", "provisional_score": 70,
+                 "condition_adjusted_score": 70, "past_run_average": 69, "past_run_peak": 73,
+                 "opponent_level_average": 68, "opponent_level_peak": 74},
+            ],
+        }
+        result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
+        stage8 = result["stage_status"][7]
+        self.assertEqual(stage8["direct_head_to_head_horses"], 2)
+        self.assertEqual(stage8["direct_head_to_head_comparisons"], 2)
+
     def test_hanshin_turf_inner_outer_bias_uses_jra_distance_classification(self):
         override = {"surface_races": {
             "2026-12-20|阪神|芝": {

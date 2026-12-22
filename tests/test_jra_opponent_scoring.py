@@ -45,6 +45,15 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertAlmostEqual(b["direct_head_to_head_score"], 33.3, places=1)
         self.assertEqual(a["direct_opponent_count"], 2)
 
+    def test_unique_name_join_normalizes_unicode_and_rejects_ambiguous_rows(self):
+        matched = scoring.unique_name_match(
+            [{"horse_name": "ＡＢＣ 　ホース", "finish": "1"}], "ABC ホース"
+        )
+        self.assertEqual(matched["finish"], "1")
+        self.assertIsNone(scoring.unique_name_match(
+            [{"horse_name": "同名"}, {"horse_name": "同名"}], "同名"
+        ))
+
     def test_grade_parser(self):
         self.assertEqual(scoring.class_tier("2026年 ローズステークス GⅡ"), "G2")
         self.assertEqual(scoring.class_tier("秋華賞（GⅠ）"), "G1")

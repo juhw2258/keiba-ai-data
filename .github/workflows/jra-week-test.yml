@@ -71,7 +71,7 @@ jobs:
         run: >-
           python scripts/jra_opponent_tracker.py
           --input jra_week_data.json
-          --history-limit 100
+          --history-limit 3
           --delay 0.75
           --workers 6
           --cache-dir .cache/jra

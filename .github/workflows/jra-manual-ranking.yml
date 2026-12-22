@@ -68,6 +68,9 @@ jobs:
               "--venue", str(data["venue"]),
               "--race-number", str(data["race_number"]),
               "--history-limit", "4",
+              "--workers", "6",
+              "--delay", "0.75",
+              "--cache-dir", ".cache/jra",
               "--output", "jra_week_data.json",
           ], check=True)
           PY

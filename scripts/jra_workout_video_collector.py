@@ -79,9 +79,10 @@ def match_to_target(source, records):
             if len(groups) == 1 and candidates:
                 group = next(iter(groups.values()))
                 merged = dict(group[0])
-                merged["training_dates"] = sorted({
-                    day for record in group for day in record.get("training_dates", [])
-                })
+                merged["training_dates"] = sorted(
+                    {day for record in group for day in record.get("training_dates", [])},
+                    key=lambda value: tuple(int(x) for x in value.split("/") if x.isdigit()),
+                )
                 merged["sections"] = sorted({
                     record.get("section") for record in group if record.get("section")
                 })

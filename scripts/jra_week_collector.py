@@ -165,6 +165,18 @@ def parse_race_conditions(soup) -> dict:
     }
 
 
+def is_non_start_history(item: dict) -> bool:
+    """Identify official entries that did not become an actual start."""
+    text = " ".join(str(item.get(key) or "") for key in ("race_summary", "result_summary"))
+    text = unicodedata.normalize("NFKC", text)
+    return bool(re.search(r"除外|取消|発走除外", text))
+
+
+def actual_start_history(history: list[dict]) -> list[dict]:
+    """Remove verified non-start entries while preserving all actual starts."""
+    return [item for item in (history or []) if not is_non_start_history(item)]
+
+
 def history_rows_before_target(history: list[dict], target_date: str) -> list[dict]:
     """Keep only official horse-history rows strictly before the target date."""
     target = normalize_date(target_date)
@@ -590,6 +602,7 @@ def main() -> None:
                     runner.get("history_parse_status") != "parsed"
                     or len(runner.get("recent_history", [])) < args.history_limit
                     or any(not item.get("race_result_url") for item in runner.get("recent_history", [])[:args.history_limit])
+                    or any(is_non_start_history(item) for item in runner.get("recent_history", [])[:args.history_limit])
                 ):
                     profile_jobs.setdefault(
                         runner["horse_profile_url"], runner["horse_name"]
@@ -689,23 +702,38 @@ def main() -> None:
             runner["race_date"] = race["date"]
             target_day = str(runner.get("race_date") or "")
             if profile and profile.get("history_checked"):
-                past_profile_history = history_rows_before_target(
+                all_past_profile_history = history_rows_before_target(
                     profile.get("history", []), target_day
                 )
+                non_start_rows = [
+                    item for item in all_past_profile_history if is_non_start_history(item)
+                ]
+                past_profile_history = actual_start_history(all_past_profile_history)
                 runner["recent_history"] = past_profile_history[:args.history_limit]
                 runner["history_checked"] = True
                 runner["history_total_starts"] = len(past_profile_history)
+                runner["history_non_start_records"] = [
+                    item.get("race_summary") for item in non_start_rows
+                ]
                 runner["history_source"] = "official_horse_profile"
             else:
-                past_card_history = history_rows_before_target(card_history, target_day)
+                all_past_card_history = history_rows_before_target(card_history, target_day)
+                non_start_rows = [
+                    item for item in all_past_card_history if is_non_start_history(item)
+                ]
+                past_card_history = actual_start_history(all_past_card_history)
                 runner["recent_history"] = past_card_history[:args.history_limit]
                 card_has_four = (
                     runner.get("history_parse_status") == "parsed"
                     and len(past_card_history) >= args.history_limit
                     and all(item.get("race_result_url") for item in past_card_history[:args.history_limit])
+                    and not non_start_rows
                 )
                 runner["history_checked"] = bool(card_has_four)
                 runner["history_total_starts"] = args.history_limit if card_has_four else None
+                runner["history_non_start_records"] = [
+                    item.get("race_summary") for item in non_start_rows
+                ]
                 runner["history_source"] = "official_race_card_four_rows" if card_has_four else "unverified_or_incomplete"
             runner.pop("history_parse_status", None)
             runner.pop("history_section_present", None)

@@ -1,0 +1,74 @@
+import unittest
+
+from scripts.jra_manual_input import merge_source, normalize_manual
+
+
+class ManualInputTests(unittest.TestCase):
+    def setUp(self):
+        self.manual = {
+            "date": "2026-12-27",
+            "venue": "中山",
+            "race_number": 11,
+            "race_title": "テスト特別",
+            "conditions": {"surface": "芝", "distance_m": 2500, "going": "良"},
+            "runners": [
+                {"horse_number": 1, "horse_name": "テストホースA"},
+                {"horse_number": 2, "horse_name": "テストホースB"},
+            ],
+            "workouts": {
+                "1": {"score": 88, "confidence": 0.9, "evidence": ["終い良好"]},
+                "2": {"score": 72, "confidence": 0.6},
+            },
+        }
+        self.source = {
+            "requested_date": "20261227",
+            "races": [{
+                "date": "20261227",
+                "venue": "中山",
+                "race_number": 11,
+                "conditions": {"surface": "芝", "distance_m": 2500},
+                "runners": [
+                    {"horse_number": 1, "horse_name": "テストホースA",
+                     "recent_history": [{"race_summary": "2026年12月1日 中山 芝2000"}]},
+                    {"horse_number": 2, "horse_name": "テストホースB",
+                     "recent_history": []},
+                ],
+            }],
+        }
+
+    def test_manual_card_verified_and_history_preserved(self):
+        merged, workouts = merge_source(self.source, self.manual)
+        race = merged["races"][0]
+        self.assertTrue(merged["manual_input"]["verified"])
+        self.assertEqual(race["conditions"]["distance_m"], 2500)
+        self.assertEqual(len(race["runners"][0]["recent_history"]), 1)
+        self.assertEqual(workouts["horses"]["1"]["score"], 88.0)
+        self.assertEqual(workouts["horses"]["2"]["confidence"], 0.6)
+
+    def test_runner_number_mismatch_is_rejected(self):
+        bad = dict(self.manual)
+        bad["runners"] = [{"horse_number": 1, "horse_name": "テストホースA"}]
+        with self.assertRaisesRegex(ValueError, "馬番が公式データと不一致"):
+            merge_source(self.source, bad)
+
+    def test_name_number_pair_mismatch_is_rejected(self):
+        bad = dict(self.manual)
+        bad["runners"] = [
+            {"horse_number": 1, "horse_name": "テストホースB"},
+            {"horse_number": 2, "horse_name": "テストホースA"},
+        ]
+        with self.assertRaisesRegex(ValueError, "組合せが公式データと不一致"):
+            merge_source(self.source, bad)
+
+    def test_duplicate_numbers_are_rejected(self):
+        bad = dict(self.manual)
+        bad["runners"] = [
+            {"horse_number": 1, "horse_name": "A"},
+            {"horse_number": 1, "horse_name": "B"},
+        ]
+        with self.assertRaisesRegex(ValueError, "重複"):
+            normalize_manual(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,34 @@
+import unittest
+from datetime import date
+
+from jra_opponent_tracker import parse_target_date, reference_target_cutoff
+
+
+class OpponentTrackerDateCutoffTests(unittest.TestCase):
+    def test_multi_date_run_uses_earliest_target_date_for_shared_reference(self):
+        reference = {
+            "appearances": [
+                {"horse_name": "A", "target_date": "20261220"},
+                {"horse_name": "B", "target_date": "20261219"},
+                {"horse_name": "C", "target_date": None},
+            ]
+        }
+        self.assertEqual(
+            reference_target_cutoff(reference, None),
+            date(2026, 12, 19),
+        )
+
+    def test_explicit_target_date_overrides_appearance_dates(self):
+        reference = {"appearances": [{"target_date": "20261219"}]}
+        self.assertEqual(
+            reference_target_cutoff(reference, date(2026, 12, 20)),
+            date(2026, 12, 20),
+        )
+
+    def test_missing_target_date_does_not_allow_future_followups(self):
+        self.assertIsNone(reference_target_cutoff({"appearances": []}, None))
+        self.assertEqual(parse_target_date("20261227"), date(2026, 12, 27))
+
+
+if __name__ == "__main__":
+    unittest.main()

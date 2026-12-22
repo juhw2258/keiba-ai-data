@@ -226,6 +226,28 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
     }
 
 
+def history_retrieval_is_complete(horse: dict, race_title: str = "",
+                                    race_conditions: dict | None = None) -> bool:
+    """Require retrieved starts, except genuine first-start new/maiden entries."""
+    runs = horse.get("past_runs", []) or []
+    required = int((horse.get("coverage") or {}).get("required_past_runs", 0) or 0)
+    if len(runs) < required:
+        return False
+    if runs:
+        return True
+    conditions = race_conditions or {}
+    race_context = f"{race_title} {conditions.get('class', '')}"
+    return "新馬" in race_context or "未勝利" in race_context
+
+
+def followup_is_not_applicable(item: dict) -> bool:
+    """Only a successfully checked absence of later starts is not applicable."""
+    return (
+        item.get("followup_basis") == "no_next_start"
+        and item.get("evidence_status") == "no_later_start_in_profile_history"
+    )
+
+
 def aggregate_past_run_scores(runs):
     """Summarize the latest four starts, preserving recency and repeatability."""
     scored_rows = [
@@ -707,7 +729,7 @@ def main():
     # result to inspect; count it as not applicable, not as a failed lookup.
     opponent_followups = [
         item for item in all_opponent_followups
-        if item.get("followup_basis") != "no_next_start"
+        if not followup_is_not_applicable(item)
     ]
     followup_verified = sum(
         item.get("followup_basis") in ("next_start", "next_next_fallback", "next_start_nonfinish", "next_next_nonfinish_fallback")
@@ -717,9 +739,10 @@ def main():
     # Stage 2 measures retrieval of available history, not whether every
     # retrieved run could be scored. Scoring coverage belongs to stages 5 and 8.
     history_complete = sum(
-        len(horse.get("past_runs", []) or [])
-        >= horse.get("coverage", {}).get("required_past_runs", 0)
-        for horse in all_horses
+        history_retrieval_is_complete(
+            horse, race.get("race_title", ""), race.get("conditions")
+        )
+        for race in out_races for horse in race.get("ranking", [])
     )
     pace_required_runs = []
     for run in scored_past_runs:
@@ -786,7 +809,7 @@ def main():
                   len(all_horses) if src.get("status") == "complete" else 0,
                   len(all_horses), "JRA公式出馬表と出走馬一覧"),
         stage_row(2, "全馬の過去4走取得", history_complete, len(all_horses),
-                  "対象日より前の取得可能な過去走。新馬など履歴なしは必要数0"),
+                  "対象日より前の過去走。新馬・未勝利の初出走のみ履歴なしを適用外、それ以外の履歴0は未取得扱い"),
         stage_row(3, "参考レースのラップ・ペース分析", lap_verified_references,
                   len(lap_required_references), "平地競走の公式ラップ検証済み参考レース。障害競走は公式ラップ非掲載のため対象外"),
         stage_row(4, "過去走ごとの展開・位置関係分析", pace_verified_runs,

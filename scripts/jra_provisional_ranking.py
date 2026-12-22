@@ -172,7 +172,7 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
         normalized_event = unicodedata.normalize("NFKC", event)
         victim_match = bool(
             horse_number is not None
-            and re.search(rf"被害馬\\s*[：:]\\s*0*{horse_number}番", normalized_event)
+            and re.search(rf"被害馬\s*[：:]\s*0*{horse_number}番", normalized_event)
         )
         named_adversity = bool(
             horse_name and horse_name in normalized_event and adverse_terms.search(normalized_event)

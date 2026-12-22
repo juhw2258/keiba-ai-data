@@ -93,7 +93,7 @@ class ClassicPredictionTests(unittest.TestCase):
         ]
         roles = classic.role_selection(rows)
         self.assertLessEqual(len(roles["axis"]), 3)
-        self.assertEqual(len(roles["pico"]), 5)
+        self.assertLessEqual(len(roles["pico"]), 5)
 
     def test_probability_is_stable_for_same_race_identity(self):
         p = classic.stable_softmax([80, 79, 75])

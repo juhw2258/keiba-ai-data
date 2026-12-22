@@ -163,8 +163,8 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(evidence["position_evidence"]["位置上昇"], 3)
         fast_row = {**row, "final_3f": 36.0, "result_detail": "1:11.8 / 36.0"}
         fast_score, fast_evidence = ranking.score_past_run(fast_row, race, 70.0)
-        self.assertGreater(fast_evidence["dimension_raw_scores"]["走りの質・余力"],
-                           evidence["dimension_raw_scores"]["走りの質・余力"])
+        self.assertGreater(fast_evidence["dimension_raw_scores"]["相手レベル・走りの質"],
+                           evidence["dimension_raw_scores"]["相手レベル・走りの質"])
         self.assertGreater(fast_score, score)
 
     def test_unverified_dimensions_are_not_filled_with_neutral_50(self):

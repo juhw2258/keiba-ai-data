@@ -1091,12 +1091,12 @@ class ProvisionalRankingTests(unittest.TestCase):
         step_name = "      - name: Build reusable base ability ranking before workout finalization"
         self.assertIn(step_name, workflow)
         step_start = workflow.index(step_name)
-        next_step = workflow.find("\\n      - name:", step_start + len(step_name))
+        next_step = workflow.find("\n      - name:", step_start + len(step_name))
         base_step = workflow[step_start: next_step if next_step >= 0 else len(workflow)]
-        self.assertNotIn("\\n        if:", base_step)
+        self.assertNotIn("\n        if:", base_step)
         self.assertIn("jra_base_provisional_ranking.json", base_step)
         final_start = workflow.index("      - name: Build final provisional ability ranking")
-        final_end = workflow.find("\\n      - name:", final_start + 1)
+        final_end = workflow.find("\n      - name:", final_start + 1)
         final_step = workflow[final_start: final_end if final_end >= 0 else len(workflow)]
         self.assertIn("BASE_ARGS+=(--base-ranking jra_base_provisional_ranking.json)", final_step)
         self.assertIn(chr(34) + "${BASE_ARGS[@]}" + chr(34), final_step)

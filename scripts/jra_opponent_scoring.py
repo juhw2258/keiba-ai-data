@@ -170,14 +170,15 @@ def next_start_performance(next_starts: list[dict] | None) -> tuple[float | None
     return None, None, "next_start_result_unreadable"
 
 
-def weighted_average(rows: list[tuple[float, float]], neutral: float = 50.0) -> tuple[float, int]:
+def weighted_average(rows: list[tuple[float, float]]) -> tuple[float | None, int]:
+    """Average verified values only; missing evidence is never assigned 50."""
     if not rows:
-        return neutral, 0
+        return None, 0
     return sum(v * w for v, w in rows) / sum(w for _, w in rows), len(rows)
 
 
-def race_content_points(race: dict) -> tuple[float, list]:
-    """Summarize verified race-shape evidence without confusing pace with class."""
+def race_content_points(race: dict) -> tuple[float | None, list]:
+    """Score race-content only when verified top-three time data exists."""
     field = race.get("field", []) or []
     top3 = sorted(
         [h for h in field if finish_position(h.get("finish")) in (1, 2, 3)],
@@ -191,7 +192,7 @@ def race_content_points(race: dict) -> tuple[float, list]:
             times.append((finish_position(horse.get("finish")),
                           int(match.group(1)) * 60 + float(match.group(2))))
     evidence = []
-    raw = 50.0
+    raw = None
     if len(times) >= 2:
         spread = round(max(x[1] for x in times) - min(x[1] for x in times), 2)
         raw = 75.0 if spread <= 0.2 else 65.0 if spread <= 0.4 else 55.0 if spread <= 0.7 else 50.0 if spread <= 1.0 else 40.0
@@ -212,22 +213,17 @@ def race_content_points(race: dict) -> tuple[float, list]:
             "kind": "official_corner_positions",
             "corners": sorted(metrics.get("corner_positions", {}).keys()),
         })
-    # Pace and corner order are stored as explanatory evidence. They do not
-    # increase race strength by themselves without a validated course-specific
-    # baseline; this avoids calling a fast/slow pace "high level" automatically.
     return raw, evidence
 
 
 def score_reference_race(race: dict) -> dict:
     tier = class_tier(race.get("race_summary", ""))
-    grade_value = CLASS_POINTS[tier]
+    grade_value = CLASS_POINTS[tier] if tier != "UNKNOWN" else None
 
     field = race.get("field", []) or []
     field_pre_rows = []
     for horse in field:
         prior_best, prior_run = best_performance(horse.get("prior_races", []))
-        # A runner with no usable prior record is neutral, not automatically weak.
-        value = prior_best if prior_best is not None else 50.0
         field_pre_rows.append({
             "horse_name": horse.get("horse_name"),
             "finish": finish_position(horse.get("finish")),
@@ -235,13 +231,13 @@ def score_reference_race(race: dict) -> dict:
             "prior_best_race": prior_run,
             "prior_race_count": len(horse.get("prior_races", [])),
             "evidence_status": "found" if prior_best is not None else "insufficient_history",
-            "_value": value,
+            "_value": prior_best,
         })
     tracked_prior_values = [
-        (x["_value"], 1.0) for x in field_pre_rows if x["prior_race_count"] > 0
+        (x["_value"], 1.0) for x in field_pre_rows if x["_value"] is not None
     ]
-    field_pre_score, _tracked_coverage = weighted_average(tracked_prior_values)
-    field_pre_coverage = len(tracked_prior_values) / len(field) if field else 0.0
+    field_pre_score, field_pre_count = weighted_average(tracked_prior_values)
+    field_pre_coverage = field_pre_count / len(field) if field else 0.0
 
     top3 = race.get("top3_followup", []) or []
     top3_values = []
@@ -252,54 +248,73 @@ def score_reference_race(race: dict) -> dict:
         best, best_run, followup_basis = next_start_performance(next_starts)
         pos = finish_position(horse.get("finish"))
         weight = finish_weights.get(pos, 0.8)
-        top3_values.append((best if best is not None else 50.0, weight))
+        if best is not None:
+            top3_values.append((best, weight))
         top3_rows.append({
             "horse_name": horse.get("horse_name"), "finish": pos,
             "followup_points": best, "followup_result": best_run,
             "followup_basis": followup_basis, "next_start_count": len(next_starts),
             "evidence_status": "found" if best is not None else horse.get("next_start_status", "insufficient_history"),
         })
-    top3_score, top3_coverage = weighted_average(top3_values)
+    top3_score, top3_count = weighted_average(top3_values)
 
-    # Follow-up achievements of relevant 4th/5th finishers add supporting evidence
-    # without exhaustively crawling the entire tail of the field.
     lower_rows = []
     for horse in field:
         pos = finish_position(horse.get("finish"))
         if pos not in (4, 5):
             continue
-        career = horse.get("subsequent_career_results", [])[:2]
-        best, best_run, followup_basis = next_start_performance(career)
+        later = horse.get("subsequent_career_results", [])[:2]
+        best, best_run, followup_basis = next_start_performance(later)
         weight = 1.0 / (1.0 + max(0, pos - 4) * 0.08)
         lower_rows.append({
             "horse_name": horse.get("horse_name"), "finish": pos,
             "followup_points": best, "followup_result": best_run,
-            "followup_basis": followup_basis, "next_start_count": len(career),
+            "followup_basis": followup_basis, "next_start_count": len(later),
             "evidence_status": "found" if best is not None else horse.get("career_tracking_status", "insufficient_history"),
-            "_value": best if best is not None else 50.0,
-            "_weight": weight,
+            "_value": best, "_weight": weight,
         })
-    lower_score, lower_coverage = weighted_average(
-        [(x["_value"], x["_weight"]) for x in lower_rows]
-    )
+    lower_score, lower_count = weighted_average([
+        (x["_value"], x["_weight"]) for x in lower_rows if x["_value"] is not None
+    ])
     content_score, content_evidence = race_content_points(race)
 
-    components = {
-        "race_grade": round(grade_value * GRADE_WEIGHT, 2),
-        "field_pre_race_ability": round(field_pre_score * FIELD_PRE_WEIGHT, 2),
-        "top3_later_achievements": round(top3_score * TOP3_CAREER_WEIGHT, 2),
-        "relevant_4_5_later_achievements": round(lower_score * RELEVANT_4_5_WEIGHT, 2),
-        "race_content": round(content_score * RACE_CONTENT_WEIGHT, 2),
+    raw_components = {
+        "race_grade": grade_value,
+        "field_pre_race_ability": round(field_pre_score, 1) if field_pre_score is not None else None,
+        "top3_later_achievements": round(top3_score, 1) if top3_score is not None else None,
+        "relevant_4_5_later_achievements": round(lower_score, 1) if lower_score is not None else None,
+        "race_content": round(content_score, 1) if content_score is not None else None,
     }
-    total = round(sum(components.values()), 1)
-    # Keep a clearly identified class baseline, but do not force a G1 to rank
-    # above a genuinely stronger lower-class race.
+    weights = {
+        "race_grade": GRADE_WEIGHT,
+        "field_pre_race_ability": FIELD_PRE_WEIGHT,
+        "top3_later_achievements": TOP3_CAREER_WEIGHT,
+        "relevant_4_5_later_achievements": RELEVANT_4_5_WEIGHT,
+        "race_content": RACE_CONTENT_WEIGHT,
+    }
+    available_weight = sum(weights[k] for k, value in raw_components.items() if value is not None)
+    total = (
+        round(sum(raw_components[k] * weights[k] for k in raw_components if raw_components[k] is not None) / available_weight, 1)
+        if available_weight >= 0.40 else None
+    )
+    components = {
+        k: (round(value * weights[k] / available_weight, 2) if value is not None and total is not None else None)
+        for k, value in raw_components.items()
+    }
     coverage = {
         "field_prior_history": round(field_pre_coverage, 3) if field else 0.0,
-        "top3_career": round(top3_coverage / len(top3), 3) if top3 else 0.0,
-        "relevant_4_5_career": round(lower_coverage / len(lower_rows), 3) if lower_rows else 0.0,
-        "race_content": bool(content_evidence),
+        "top3_career": round(top3_count / len(top3), 3) if top3 else 0.0,
+        "relevant_4_5_career": round(lower_count / len(lower_rows), 3) if lower_rows else 0.0,
+        "race_content": content_score is not None,
+        "weighted_component_coverage": round(available_weight, 3),
+        "scored": total is not None,
     }
+    band = (
+        "証拠不足" if total is None else
+        "最上位" if total >= 85 else "高水準・大" if total >= 72 else
+        "高水準・中" if total >= 65 else "高水準・小" if total >= 58 else
+        "標準上位" if total >= 53 else "標準" if total >= 47 else "低め"
+    )
     return {
         "race_url": race.get("race_url"),
         "race_summary": race.get("race_summary"),
@@ -308,15 +323,10 @@ def score_reference_race(race: dict) -> dict:
         "grade_tier": tier,
         "field_size": len(field),
         "strength_score": total,
-        "strength_band": "最上位" if total >= 85 else "高水準・大" if total >= 72 else "高水準・中" if total >= 65 else "高水準・小" if total >= 58 else "標準上位" if total >= 53 else "標準" if total >= 47 else "低め",
+        "strength_band": band,
         "score_components": components,
-        "component_raw_scores": {
-            "race_grade": grade_value,
-            "field_pre_race_ability": round(field_pre_score, 1),
-            "top3_later_achievements": round(top3_score, 1),
-            "relevant_4_5_later_achievements": round(lower_score, 1),
-            "race_content": round(content_score, 1),
-        },
+        "component_raw_scores": raw_components,
+        "verified_component_weight": round(available_weight, 3),
         "evidence_coverage": coverage,
         "top3_career_evidence": top3_rows,
         "relevant_4_5_career_evidence": [

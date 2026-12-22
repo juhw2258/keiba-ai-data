@@ -21,6 +21,7 @@ on:
       - '.github/workflows/jra-week-test.yml'
       - '.github/workflows/jra-recalculate-existing.yml'
       - '.github/workflows/jra-manual-ranking.yml'
+      - '.github/workflows/jra-backtest-results.yml'
   workflow_dispatch:
 
 permissions:

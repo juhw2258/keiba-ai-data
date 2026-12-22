@@ -131,6 +131,10 @@ class WorkoutScoringTests(unittest.TestCase):
             workout.parse_date("12/16", workout.parse_date("2026-12-20")),
             workout.parse_date("2026-12-16"),
         )
+        self.assertEqual(
+            workout.parse_date("12月9日", workout.parse_date("2026-12-20")),
+            workout.parse_date("2026-12-09"),
+        )
 
     def test_jra_short_dates_cross_year_boundary_without_future_leakage(self):
         target = workout.parse_date("2027-01-02")

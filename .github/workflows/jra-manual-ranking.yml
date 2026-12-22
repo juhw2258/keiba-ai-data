@@ -1,8 +1,8 @@
 name: Build one pasted JRA provisional ranking
 
 concurrency:
-  group: jra-manual-ranking
-  cancel-in-progress: true
+  group: jra-prediction-history
+  cancel-in-progress: false
 
 on:
   push:

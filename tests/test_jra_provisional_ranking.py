@@ -1068,9 +1068,10 @@ class ProvisionalRankingTests(unittest.TestCase):
                     "--opponents",str(root/"scored.json"),"--track-conditions",str(root/"track.json")]
             subprocess.run([sys.executable,script,*common,"--output",str(root/"base.json")],
                            check=True,capture_output=True,text=True)
-            subprocess.run([sys.executable,script,*common,"--workouts",str(root/"workouts.json"),
+            cached_run=subprocess.run([sys.executable,script,*common,"--workouts",str(root/"workouts.json"),
                             "--base-ranking",str(root/"base.json"),"--output",str(root/"cached.json")],
-                           check=True,capture_output=True,text=True)
+                           check=False,capture_output=True,text=True)
+            self.assertEqual(cached_run.returncode,0,cached_run.stderr)
             subprocess.run([sys.executable,script,*common,"--workouts",str(root/"workouts.json"),
                             "--output",str(root/"fresh.json")],
                            check=True,capture_output=True,text=True)

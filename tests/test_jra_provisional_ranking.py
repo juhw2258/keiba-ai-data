@@ -514,6 +514,14 @@ class ProvisionalRankingTests(unittest.TestCase):
         fourth_score,_=ranking.score_past_run(fourth,race,72.0)
         self.assertGreater(win_score,fourth_score)
 
+    def test_abbreviated_exclusion_is_not_scored(self):
+        score, evidence = ranking.score_past_run(
+            {"finish": "除", "result_detail": "除 440kg"},
+            {"race_summary": "2026年12月1日 中山 芝2000m", "runners": []},
+        )
+        self.assertIsNone(score)
+        self.assertEqual(evidence["scoring_status"], "not_started")
+
     def test_non_starters_are_not_scored_as_past_performances(self):
         race = {
             "race_summary": "GⅡ",

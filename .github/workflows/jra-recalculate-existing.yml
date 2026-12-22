@@ -9,7 +9,6 @@ on:
     paths:
       - 'scripts/jra_opponent_scoring.py'
       - 'scripts/jra_manual_input.py'
-      - 'data/manual_race_input.json'
       - 'scripts/jra_opponent_tracker.py'
       - 'scripts/jra_provisional_ranking.py'
       - 'scripts/jra_workout_scoring.py'
@@ -20,7 +19,6 @@ on:
       - 'scripts/jra_workout_scoring.py'
       - 'scripts/jra_track_condition_collector.py'
       - 'data/jra_workout_observations.json'
-      - '.github/workflows/jra-recalculate-existing.yml'
   workflow_dispatch:
     inputs:
       source_run_id:

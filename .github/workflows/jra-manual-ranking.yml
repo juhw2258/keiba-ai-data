@@ -1,0 +1,120 @@
+name: Build one pasted JRA provisional ranking
+
+concurrency:
+  group: jra-manual-ranking
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/manual_race_input.json'
+  workflow_dispatch:
+    inputs:
+      manual_input_path:
+        description: "出馬表・調教を貼り付けたJSONファイル"
+        required: false
+        default: "data/manual_race_input.json"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  manual-ranking:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore JRA page cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/jra
+          key: jra-pages-${{ runner.os }}-manual-${{ github.run_id }}
+          restore-keys: |
+            jra-pages-${{ runner.os }}-
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Resolve manual input
+        id: manual
+        env:
+          MANUAL_INPUT_PATH: ${{ github.event.inputs.manual_input_path }}
+        run: |
+          if [ -n "$MANUAL_INPUT_PATH" ] && [ -f "$MANUAL_INPUT_PATH" ]; then
+            echo "path=$MANUAL_INPUT_PATH" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ] && [ -f data/manual_race_input.json ]; then
+            echo "path=data/manual_race_input.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "手入力レースJSONがありません" >&2
+            exit 1
+          fi
+      - name: Collect official JRA histories for pasted target race
+        env:
+          MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, sys
+          input_path = os.environ["MANUAL_INPUT_PATH"]
+          with open(input_path, encoding="utf-8") as f:
+              data = json.load(f)
+          subprocess.run([
+              sys.executable, "scripts/jra_week_collector.py",
+              "--date", str(data["date"]),
+              "--venue", str(data["venue"]),
+              "--race-number", str(data["race_number"]),
+              "--history-limit", "4",
+              "--output", "jra_week_data.json",
+          ], check=True)
+          PY
+      - name: Verify pasted race card and merge supplied workouts
+        env:
+          MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
+        run: >-
+          python scripts/jra_manual_input.py
+          --source jra_week_data.json
+          --input "$MANUAL_INPUT_PATH"
+          --output jra_week_data.json
+          --workouts-output jra_manual_workouts.json
+      - name: Run scoring regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Refresh deduplicated past-opponent and reference-race evidence
+        run: >-
+          python scripts/jra_opponent_tracker.py
+          --source jra_week_data.json
+          --history-limit 4
+          --delay 0.75
+          --workers 6
+          --cache-dir .cache/jra
+          --output jra_opponent_data.json
+      - name: Score opponent and reference-race levels
+        run: >-
+          python scripts/jra_opponent_scoring.py
+          --input jra_opponent_data.json
+          --source jra_week_data.json
+          --output jra_opponent_scored.json
+      - name: Build provisional ability ranking
+        run: >-
+          python scripts/jra_provisional_ranking.py
+          --source jra_week_data.json
+          --opponent-data jra_opponent_data.json
+          --opponents jra_opponent_scored.json
+          --workouts jra_manual_workouts.json
+          --output jra_provisional_ranking.json
+      - name: Save one-race ranking and audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-manual-ranking-${{ github.run_id }}
+          path: |
+            jra_week_data.json
+            jra_manual_workouts.json
+            jra_opponent_data.json
+            jra_opponent_scored.json
+            jra_provisional_ranking.json
+          if-no-files-found: ignore
+          retention-days: 30

@@ -90,6 +90,9 @@ class ProbabilityBacktestTests(unittest.TestCase):
         saved = snapshotter.snapshot(prediction, source, now)
         row = saved["races"][0]
         self.assertEqual(row["ranking"][0]["provisional_score"], 80.0)
+        self.assertTrue(row["field_complete"])
+        self.assertEqual(row["field_runner_count"], 3)
+        self.assertEqual(row["scored_runner_count"], 3)
         self.assertEqual(row["source_card_url"], "https://jra.example/card")
         self.assertEqual(backtest.make_backtest_entry(row, {"runners": [
             {"finish": "1", "horse_number": 2, "horse_name": "B"},
@@ -168,6 +171,20 @@ class ProbabilityBacktestTests(unittest.TestCase):
             {"finish": "1", "horse_number": 2, "horse_name": "B"},
             {"finish": "2", "horse_number": 1, "horse_name": "A"}]}
         self.assertIsNone(backtest.make_backtest_entry(pred, result, "2026-12-25T08:00:00+00:00"))
+
+    def test_snapshot_marks_field_incomplete_when_any_runner_has_no_score(self):
+        prediction = {"races": [{"date": "2026-12-27", "venue": "中山", "race_number": 9,
+            "ranking": [{"horse_number": 1, "horse_name": "A", "provisional_score": 80},
+                        {"horse_number": 2, "horse_name": "B", "provisional_score": 70},
+                        {"horse_number": 3, "horse_name": "C", "provisional_score": 60},
+                        {"horse_number": 4, "horse_name": "D", "provisional_score": None}]}]}
+        now = datetime(2026, 12, 25, 0, 0, tzinfo=timezone.utc)
+        saved = snapshotter.snapshot(prediction, {"races": []}, now)
+        row = saved["races"][0]
+        self.assertFalse(row["field_complete"])
+        self.assertEqual(row["field_runner_count"], 4)
+        self.assertEqual(row["scored_runner_count"], 3)
+        self.assertIsNone(row["ranking"][3]["provisional_score"])
 
 
 if __name__ == "__main__":

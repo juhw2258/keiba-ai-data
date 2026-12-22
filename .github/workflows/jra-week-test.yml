@@ -6,6 +6,8 @@ on:
       - 'scripts/jra_client.py'
       - 'scripts/jra_provisional_ranking.py'
       - 'scripts/jra_week_collector.py'
+      - 'scripts/jra_opponent_tracker.py'
+      - 'scripts/jra_opponent_scoring.py'
       - '.github/workflows/jra-week-test.yml'
   workflow_dispatch:
     inputs:

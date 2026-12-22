@@ -271,7 +271,7 @@ def main() -> None:
                 value for value in (cname_from_tag(tag) for tag in page.find_all(True))
                 if value
             }
-            candidate_cnames.update(unquote(x) for x in re.findall(r"sw01dd[de][A-Za-z0-9/%]+", str(page)))
+            candidate_cnames.update(unquote(x) for x in re.findall(r"(?:sw|pw)01dd[de][A-Za-z0-9/%]+", str(page)))
             race_cname_candidates = sorted(
                 value for value in candidate_cnames
                 if race_number_from_cname(value) is not None
@@ -350,12 +350,12 @@ def main() -> None:
             }
             selector_cnames.update(
                 unquote(value) for value in re.findall(
-                    r"sw01dd[de][A-Za-z0-9/%]+", str(selector_page)
+                    r"(?:sw|pw)01dd[de][A-Za-z0-9/%]+", str(selector_page)
                 )
             )
             first_race_cname = next((
                 cname for cname in selector_cnames
-                if cname.startswith(("sw01dde", "sw01ddd"))
+                if cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd"))
                 and date_from_cname(cname) == meeting["date"]
                 and race_number_from_cname(cname) == 1
             ), None)

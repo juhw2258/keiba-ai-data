@@ -1,0 +1,112 @@
+name: JRA post-race probability backtest
+
+on:
+  schedule:
+    - cron: '30 11 * * 0' # Sunday 20:30 JST, after JRA race day
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "予想作成時のJRA all-race run ID（空欄なら当週の成功run）"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: jra-probability-backtest
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Find pre-race prediction artifact
+        id: source
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const requested = context.payload.inputs?.source_run_id;
+            if (requested) {
+              core.setOutput("run_id", requested);
+              return;
+            }
+            const today = new Date().toISOString().slice(0, 10);
+            const runs = await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "jra-week-test.yml",
+              status: "success",
+              per_page: 30
+            });
+            for (const run of runs.data.workflow_runs) {
+              if (run.created_at.slice(0, 10) >= today) continue;
+              const artifacts = await github.rest.actions.listWorkflowRunArtifacts({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: run.id,
+                per_page: 100
+              });
+              const expected = \`jra-provisional-ranking-\${run.id}\`;
+              if (artifacts.data.artifacts.some(a => a.name === expected && !a.expired)) {
+                core.setOutput("run_id", String(run.id));
+                core.info(\`Using pre-race JRA run \${run.id}\`);
+                return;
+              }
+            }
+            throw new Error("No successful pre-race JRA artifact from before today was found.");
+      - name: Download pre-race prediction and source data
+        uses: actions/download-artifact@v4
+        with:
+          name: jra-provisional-ranking-\${{ steps.source.outputs.run_id }}
+          run-id: \${{ steps.source.outputs.run_id }}
+          github-token: \${{ github.token }}
+      - name: Join predictions with official JRA results
+        run: >-
+          python scripts/jra_probability_backtest.py
+          --source jra_week_data.json
+          --prediction jra_classic_prediction.json
+          --ranking jra_provisional_ranking.json
+          --history data/jra_probability_backtest.json
+          --output data/jra_probability_backtest.json
+      - name: Fit temperature calibration when enough races exist
+        run: |
+          if python scripts/jra_probability_calibration.py \
+            --input data/jra_probability_backtest.json \
+            --output data/jra_probability_calibration.json; then
+            echo "Probability calibration updated."
+          else
+            echo "Calibration remains unavailable until at least 100 valid historical races are collected."
+          fi
+      - name: Commit new out-of-sample evidence
+        run: |
+          if [ "$(python -c 'import json; print(json.load(open("data/jra_probability_backtest.json")).get("new_races_added", 0))')" -gt 0 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/jra_probability_backtest.json data/jra_probability_calibration.json
+            git commit -m "Update out-of-sample JRA probability backtest"
+            git push
+          else
+            echo "No new eligible pre-race results; nothing to commit."
+          fi
+      - name: Save backtest evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-probability-backtest-\${{ github.run_id }}
+          path: |
+            data/jra_probability_backtest.json
+            data/jra_probability_calibration.json
+          if-no-files-found: warn
+          retention-days: 90

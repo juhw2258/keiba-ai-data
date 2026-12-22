@@ -702,7 +702,7 @@ def main() -> None:
         k: output[k] for k in [
             "status", "requested_date", "meeting_count", "race_count",
             "runner_entries", "unique_target_horse_profiles", "fallback_profile_fetches", "history_rows",
-            "cache_hits", "network_requests", "elapsed_seconds",
+            "entry_field_coverage", "cache_hits", "network_requests", "elapsed_seconds",
         ]
     } | {"errors": len(errors), "output": args.output},
         ensure_ascii=False, indent=2

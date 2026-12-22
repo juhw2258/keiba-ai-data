@@ -148,8 +148,9 @@ def probability_band(p):
 def role_selection(rows, calibrated=False):
     scored = [h for h in rows if h.get("final_score") is not None]
     if not scored:
-        return {"axis": [], "expected_value_s": None, "win_bet": None,
-                "hole_s": None, "pico": [], "one_change_longshot": None}
+        return {"axis": [], "expected_value_s": None, "expected_value_candidate": None,
+                "win_bet": None, "hole_s": None, "hole_candidate": None,
+                "pico": [], "one_change_longshot": None}
     ranked = sorted(scored, key=lambda h: (h["final_score"], h.get("past_run_average") or 0), reverse=True)
     axis = [h for h in ranked if h.get("win_probability") is not None][:3]
     # A single EV-S is only certified when market odds support a positive edge.

@@ -25,7 +25,7 @@ class ManualRankingWorkflowTests(unittest.TestCase):
         self.assertLess(base, enrich)
         self.assertLess(enrich, score)
         self.assertLess(score, final)
-        self.assertNotIn("\\n        if:", base_block)
+        self.assertNotIn("if:", base_block)
         self.assertIn("jra_base_provisional_ranking.json", base_block)
         self.assertIn("--base-ranking jra_base_provisional_ranking.json", final_block)
         self.assertIn("if [ -f jra_base_provisional_ranking.json ]; then", final_block)

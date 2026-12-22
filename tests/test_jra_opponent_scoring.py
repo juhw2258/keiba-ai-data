@@ -91,6 +91,13 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertGreater(scoring.performance_points(win), scoring.performance_points(fourth))
 
 
+    def test_grade_token_after_japanese_race_name_is_recognized(self):
+        self.assertEqual(scoring.class_tier("秋華賞 G1"), "G1")
+        self.assertEqual(
+            scoring.performance_points({"race_summary":"秋華賞 G1","result_summary":"1着"}),
+            100.0,
+        )
+
     def test_official_followup_race_header_supplies_class_for_next_start(self):
         points = scoring.performance_points({
             "race_summary": "2026年12月5日(土曜) 5回阪神1日 8R さざんか賞 2歳 1勝クラス コース1200m 芝・右",

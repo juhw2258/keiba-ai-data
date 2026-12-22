@@ -1231,6 +1231,10 @@ def main():
       # across every historical reference-race field for horses in the same group.
       draw_fit_cache={}
       for horse in rows:
+        if reusable_race:
+          # The cached base ranking already contains the identical draw and
+          # venue-bias evidence; only workout-dependent ability is refreshed.
+          continue
         target_draw_group=draw_group(horse.get("gate_number"),target_max_frame)
         if target_draw_group not in draw_fit_cache:
           draw_fit_cache[target_draw_group]=score_draw_fit(

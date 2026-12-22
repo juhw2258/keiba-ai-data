@@ -138,5 +138,52 @@ class WorkoutScoringTests(unittest.TestCase):
         self.assertTrue(all(result[str(i)]["status"] == "partial_evidence" for i in range(1, 7)))
 
 
+    def test_end_to_end_raw_observation_normalize_partner_enrich_and_score(self):
+        from scripts.jra_manual_input import normalize_workout_observations
+        from scripts.jra_workout_partner_enricher import enrich
+
+        manual = {
+            "date": "2026-12-20",
+            "workout_observations": {
+                "format": "jvlink_raw",
+                "source": "synthetic_pipeline_test_fixture",
+                "horses": {
+                    str(i): {
+                        "horse_name": f"対象馬{i}",
+                        "workouts": [{
+                            "date": "2026-12-19", "training_type": "wood",
+                            "center": "美浦", "course": "W", "direction": "右",
+                            "going": "良", "total_distance_f": 6,
+                            "total_4f_seconds": 51.0 + i * 0.1,
+                            "total_2f_seconds": 24.0 + i * 0.1,
+                            "last_1f_seconds": 12.0 + i * 0.05,
+                            "partner_names": ["併せ相手A"], "partner_result": "先着",
+                        }]
+                    }
+                    for i in range(1, 7)
+                },
+            },
+        }
+        normalized = normalize_workout_observations(manual, set(range(1, 7)))
+        base_ranking = {"races": [{"ranking": [{
+            "horse_name": "併せ相手A", "past_run_average": 80,
+            "past_run_peak": 90, "coverage": {"past_runs": 4},
+        }]}]}
+        enriched = enrich(normalized, base_ranking)
+        self.assertEqual(
+            enriched["partner_level_enrichment"]["matched_workout_records"], 6
+        )
+        self.assertEqual(
+            enriched["horses"]["1"]["workouts"][0]["partner_level_score"], 84.0
+        )
+        result = workout.build(enriched, "2026-12-20")["horses"]
+        self.assertEqual(len(result), 6)
+        self.assertTrue(all(result[str(i)]["score"] is not None for i in range(1, 7)))
+        self.assertTrue(all(
+            result[str(i)]["evidence"][0]["components"]["partner"] == 92.0
+            for i in range(1, 7)
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()

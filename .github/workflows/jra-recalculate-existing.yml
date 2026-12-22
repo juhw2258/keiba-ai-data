@@ -9,8 +9,6 @@ on:
     paths:
       - 'scripts/jra_opponent_scoring.py'
       - 'scripts/jra_manual_input.py'
-      - 'tests/test_jra_manual_input.py'
-      - 'docs/MANUAL_INPUT.md'
       - 'data/manual_race_input.json'
       - 'scripts/jra_opponent_tracker.py'
       - 'tests/test_jra_opponent_tracker.py'

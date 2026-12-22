@@ -17,7 +17,7 @@ from urllib.parse import quote, unquote, urljoin, urlparse, parse_qs
 
 from bs4 import BeautifulSoup
 
-from jra_client import JRAClient
+from jra_client import JRAClient, parse_final_3f
 
 BASE = "https://app.jra.jp/JRADB/accessD.html"
 HOME = "https://www.jra.go.jp/"

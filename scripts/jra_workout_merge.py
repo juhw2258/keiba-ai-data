@@ -18,14 +18,25 @@ def merge(raw: dict, fallback: dict) -> dict:
     for key in sorted(set(raw_horses) | set(fallback_horses), key=str):
         primary = raw_horses.get(str(key))
         secondary = fallback_horses.get(str(key))
-        if isinstance(primary, dict) and primary.get("score") is not None:
+        # Measured raw workout sessions take priority. A provider-only A-D
+        # grade is explicitly low-confidence fallback evidence (0.40), so a
+        # richer user-scored observation may replace it; if no manual score
+        # exists, retain the provider grade rather than discarding evidence.
+        measured_raw = (
+            isinstance(primary, dict)
+            and primary.get("score") is not None
+            and primary.get("status") != "provider_grade_only"
+        )
+        if measured_raw:
             merged[str(key)] = {**(secondary or {}), **primary,
                                 "merge_source": "verified_raw_observation"}
         elif isinstance(secondary, dict) and secondary.get("score") is not None:
             merged[str(key)] = {**(primary or {}), **secondary,
                                 "merge_source": "manual_fallback"}
         elif isinstance(primary, dict):
-            merged[str(key)] = primary
+            merged[str(key)] = {**primary,
+                                "merge_source": "provider_grade_fallback"
+                                if primary.get("status") == "provider_grade_only" else "unscored_raw_observation"}
         elif isinstance(secondary, dict):
             merged[str(key)] = secondary
     return {

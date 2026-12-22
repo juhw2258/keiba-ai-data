@@ -342,6 +342,11 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(normal_weight, 0.05)
         self.assertGreater(strong, normal)
 
+    def test_workout_only_debut_score_is_shrunk_by_evidence_coverage(self):
+        score, weight = ranking.combine_ability_score(None, None, 90, True, 0.45)
+        self.assertEqual(score, 68.0)
+        self.assertAlmostEqual(weight, 0.09)
+
     def test_partial_jvlink_workout_evidence_reduces_its_ability_weight(self):
         score, weight = ranking.combine_ability_score(70, None, 90, True, 0.45)
         self.assertAlmostEqual(weight, 0.09)

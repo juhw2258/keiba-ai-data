@@ -194,6 +194,19 @@ def normalize_cohort_data(data):
 normalize_jvlink_data = normalize_cohort_data
 
 
+def canonical_horse_key(source_key, horse):
+    """Use race-local saddlecloth number when available, otherwise keep source key.
+
+    Public provider pages are keyed by horse name while the JRA/manual ranking
+    pipeline is keyed by horse number. Canonicalizing here makes raw scores
+    merge against the same runner instead of becoming duplicate horse entries.
+    """
+    number = str((horse or {}).get("horse_number") or "").strip()
+    if number.isdigit() and int(number) > 0:
+        return str(int(number))
+    return str(source_key)
+
+
 def build(data, target_date):
     if data.get("format") in ("jvlink_raw", "netkeiba_public", "jra_paste"):
         data = normalize_cohort_data(data)
@@ -202,8 +215,11 @@ def build(data, target_date):
     if cutoff is None:
         # Fail closed: without a valid target date, future workouts cannot be
         # distinguished from pre-race evidence and must never enter a ranking.
-        for key in (data.get("horses") or {}):
-            results[str(key)] = {
+        for key, horse in (data.get("horses") or {}).items():
+            output_key = canonical_horse_key(key, horse)
+            results[output_key] = {
+                "horse_number": horse.get("horse_number"),
+                "horse_name": horse.get("horse_name"),
                 "score": None, "confidence": 0.0, "status": "invalid_target_date",
                 "verified_sessions": 0, "latest_date": None, "evidence": [],
             }
@@ -232,7 +248,9 @@ def build(data, target_date):
         if not sessions:
             grade = horse.get("provider_rating")
             if grade in PROVIDER_GRADE_POINTS:
-                results[str(key)] = {
+                results[canonical_horse_key(key, horse)] = {
+                    "horse_number": horse.get("horse_number"),
+                    "horse_name": horse.get("horse_name"),
                     "score": PROVIDER_GRADE_POINTS[grade],
                     "confidence": PROVIDER_GRADE_CONFIDENCE,
                     "status": "provider_grade_only",
@@ -254,8 +272,12 @@ def build(data, target_date):
                     }],
                 }
             else:
-                results[str(key)] = {"score": None, "confidence": 0.0, "status": "not_available",
-                                     "verified_sessions": 0, "evidence": []}
+                results[canonical_horse_key(key, horse)] = {
+                    "horse_number": horse.get("horse_number"),
+                    "horse_name": horse.get("horse_name"),
+                    "score": None, "confidence": 0.0, "status": "not_available",
+                    "verified_sessions": 0, "evidence": [],
+                }
             continue
         # Latest session is primary; one prior session confirms repeatability.
         chosen = sessions[:2]
@@ -264,7 +286,9 @@ def build(data, target_date):
         else:
             score = chosen[0][1] * 0.70 + chosen[1][1] * 0.30
         confidence = sum(x[2].get("verified_weight", 0.0) for x in chosen) / len(chosen)
-        results[str(key)] = {
+        results[canonical_horse_key(key, horse)] = {
+            "horse_number": horse.get("horse_number"),
+            "horse_name": horse.get("horse_name"),
             "score": round(score, 1), "confidence": round(confidence, 3),
             "status": "scored" if confidence >= 0.7 else "partial_evidence",
             "verified_sessions": len(chosen),

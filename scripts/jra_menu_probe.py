@@ -49,7 +49,7 @@ for name,url in tests:
         soup=BeautifulSoup(r.text,"html.parser")
         page_text=soup.get_text(" ",strip=True)
         cnames=sorted(set(re.findall(r"sw01dd[de][A-Za-z0-9/]+",r.text)))
-        print({"probe":name,"status":r.status_code,"final_url":r.url,
+        print({"probe":name,"status":r.status_code,"final_url":r.url,"content_type":r.headers.get("Content-Type"),"encoding":r.encoding,"apparent_encoding":r.apparent_encoding,"meta_charset":(soup.find("meta",attrs={"charset":True}) or {}).get("charset"),
                "title":soup.title.get_text(" ",strip=True) if soup.title else "",
                "has_entries":"accessU.html" in r.text,
                "cname_count":len(cnames),"cnames":cnames[:20],

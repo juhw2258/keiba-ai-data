@@ -437,11 +437,14 @@ def main():
     p.add_argument("--opponent-data",default="jra_opponent_data.json")
     p.add_argument("--opponents",default="jra_opponent_scored.json")
     p.add_argument("--workouts",default="")
+    p.add_argument("--track-conditions",default="")
     p.add_argument("--output",default="jra_provisional_ranking.json")
     a=p.parse_args()
     src=json.loads(Path(a.source).read_text(encoding="utf-8"))
     raw=json.loads(Path(a.opponent_data).read_text(encoding="utf-8"))
     opp=json.loads(Path(a.opponents).read_text(encoding="utf-8"))
+    track_data=json.loads(Path(a.track_conditions).read_text(encoding="utf-8")) if a.track_conditions else {}
+    track_venues=track_data.get("venues", {}) or {}
     raw_refs={(r.get("race_url") or r.get("url")):r for r in raw.get("reference_races",[]) if (r.get("race_url") or r.get("url"))}
     scored_refs={r.get("race_url"):r for r in opp.get("reference_races",[])}
     horse_strengths={}
@@ -496,9 +499,32 @@ def main():
         except (TypeError,ValueError): workout_score=None
         try: workout_confidence=float(workout_confidence) if workout_confidence is not None else 0.0
         except (TypeError,ValueError): workout_confidence=0.0
-        fit_score,fit_evidence=score_condition_fit(
-          eligible_history,race.get("conditions",{}),race.get("venue")
+        target_conditions=dict(race.get("conditions",{}) or {})
+        target_date_iso=re.sub(r"^(\\d{4})(\\d{2})(\\d{2})$",r"\\1-\\2-\\3",
+                               str(race.get("date") or src.get("requested_date") or ""))
+        venue_condition=track_venues.get(race.get("venue"), {})
+        venue_meeting_date=str(venue_condition.get("meeting_date") or "")
+        official_condition_matched=bool(
+          venue_condition.get("matches_target_date") is True
+          and venue_meeting_date == target_date_iso
+          and str(track_data.get("target_date") or "") == target_date_iso
         )
+        declared_going=(venue_condition.get("declared_going") or {}).get(
+          target_conditions.get("surface")
+        ) if official_condition_matched else None
+        if declared_going:
+          target_conditions["going"]=declared_going
+        fit_score,fit_evidence=score_condition_fit(
+          eligible_history,target_conditions,race.get("venue")
+        )
+        fit_evidence["official_track_condition"]={
+          "status":"matched_date" if official_condition_matched else "missing_or_stale",
+          "declared_going":declared_going,
+          "course_usage_text":venue_condition.get("course_usage_text") if official_condition_matched else None,
+          "turf_condition":venue_condition.get("turf_condition") if official_condition_matched else None,
+          "weather":venue_condition.get("weather") if official_condition_matched else None,
+          "source_url":venue_condition.get("source_url") if official_condition_matched else None,
+        }
         # Past-run ability remains primary. Current-condition fit is a small
         # 5% modifier; training is 20% for 2yo debut/maiden and 5% otherwise,
         # scaled by the confidence of the workout evidence.

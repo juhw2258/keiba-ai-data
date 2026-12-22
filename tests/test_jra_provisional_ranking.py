@@ -99,6 +99,21 @@ class ProvisionalRankingTests(unittest.TestCase):
         fourth_score,_=ranking.score_past_run(fourth,race,72.0)
         self.assertGreater(win_score,fourth_score)
 
+    def test_position_score_rewards_front_runner_holding_position(self):
+        race = {
+            "race_summary": "2勝クラス",
+            "runners": [{"finish": str(i)} for i in range(1, 11)],
+        }
+        leader = {"finish": "1", "corner_positions": {"3": 1, "4": 1}}
+        closer = {"finish": "1", "corner_positions": {"3": 9, "4": 3}}
+        _, leader_evidence = ranking.score_past_run(leader, race)
+        _, closer_evidence = ranking.score_past_run(closer, race)
+        self.assertGreaterEqual(leader_evidence["dimension_raw_scores"]["位置取り"], 80)
+        self.assertGreater(
+            closer_evidence["dimension_raw_scores"]["位置取り"],
+            leader_evidence["dimension_raw_scores"]["位置取り"],
+        )
+
     def test_verified_corner_and_closing_speed_evidence_is_used(self):
         field = [
             {"finish": str(i), "final_3f": 36.0 + i * 0.2}

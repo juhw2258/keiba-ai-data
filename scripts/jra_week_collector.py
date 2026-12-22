@@ -47,6 +47,27 @@ def date_from_cname(cname: str) -> str | None:
     return tokens[-1] if tokens else None
 
 
+def meeting_from_cname(cname: str) -> dict | None:
+    """Decode a server-issued JRA date/venue selector CNAME."""
+    if not cname or not cname.startswith(("sw01drl", "pw01drl")):
+        return None
+    date_key = date_from_cname(cname)
+    match = re.search(
+        r"(?:sw|pw)01drl(?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})20\d{6}",
+        cname,
+    )
+    if not date_key or not match:
+        return None
+    track_code, meeting_no, day_no = match.groups()
+    venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
+    if not venue:
+        return None
+    return {
+        "label": venue, "date": date_key, "track_code": track_code,
+        "meeting_no": int(meeting_no), "day_no": int(day_no),
+    }
+
+
 def race_number_from_cname(cname: str) -> int | None:
     # JRA's per-race selector cards use dde; ddd is the separate detailed-card view.
     if not cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd")):
@@ -207,23 +228,14 @@ def main() -> None:
             if value and value.startswith(("sw01drl", "pw01drl"))
         }
         for menu_cname in sorted(menu_cnames):
-            date_key = date_from_cname(menu_cname)
-            meta = re.search(
-                r"(?:sw|pw)01drl(?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})20\d{6}",
-                menu_cname,
-            )
-            if not date_key or not meta:
+            meeting = meeting_from_cname(menu_cname)
+            if not meeting:
                 continue
-            if target_date and date_key != target_date:
+            if target_date and meeting["date"] != target_date:
                 continue
-            track_code, meeting_no, day_no = meta.groups()
-            venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
-            if not venue or (args.venue and args.venue not in venue):
+            if args.venue and args.venue not in meeting["label"]:
                 continue
-            meetings[menu_cname] = {
-                "label": venue, "date": date_key, "track_code": track_code,
-                "meeting_no": int(meeting_no), "day_no": int(day_no),
-            }
+            meetings[menu_cname] = meeting
     except Exception as exc:
         errors.append({"kind": "official_menu_discovery", "url": menu_url, "error": str(exc)})
 

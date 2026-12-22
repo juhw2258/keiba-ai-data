@@ -33,6 +33,24 @@ class ProbabilityCalibrationTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertEqual([row["date"] for row in rows], [date(2026, 1, 2), date(2026, 1, 5)])
 
+    def test_holdout_never_splits_races_from_the_same_day(self):
+        races = []
+        for day in range(4):
+            race_day = date(2026, 2, 1) + timedelta(days=day)
+            for race_no in range(30):
+                races.append({
+                    "date": race_day.isoformat(),
+                    "prediction_created_at": (race_day - timedelta(days=1)).isoformat() + "T08:00:00Z",
+                    "scores": [90, 80, 70, 60],
+                    "winner_index": race_no % 2,
+                    "top3_indices": [race_no % 2, 1 - (race_no % 2), 2],
+                })
+        result = calibration.fit({"source": "same-day split test", "races": races})
+        self.assertEqual(result["race_count"], 120)
+        self.assertEqual(result["training_race_count"], 90)
+        self.assertEqual(result["validation_race_count"], 30)
+        self.assertLess(result["training_date_range"][1], result["validation_date_range"][0])
+
     def test_fit_uses_chronological_training_and_unseen_holdout(self):
         races = []
         start = date(2026, 1, 2)

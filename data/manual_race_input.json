@@ -230,5 +230,5 @@
       "status": "user_supplied"
     }
   },
-  "fixture_note": "historical regression fixture; verifies JRA race-specific going is preserved when same-day track page differs"
+  "fixture_note": "historical smoke-test fixture; verifies the one-race manual workflow end-to-end against official JRA data. Not a pre-race prediction."
 }

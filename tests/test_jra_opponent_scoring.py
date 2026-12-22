@@ -98,6 +98,28 @@ class OpponentScoringTests(unittest.TestCase):
         })
         self.assertEqual(points, 41.0)
 
+    def test_verified_nonfinish_is_not_treated_as_unreadable_fallback(self):
+        points, chosen, basis = scoring.next_start_performance([
+            {"date": "2026-08-15", "race_summary": "2歳オープン",
+             "result_summary": "中止着 ウインワーグナー"},
+            {"date": "2026-09-12", "race_summary": "2歳未勝利",
+             "result_summary": "1着 1:35.0"},
+        ])
+        self.assertIsNone(points)
+        self.assertEqual(chosen["date"], "2026-08-15")
+        self.assertEqual(basis, "next_start_nonfinish")
+
+    def test_excluded_next_record_is_skipped_as_not_a_start(self):
+        points, chosen, basis = scoring.next_start_performance([
+            {"date": "2026-08-15", "race_summary": "2歳未勝利",
+             "result_summary": "除外"},
+            {"date": "2026-09-12", "race_summary": "2歳未勝利",
+             "result_summary": "1着 1:35.0"},
+        ])
+        self.assertIsNotNone(points)
+        self.assertEqual(chosen["date"], "2026-09-12")
+        self.assertEqual(basis, "next_start")
+
     def test_next_start_is_prioritized_and_next_next_is_fallback_only(self):
         immediate = {
             "date": "2026-10-01",

@@ -21,7 +21,7 @@ from jra_client import JRAClient
 
 BASE = "https://app.jra.jp/JRADB/accessD.html"
 HOME = "https://www.jra.go.jp/"
-CALENDAR_BASE = "https://www.jra.go.jp/keiba/calendar{year}/{year}/{month}/{date}.html"
+CALENDAR_BASE = "https://jra.jp/keiba/calendar{year}/{year}/{month}/{date}.html"
 TRACK_CODES = {"札幌":"01","函館":"02","福島":"03","新潟":"04","東京":"05","中山":"06","中京":"07","京都":"08","阪神":"09","小倉":"10"}
 
 
@@ -199,41 +199,60 @@ def main() -> None:
     ]
 
     meetings = {}
-    # Discover race CNAMEs directly from JRA's official race database menu (sw namespace).
-    # The public calendar pages return 403 to automated clients; the menu
-    # already carries the date, venue code and race number in each CNAME.
-    requested_days = {day.strftime("%Y%m%d") for day in days}
-    try:
-        menu_page = main_client.post_cname("pw01dli00/80")
-        candidates = {
-            value for value in (cname_from_tag(tag) for tag in menu_page.find_all(True))
-            if value
-        }
-        candidates.update(
-            unquote(value) for value in re.findall(r"(?:sw|pw)01dd[de][A-Za-z0-9/%]+", str(menu_page))
-        )
-        for cname in sorted(candidates):
-            day_key = date_from_cname(cname)
-            if day_key not in requested_days or race_number_from_cname(cname) is None:
+    # JRA's current public calendar is served from jra.jp. For each
+    # scheduled meeting, request its official 1R selector CNAME; the /DC
+    # suffix is the documented/current selector form (verified against
+    # JRA's live 2026-12-20 card), then collect the real links it exposes.
+    for day in days:
+        day_key = day.strftime("%Y%m%d")
+        try:
+            day_meetings = calendar_meetings(day)
+            for meeting in day_meetings:
+                if args.venue and args.venue not in meeting["venue"]:
+                    continue
+                seed_cname = (
+                    f"sw01dde10{meeting['track_code']}{day.year}"
+                    f"{meeting['meeting_no']:02d}{meeting['day_no']:02d}01{day_key}/DC"
+                )
+                seed_page = main_client.post_cname(seed_cname)
+                candidates = {
+                    value for value in (cname_from_tag(tag) for tag in seed_page.find_all(True))
+                    if value
+                }
+                candidates.update(
+                    unquote(value) for value in re.findall(
+                        r"(?:sw|pw)01dd[de][A-Za-z0-9/%]+", str(seed_page)
+                    )
+                )
+                candidates.add(seed_cname)
+                for cname in sorted(candidates):
+                    if date_from_cname(cname) != day_key or race_number_from_cname(cname) is None:
+                        continue
+                    meta = re.search(
+                        r"(?:sw|pw)01dd[de](?:10|01)(\\d{2})20\\d{2}(\\d{2})(\\d{2})",
+                        cname,
+                    )
+                    if not meta:
+                        continue
+                    track_code, meeting_no, day_no = meta.groups()
+                    venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
+                    if venue != meeting["venue"]:
+                        continue
+                    meetings.setdefault(cname, {
+                        "label": venue, "date": day_key,
+                        "meeting_no": int(meeting_no), "day_no": int(day_no),
+                    })
+        except Exception as exc:
+            status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            # Upcoming races may be on the public calendar before their
+            # entries are released. Skip these until the official card exists.
+            if status_code in {403, 404, 503}:
                 continue
-            meta = re.search(r"(?:sw|pw)01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})", cname)
-            if not meta:
-                continue
-            track_code, meeting_no, day_no = meta.groups()
-            venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
-            if not venue or (args.venue and args.venue not in venue):
-                continue
-            meetings.setdefault(cname, {
-                "label": venue, "date": day_key,
-                "meeting_no": int(meeting_no), "day_no": int(day_no),
+            errors.append({
+                "kind": "meeting_discovery",
+                "date": day.strftime("%Y-%m-%d"),
+                "error": str(exc),
             })
-    except Exception as exc:
-        errors.append({
-            "kind": "meeting_discovery",
-            "source": "official_race_database_menu",
-            "error": str(exc),
-            "requested_dates": sorted(requested_days),
-        })
 
     if not meetings:
         errors.append({

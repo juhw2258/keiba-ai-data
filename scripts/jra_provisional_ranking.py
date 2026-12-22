@@ -789,6 +789,7 @@ def main():
       "prediction_created_at":datetime.now(timezone.utc).isoformat(),
       "target_date_cutoff":src.get("requested_date"),"status":"COMPLETE" if all_stages_complete else "PARTIAL_EVIDENCE",
       "stage_audit":stage_audit,"completed_stage_count":sum(x["status"]=="complete" for x in stage_audit),"stage_count":12,
+      "official_track_condition_coverage":round(track_condition_coverage,3),
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
       "ranking_formula":"Base ability = latest four scored past runs: average 75% + peak 25%; each past run is scored out of 100 across six evidence dimensions, including confidence-adjusted reference-race opponent quality and verified within-race closing-speed rank. Available current-condition suitability contributes 5%. Workout influence is 20% for 2yo debut/maiden races and 5% otherwise, both reduced by evidence confidence; provider-grade-only workout evidence uses confidence 0.4. Missing evidence is never invented and all coverage is reported.",
       "past_run_scoring_weights":{"performance":25,"margin":15,"position":15,"pace_and_shape":15,"effort":15,"adversity":15,"minimum_verified_weight":40},

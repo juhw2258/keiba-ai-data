@@ -63,6 +63,29 @@ class ProvisionalRankingTests(unittest.TestCase):
             ranking.beaten_lengths_from_winner(race["runners"][3], race), 0.55
         )
 
+    def test_cumulative_margin_handles_skipped_place_number_after_dead_heat(self):
+        race = {"field": [
+            {"finish": "1", "horse_number": 6, "horse_name": "勝馬", "result_detail": "1:47.5 / 34.8"},
+            {"finish": "2", "horse_number": 1, "horse_name": "2着馬A", "result_detail": "1:47.5 (ハナ) / 35.0"},
+            {"finish": "2", "horse_number": 5, "horse_name": "2着馬B", "result_detail": "1:47.5 (同着) / 34.9"},
+            {"finish": "4", "horse_number": 3, "horse_name": "4着馬", "result_detail": "1:47.5 (ハナ) / 34.8"},
+            {"finish": "5", "horse_number": 7, "horse_name": "5着馬", "result_detail": "1:47.6 (クビ) / 35.0"},
+        ]}
+        self.assertAlmostEqual(ranking.beaten_lengths_from_winner(race["field"][0], race), 0.05)
+        self.assertAlmostEqual(ranking.beaten_lengths_from_winner(race["field"][2], race), 0.05)
+        self.assertAlmostEqual(ranking.beaten_lengths_from_winner(race["field"][3], race), 0.10)
+        self.assertAlmostEqual(ranking.beaten_lengths_from_winner(race["field"][4], race), 0.25)
+
+    def test_margin_score_rewards_winning_margin_and_penalizes_beaten_margin(self):
+        self.assertGreater(
+            ranking.margin_score_from_gap(1.5, "1"),
+            ranking.margin_score_from_gap(0.1, "1"),
+        )
+        self.assertLess(
+            ranking.margin_score_from_gap(1.5, "2"),
+            ranking.margin_score_from_gap(0.1, "2"),
+        )
+
     def test_winner_margin_is_unknown_when_second_place_gap_is_missing(self):
         race = {"runners": [
             {"finish": "1", "horse_number": 1, "horse_name": "勝馬"},

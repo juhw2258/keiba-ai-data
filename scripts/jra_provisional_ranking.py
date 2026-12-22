@@ -11,6 +11,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 import jra_opponent_scoring as opponent
 
+def track_surface_key(surface):
+    if surface == "芝":
+        return "turf"
+    if surface in {"ダート", "ダ"}:
+        return "dirt"
+    return None
+
+
 def number(value):
     m=re.search(r"\d+",str(value or ""))
     return int(m.group()) if m else None
@@ -522,14 +530,16 @@ def main():
         )
         venue_condition=track_venues.get(race.get("venue"), {})
         venue_meeting_date=str(venue_condition.get("meeting_date") or "")
-        official_condition_matched=bool(
+        official_condition_date_matched=bool(
           venue_condition.get("matches_target_date") is True
           and venue_meeting_date == target_date_iso
           and str(track_data.get("target_date") or "") == target_date_iso
         )
+        surface_key=track_surface_key(target_conditions.get("surface"))
         declared_going=(venue_condition.get("declared_going") or {}).get(
-          target_conditions.get("surface")
-        ) if official_condition_matched else None
+          surface_key
+        ) if official_condition_date_matched and surface_key else None
+        official_condition_matched=bool(official_condition_date_matched and declared_going)
         if declared_going:
           target_conditions["going"]=declared_going
         fit_score,fit_evidence=score_condition_fit(

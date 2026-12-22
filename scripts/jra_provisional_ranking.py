@@ -291,6 +291,35 @@ def forecast_pace(rows):
     }
 
 
+def track_bias_fit(venue, conditions, style, pace_scenario):
+    """Apply saved venue bias only where available evidence supports it."""
+    surface = (conditions or {}).get("surface")
+    variant = (conditions or {}).get("course_variant")
+    if not style:
+        return None, "脚質履歴不足"
+    front = style in {"逃げ", "先行"}
+    closer = style in {"差し", "追込"}
+    if venue == "中山" and surface == "芝":
+        points = 1.5 if style == "逃げ" else 1.0 if style == "先行" else -0.5 if style == "差し" else -1.0
+        return points, "中山芝：内前有利（走行レーン未取得のため脚質面のみ）"
+    if venue == "中山" and surface == "ダート":
+        if pace_scenario == "ハイペース想定" and closer:
+            return 0.5, "中山ダート：前有利を基本にハイペース時の差しも考慮"
+        return (1.0 if front else -0.25 if closer else 0.0), "中山ダート：前有利（ペース補正併用）"
+    if venue == "阪神" and surface == "ダート":
+        return 0.0, "阪神ダート：フラット"
+    if venue == "阪神" and surface == "芝":
+        if variant in {"内", "内回り"}:
+            points = 1.5 if style == "逃げ" else 1.0 if style == "先行" else -0.5 if closer else 0.0
+            return points, "阪神芝内回り：イン前有利"
+        if variant in {"外", "外回り"}:
+            return (1.5 if closer else 0.0), "阪神芝外回り：外差し有利"
+        return None, "阪神芝：内外回り未取得のため補正保留"
+    if venue == "中京" and surface == "芝":
+        return None, "中京芝：中〜外の走行レーン未取得のため補正保留"
+    return None, "保存済み基準バイアスの対象外"
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--source",default="jra_week_data.json")
@@ -392,6 +421,25 @@ def main():
             "trip_trouble":sum("不利条件" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None)}
         })
       pace_forecast=forecast_pace(rows)
+      track_bias_ranked=[]
+      for horse in rows:
+        bias_points,bias_note=track_bias_fit(
+          race.get("venue"),race.get("conditions",{}),
+          horse.get("running_style"),pace_forecast.get("scenario")
+        )
+        horse["track_bias_adjustment"]=bias_points
+        horse["track_bias_evidence"]=bias_note
+        horse["condition_adjusted_score"]=(
+          round(max(0,min(100,horse["provisional_score"]+bias_points)),1)
+          if horse.get("provisional_score") is not None and bias_points is not None else
+          horse.get("provisional_score")
+        )
+      track_bias_ranked=sorted(
+        [x for x in rows if x.get("condition_adjusted_score") is not None],
+        key=lambda x:(x["condition_adjusted_score"],x.get("past_run_average") or 0),reverse=True
+      )
+      for bias_rank,horse in enumerate(track_bias_ranked,1):
+        horse["condition_adjusted_rank"]=bias_rank
       condition_ranked=sorted(
         [x for x in rows if x.get("condition_fit_score") is not None],
         key=lambda x:x["condition_fit_score"],reverse=True
@@ -413,9 +461,9 @@ def main():
         "race_number":race.get("race_number"),"race_title":race.get("race_title") or race.get("race_label"),
         "runner_count":len(rows),"ranked_count":len(ranked),"conditions":race.get("conditions",{}),
         "pace_forecast":pace_forecast,
-        "track_bias_status":"当日バイアス未入力のため未補正",
-        "course_variant_status":"内外回り等の詳細補正は未実装",
-        "condition_ranked_count":len(condition_ranked),
+        "track_bias_status":"保存済み会場基準を脚質情報の範囲で部分適用（当日更新・走行レーン未取得）",
+        "course_variant_status":"JRA出馬表から内外回りを取得できた場合のみ阪神芝で補正",
+        "condition_ranked_count":len(condition_ranked),\n         "track_bias_ranked_count":len(track_bias_ranked),\n         "track_bias_coverage":round(sum(1 for x in rows if x.get("track_bias_adjustment") is not None)/len(rows),3) if rows else 0.0,\n         "track_bias_ranking":track_bias_ranked,
         "condition_coverage":round(len(condition_ranked)/len(rows),3) if rows else 0.0,
         "condition_ranking":condition_ranked,
         "workout_status":"available" if workout_ranked else "not_available",

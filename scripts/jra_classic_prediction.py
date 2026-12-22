@@ -142,7 +142,7 @@ def role_selection(rows):
     }
 
 
-def build_race(race, race_index, market, workouts, workout_videos, bias_data, source_date):
+def build_race(race, race_index, market, workouts, workout_videos, bias_data, calibration, source_date):
     rows = race.get("ranking", [])
     # Include horses with a ranking row even when their ability evidence is missing.
     rows = [dict(h) for h in rows]
@@ -189,7 +189,9 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, so
 
     active = [h for h in rows if h.get("final_score") is not None]
     if active:
-        probs = stable_softmax([h["final_score"] for h in active])
+        calibrated = bool(calibration.get("validated") is True and calibration.get("race_count", 0) >= 100)
+        temperature = as_float(calibration.get("temperature")) if calibrated else 5.5
+        probs = stable_softmax([h["final_score"] for h in active], temperature or 5.5)
         seed = sum(ord(ch) for ch in f"{source_date}|{race.get('venue')}|{race.get('race_number')}")
         win_probs, top3_probs = simulated_top3(probs, seed)
         for h, pwin, p3 in zip(active, win_probs, top3_probs):
@@ -262,10 +264,10 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, so
         {"stage": 7, "name": "完全消し候補", "status": "complete", "candidates": [h.get("horse_name") for h in hard_eliminations], "rule": "能力下位25%かつピーク能力・対戦水準の裏付けが弱い馬のみ。デビュー馬・証拠不足馬は消さない"},
         {"stage": 8, "name": "過去対戦レベル分析", "status": "complete" if race.get("opponent_level_coverage", 0) >= 0.8 else "partial"},
         {"stage": 9, "name": "最終能力ランキング", "status": "complete" if ability_coverage == 1 else "partial"},
-        {"stage": 10, "name": "勝率・3着以内率", "status": "model_estimate" if active else "not_available", "calibration": "historical backtest calibration not yet established"},
+        {"stage": 10, "name": "勝率・3着以内率", "status": "complete" if active and calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "model_estimate", "calibration_races": calibration.get("race_count", 0), "calibration": "out-of-sample calibrated" if calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "未校正推定値"},
         {"stage": 11, "name": "能力＋条件総合", "status": "complete" if sum(h.get("condition_fit_score") is not None for h in rows) / len(rows) >= 0.8 else "partial"},
         {"stage": 12, "name": "役割選定", "status": "complete" if odds_coverage == 1 else "partial_market_data_missing", "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()}},
-        {"stage": 13, "name": "最終予想", "status": "complete" if odds_coverage == 1 and workout_coverage == 1 and bias_status == "verified_override" and ability_coverage == 1 else "partial", "odds_coverage": round(odds_coverage, 3)},
+        {"stage": 13, "name": "最終予想", "status": "complete" if odds_coverage == 1 and workout_coverage == 1 and bias_status == "verified_override" and ability_coverage == 1 and calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 and course_fields_present else "partial", "odds_coverage": round(odds_coverage, 3)},
     ]
     complete = all(x["status"] == "complete" for x in stage_rows)
     pace_coverage = (race.get("pace_forecast") or {}).get("coverage", 0.0)
@@ -331,6 +333,7 @@ def main():
     p.add_argument("--workouts", default="")
     p.add_argument("--workout-videos", default="")
     p.add_argument("--track-bias", default="")
+    p.add_argument("--calibration", default="")
     p.add_argument("--output", default="jra_classic_prediction.json")
     args = p.parse_args()
     ranking = read_json(args.ranking)
@@ -338,7 +341,8 @@ def main():
     workouts = read_json(args.workouts)
     workout_videos = read_json(args.workout_videos)
     bias = read_json(args.track_bias)
-    races = [build_race(r, i, market, workouts, workout_videos, bias, ranking.get("target_date_cutoff"))
+    calibration = read_json(args.calibration)
+    races = [build_race(r, i, market, workouts, workout_videos, bias, calibration, ranking.get("target_date_cutoff"))
              for i, r in enumerate(ranking.get("races", []))]
     races = [r for r in races if r]
     complete_count = sum(r["complete"] for r in races)
@@ -349,7 +353,7 @@ def main():
         "status": "complete" if races and complete_count == len(races) else "PARTIAL_EVIDENCE",
         "race_count": len(races), "fully_completed_races": complete_count,
         "stage_count": 13, "races": races,
-        "probability_method": "Plackett-Luce Monte Carlo 5,000 trials; uncalibrated until historical backtest",
+        "probability_method": "Plackett-Luce Monte Carlo 5,000 trials; temperature=" + str(calibration.get("temperature")) if calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "Plackett-Luce Monte Carlo 5,000 trials; uncalibrated estimate",
     }
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"status": output["status"], "races": len(races),

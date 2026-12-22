@@ -197,11 +197,18 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
         }
     elif race_events_checked:
         trouble_score = None
-        trouble_status = "JRA公式の競走中の出来事等を確認。馬別の不利記録なし"
-        trouble_evidence = {
-            "status": "official_section_checked_no_specific_adverse_record",
-            "events_checked": len(race.get("race_events", []) or []),
-        }
+        if race.get("race_events_status") == "not_published":
+            trouble_status = "JRA公式結果ページを確認。競走中の出来事等の欄は掲載なし"
+            trouble_evidence = {
+                "status": "official_section_not_published",
+                "events_checked": 0,
+            }
+        else:
+            trouble_status = "JRA公式の競走中の出来事等を確認。馬別の不利記録なし"
+            trouble_evidence = {
+                "status": "official_section_checked_no_specific_adverse_record",
+                "events_checked": len(race.get("race_events", []) or []),
+            }
     else:
         trouble_score = None
         trouble_status = "未取得：JRA公式の競走中の出来事等を未確認"
@@ -308,6 +315,7 @@ def past_run_self_analysis_complete(run: dict) -> bool:
         "official_adverse_event_found",
         "official_adverse_note_found",
         "official_section_checked_no_specific_adverse_record",
+        "official_section_not_published",
     }
     return bool(
         run.get("score") is not None
@@ -860,9 +868,12 @@ def main():
     track_condition_coverage = (
         track_condition_matched_races / len(out_races) if out_races else 0.0
     )
-    condition_stage_verified = min(
-        condition_scored,
-        int(round(track_condition_coverage * len(condition_required_horses))),
+    # Keep the per-horse condition score visible even when same-day track
+    # observations are unavailable; stage 10 remains partial until track/draw
+    # evidence is also present.
+    condition_stage_verified = condition_scored
+    draw_fit_scored = sum(
+        horse.get("draw_fit_score") is not None for horse in condition_required_horses
     )
     workout_scored = sum(
         horse.get("workout_score") is not None
@@ -873,9 +884,9 @@ def main():
         (horse.get("workout_verified_sessions") or 0) > 0 for horse in all_horses
     )
     ranked_count = sum(horse.get("rank") is not None for horse in all_horses)
-    def stage_row(number, name, numerator, denominator, detail, strict=True):
+    def stage_row(number, name, numerator, denominator, detail, strict=True, force_partial=False):
         coverage = round(numerator / denominator, 3) if denominator else 0.0
-        complete = bool(denominator) and numerator >= denominator and (not strict or coverage == 1.0)
+        complete = bool(denominator) and numerator >= denominator and (not strict or coverage == 1.0) and not force_partial
         return {
             "stage": number, "name": name,
             "status": "complete" if complete else "partial",
@@ -905,7 +916,8 @@ def main():
                   latest_trend_complete, len(all_horses),
                   "最新値・トレンド・再現性を含む過去走集計"),
         stage_row(10, "今回条件適性評価", condition_stage_verified, len(condition_required_horses),
-                  f"過去走条件適性{condition_scored}/{len(condition_required_horses)}頭。JRA当日馬場情報{track_condition_matched_races}/{len(out_races)}レース一致。過去走なしは適用外"),
+                  f"距離・コース・芝ダート・入力馬場の適性{condition_scored}/{len(condition_required_horses)}頭。JRA当日馬場情報{track_condition_matched_races}/{len(out_races)}レース一致。枠順補正{draw_fit_scored}/{len(condition_required_horses)}頭。未取得分は未補正",
+                  force_partial=(track_condition_coverage < 1.0 or draw_fit_scored < len(condition_required_horses))),
         stage_row(11, "調教評価", workout_scored, len(all_horses),
                   f"調教点と根拠記録あり{workout_scored}頭、うち外部取得時計等の照合済み{workout_clock_verified}頭"),
         stage_row(12, "全馬比較・暫定能力ランキング確定",

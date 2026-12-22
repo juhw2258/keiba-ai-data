@@ -60,6 +60,10 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIn("被害馬：１１番", parsed["items"][1])
         missing = parse_race_events("結果 払戻金")
         self.assertFalse(missing["checked"])
+        self.assertEqual(missing["status"], "not_available")
+        absent = parse_race_events("完全なJRA結果ページ 着順 払戻金", result_page_valid=True)
+        self.assertTrue(absent["checked"])
+        self.assertEqual(absent["status"], "not_published")
 
     def test_official_jra_event_identifies_the_victim_horse(self):
         race = {
@@ -82,7 +86,7 @@ class ProvisionalRankingTests(unittest.TestCase):
                 "走破内容": 80, "着差": 75, "位置取り": 70, "ペース・展開": 65,
             },
             "effort_evidence": {"final_3f": 34.2},
-            "trouble_evidence": {"status": "official_section_checked_no_specific_adverse_record"},
+            "trouble_evidence": {"status": "official_section_not_published"},
         }}
         unchecked = {"score": 80.0, "evidence": {
             **checked["evidence"],

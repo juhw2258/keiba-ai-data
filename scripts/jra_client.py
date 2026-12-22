@@ -385,10 +385,23 @@ class JRAClient:
             })
             if len(history) >= limit:
                 break
+        # JRA's current horse profile uses the generic h1 "競走馬情報".
+        # The actual Japanese horse name is the direct text in .bameiSection;
+        # the nested span contains only its romanized name.
+        name_section = soup.select_one(".bameiSection")
+        direct_name_text = (
+            [
+                str(node).strip()
+                for node in name_section.find_all(string=True, recursive=False)
+                if str(node).strip()
+            ]
+            if name_section else []
+        )
+        horse_name = direct_name_text[0] if direct_name_text else ""
         return {
             "url": profile_url,
             "title": soup.title.get_text(" ", strip=True) if soup.title else "",
-            "horse_name": soup.select_one("h1").get_text(" ", strip=True) if soup.select_one("h1") else "",
+            "horse_name": horse_name,
             "history": history,
         }
 

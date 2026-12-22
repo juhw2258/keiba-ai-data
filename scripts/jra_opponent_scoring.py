@@ -338,6 +338,7 @@ def score_reference_race(race: dict) -> dict:
         "race_url": race.get("race_url"),
         "race_summary": race.get("race_summary"),
         "race_date": race.get("race_date"),
+        "target_date_cutoff": race.get("target_date_cutoff"),
         "race_metrics": race.get("race_metrics", {}),
         "grade_tier": tier,
         "field_size": len(field),

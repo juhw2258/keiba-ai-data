@@ -333,6 +333,21 @@ class ProvisionalRankingTests(unittest.TestCase):
             self.assertEqual(horse["opponent_scored_reference_race_count"],4)
 
 
+    def test_two_year_old_debut_maiden_workout_is_stronger(self):
+        race = {"race_title": "2歳新馬"}
+        self.assertTrue(ranking.is_two_year_old_new_or_maiden(race))
+        strong, strong_weight = ranking.combine_ability_score(70, 80, 100, True)
+        normal, normal_weight = ranking.combine_ability_score(70, 80, 100, False)
+        self.assertEqual(strong_weight, 0.20)
+        self.assertEqual(normal_weight, 0.05)
+        self.assertGreater(strong, normal)
+
+    def test_workout_is_supporting_only_in_ordinary_races(self):
+        self.assertFalse(ranking.is_two_year_old_new_or_maiden({"race_title": "3歳1勝クラス"}))
+        score, weight = ranking.combine_ability_score(80, None, 100, False)
+        self.assertEqual(weight, 0.05)
+        self.assertEqual(score, 81.0)
+
     def test_target_history_is_sorted_newest_first(self):
         history = [
             {"race_summary": "2026年10月1日 中山 1勝クラス"},

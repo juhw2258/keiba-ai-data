@@ -175,6 +175,25 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
     }
 
 
+def history_before_target_date(history, target_date):
+    """Keep only date-verified starts strictly earlier than the target race."""
+    target_digits = re.sub(r"\D", "", str(target_date or ""))[:8]
+    if not target_digits:
+        return list(history or [])
+    eligible = []
+    for item in history or []:
+        match = re.search(
+            r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日",
+            str(item.get("race_summary", "")),
+        )
+        if not match:
+            continue
+        item_digits = match.group(1) + f"{int(match.group(2)):02d}" + f"{int(match.group(3)):02d}"
+        if item_digits < target_digits:
+            eligible.append(item)
+    return eligible
+
+
 def score_condition_fit(history, target_conditions, target_venue):
     if not history or not target_conditions:
         return None, {"status": "not_available"}
@@ -303,14 +322,10 @@ def main():
         levels={x.get("race_url"):x for x in hs.get("reference_races",[])}
         runs=[]
         target_date = str(race.get("date") or src.get("requested_date") or "")
-        eligible_history = []
-        for item in h.get("recent_history",[]):
-          date_match = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日", item.get("race_summary",""))
-          item_date = f"{date_match.group(1)}{int(date_match.group(2)):02d}{int(date_match.group(3)):02d}" if date_match else ""
-          # Horse profile pages reflect today's result; never score the target race itself.
-          if target_date and item_date == target_date:
-            continue
-          eligible_history.append(item)
+        # Exclude the target race and every later start, not only same-day rows.
+        eligible_history = history_before_target_date(
+            h.get("recent_history", []), target_date
+        )
         for past in eligible_history[:4]:
           url=past.get("race_result_url")
           rawrace=raw_refs.get(url,{})

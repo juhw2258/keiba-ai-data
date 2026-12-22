@@ -31,6 +31,7 @@ class ProvisionalRankingTests(unittest.TestCase):
     def test_target_history_excludes_target_day_and_all_future_runs(self):
         history = [
             {"race_summary": "2026年12月19日 中山 1勝クラス"},
+            {"race_summary": "2026年12月18日 中山 未勝利", "result_summary": "除外"},
             {"race_summary": "2026年12月20日 中山 2勝クラス"},
             {"race_summary": "2026年12月21日 中山 オープン"},
         ]

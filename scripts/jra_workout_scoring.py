@@ -172,7 +172,7 @@ normalize_jvlink_data = normalize_cohort_data
 
 
 def build(data, target_date):
-    if data.get("format") in ("jvlink_raw", "netkeiba_public"):
+    if data.get("format") in ("jvlink_raw", "netkeiba_public", "jra_paste"):
         data = normalize_cohort_data(data)
     cutoff = parse_date(target_date)
     results = {}

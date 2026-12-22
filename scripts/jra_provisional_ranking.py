@@ -6,7 +6,7 @@ integrates the separately calculated opponent-level scores. Missing evidence is
 never invented: unknown dimensions are omitted and evidence coverage is emitted.
 """
 from __future__ import annotations
-import argparse, json, re, unicodedata, math
+import argparse, json, re, unicodedata, math, copy
 from datetime import datetime, timezone
 from pathlib import Path
 import jra_opponent_scoring as opponent
@@ -1009,6 +1009,7 @@ def main():
     p.add_argument("--opponent-data",default="jra_opponent_data.json")
     p.add_argument("--opponents",default="jra_opponent_scored.json")
     p.add_argument("--workouts",default="")
+    p.add_argument("--base-ranking",default="")
     p.add_argument("--track-conditions",default="")
     p.add_argument("--output",default="jra_provisional_ranking.json")
     a=p.parse_args()
@@ -1029,10 +1030,55 @@ def main():
     races = src.get("races") or src.get("race", {}).get("races") or (
       [src["race"]] if src.get("race") and src["race"].get("runners") else []
     )
+    base_races={}
+    if a.base_ranking and Path(a.base_ranking).exists():
+      base_payload=json.loads(Path(a.base_ranking).read_text(encoding="utf-8"))
+      for base_race in base_payload.get("races",[]):
+        key=(str(base_race.get("date")),str(base_race.get("venue")),str(base_race.get("race_number")))
+        base_races[key]=base_race
     out_races=[]
     for race in races:
       rows=[]
+      key=(str(race.get("date") or src.get("requested_date")),str(race.get("venue")),str(race.get("race_number")))
+      reusable_race=base_races.get(key)
+      reusable_horses={(str(x.get("horse_number")),x.get("horse_name")):x for x in reusable_race.get("ranking",[])} if reusable_race else {}
       for h in race.get("runners",[]):
+        if reusable_race:
+          cached=reusable_horses.get((str(h.get("horse_number")),h.get("horse_name")))
+          if cached is None:
+            raise ValueError("基礎ランキングに対象馬がありません: "+str(h.get("horse_name")))
+          horse=copy.deepcopy(cached)
+          workout=workouts.get(str(h.get("horse_number"))) or workouts.get(h.get("horse_name"))
+          workout_score=workout.get("score") if isinstance(workout,dict) else None
+          workout_confidence=workout.get("confidence",1.0) if isinstance(workout,dict) else (1.0 if workout_score is not None else 0.0)
+          try: workout_score=float(workout_score) if workout_score is not None else None
+          except (TypeError,ValueError): workout_score=None
+          try: workout_confidence=float(workout_confidence) if workout_confidence is not None else 0.0
+          except (TypeError,ValueError): workout_confidence=0.0
+          strong_workout=is_two_year_old_new_or_maiden(race)
+          provisional,workout_weight_applied=combine_ability_score(
+            horse.get("past_run_composite"),horse.get("condition_fit_score"),
+            workout_score,strong_workout,workout_confidence
+          )
+          adjustment=horse.get("combined_condition_adjustment") or 0.0
+          final_score=apply_track_bias_adjustment(provisional,adjustment)
+          horse.update({
+            "workout_score":workout_score,"workout_confidence":workout_confidence,
+            "workout_status":workout.get("status") if isinstance(workout,dict) else "not_available",
+            "workout_verified_sessions":workout.get("verified_sessions",0) if isinstance(workout,dict) else 0,
+            "workout_provider_rating":workout.get("provider_rating") if isinstance(workout,dict) else None,
+            "workout_provider_comment":workout.get("provider_comment") if isinstance(workout,dict) else None,
+            "workout_evidence":workout.get("evidence",[]) if isinstance(workout,dict) else [],
+            "workout_weight_applied":workout_weight_applied,
+            "workout_context":"2歳新馬・未勝利（強め）" if strong_workout else "通常レース（補助）",
+            "base_provisional_score":round(provisional,1) if provisional is not None else None,
+            "condition_adjusted_score":final_score,"provisional_score":final_score,
+            "ability_status":"SCORED" if horse.get("past_run_score_count",0) else "WORKOUT_ONLY" if workout_score is not None else horse.get("ability_status"),
+            "ability_note":"過去走・調教データに基づく能力点" if workout_score is not None else "過去走データに基づく能力点（調教評価は未取得）",
+          })
+          horse.setdefault("coverage",{})["workout"]="provided" if workout_score is not None else "not_available"
+          rows.append(horse)
+          continue
         hs=horse_strengths.get((str(h.get("horse_number")),h.get("horse_name")),{})
         levels={x.get("race_url"):x for x in hs.get("reference_races",[])}
         runs=[]

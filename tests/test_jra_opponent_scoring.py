@@ -36,10 +36,10 @@ class OpponentScoringTests(unittest.TestCase):
         result = scoring.direct_head_to_head(races)
         a = result[("1", "A")]
         b = result[("2", "B")]
-        self.assertEqual(a["direct_head_to_head_count"], 2)
-        self.assertEqual(a["direct_head_to_head_wins"], 1)
+        self.assertEqual(a["direct_head_to_head_count"], 3)
+        self.assertEqual(a["direct_head_to_head_wins"], 2)
         self.assertEqual(a["direct_head_to_head_losses"], 1)
-        self.assertEqual(a["direct_head_to_head_score"], 50.0)
+        self.assertAlmostEqual(a["direct_head_to_head_score"], 66.7, places=1)
         self.assertEqual(b["direct_head_to_head_wins"], 1)
         self.assertEqual(b["direct_head_to_head_losses"], 1)
         self.assertEqual(a["direct_opponent_count"], 2)

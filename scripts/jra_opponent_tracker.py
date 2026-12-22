@@ -347,7 +347,7 @@ def main():
         field_rows = []
         for horse in reference["runners"]:
             profile_url = horse.get("horse_profile_url")
-            profile = horse_profiles.get(profile_url or "")
+            profile = horse_profiles.get(horse_profile_key(profile_url))
             prior = []
             subsequent = []
             if profile:

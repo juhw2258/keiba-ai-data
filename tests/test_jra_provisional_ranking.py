@@ -47,6 +47,20 @@ class ProvisionalRankingTests(unittest.TestCase):
         field = [{"horse_name": "同名"}, {"horse_name": "同名"}]
         self.assertIsNone(ranking.match_runner_result(field, {"horse_name": "同名"}))
 
+    def test_two_year_old_new_and_maiden_detection_normalizes_full_width_digits(self):
+        self.assertTrue(ranking.is_two_year_old_new_or_maiden({
+            "race_title": "２歳未勝利"
+        }))
+        self.assertTrue(ranking.is_two_year_old_new_or_maiden({
+            "conditions": {"age_class": "２歳", "race_class": "新馬"}
+        }))
+        self.assertFalse(ranking.is_two_year_old_new_or_maiden({
+            "race_title": "３歳未勝利"
+        }))
+        self.assertFalse(ranking.is_two_year_old_new_or_maiden({
+            "race_title": "２歳１勝クラス"
+        }))
+
     def test_missing_historical_draw_comparison_does_not_block_condition_stage(self):
         self.assertFalse(ranking.condition_stage_requires_partial(1.0))
         self.assertFalse(ranking.condition_stage_requires_partial(1))

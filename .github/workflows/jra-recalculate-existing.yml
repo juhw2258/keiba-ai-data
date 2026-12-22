@@ -21,6 +21,7 @@ on:
       - 'tests/test_jra_probability_calibration.py'
       - 'tests/test_jra_probability_backtest.py'
       - 'data/jra_workout_observations.json'
+      - 'data/jra_probability_backtest.json'
       - 'tests/test_jra_opponent_scoring.py'
       - 'tests/test_jra_provisional_ranking.py'
       - '.github/workflows/jra-recalculate-existing.yml'

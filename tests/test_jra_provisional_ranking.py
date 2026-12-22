@@ -109,7 +109,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(missing["status"], "not_available")
         absent = parse_race_events("完全なJRA結果ページ 着順 払戻金", result_page_valid=True)
         self.assertTrue(absent["checked"])
-        self.assertEqual(absent["status"], "not_published")
+        self.assertEqual(absent["status"], "no_events_reported")
 
     def test_official_jra_event_identifies_the_victim_horse(self):
         race = {
@@ -147,6 +147,26 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(evidence["trouble_evidence"]["confidence"], "低")
         self.assertIn("実際に不利がなかったことの証明ではない",
                       evidence["trouble_evidence"]["score_interpretation"])
+
+    def test_valid_result_page_without_event_heading_is_low_confidence_neutral(self):
+        race = {
+            "race_summary": "2025年10月12日 2歳新馬",
+            "race_events_checked": True,
+            "race_events_status": "no_events_reported",
+            "race_events": [],
+            "runners": [{"finish": "1"}, {"finish": "2"}, {"finish": "3"}],
+        }
+        _, evidence = ranking.score_past_run(
+            {"finish": "1", "horse_name": "対象馬", "horse_number": 1,
+             "result_detail": "1:34.5 / 34.0"},
+            race,
+        )
+        self.assertEqual(evidence["dimension_raw_scores"]["不利条件"], 50.0)
+        self.assertEqual(
+            evidence["trouble_evidence"]["status"],
+            "official_section_checked_no_specific_adverse_record",
+        )
+        self.assertEqual(evidence["trouble_evidence"]["confidence"], "低")
 
     def test_unpublished_event_section_remains_unscored_for_adversity(self):
         race = {

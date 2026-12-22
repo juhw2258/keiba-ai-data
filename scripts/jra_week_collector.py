@@ -177,7 +177,7 @@ def is_non_start_history(item: dict) -> bool:
     # "除" (not always the full word "除外").
     return bool(
         re.match(r"^(?:発走除外|除外?|出走取消|取消|取)", result)
-        or re.search(r"発走除外|除外", text)
+        or re.search(r"発走除外|除外|取消", text)
     )
 
 

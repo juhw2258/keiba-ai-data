@@ -213,8 +213,8 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
             "verified_weight": 0,
             "verified_coverage_pct": 0.0,
             "minimum_verified_weight": 40,
-            "dimension_points": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "走りの質・余力", "不利・条件面")},
-            "dimension_raw_scores": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "走りの質・余力", "不利・条件面")},
+            "dimension_points": {name: None for name in ("走破内容", "走破タイム", "着差", "位置取り", "ペース・展開", "走りの質・余力", "不利・条件面", "クラス実績")},
+            "dimension_raw_scores": {name: None for name in ("走破内容", "走破タイム", "着差", "位置取り", "ペース・展開", "走りの質・余力", "不利・条件面", "クラス実績")},
         }
     if re.search(r"中止|失格", finish_text):
         # A DNF/DSQ is not a normal performance score, but it remains an
@@ -252,7 +252,7 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
             missing.append("位置取り")
         if not pace_evidence:
             missing.append("ペース・展開")
-        dimensions = ("走破内容", "着差", "位置取り", "ペース・展開", "走りの質・余力", "不利・条件面")
+        dimensions = ("走破内容", "走破タイム", "着差", "位置取り", "ペース・展開", "走りの質・余力", "不利・条件面", "クラス実績")
         return None, {
             "finish": None,
             "scoring_status": "incomplete_run",
@@ -644,7 +644,7 @@ def past_run_self_analysis_complete(run: dict) -> bool:
     )
 
 
-def past_run_six_dimension_complete(run: dict) -> bool:
+def past_run_eight_dimension_complete(run: dict) -> bool:
     """Stage 8 accepts evidence-weighted scoring; unknown dimensions stay unscored.
 
     A past run is countable when the scorer emitted a valid score from at least
@@ -1166,7 +1166,12 @@ def main():
             row,rawrace,race_score,past.get("race_summary",""),
             race_level_coverage=race_level_coverage,
             horse_history=eligible_history,
-            target_race_summary=race.get("race_title") or race.get("race_label") or ""
+            target_race_summary=" ".join(str(x or "") for x in (
+              race.get("race_title"), race.get("race_label"),
+              (race.get("conditions") or {}).get("age_class"),
+              (race.get("conditions") or {}).get("race_class"),
+              (race.get("conditions") or {}).get("class"),
+            ))
           )
           runs.append({"race_summary":past.get("race_summary"),"race_url":url,"score":val,"evidence":evidence})
         past_summary=aggregate_past_run_scores(runs)
@@ -1217,8 +1222,7 @@ def main():
           "source_url":venue_condition.get("source_url") if official_condition_matched else None,
         }
         # Past-run ability remains primary. Current-condition fit is a small
-        # 5% modifier; training is 20% for 2yo debut/maiden and 5% otherwise,
-        # scaled by the confidence of the workout evidence.
+        # 5% modifier. Workout scores are reported separately and never alter ability.
         provisional=past_composite
         strong_workout = is_two_year_old_new_or_maiden(race)
         provisional, workout_weight_applied = combine_ability_score(
@@ -1434,7 +1438,7 @@ def main():
         past_run_self_analysis_complete(run) for run in eligible_past_runs
     )
     six_dimension_complete_runs = sum(
-        past_run_six_dimension_complete(run) for run in eligible_past_runs
+        past_run_eight_dimension_complete(run) for run in eligible_past_runs
     )
     latest_trend_complete = sum(
         horse.get("past_run_score_count", 0) < 2
@@ -1510,7 +1514,7 @@ def main():
                   "1〜3着馬、4・5着馬、3着とのタイム差0.5秒以内または上がり3F上位3位の中団馬を確認。次走・次々走または後続出走なしを確認。取得失敗は未完了"),
         stage_row(7, "過去対戦レベル100点評価", opponent_scored_references,
                   len(opponent_reference_rows), "重複排除した参考レースの採点"),
-        stage_row(8, "過去走6項目100点採点", six_dimension_complete_runs,
+        stage_row(8, "過去走8項目100点採点", six_dimension_complete_runs,
                   len(eligible_past_runs), f"確認済み根拠の重みが最低40点以上の過去走を採点完了扱い。欠損項目は加点せず再正規化。採点済み{len(scored_past_runs)}走／基準充足{six_dimension_complete_runs}走／対象{len(eligible_past_runs)}走"),
         stage_row(9, "最高・平均・最新・推移・安定性集計",
                   latest_trend_complete, len(all_horses),

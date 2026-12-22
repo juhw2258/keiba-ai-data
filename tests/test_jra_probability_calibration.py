@@ -84,6 +84,20 @@ class ProbabilityCalibrationTests(unittest.TestCase):
         self.assertGreaterEqual(result["temperature"], 0.5)
         self.assertLessEqual(result["temperature"], 20.0)
 
+    def test_incomplete_field_and_result_rows_are_excluded(self):
+        data = {"races": [
+            {"date": "2026-01-02", "prediction_created_at": "2026-01-01T08:00:00Z",
+             "scores": [90, 80, 70], "winner_index": 0, "field_complete": False},
+            {"date": "2026-01-03", "prediction_created_at": "2026-01-02T08:00:00Z",
+             "scores": [90, 80, 70], "winner_index": 0, "result_top3_complete": False},
+            {"date": "2026-01-04", "prediction_created_at": "2026-01-03T08:00:00Z",
+             "scores": [90, 80, 70], "winner_index": 0, "field_complete": True,
+             "result_top3_complete": True},
+        ]}
+        rows = calibration.valid_races(data)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["date"], date(2026, 1, 4))
+
 
 if __name__ == "__main__":
     unittest.main()

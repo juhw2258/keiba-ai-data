@@ -66,9 +66,9 @@ def parse_race_events(page_text: str) -> dict:
     if not body:
         return {"checked": True, "items": []}
     items = []
-    for item in re.split(r"\\s*・\\s*", body):
+    for item in re.split(r"\s*・\s*", body):
         item = re.sub(r"\s+", " ", item).strip(" ・")
-        if item and not re.fullmatch(r"(?:[0-9]+R?\\s*)+", item):
+        if item and not re.fullmatch(r"(?:[0-9]+R?\s*)+", item):
             items.append(item)
     return {"checked": True, "items": items}
 

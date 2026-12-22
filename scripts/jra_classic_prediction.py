@@ -213,7 +213,7 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
         {"stage": 1, "name": "暫定能力ランキング", "status": "complete" if ability_coverage == 1 else "partial", "coverage": round(ability_coverage, 3)},
         {"stage": 2, "name": "調教評価・調教ランキング", "status": "complete" if workout_coverage == 1 else "partial_or_missing", "coverage": round(workout_coverage, 3)},
         {"stage": 3, "name": "展開・ペース", "status": "complete" if race.get("pace_forecast", {}).get("scenario") != "材料不足" else "partial", "evidence": race.get("pace_forecast", {})},
-        {"stage": 4, "name": "馬場・コース・距離・枠順適性", "status": "complete" if bias_status == "verified_override" else "partial", "bias_status": bias_status, "bias_note": bias_note},
+        {"stage": 4, "name": "馬場・コース・距離・枠順適性", "status": "complete" if bias_status == "verified_override" and course_fields_present else "partial", "bias_status": bias_status, "course_fields_present": course_fields_present, "bias_note": bias_note},
         {"stage": 5, "name": "参考レース取得", "status": "complete" if race.get("opponent_level_coverage", 0) >= 0.8 else "partial", "opponent_level_coverage": race.get("opponent_level_coverage", 0)},
         {"stage": 6, "name": "参考レースで能力評価肉付け・修正", "status": "complete" if any(h.get("opponent_level_average") is not None for h in rows) else "partial"},
         {"stage": 7, "name": "完全消し候補", "status": "complete", "candidates": [h.get("horse_name") for h in hard_eliminations], "rule": "能力下位25%かつピーク能力・対戦水準の裏付けが弱い馬のみ。デビュー馬・証拠不足馬は消さない"},
@@ -221,10 +221,27 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
         {"stage": 9, "name": "最終能力ランキング", "status": "complete" if ability_coverage == 1 else "partial"},
         {"stage": 10, "name": "勝率・3着以内率", "status": "model_estimate" if active else "not_available", "calibration": "historical backtest calibration not yet established"},
         {"stage": 11, "name": "能力＋条件総合", "status": "complete" if any(h.get("condition_fit_score") is not None for h in rows) else "partial"},
-        {"stage": 12, "name": "役割選定", "status": "complete" if roles["expected_value_s"] and roles["hole_s"] else "partial_market_data_missing", "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()}},
+        {"stage": 12, "name": "役割選定", "status": "complete" if odds_coverage == 1 else "partial_market_data_missing", "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()}},
         {"stage": 13, "name": "最終予想", "status": "complete" if odds_coverage == 1 and workout_coverage == 1 and bias_status == "verified_override" and ability_coverage == 1 else "partial", "odds_coverage": round(odds_coverage, 3)},
     ]
     complete = all(x["status"] == "complete" for x in stage_rows)
+    buy_candidates = roles["axis"] + [x for x in
+        [roles["expected_value_s"], roles["hole_s"], roles["one_change_longshot"]] if x]
+    buy_line = []
+    seen_horses = set()
+    for horse in buy_candidates:
+        identity = (horse.get("horse_number"), horse.get("horse_name"))
+        if identity not in seen_horses:
+            seen_horses.add(identity)
+            buy_line.append(horse.get("horse_name"))
+        if len(buy_line) >= 5:
+            break
+    conditions = race.get("conditions", {})
+    course_fields_present = bool(
+        conditions.get("surface") and conditions.get("distance_m")
+        and conditions.get("going") and conditions.get("course_variant")
+        and all(h.get("gate_number") is not None and h.get("weight_carried") is not None for h in rows)
+    )
     return {
         "date": race.get("date") or source_date, "venue": race.get("venue"),
         "race_number": race.get("race_number"), "race_title": race.get("race_title"),
@@ -236,8 +253,7 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
         "hard_elimination_candidates": [h.get("horse_name") for h in hard_eliminations],
         "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()},
         "ranking": ranking,
-        "buy_line": [h.get("horse_name") for h in
-                     list(dict.fromkeys(roles["axis"] + [x for x in [roles["expected_value_s"], roles["hole_s"], roles["one_change_longshot"]] if x]))][:5],
+        "buy_line": buy_line,
         "limitations": [
             "勝率・3着以内率はPlackett-Luceシミュレーションによる未校正推定値。過去開催のバックテスト校正が必要。",
             "調教点・単勝オッズ・当日馬場バイアスは入力データがない場合は算出・認定しない。",

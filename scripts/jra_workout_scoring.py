@@ -150,10 +150,12 @@ def normalize_cohort_data(data):
             total_values = [x.get(total_field) for x in cohort]
             last1_values = [x.get("last_1f_seconds") for x in cohort]
             last2_values = [x.get(last2_field) for x in cohort]
+            last3_values = [x.get("total_3f_seconds") for x in cohort]
             total_score = percentile_score(raw.get(total_field), total_values)
             finish_score = percentile_score(raw.get("last_1f_seconds"), last1_values)
             last2_score = percentile_score(raw.get(last2_field), last2_values)
-            final_values = [x for x in (last2_score, finish_score) if x is not None]
+            last3_score = percentile_score(raw.get("total_3f_seconds"), last3_values)
+            final_values = [x for x in (last3_score, last2_score, finish_score) if x is not None]
             final_score = round(sum(final_values) / len(final_values), 1) if final_values else None
             sessions.append({
                 **raw,
@@ -247,7 +249,7 @@ def build(data, target_date):
             "併せ相手レベル・終い・全体時計・最終追い・条件適応は、コースと相手を考慮して0-100に正規化した入力値を使用。",
             "対象日以前28日以内の最新2本のみを使用し、最新70%・前回30%。",
             "JV-Link HC/WCは追走差・併せ相手を収録しないため、時計の同日・同センター・同コース内順位のみを採点する。",
-            "JV-Linkの時計比較は同一コホート5頭以上の場合だけ行い、母数不足は欠損のままにする。",
+            "JV-Link/JRA貼付時計の比較は同一コホート5頭以上の場合だけ行い、4F全体時計と3F/2F/1Fの終い時計を、実際に入力された区間だけで比較する。母数不足は欠損のままにする。",
             "White&GreenのS/A/B/Cは馬自身の過去との比較による仕上がり判定で、馬同士の能力順位ではない。時計・既存提供評価がない場合だけ低信頼度0.4の補助評価として使用する。",
             "White&Greenからは当時発表された本数・1週前・最終の○×と最終判定のみを使用し、レース後の文章・着順・回顧は取り込まない。",
         ],

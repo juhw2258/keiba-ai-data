@@ -161,8 +161,12 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
             odds = {"win_odds": odds}
         h["workout_score"] = as_float(workout.get("score", h.get("workout_score")))
         h["workout_evidence"] = workout.get("evidence", h.get("workout_evidence"))
-        h["win_odds"] = as_float(odds.get("win_odds", odds.get("単勝オッズ")))
+        h["win_odds"] = as_float(odds.get("win_odds", odds.get("単勝オッズ", h.get("win_odds"))))
         h["place_odds"] = odds.get("place_odds")
+        h["gate_number"] = h.get("gate_number")
+        h["carried_weight"] = h.get("carried_weight")
+        h["jockey"] = h.get("jockey")
+        h["trainer"] = h.get("trainer")
         h["market_implied_probability"] = 1 / h["win_odds"] if h["win_odds"] and h["win_odds"] > 0 else None
         h["field_ability_average"] = round(field_avg, 1)
         score = as_float(h.get("condition_adjusted_score", h.get("provisional_score")))

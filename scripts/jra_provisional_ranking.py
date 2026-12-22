@@ -209,12 +209,12 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
             "finish": None,
             "scoring_status": "not_started",
             "not_scored_reason": "除外・取消のため実際の走行なし",
-            "missing_evidence": ["走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件"],
+            "missing_evidence": ["走破内容", "着差", "位置取り", "ペース・展開", "走りの質・余力", "不利・条件面"],
             "verified_weight": 0,
             "verified_coverage_pct": 0.0,
             "minimum_verified_weight": 40,
-            "dimension_points": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")},
-            "dimension_raw_scores": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")},
+            "dimension_points": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "走りの質・余力", "不利・条件面")},
+            "dimension_raw_scores": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "走りの質・余力", "不利・条件面")},
         }
     if re.search(r"中止|失格", finish_text):
         # A DNF/DSQ is not a normal performance score, but it remains an
@@ -247,12 +247,12 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
                 "finish_status": finish_text,
                 "finish_position_unavailable": True,
             }
-        missing = ["完走着順", "走破内容", "着差", "相手レベル・走りの質", "不利条件"]
+        missing = ["完走着順", "走破内容", "着差", "走りの質・余力", "不利・条件面"]
         if not position_evidence:
             missing.append("位置取り")
         if not pace_evidence:
             missing.append("ペース・展開")
-        dimensions = ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")
+        dimensions = ("走破内容", "着差", "位置取り", "ペース・展開", "走りの質・余力", "不利・条件面")
         return None, {
             "finish": None,
             "scoring_status": "incomplete_run",
@@ -1137,8 +1137,8 @@ def main():
             "workout_context":"2歳新馬・未勝利（強め）" if strong_workout else "通常レース（補助）",
             "base_provisional_score":round(provisional,1) if provisional is not None else None,
             "condition_adjusted_score":final_score,"provisional_score":final_score,
-            "ability_status":"SCORED" if horse.get("past_run_score_count",0) else "WORKOUT_ONLY" if workout_score is not None else horse.get("ability_status"),
-            "ability_note":("過去走・調教データに基づく能力点" if workout_score is not None else "過去走データに基づく能力点（調教評価は未取得）") if horse.get("past_run_score_count",0) else ("過去走なし。調教点のみ。" if workout_score is not None else "過去走なし／調教データ未取得のため能力点は保留"),
+            "ability_status":"SCORED" if horse.get("past_run_score_count",0) else "NO_PAST_RUNS" if horse.get("ability_status")=="WORKOUT_ONLY" else horse.get("ability_status"),
+            "ability_note":"過去走評価＋過去対戦レベル統合（調教点は能力順位に不使用）" if horse.get("past_run_score_count",0) else "過去走の能力材料不足。調教点のみでは能力順位を作らない",
           })
           horse.setdefault("coverage",{})["workout"]="provided" if workout_score is not None else "not_available"
           rows.append(horse)
@@ -1236,7 +1236,7 @@ def main():
           "horse_weight":h.get("horse_weight"),"horse_weight_change":h.get("horse_weight_change"),
           "jockey":h.get("jockey"),"carried_weight":h.get("carried_weight"),"trainer":h.get("trainer"),
           "ability_status":ability_status,
-          "ability_note":("過去走・調教データに基づく能力点" if workout_score is not None else "過去走データに基づく能力点（調教評価は未取得）") if vals else "過去走なし。調教点のみ。" if workout_score is not None else "過去走なし／調教データ未取得のため能力点は保留",
+          "ability_note":"過去走評価＋過去対戦レベル統合（調教点は能力順位に不使用）" if vals else "過去走の能力材料不足。調教点のみでは能力順位を作らない",
           "past_run_peak":round(peak,1) if peak is not None else None,
           "past_run_average":round(avg,1) if avg is not None else None,
           "past_run_composite":past_composite,
@@ -1281,8 +1281,8 @@ def main():
             "condition_fit":"scored" if fit_score is not None else "not_scored",
             "positioning":sum("位置取り" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
             "lap_pace":sum("ペース・展開" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
-            "closing_speed_and_opponent_quality":sum("相手レベル・走りの質" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
-            "trip_trouble":sum("不利条件" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None)}
+            "closing_speed_and_opponent_quality":sum("走りの質・余力" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
+            "trip_trouble":sum("不利・条件面" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None)}
         })
       opponent_level_ranked=rank_opponent_levels(rows)
       pace_forecast=forecast_pace(rows)

@@ -434,7 +434,7 @@ def main():
             "condition_fit":"scored" if fit_score is not None else "not_scored",
             "positioning":sum("位置取り" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
             "lap_pace":sum("ペース・展開" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
-            "closing_speed":sum("走りの質・余力" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
+            "closing_speed_and_opponent_quality":sum("相手レベル・走りの質" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
             "trip_trouble":sum("不利条件" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None)}
         })
       pace_forecast=forecast_pace(rows)

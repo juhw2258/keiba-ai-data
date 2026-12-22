@@ -159,7 +159,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertLessEqual(score, 100)
         self.assertNotIn("位置取り", evidence["missing_evidence"])
         self.assertNotIn("ペース・展開", evidence["missing_evidence"])
-        self.assertNotIn("走りの質・余力", evidence["missing_evidence"])
+        self.assertNotIn("相手レベル・走りの質", evidence["missing_evidence"])
         self.assertEqual(evidence["position_evidence"]["位置上昇"], 3)
         fast_row = {**row, "final_3f": 36.0, "result_detail": "1:11.8 / 36.0"}
         fast_score, fast_evidence = ranking.score_past_run(fast_row, race, 70.0)
@@ -185,6 +185,19 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertGreater(full, partial)
         self.assertEqual(full_evidence["race_level_confidence_scale"],1.0)
         self.assertEqual(partial_evidence["race_level_confidence_scale"],0.5)
+
+    def test_opponent_race_strength_is_a_real_15_point_dimension(self):
+        race = {"race_summary":"GⅡ", "runners":[{"finish":"1"},{"finish":"2"},{"finish":"3"},{"finish":"4"}]}
+        row = {"finish":"1", "result_detail":"1:34.0 (クビ)"}
+        strong, strong_evidence = ranking.score_past_run(
+            row, race, 90.0, race_level_coverage=1.0
+        )
+        neutral, neutral_evidence = ranking.score_past_run(
+            row, race, 50.0, race_level_coverage=1.0
+        )
+        self.assertGreater(strong-neutral, 5.0)
+        self.assertEqual(strong_evidence["dimension_raw_scores"]["相手レベル・走りの質"],90.0)
+        self.assertEqual(neutral_evidence["dimension_raw_scores"]["相手レベル・走りの質"],50.0)
 
     def test_running_style_and_target_pace_use_verified_corner_history(self):
         rows=[]

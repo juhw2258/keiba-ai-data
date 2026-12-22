@@ -44,7 +44,9 @@ jobs:
       - name: Restore JRA cache
         uses: actions/cache@v4
         with:
-          path: .cache/jra
+          path: |
+            .cache/jra
+            .cache/whitegreen
           key: jra-pages-${{ runner.os }}-selected-${{ github.run_id }}
           restore-keys: |
             jra-pages-${{ runner.os }}-
@@ -102,10 +104,17 @@ jobs:
           --output jra_workout_observations.json
           --workers 4
           --delay 0.35
+      - name: Add White&Green pre-race workout fallback
+        run: >-
+          python scripts/whitegreen_workout_collector.py
+          --source jra_week_data_selected.json
+          --input jra_workout_observations.json
+          --output jra_workout_observations_fallback.json
+          --cache-dir .cache/whitegreen
       - name: Enrich workout partners against base ability
         run: >-
           python scripts/jra_workout_partner_enricher.py
-          --input jra_workout_observations.json
+          --input jra_workout_observations_fallback.json
           --ranking jra_base_provisional_ranking.json
           --output jra_workout_observations_enriched.json
       - name: Score workout evidence
@@ -139,6 +148,7 @@ jobs:
             jra_base_provisional_ranking.json
             jra_workout_videos.json
             jra_workout_observations.json
+            jra_workout_observations_fallback.json
             jra_workout_observations_enriched.json
             jra_workouts.json
             jra_track_conditions.json

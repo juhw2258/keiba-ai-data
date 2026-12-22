@@ -120,7 +120,14 @@ def percentile_score(value, cohort_values, minimum_cohort=5):
 def normalize_cohort_data(data):
     """Normalize clocks only against same-day, same-center and same-course cohorts."""
     cohort_groups = {}
-    for record in data.get("cohort_records", []):
+    cohort_records = list(data.get("cohort_records") or [])
+    if not cohort_records:
+        # If no external cohort is supplied, compare the entered runners only
+        # within identical date/center/course/going/distance groups.
+        for horse_number, horse in (data.get("horses") or {}).items():
+            for workout in horse.get("workouts", []):
+                cohort_records.append({**workout, "horse_number": horse_number})
+    for record in cohort_records:
         key = (
             record.get("date"), record.get("training_type"),
             record.get("center"), record.get("course"), record.get("direction"),

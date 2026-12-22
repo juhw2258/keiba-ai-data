@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deduplicate JRA reference races and track the full field plus top-three career results.
 
-Date-wide runs use checkpointed progress and four profile workers.
+Date-wide runs deduplicate reference races and checkpoint verified progress.
 
 Requests are limited to JRA's official smartphone pages. Two workers are used
 with an independent polite request interval per worker. HTML is cached on disk.

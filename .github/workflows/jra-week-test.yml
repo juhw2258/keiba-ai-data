@@ -22,6 +22,8 @@ on:
       - 'scripts/jra_probability_backtest.py'
       - 'scripts/jra_prediction_snapshot.py'
       - 'scripts/jra_probability_snapshot_results.py'
+      - 'scripts/jra_merge_prediction_history.py'
+      - 'tests/test_jra_merge_prediction_history.py'
       - 'tests/test_jra_prediction_snapshot.py'
       - 'tests/test_jra_probability_snapshot_results.py'
       - 'tests/test_jra_probability_calibration.py'
@@ -249,15 +251,32 @@ jobs:
             --snapshots data/jra_prediction_snapshots.json \
             --history data/jra_probability_backtest.json \
             --output data/jra_probability_backtest.json
-          git add data/jra_prediction_snapshots.json data/jra_probability_backtest.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Store pre-race prediction snapshots and JRA outcomes"
-            # Reconcile concurrent code commits before writing the data history.
+          mkdir -p /tmp/jra-prediction-history
+          cp data/jra_prediction_snapshots.json /tmp/jra-prediction-history/local-snapshots.json
+          cp data/jra_probability_backtest.json /tmp/jra-prediction-history/local-backtest.json
+          PUSHED=0
+          for ATTEMPT in 1 2 3; do
+            # Always merge against the latest main, not the workflow's possibly stale checkout.
             git fetch origin main
-            git rebase origin/main
-            git push origin HEAD:main
-          else
-            echo "No new prediction snapshots or official results to persist."
+            git reset --hard origin/main
+            python scripts/jra_merge_prediction_history.py \
+              --local-snapshots /tmp/jra-prediction-history/local-snapshots.json \
+              --remote-snapshots data/jra_prediction_snapshots.json \
+              --local-backtest /tmp/jra-prediction-history/local-backtest.json \
+              --remote-backtest data/jra_probability_backtest.json
+            git add data/jra_prediction_snapshots.json data/jra_probability_backtest.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Store pre-race prediction snapshots and JRA outcomes"
+            fi
+            if git push origin HEAD:main; then
+              PUSHED=1
+              break
+            fi
+            echo "Concurrent main update detected; retrying merge (attempt $ATTEMPT/3)."
+          done
+          if [ "$PUSHED" -ne 1 ]; then
+            echo "Could not persist prediction history after three merge attempts."
+            exit 1
           fi
       - name: Save collected data, rankings and partial progress
         if: always()

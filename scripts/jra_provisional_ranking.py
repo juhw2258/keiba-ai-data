@@ -612,31 +612,61 @@ def past_run_six_dimension_complete(run: dict) -> bool:
 
 
 def aggregate_past_run_scores(runs):
-    """Summarize the latest four starts, preserving recency and repeatability."""
-    scored_rows = [
-        row for row in (runs or [])[:4]
-        if row.get("score") is not None
-    ]
-    scored = [float(row["score"]) for row in scored_rows]
-    if not scored:
+    """Aggregate the latest four starts while discounting weakly evidenced scores.
+
+    A fully evidenced run keeps weight 1.0. When the scorer reports evidence
+    coverage, that percentage becomes the run's reliability weight. The peak
+    remains visible, but only its evidence-supported share can lift the
+    75/25 average/peak composite. Legacy rows without evidence metadata retain
+    their historical full weight.
+    """
+    scored_rows = []
+    for row in (runs or [])[:4]:
+        if row.get("score") is None:
+            continue
+        evidence = row.get("evidence")
+        if evidence is None:
+            confidence = 1.0
+        else:
+            try:
+                verified = float(evidence.get("verified_weight") or 0)
+                minimum = float(evidence.get("minimum_verified_weight") or 40)
+            except (AttributeError, TypeError, ValueError):
+                continue
+            if (
+                evidence.get("scoring_status") not in (None, "scored")
+                or verified < minimum
+            ):
+                continue
+            confidence = max(0.0, min(1.0, verified / 100.0))
+        if confidence > 0:
+            scored_rows.append((row, float(row["score"]), confidence))
+    if not scored_rows:
         return {
             "average": None, "peak": None, "composite": None, "latest": None,
             "trend": None, "consistency": None, "used": 0,
+            "evidence_coverage": 0.0,
         }
-    average = sum(scored) / len(scored)
-    peak = max(scored)
-    latest = scored[0]
-    trend = scored[0] - scored[-1] if len(scored) >= 2 else None
-    variance = sum((value - average) ** 2 for value in scored) / len(scored)
+    total_confidence = sum(confidence for _, _, confidence in scored_rows)
+    average = sum(score * confidence for _, score, confidence in scored_rows) / total_confidence
+    peak_row, peak, peak_confidence = max(scored_rows, key=lambda item: item[1])
+    # A weakly evidenced outlier cannot contribute its full 25% peak bonus.
+    supported_peak = average + (peak - average) * peak_confidence
+    latest = scored_rows[0][1]
+    trend = scored_rows[0][1] - scored_rows[-1][1] if len(scored_rows) >= 2 else None
+    variance = sum(confidence * (score - average) ** 2
+                   for _, score, confidence in scored_rows) / total_confidence
     consistency = max(0.0, min(100.0, 100.0 - variance ** 0.5 * 2.0))
     return {
         "average": round(average, 1),
         "peak": round(peak, 1),
-        "composite": round(0.75 * average + 0.25 * peak, 1),
+        "composite": round(0.75 * average + 0.25 * supported_peak, 1),
         "latest": round(latest, 1),
         "trend": round(trend, 1) if trend is not None else None,
         "consistency": round(consistency, 1),
-        "used": len(scored),
+        "used": len(scored_rows),
+        "evidence_coverage": round(100.0 * total_confidence / len(scored_rows), 1),
+        "peak_evidence_confidence": round(peak_confidence, 3),
     }
 
 

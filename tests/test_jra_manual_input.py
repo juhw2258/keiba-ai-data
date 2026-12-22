@@ -112,6 +112,36 @@ class ManualInputTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "重複"):
             normalize_manual(bad)
 
+    def test_race_number_and_venue_are_bounded(self):
+        bad = dict(self.manual)
+        bad["race_number"] = 13
+        with self.assertRaisesRegex(ValueError, "正式表記"):
+            normalize_manual(bad)
+        bad = dict(self.manual)
+        bad["venue"] = "地方競馬場"
+        with self.assertRaisesRegex(ValueError, "正式表記"):
+            normalize_manual(bad)
+
+    def test_unknown_workout_horse_is_rejected(self):
+        bad = dict(self.manual)
+        bad["workouts"] = {"18": {"score": 80}}
+        with self.assertRaisesRegex(ValueError, "出走馬に存在しません"):
+            normalize_manual(bad)
+
+    def test_manual_conditions_cannot_override_official_jra_values(self):
+        bad = dict(self.manual)
+        bad["conditions"] = {"surface": "ダート", "distance_m": 2500}
+        with self.assertRaisesRegex(ValueError, "JRA公式条件と不一致"):
+            merge_source(self.source, bad)
+
+    def test_official_conditions_take_precedence_and_manual_only_fills_missing(self):
+        manual = dict(self.manual)
+        manual["conditions"] = {"surface": "芝", "distance_m": 2500, "going": "良"}
+        merged, _ = merge_source(self.source, manual)
+        self.assertEqual(merged["races"][0]["conditions"]["surface"], "芝")
+        self.assertEqual(merged["races"][0]["conditions"]["distance_m"], 2500)
+        self.assertEqual(merged["races"][0]["conditions"]["going"], "良")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -84,11 +84,13 @@ jobs:
         run: |
           FILTER_ARGS=()
           if [ -z "$JRA_DATE" ]; then
-            # Tue/Wed: verify the most recent Sunday meeting (useful for post-race
-            # validation). Thu onward: target the upcoming Sunday card.
+            # Mon-Wed: verify the most recent Sunday meeting.
+            # Thu-Sat: target the upcoming Sunday card; on Sunday use today.
             JST_DOW=$(TZ=Asia/Tokyo date +%u)
             if [ "$JST_DOW" -lt 4 ]; then
               JRA_DATE=$(TZ=Asia/Tokyo date -d "last Sunday" +%F)
+            elif [ "$JST_DOW" -eq 7 ]; then
+              JRA_DATE=$(TZ=Asia/Tokyo date +%F)
             else
               JRA_DATE=$(TZ=Asia/Tokyo date -d "next Sunday" +%F)
             fi

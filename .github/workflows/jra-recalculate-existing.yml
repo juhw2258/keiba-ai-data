@@ -37,7 +37,7 @@ jobs:
       - name: Download completed JRA source data
         uses: actions/download-artifact@v4
         with:
-          name: jra-provisional-ranking-51003965672
+          name: jra-provisional-ranking-${{ inputs.source_run_id || '51003965672' }}
           run-id: ${{ inputs.source_run_id || '51003965672' }}
           github-token: ${{ github.token }}
       - name: Run scoring regression tests

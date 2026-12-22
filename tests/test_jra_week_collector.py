@@ -10,7 +10,7 @@ from jra_week_collector import (cname_from_tag, race_number_from_cname, meeting_
 
 class JRAWeekCollectorTests(unittest.TestCase):
     def test_entry_field_coverage_counts_only_verified_values(self):
-        coverage = week.entry_field_coverage([
+        coverage = collector.entry_field_coverage([
             {"gate_number": 1, "carried_weight": 56.0, "jockey": "J", "horse_weight": 480, "horse_weight_change": 2, "win_odds": 3.2},
             {"gate_number": None, "carried_weight": 55.0, "jockey": "", "horse_weight": None, "horse_weight_change": None, "win_odds": None},
         ])

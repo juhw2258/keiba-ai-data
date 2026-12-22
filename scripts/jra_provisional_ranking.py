@@ -220,9 +220,11 @@ def is_two_year_old_new_or_maiden(race):
     return bool(re.search(r"2歳.*(?:新馬|未勝利)|(?:新馬|未勝利).*2歳", text))
 
 
-def combine_ability_score(base, condition_fit, workout, strong_workout=False):
-    """Training is a strong modifier only for 2yo debut/maiden races."""
-    workout_weight = 0.20 if strong_workout else 0.05
+def combine_ability_score(base, condition_fit, workout, strong_workout=False, workout_confidence=1.0):
+    """Training is a strong modifier only for 2yo debut/maiden races; missing components reduce influence."""
+    nominal_workout_weight = 0.20 if strong_workout else 0.05
+    confidence = max(0.0, min(1.0, float(workout_confidence or 0.0))) if workout is not None else 0.0
+    workout_weight = nominal_workout_weight * confidence
     condition_weight = 0.05 if condition_fit is not None else 0.0
     if base is None:
         return (round(workout, 1) if workout is not None else None,
@@ -440,8 +442,11 @@ def main():
         trend=(runs[0]["score"]-runs[-1]["score"]) if len(runs)>=2 and runs[0].get("score") is not None and runs[-1].get("score") is not None else None
         workout=workouts.get(str(h.get("horse_number"))) or workouts.get(h.get("horse_name"))
         workout_score=workout.get("score") if isinstance(workout,dict) else None
+        workout_confidence=workout.get("confidence", 1.0) if isinstance(workout,dict) else (1.0 if workout_score is not None else 0.0)
         try: workout_score=float(workout_score) if workout_score is not None else None
         except (TypeError,ValueError): workout_score=None
+        try: workout_confidence=float(workout_confidence) if workout_confidence is not None else 0.0
+        except (TypeError,ValueError): workout_confidence=0.0
         fit_score,fit_evidence=score_condition_fit(
           eligible_history,race.get("conditions",{}),race.get("venue")
         )
@@ -450,7 +455,7 @@ def main():
         provisional=(0.60*avg+0.25*peak+0.15*recent) if vals else None
         strong_workout = is_two_year_old_new_or_maiden(race)
         provisional, workout_weight_applied = combine_ability_score(
-          provisional, fit_score, workout_score, strong_workout
+          provisional, fit_score, workout_score, strong_workout, workout_confidence
         )
         ability_status=(
           "SCORED" if vals else "WORKOUT_ONLY" if workout_score is not None
@@ -476,7 +481,8 @@ def main():
           "opponent_level_coverage":hs.get("opponent_level_coverage"),
           "opponent_reference_race_count":hs.get("reference_race_count",0),
           "opponent_scored_reference_race_count":hs.get("scored_reference_race_count",0),
-          "workout_score":workout_score,"workout_weight_applied":workout_weight_applied,
+          "workout_score":workout_score,"workout_confidence":workout_confidence,
+          "workout_weight_applied":workout_weight_applied,
           "workout_context":"2歳新馬・未勝利（強め）" if strong_workout else "通常レース（補助）",
           "condition_fit_score":fit_score,"condition_fit_evidence":fit_evidence,
           "provisional_score":round(provisional,1) if provisional is not None else None,

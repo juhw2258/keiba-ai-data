@@ -86,6 +86,18 @@ jobs:
           github-token: ${{ github.token }}
       - name: Run scoring regression tests
         run: python -m unittest discover -s tests -v
+      - name: Refresh JRA Racing Viewer workout-video listings
+        continue-on-error: true
+        run: >-
+          python scripts/jra_workout_video_collector.py
+          --source jra_week_data.json
+          --output jra_workout_videos.json
+      - name: Refresh JRA official daily track conditions
+        continue-on-error: true
+        run: >-
+          python scripts/jra_track_condition_collector.py
+          --source jra_week_data.json
+          --output jra_track_conditions.json
       - name: Fit optional out-of-sample probability calibration
         if: hashFiles('data/jra_probability_backtest.json') != ''
         run: |

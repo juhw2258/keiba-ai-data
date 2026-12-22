@@ -584,7 +584,7 @@ def main():
           "condition_fit_score":fit_score,"condition_fit_evidence":fit_evidence,
           "provisional_score":round(provisional,1) if provisional is not None else None,
           "past_runs":runs,
-          "coverage":{"past_runs":len(vals),"required_past_runs":min(4,len(eligible_history)),
+          "coverage":{"past_runs":sum(1 for run in runs if run.get("status") != "missing_runner_result"),"required_past_runs":min(4,len(eligible_history)),
             "workout":"provided" if workout_score is not None else "not_available",
             "condition_fit":"scored" if fit_score is not None else "not_scored",
             "positioning":sum("位置取り" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),

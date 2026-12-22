@@ -35,7 +35,12 @@ def parse_final_3f(value):
     return result if 30.0 <= result <= 45.0 else None
 
 def gap_lengths(detail):
-    m=re.search(r"\(([^)]+)\)",str(detail or ""))
+    # JRA opponent rows may contain earlier parentheses such as "(初出走)".
+    # Only accept the parenthesis immediately following the official race time.
+    text=unicodedata.normalize("NFKC",str(detail or "")).replace("\\xa0"," ")
+    m=re.search(r"\\d+:\\d{2}\\.\\d+\\s*\\(([^)]+)\\)\\s*/",text)
+    if not m:
+        m=re.search(r"\\d+:\\d{2}\\.\\d+\\s*\\(([^)]+)\\)",text)
     if not m:return None
     s=unicodedata.normalize("NFKC",m.group(1)).strip()
     if s in {"ハナ","アタマ","クビ"}: return {"ハナ":0.05,"アタマ":0.1,"クビ":0.15}[s]

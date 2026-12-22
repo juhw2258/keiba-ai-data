@@ -97,27 +97,12 @@ jobs:
           --output jra_public_workout_observations.json
           --delay 0.25
           --workers 4
-      - name: Select source-attributed workout observations
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          manual = Path("jra_manual_workout_observations.json")
-          public = Path("jra_public_workout_observations.json")
-          selected = Path("jra_workout_observations_selected.json")
-          # Explicit user-supplied raw observations take precedence; otherwise
-          # use only the publicly rendered provider rows. Manual score fallback
-          # remains separate and is merged after raw scoring.
-          source = manual if manual.exists() else public if public.exists() else None
-          if source:
-              data = json.loads(source.read_text(encoding="utf-8"))
-              selected.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-              print(json.dumps({"selected": str(source), "format": data.get("format"),
-                                "horse_rows": len(data.get("horses", {}))}, ensure_ascii=False))
-          else:
-              selected.unlink(missing_ok=True)
-              print("調教観測データなし。手入力の根拠付き調教点があれば後段で使用。")
-          PY
+      - name: Merge manual raw observations with public per-runner fallback
+        run: >-
+          python scripts/jra_workout_observation_merge.py
+          --manual jra_manual_workout_observations.json
+          --public jra_public_workout_observations.json
+          --output jra_workout_observations_selected.json
       - name: Collect official target-day JRA track conditions
         continue-on-error: true
         run: |

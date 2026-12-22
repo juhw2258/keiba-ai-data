@@ -194,8 +194,18 @@ def recent_form_performance(runs: list[dict] | None, limit: int = 4) -> dict:
 def next_start_performance(next_starts: list[dict] | None) -> tuple[float | None, dict | None, str]:
     """Score the immediate next start; use the next-next only if unreadable."""
     runs = sorted((next_starts or []), key=lambda x: str(x.get("date", "")))
+    # Excluded/cancelled records are not starts; skip them. A verified DNF or
+    # disqualification is a readable next-start outcome, not a reason to use
+    # the next-next result as a fallback.
+    runs = [
+        run for run in runs
+        if not re.search(r"除外|取消|発走除外", str(run.get("result_summary", "")))
+    ]
     if not runs:
         return None, None, "no_next_start"
+    first_result = str(runs[0].get("result_summary", ""))
+    if re.search(r"中止|失格|競走中止", first_result):
+        return None, runs[0], "next_start_nonfinish"
     score = performance_points(runs[0])
     if score is not None:
         return score, runs[0], "next_start"

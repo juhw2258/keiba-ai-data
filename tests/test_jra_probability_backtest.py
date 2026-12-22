@@ -94,6 +94,37 @@ class ProbabilityBacktestTests(unittest.TestCase):
         self.assertEqual(backtest.make_backtest_entry(row, {"runners": [
             {"finish": "1", "horse_number": 2, "horse_name": "B"}]}, row["prediction_created_at"])["winner_index"], 1)
 
+    def test_collect_joins_saved_snapshot_using_its_card_url(self):
+        class FakeClient:
+            def get_soup(self, url):
+                self.requested_url = url
+                return BeautifulSoup('<a href="/JRADB/accessS.html?CNAME=result">結果</a>', "html.parser")
+            def race_result(self, url):
+                return {"runners": [
+                    {"finish": "1", "horse_number": 2, "horse_name": "B"},
+                    {"finish": "2", "horse_number": 1, "horse_name": "A"},
+                    {"finish": "3", "horse_number": 3, "horse_name": "C"},
+                ]}
+        saved_race = {
+            "date": "2026-12-27", "venue": "中山", "race_number": 9,
+            "prediction_created_at": "2026-12-25T08:00:00+00:00",
+            "source_card_url": "https://jra.example/card",
+            "ranking": [
+                {"horse_number": 1, "horse_name": "A", "provisional_score": 80},
+                {"horse_number": 2, "horse_name": "B", "provisional_score": 70},
+                {"horse_number": 3, "horse_name": "C", "provisional_score": 60},
+            ],
+        }
+        client = FakeClient()
+        result = backtest.collect(
+            {"races": []}, {"races": [saved_race]},
+            {"prediction_created_at": "2026-12-27T00:00:00+00:00"},
+            {"races": []}, client,
+        )
+        self.assertEqual(client.requested_url, "https://jra.example/card")
+        self.assertEqual(result["new_races_added"], 1)
+        self.assertEqual(result["races"][0]["winner_index"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

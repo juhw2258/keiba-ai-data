@@ -20,9 +20,13 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(result["average"], 75.0)
         self.assertEqual(result["peak"], 90.0)
         self.assertEqual(result["composite"], 78.8)
-        self.assertIsNone(
-            ranking.aggregate_past_run_scores([{"score": None}])["composite"]
-        )
+        self.assertEqual(result["latest"], 80.0)
+        self.assertEqual(result["trend"], -10.0)
+        self.assertAlmostEqual(result["consistency"], 77.6, places=1)
+        missing = ranking.aggregate_past_run_scores([{"score": None}])
+        self.assertIsNone(missing["composite"])
+        self.assertIsNone(missing["latest"])
+        self.assertIsNone(missing["trend"])
 
     def test_target_history_excludes_target_day_and_all_future_runs(self):
         history = [

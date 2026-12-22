@@ -191,7 +191,7 @@ def main():
         target_date = str(race.get("date") or src.get("requested_date") or "")
         eligible_history = []
         for item in h.get("recent_history",[]):
-          date_match = re.search(r"(20\\d{2})年(\\d{1,2})月(\\d{1,2})日", item.get("race_summary",""))
+          date_match = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日", item.get("race_summary",""))
           item_date = f"{date_match.group(1)}{int(date_match.group(2)):02d}{int(date_match.group(3)):02d}" if date_match else ""
           # Horse profile pages reflect today's result; never score the target race itself.
           if target_date and item_date == target_date:

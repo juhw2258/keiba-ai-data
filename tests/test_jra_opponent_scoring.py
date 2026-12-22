@@ -7,6 +7,43 @@ import jra_opponent_scoring as scoring
 
 
 class OpponentScoringTests(unittest.TestCase):
+    def test_direct_head_to_head_counts_only_verified_shared_races(self):
+        races = [{
+            "race_url": "jra-result-1", "race_summary": "1勝クラス",
+            "race_date": "2026-10-01",
+            "appearances_in_target_field": [
+                {"horse_name": "A", "horse_number": 1},
+                {"horse_name": "B", "horse_number": 2},
+                {"horse_name": "C", "horse_number": 3},
+            ],
+            "field": [
+                {"horse_name": "A", "finish": "1"},
+                {"horse_name": "B", "finish": "3"},
+                {"horse_name": "C", "finish": "2"},
+            ],
+        }, {
+            "race_url": "jra-result-2", "race_summary": "G3",
+            "race_date": "2026-11-01",
+            "appearances_in_target_field": [
+                {"horse_name": "A", "horse_number": 1},
+                {"horse_name": "B", "horse_number": 2},
+            ],
+            "field": [
+                {"horse_name": "A", "finish": "4"},
+                {"horse_name": "B", "finish": "2"},
+            ],
+        }]
+        result = scoring.direct_head_to_head(races)
+        a = result[("1", "A")]
+        b = result[("2", "B")]
+        self.assertEqual(a["direct_head_to_head_count"], 2)
+        self.assertEqual(a["direct_head_to_head_wins"], 1)
+        self.assertEqual(a["direct_head_to_head_losses"], 1)
+        self.assertEqual(a["direct_head_to_head_score"], 50.0)
+        self.assertEqual(b["direct_head_to_head_wins"], 1)
+        self.assertEqual(b["direct_head_to_head_losses"], 1)
+        self.assertEqual(a["direct_opponent_count"], 2)
+
     def test_grade_parser(self):
         self.assertEqual(scoring.class_tier("2026年 ローズステークス GⅡ"), "G2")
         self.assertEqual(scoring.class_tier("秋華賞（GⅠ）"), "G1")

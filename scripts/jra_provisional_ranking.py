@@ -578,7 +578,7 @@ def aggregate_past_run_scores(runs):
     return {
         "average": round(average, 1),
         "peak": round(peak, 1),
-        "composite": round(0.60 * average + 0.25 * peak + 0.15 * latest, 1),
+        "composite": round(0.75 * average + 0.25 * peak, 1),
         "latest": round(latest, 1),
         "trend": round(trend, 1) if trend is not None else None,
         "consistency": round(consistency, 1),
@@ -1320,7 +1320,7 @@ def main():
       "stage_audit":stage_audit,"completed_stage_count":sum(x["status"]=="complete" for x in stage_audit),"stage_count":12,
       "official_track_condition_coverage":round(track_condition_coverage,3),
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
-      "ranking_formula":"Base ability = latest four scored past runs: average 60% + peak 25% + latest 15%; each past run is scored out of 100 across six evidence dimensions, including confidence-adjusted reference-race opponent quality and verified within-race closing-speed rank. Available current-condition suitability contributes 5%. A comparable-history draw adjustment and saved venue/style bias are small additive corrections and are shown separately. Workout influence is 20% for 2yo debut/maiden races and 5% otherwise, both reduced by evidence confidence; provider-grade-only workout evidence uses confidence 0.4. Missing evidence is never invented and all coverage is reported.",
+      "ranking_formula":"Base ability = latest four scored past runs: average 75% + peak 25%; each past run is scored out of 100 across six evidence dimensions, including confidence-adjusted reference-race opponent quality and verified within-race closing-speed rank. Available current-condition suitability contributes 5%. A comparable-history draw adjustment and saved venue/style bias are small additive corrections and are shown separately. Workout influence is 20% for 2yo debut/maiden races and 5% otherwise, both reduced by evidence confidence; provider-grade-only workout evidence uses confidence 0.4. Missing evidence is never invented and all coverage is reported.",
       "past_run_scoring_weights":{"performance":25,"margin":15,"position":15,"pace_and_shape":15,"effort":15,"adversity":15,"minimum_verified_weight":40},
       "limitations":["JRA result-page lap splits and 3/4-corner positions are parsed where the official result page exposes them; historical pages without these fields remain explicitly unscored.",
         "Condition-fit uses available surface/distance/venue/going fields; course-variant and target-day track-bias evidence are not fully represented.",

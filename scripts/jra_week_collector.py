@@ -49,7 +49,7 @@ def date_from_cname(cname: str) -> str | None:
 
 def race_number_from_cname(cname: str) -> int | None:
     # JRA's per-race selector cards use dde; ddd is the separate detailed-card view.
-    if not cname.startswith(("pw01dde", "pw01ddd")):
+    if not cname.startswith(("sw01dde", "sw01ddd")):
         return None
     # CNAMEs encode the race number between meeting code and target race date.
     match = re.search(r"20\d{6}(\d{2})20\d{6}", cname)
@@ -199,52 +199,41 @@ def main() -> None:
     ]
 
     meetings = {}
-    for day in days:
-        try:
-            day_key = day.strftime("%Y%m%d")
-            day_meetings = calendar_meetings(day)
-            if not day_meetings:
+    # Discover race CNAMEs directly from JRA's official race database menu.
+    # The public calendar pages return 403 to automated clients; the menu
+    # already carries the date, venue code and race number in each CNAME.
+    requested_days = {day.strftime("%Y%m%d") for day in days}
+    try:
+        menu_page = main_client.post_cname("sw01dli00/80")
+        candidates = {
+            value for value in (cname_from_tag(tag) for tag in menu_page.find_all(True))
+            if value
+        }
+        candidates.update(
+            unquote(value) for value in re.findall(r"sw01dd[de][A-Za-z0-9/%]+", str(menu_page))
+        )
+        for cname in sorted(candidates):
+            day_key = date_from_cname(cname)
+            if day_key not in requested_days or race_number_from_cname(cname) is None:
                 continue
-            # Never synthesize a JRA CNAME: its trailing check digit is
-            # issued by JRA and a guessed token returns an error page.
-            # Start from the official race-card selector and retain genuine
-            # race-card CNAMEs for the requested date.
-            menu_page = main_client.post_cname("pw01dli00/80")
-            candidates = {
-                value for value in (cname_from_tag(tag) for tag in menu_page.find_all(True))
-                if value
-            }
-            candidates.update(
-                unquote(value) for value in re.findall(r"pw01dde[A-Za-z0-9/%]+", str(menu_page))
-            )
-            for cname in sorted(candidates):
-                if date_from_cname(cname) != day_key or race_number_from_cname(cname) is None:
-                    continue
-                meta = re.search(r"pw01dde(?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})", cname)
-                if not meta:
-                    continue
-                track_code, meeting_no, day_no = meta.groups()
-                venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
-                if not venue or not any(
-                    x["venue"] == venue and x["meeting_no"] == int(meeting_no)
-                    and x["day_no"] == int(day_no) for x in day_meetings
-                ):
-                    continue
-                if args.venue and args.venue not in venue:
-                    continue
-                meetings.setdefault(cname, {
-                    "label": venue, "date": day_key,
-                    "meeting_no": int(meeting_no), "day_no": int(day_no),
-                })
-        except Exception as exc:
-            status_code = getattr(getattr(exc, "response", None), "status_code", None)
-            if status_code == 404:
+            meta = re.search(r"sw01dd[de](?:10|01)(\\d{2})20\\d{2}(\\d{2})(\\d{2})", cname)
+            if not meta:
                 continue
-            errors.append({
-                "kind": "meeting_discovery",
-                "date": day.strftime("%Y-%m-%d"),
-                "error": str(exc),
+            track_code, meeting_no, day_no = meta.groups()
+            venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
+            if not venue or (args.venue and args.venue not in venue):
+                continue
+            meetings.setdefault(cname, {
+                "label": venue, "date": day_key,
+                "meeting_no": int(meeting_no), "day_no": int(day_no),
             })
+    except Exception as exc:
+        errors.append({
+            "kind": "meeting_discovery",
+            "source": "official_race_database_menu",
+            "error": str(exc),
+            "requested_dates": sorted(requested_days),
+        })
 
     if not meetings:
         errors.append({
@@ -282,7 +271,7 @@ def main() -> None:
                 value for value in (cname_from_tag(tag) for tag in page.find_all(True))
                 if value
             }
-            candidate_cnames.update(unquote(x) for x in re.findall(r"sw01dde[A-Za-z0-9/%]+", str(page)))
+            candidate_cnames.update(unquote(x) for x in re.findall(r"sw01dd[de][A-Za-z0-9/%]+", str(page)))
             race_cname_candidates = sorted(
                 value for value in candidate_cnames
                 if race_number_from_cname(value) is not None
@@ -325,7 +314,7 @@ def main() -> None:
                     ][:5],
                 })
             for cname in candidate_cnames:
-                if not cname.startswith("sw01dde") or date_from_cname(cname) != meeting["date"]:
+                if not cname.startswith(("sw01dde", "sw01ddd")) or date_from_cname(cname) != meeting["date"]:
                     continue
                 number = race_number_from_cname(cname)
                 if number is None:
@@ -361,7 +350,7 @@ def main() -> None:
             }
             selector_cnames.update(
                 unquote(value) for value in re.findall(
-                    r"sw01dde[A-Za-z0-9/%]+", str(selector_page)
+                    r"sw01dd[de][A-Za-z0-9/%]+", str(selector_page)
                 )
             )
             first_race_cname = next((

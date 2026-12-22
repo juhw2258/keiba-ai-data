@@ -12,6 +12,11 @@ import jra_opponent_tracker as tracker
 from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):
+    def test_margin_parser_returns_actual_horse_lengths(self):
+        self.assertAlmostEqual(ranking.gap_lengths("１ 1/2"), 1.5)
+        self.assertAlmostEqual(ranking.gap_lengths("1/2"), 0.5)
+        self.assertAlmostEqual(ranking.gap_lengths("クビ"), 0.15)
+
     def test_stage_five_requires_complete_own_run_evidence(self):
         run = {"score": 80.0, "evidence": {
             "dimension_raw_scores": {
@@ -256,7 +261,7 @@ class ProvisionalRankingTests(unittest.TestCase):
 
     def test_gap_parser(self):
         self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (クビ) / 34.0"),0.15)
-        self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (１ 1/2) / 34.0"),0.3)
+        self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (１ 1/2) / 34.0"),1.5)
         self.assertIsNone(ranking.gap_lengths("1:34.5"))
 
     def test_run_score_uses_field_size_and_opponent_level(self):

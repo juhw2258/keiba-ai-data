@@ -211,7 +211,7 @@ def history_rows_before_target(history: list[dict], target_date: str) -> list[di
         result_url = str(item.get("race_result_url") or "").strip()
         identity = (
             ("url", result_url) if result_url
-            else ("summary", row_date, re.sub(r"\\s+", " ", str(item.get("race_summary") or "")).strip())
+            else ("summary", row_date, re.sub(r"\s+", " ", str(item.get("race_summary") or "")).strip())
         )
         if identity in seen:
             continue
@@ -691,10 +691,10 @@ def main() -> None:
                 profile_url, limit=max(args.history_limit, 100)
             )
             profile_name = unicodedata.normalize(
-                "NFKC", re.sub(r"\\s+", " ", str(profile.get("horse_name") or "")).strip()
+                "NFKC", re.sub(r"\s+", " ", str(profile.get("horse_name") or "")).strip()
             )
             expected_name = unicodedata.normalize(
-                "NFKC", re.sub(r"\\s+", " ", str(horse_name or "")).strip()
+                "NFKC", re.sub(r"\s+", " ", str(horse_name or "")).strip()
             )
             if not profile_name or profile_name != expected_name:
                 raise RuntimeError(

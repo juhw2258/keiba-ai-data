@@ -178,5 +178,20 @@ class JRAWeekCollectorTests(unittest.TestCase):
         self.assertIsNone(race_number_from_cname("sw01drl10062026050620261220/4B"))
 
 
+    def test_all_ten_jra_track_codes_decode_to_the_correct_venue(self):
+        expected = {
+            "札幌": "01", "函館": "02", "福島": "03", "新潟": "04",
+            "東京": "05", "中山": "06", "中京": "07", "京都": "08",
+            "阪神": "09", "小倉": "10",
+        }
+        self.assertEqual(collector.TRACK_CODES, expected)
+        for venue, code in expected.items():
+            cname = f"sw01dde1{code}202605080120261227/BB"
+            meta = race_meta_from_cname(cname)
+            self.assertIsNotNone(meta, venue)
+            self.assertEqual(meta["venue"], venue)
+            self.assertEqual(meta["track_code"], code)
+
+
 if __name__ == "__main__":
     unittest.main()

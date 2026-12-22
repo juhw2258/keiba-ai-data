@@ -27,7 +27,8 @@ class WorkoutVideoCollectorTests(unittest.TestCase):
 
     def test_matches_horse_name_and_trainer_to_target(self):
         source = {"requested_date": "20261220", "races": [
-            {"runners": [{"horse_number": 3, "horse_name": "テストホース", "trainer": "調教師"}]}
+            {"date": "20261220", "venue": "中京", "race_number": 1,
+             "runners": [{"horse_number": 3, "horse_name": "テストホース", "trainer": "調教師"}]}
         ]}
         records = [{
             "horse_name": "テストホース", "normalized_horse_name": "テストホース",

@@ -13,9 +13,9 @@ from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):
     def test_margin_parser_returns_actual_horse_lengths(self):
-        self.assertAlmostEqual(ranking.gap_lengths("１ 1/2"), 1.5)
-        self.assertAlmostEqual(ranking.gap_lengths("1/2"), 0.5)
-        self.assertAlmostEqual(ranking.gap_lengths("クビ"), 0.15)
+        self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (１ 1/2) / 34.0"), 1.5)
+        self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (1/2) / 34.0"), 0.5)
+        self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (クビ) / 34.0"), 0.15)
 
     def test_stage_five_requires_complete_own_run_evidence(self):
         run = {"score": 80.0, "evidence": {
@@ -26,10 +26,10 @@ class ProvisionalRankingTests(unittest.TestCase):
             "trouble_evidence": {"status": "official_adverse_event_found", "official_incident_text": "接触"},
         }}
         self.assertTrue(ranking.past_run_self_analysis_complete(run))
-        run["evidence"]["trouble_evidence"] = {}
+        run["evidence"]["trouble_evidence"] = {"status": "official_section_checked_no_specific_adverse_record"}
         self.assertTrue(ranking.past_run_self_analysis_complete(run))
-        # Empty means JRA did not document a specific incident; it is not
-        # treated as proof of a clean trip, so stage 8 remains incomplete.
+        run["evidence"]["trouble_evidence"] = {"status": "official_section_not_available"}
+        self.assertFalse(ranking.past_run_self_analysis_complete(run))
 
     def test_stage_eight_requires_all_six_dimensions_including_opponent_level(self):
         run = {"score": 80.0, "evidence": {"dimension_raw_scores": {

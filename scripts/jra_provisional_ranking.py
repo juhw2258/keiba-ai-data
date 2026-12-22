@@ -554,10 +554,20 @@ def past_run_pace_analysis_complete(run: dict) -> bool:
 
 
 def past_run_self_analysis_complete(run: dict) -> bool:
-    """Stage 5 requires the horse's own performance and an explicit trip review."""
+    """Stage 5 requires own-performance evidence and an explicit trip review.
+
+    Obstacle races do not publish the same lap/closing-split evidence as flat
+    races. Pace and final-3F evidence are therefore non-applicable there, not
+    missing data that should block completion.
+    """
     evidence = run.get("evidence") or {}
     raw = evidence.get("dimension_raw_scores") or {}
-    required = ("走破内容", "着差", "位置取り", "ペース・展開")
+    is_obstacle = "障害" in str(run.get("race_summary") or "")
+    required = (
+        ("走破内容", "着差", "位置取り")
+        if is_obstacle else
+        ("走破内容", "着差", "位置取り", "ペース・展開")
+    )
     trouble_status = (evidence.get("trouble_evidence") or {}).get("status")
     trouble_checked = trouble_status in {
         "official_adverse_event_found",
@@ -565,10 +575,11 @@ def past_run_self_analysis_complete(run: dict) -> bool:
         "official_section_checked_no_specific_adverse_record",
         "official_section_not_published",
     }
+    effort_checked = bool(evidence.get("effort_evidence")) or is_obstacle
     return bool(
         run.get("score") is not None
         and all(raw.get(name) is not None for name in required)
-        and evidence.get("effort_evidence")
+        and effort_checked
         and trouble_checked
     )
 

@@ -38,7 +38,7 @@ def gap_lengths(detail):
     f=re.search(r"(\d+(?:\.\d+)?)",s)
     return float(f.group(1))*0.2 if f else None
 
-def score_past_run(row, race, race_level=None, past_summary=""):
+def score_past_run(row, race, race_level=None, past_summary="", race_level_coverage=1.0):
     """Score a past run only from verified evidence; unknown dimensions are omitted."""
     pos=number(row.get("finish"))
     field=race.get("runners") or race.get("field",[])
@@ -148,7 +148,12 @@ def score_past_run(row, race, race_level=None, past_summary=""):
         race_level=float(race_level) if race_level is not None else None
     except (TypeError,ValueError):
         race_level=None
-    adj=max(-5,min(5,(race_level-50)*0.10)) if race_level is not None else 0.0
+    try:
+        race_level_coverage=float(race_level_coverage) if race_level_coverage is not None else 0.0
+    except (TypeError,ValueError):
+        race_level_coverage=0.0
+    confidence_scale=min(1.0,max(0.0,race_level_coverage)/0.5)
+    adj=(max(-5,min(5,(race_level-50)*0.10))*confidence_scale) if race_level is not None else 0.0
     score=max(0,min(100,raw+adj)) if raw is not None and available_weight>=40 else None
     missing=[name for name,(_,value,_) in dimensions.items() if value is None]
     return (round(score,1) if score is not None else None),{
@@ -162,7 +167,7 @@ def score_past_run(row, race, race_level=None, past_summary=""):
       "verified_coverage_pct":round(available_weight,1),
       "minimum_verified_weight":40,
       "scoring_status":"scored" if score is not None else "insufficient_verified_evidence",
-      "race_level_adjustment":round(adj,2),
+      "race_level_adjustment":round(adj,2),"race_level_coverage":round(race_level_coverage,3),"race_level_confidence_scale":round(confidence_scale,3),
       "position_evidence":position_evidence,"pace_evidence":pace_evidence,
       "effort_evidence":effort_evidence,"trouble_evidence":trouble_evidence
     }
@@ -255,8 +260,13 @@ def main():
             # No matching official result row: do not fabricate a performance score.
             runs.append({"race_summary":past.get("race_summary"),"score":None,"status":"missing_runner_result"})
             continue
-          race_score=levels.get(url,{}).get("race_strength_score")
-          val,evidence=score_past_run(row,rawrace,race_score,past.get("race_summary",""))
+          race_level_data=levels.get(url,{})
+          race_score=race_level_data.get("race_strength_score")
+          race_level_coverage=race_level_data.get("race_strength_coverage",0.0)
+          val,evidence=score_past_run(
+            row,rawrace,race_score,past.get("race_summary",""),
+            race_level_coverage=race_level_coverage
+          )
           runs.append({"race_summary":past.get("race_summary"),"race_url":url,"score":val,"evidence":evidence})
         vals=[x["score"] for x in runs if x.get("score") is not None]
         avg=sum(vals)/len(vals) if vals else None

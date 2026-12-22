@@ -168,12 +168,17 @@ jobs:
           elif [ -f jra_manual_workouts.json ]; then
             WORKOUT_ARGS+=(--workouts jra_manual_workouts.json)
           fi
+          BASE_ARGS=()
+          if [ -f jra_base_provisional_ranking.json ]; then
+            BASE_ARGS+=(--base-ranking jra_base_provisional_ranking.json)
+          fi
           python scripts/jra_provisional_ranking.py \
             --source jra_week_data.json \
             --opponent-data jra_opponent_data.json \
             --opponents jra_opponent_scored.json \
             --track-conditions jra_track_conditions.json \
             "${WORKOUT_ARGS[@]}" \
+            "${BASE_ARGS[@]}" \
             --output jra_provisional_ranking.json
       - name: Create immutable pre-race snapshot
         if: success()

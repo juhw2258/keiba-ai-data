@@ -187,14 +187,14 @@ def actual_start_history(history: list[dict]) -> list[dict]:
 
 
 def history_rows_before_target(history: list[dict], target_date: str) -> list[dict]:
-    """Keep only official horse-history rows strictly before the target date."""
+    """Keep date-verified official history rows strictly before target, newest first."""
     target = normalize_date(target_date)
     if not target:
         return []
-    rows = []
+    dated_rows = []
     for item in history or []:
         match = re.search(
-            r"(20\d{2})年(\d{1,2})月(\d{1,2})日",
+            r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日",
             str(item.get("race_summary") or ""),
         )
         if not match:
@@ -203,9 +203,21 @@ def history_rows_before_target(history: list[dict], target_date: str) -> list[di
             f"{match.group(1)}{int(match.group(2)):02d}{int(match.group(3)):02d}"
         )
         if row_date < target:
-            rows.append(item)
-    return rows
-
+            dated_rows.append((row_date, item))
+    dated_rows.sort(key=lambda pair: pair[0], reverse=True)
+    unique_rows = []
+    seen = set()
+    for row_date, item in dated_rows:
+        result_url = str(item.get("race_result_url") or "").strip()
+        identity = (
+            ("url", result_url) if result_url
+            else ("summary", row_date, re.sub(r"\\s+", " ", str(item.get("race_summary") or "")).strip())
+        )
+        if identity in seen:
+            continue
+        seen.add(identity)
+        unique_rows.append(item)
+    return unique_rows
 
 def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     tables = soup.find_all("table")
@@ -678,6 +690,17 @@ def main() -> None:
             profile = get_profile_client().horse_history(
                 profile_url, limit=max(args.history_limit, 100)
             )
+            profile_name = unicodedata.normalize(
+                "NFKC", re.sub(r"\\s+", " ", str(profile.get("horse_name") or "")).strip()
+            )
+            expected_name = unicodedata.normalize(
+                "NFKC", re.sub(r"\\s+", " ", str(horse_name or "")).strip()
+            )
+            if not profile_name or profile_name != expected_name:
+                raise RuntimeError(
+                    f"JRA馬プロフィール名が出馬表と一致しません: "
+                    f"出馬表={expected_name!r}, プロフィール={profile_name!r}"
+                )
             all_history = profile.get("history", []) or []
             profile["history_checked"] = True
             # Keep the full retrieved window until the target-date cutoff is

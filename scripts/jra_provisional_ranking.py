@@ -117,7 +117,11 @@ def beaten_lengths_from_winner(row, race):
 def score_past_run(row, race, race_level=None, past_summary="", race_level_coverage=1.0):
     """Score a past run only from verified evidence; non-starters are not performances."""
     finish_text = str(row.get("finish") or "")
-    if re.search(r"除外|取消|発走除外", finish_text):
+    normalized_finish = unicodedata.normalize("NFKC", finish_text).strip()
+    if (
+        re.search(r"除外|取消|発走除外", finish_text)
+        or re.match(r"^(?:除|取)", normalized_finish)
+    ):
         return None, {
             "finish": None,
             "scoring_status": "not_started",
@@ -130,16 +134,55 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
             "dimension_raw_scores": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")},
         }
     if re.search(r"中止|失格", finish_text):
+        # A DNF/DSQ is not a normal performance score, but it remains an
+        # actual start and must still be included in stage-four race-shape
+        # coverage whenever official lap and corner evidence exists.
+        corners = row.get("corner_positions") or {}
+        third = number(corners.get("3"))
+        fourth = number(corners.get("4"))
+        metrics = race.get("race_metrics") or {}
+        position_evidence = {}
+        if third is not None and fourth is not None:
+            position_evidence = {
+                "3コーナー": third,
+                "4コーナー": fourth,
+                "位置上昇": third - fourth,
+                "finish_status": finish_text,
+            }
+        pace_evidence = {}
+        if (
+            metrics.get("lap_data_verified")
+            and metrics.get("pace_shape")
+            and third is not None
+            and fourth is not None
+        ):
+            pace_evidence = {
+                "pace_shape": metrics["pace_shape"],
+                "early_position": third,
+                "late_position": fourth,
+                "position_change": third - fourth,
+                "finish_status": finish_text,
+                "finish_position_unavailable": True,
+            }
+        missing = ["完走着順", "走破内容", "着差", "相手レベル・走りの質", "不利条件"]
+        if not position_evidence:
+            missing.append("位置取り")
+        if not pace_evidence:
+            missing.append("ペース・展開")
+        dimensions = ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")
         return None, {
             "finish": None,
             "scoring_status": "incomplete_run",
-            "not_scored_reason": "中止・失格のため通常の完走成績として100点採点しない",
-            "missing_evidence": ["完走着順"],
+            "not_scored_reason": "中止・失格のため通常の完走成績として採点しない。ただし実際の出走として工程④の確認対象に含める",
+            "missing_evidence": missing,
             "verified_weight": 0,
             "verified_coverage_pct": 0.0,
             "minimum_verified_weight": 40,
-            "dimension_points": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")},
-            "dimension_raw_scores": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")},
+            "dimension_points": {name: None for name in dimensions},
+            "dimension_raw_scores": {name: None for name in dimensions},
+            "position_evidence": position_evidence,
+            "pace_evidence": pace_evidence,
+            "trouble_evidence": {"status": "not_scored_incomplete_run"},
         }
     pos=number(row.get("finish"))
     field=race.get("runners") or race.get("field",[])
@@ -402,7 +445,10 @@ def target_materials_complete(source: dict, race: dict) -> bool:
         return False
     date_text = str(race.get("date") or source.get("requested_date") or "")
     digits = "".join(ch for ch in date_text if ch.isdigit())
-    if len(digits) < 8 or not race.get("venue"):
+    if len(digits) != 8 or race.get("venue") not in {
+        "札幌", "函館", "福島", "新潟", "東京", "中山",
+        "中京", "京都", "阪神", "小倉",
+    }:
         return False
     try:
         datetime.strptime(digits[:8], "%Y%m%d")
@@ -426,9 +472,13 @@ def target_materials_complete(source: dict, race: dict) -> bool:
         return False
     numbers = [number(item.get("horse_number")) for item in runners]
     names = [str(item.get("horse_name") or "").strip() for item in runners]
-    if any(value is None for value in numbers) or any(not value for value in names):
+    normalized_names = [
+        re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", name)).strip()
+        for name in names
+    ]
+    if any(value is None or value < 1 for value in numbers) or any(not value for value in normalized_names):
         return False
-    if len(set(numbers)) != len(numbers) or len(set(names)) != len(names):
+    if len(set(numbers)) != len(numbers) or len(set(normalized_names)) != len(normalized_names):
         return False
     declared_count = race.get("runner_count")
     if declared_count is not None and int(declared_count) != len(runners):
@@ -535,7 +585,11 @@ def history_before_target_date(history, target_date):
     for item in history or []:
         summary = str(item.get("race_summary", "")).replace("\xa0", " ")
         result = str(item.get("result_summary", ""))
-        if re.search(r"除外|取消|発走除外", summary + " " + result):
+        normalized_result = unicodedata.normalize("NFKC", result).strip()
+        if (
+            re.search(r"除外|取消|発走除外", summary + " " + result)
+            or re.match(r"^(?:除|取)", normalized_result)
+        ):
             continue
         match = re.search(
             r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日",
@@ -546,7 +600,20 @@ def history_before_target_date(history, target_date):
         item_digits = match.group(1) + f"{int(match.group(2)):02d}" + f"{int(match.group(3)):02d}"
         if item_digits < target_digits:
             eligible.append((item_digits, item))
-    return [item for _, item in sorted(eligible, key=lambda pair: pair[0], reverse=True)]
+    eligible.sort(key=lambda pair: pair[0], reverse=True)
+    unique = []
+    seen = set()
+    for item_date, item in eligible:
+        result_url = str(item.get("race_result_url") or "").strip()
+        identity = (
+            ("url", result_url) if result_url
+            else ("summary", item_date, re.sub(r"\\s+", " ", str(item.get("race_summary") or "")).strip())
+        )
+        if identity in seen:
+            continue
+        seen.add(identity)
+        unique.append(item)
+    return unique
 
 
 def is_two_year_old_new_or_maiden(race):
@@ -1115,9 +1182,13 @@ def main():
     )
     # Do not remove a run from the denominator merely because its lap or
     # corner data failed to load. Every eligible flat past run must be checked.
+    # Stage four covers every actual flat start, including a DNF/DSQ.
+    # Stage five/eight separately exclude incomplete performances from normal
+    # ability scoring, but that must not hide them from race-shape review.
     pace_required_runs = [
-        run for run in eligible_past_runs
-        if "障害" not in str(run.get("race_summary", ""))
+        run for run in all_past_runs
+        if run.get("evidence", {}).get("scoring_status") != "not_started"
+        and "障害" not in str(run.get("race_summary", ""))
     ]
     pace_verified_runs = sum(
         past_run_pace_analysis_complete(run) for run in pace_required_runs

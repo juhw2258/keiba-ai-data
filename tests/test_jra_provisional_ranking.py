@@ -307,6 +307,12 @@ class ProvisionalRankingTests(unittest.TestCase):
         race["runners"][1]["horse_number"] = 2
         race["date"] = "20261340"
         self.assertFalse(ranking.target_materials_complete(source, race))
+        race["date"] = "20261227"
+        race["venue"] = "架空競馬場"
+        self.assertFalse(ranking.target_materials_complete(source, race))
+        race["venue"] = "中山"
+        race["runners"][0]["horse_number"] = 0
+        self.assertFalse(ranking.target_materials_complete(source, race))
 
     def test_failed_profile_lookup_is_not_treated_as_no_followup(self):
         self.assertTrue(ranking.followup_is_not_applicable({
@@ -514,6 +520,14 @@ class ProvisionalRankingTests(unittest.TestCase):
         fourth_score,_=ranking.score_past_run(fourth,race,72.0)
         self.assertGreater(win_score,fourth_score)
 
+    def test_abbreviated_exclusion_is_not_scored(self):
+        score, evidence = ranking.score_past_run(
+            {"finish": "除", "result_detail": "除 440kg"},
+            {"race_summary": "2026年12月1日 中山 芝2000m", "runners": []},
+        )
+        self.assertIsNone(score)
+        self.assertEqual(evidence["scoring_status"], "not_started")
+
     def test_non_starters_are_not_scored_as_past_performances(self):
         race = {
             "race_summary": "GⅡ",
@@ -529,6 +543,23 @@ class ProvisionalRankingTests(unittest.TestCase):
         )
         self.assertIsNone(retired)
         self.assertEqual(retired_evidence["scoring_status"], "incomplete_run")
+
+    def test_dnf_is_not_ability_scored_but_remains_stage_four_auditable(self):
+        race = {
+            "race_summary": "2026年12月1日 中山 芝2000m",
+            "race_metrics": {"lap_data_verified": True, "pace_shape": "前傾"},
+            "runners": [{"finish": "1"}, {"finish": "2"}, {"finish": "3"}],
+        }
+        row = {
+            "finish": "中止",
+            "corner_positions": {"3": 3, "4": 2},
+        }
+        score, evidence = ranking.score_past_run(row, race)
+        self.assertIsNone(score)
+        self.assertEqual(evidence["scoring_status"], "incomplete_run")
+        self.assertEqual(evidence["position_evidence"]["位置上昇"], 1)
+        self.assertEqual(evidence["pace_evidence"]["pace_shape"], "前傾")
+        self.assertTrue(ranking.past_run_pace_analysis_complete({"evidence": evidence}))
 
     def test_position_score_rewards_front_runner_holding_position(self):
         race = {
@@ -795,6 +826,18 @@ class ProvisionalRankingTests(unittest.TestCase):
         score, weight = ranking.combine_ability_score(80, None, 100, False)
         self.assertEqual(weight, 0.05)
         self.assertEqual(score, 81.0)
+
+    def test_target_history_excludes_abbreviated_jra_non_starts(self):
+        history = [
+            {"race_summary": "2026年12月19日 中山 2勝クラス", "result_summary": "2着"},
+            {"race_summary": "2026年12月18日 中山 2勝クラス", "result_summary": "除 440kg"},
+            {"race_summary": "2026年12月17日 中山 2勝クラス", "result_summary": "取 460kg"},
+            {"race_summary": "2026年12月16日 中山 2勝クラス", "result_summary": "3着"},
+        ]
+        eligible = ranking.history_before_target_date(history, "20261220")
+        self.assertEqual(len(eligible), 2)
+        self.assertIn("12月19日", eligible[0]["race_summary"])
+        self.assertIn("12月16日", eligible[1]["race_summary"])
 
     def test_target_history_is_sorted_newest_first(self):
         history = [

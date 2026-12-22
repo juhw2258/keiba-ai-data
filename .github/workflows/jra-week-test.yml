@@ -108,7 +108,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: jra-collection-${{ github.run_id }}
-          path: jra_week_data.json
+          path: |
+            jra_week_data.json
+            jra_workout_videos.json
+            jra_track_conditions.json
           if-no-files-found: warn
           retention-days: 30
       - name: Track unique reference races and top-three / relevant fourth-fifth follow-ups

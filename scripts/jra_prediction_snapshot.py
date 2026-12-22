@@ -36,7 +36,13 @@ def snapshot(prediction: dict, ranking: dict, now: datetime | None = None) -> di
     today_jst = now.astimezone(ZoneInfo("Asia/Tokyo")).date()
     races = []
     source_races = ranking.get("race", {}).get("races", []) or ranking.get("races", [])
-    source_index = {(str(x.get("date")), x.get("venue"), str(x.get("race_number"))): x for x in source_races}
+    def normalized_race_number(value):
+        digits = "".join(ch for ch in str(value or "") if ch.isdigit())
+        return str(int(digits)) if digits else ""
+    def normalized_day(value):
+        digits = "".join(ch for ch in str(value or "") if ch.isdigit())
+        return digits[:8] if len(digits) >= 8 else str(value or "")
+    source_index = {(normalized_day(x.get("date")), x.get("venue"), normalized_race_number(x.get("race_number"))): x for x in source_races}
     for race in prediction.get("races", []):
         raw_date = str(race.get("date") or "")
         try:
@@ -60,7 +66,7 @@ def snapshot(prediction: dict, ranking: dict, now: datetime | None = None) -> di
             "ranking": [{"horse_number": h.get("horse_number"), "horse_name": h.get("horse_name"), "provisional_score": float(h.get("provisional_score", h.get("final_score")))} for h in active],
             "horse_numbers": [h.get("horse_number") for h in active],
             "horse_names": [h.get("horse_name") for h in active],
-            "source_card_url": (source_index.get((race_day.strftime("%Y%m%d"), race.get("venue"), str(race.get("race_number")))) or {}).get("url"),
+            "source_card_url": (source_index.get((race_day.strftime("%Y%m%d"), race.get("venue"), normalized_race_number(race.get("race_number")))) or {}).get("url"),
             "source": "Oakes AI Classic pre-race snapshot",
         })
     return {

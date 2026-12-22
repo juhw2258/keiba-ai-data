@@ -61,8 +61,16 @@ def beaten_lengths_from_winner(row, race):
     )
     target_index = next((
         i for i, runner in enumerate(ordered)
-        if (target_number is not None and number(runner.get("horse_number")) == target_number)
-        or (target_number is None and target_name and runner.get("horse_name") == target_name)
+        if (
+            target_number is not None
+            and number(runner.get("horse_number")) is not None
+            and number(runner.get("horse_number")) == target_number
+        )
+        or (
+            target_name
+            and runner.get("horse_name") == target_name
+            and number(runner.get("horse_number")) is None
+        )
     ), None)
     if target_index is None:
         return None

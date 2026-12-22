@@ -211,6 +211,63 @@ def score_condition_fit(history, target_conditions, target_venue):
     }
 
 
+def running_style_profile(past_runs):
+    ratios=[]
+    for run in past_runs:
+        evidence=run.get("evidence",{})
+        pos=evidence.get("position_evidence",{})
+        early=number(pos.get("3コーナー")) or number(pos.get("4コーナー"))
+        field_size=number(evidence.get("field_size"))
+        if early is not None and field_size is not None and field_size>1:
+            ratios.append((early-1)/max(1,field_size-1))
+    if not ratios:
+        return None,None,0
+    avg=sum(ratios)/len(ratios)
+    style=("逃げ" if avg<=0.15 else "先行" if avg<=0.35 else
+           "差し" if avg<=0.65 else "追込")
+    return style,round(avg,3),len(ratios)
+
+
+def forecast_pace(rows):
+    profiles=[]
+    for row in rows:
+        style,ratio,count=running_style_profile(row.get("past_runs",[]))
+        row["running_style"]=style
+        row["running_style_position_ratio"]=ratio
+        row["running_style_evidence_count"]=count
+        row["running_style_confidence"]="高" if count>=3 else "中" if count==2 else "低" if count==1 else "未取得"
+        profiles.append((row,style,ratio,count))
+    known=[x for x in profiles if x[2] is not None]
+    n=len(rows)
+    coverage=len(known)/n if n else 0.0
+    leaders=sum(1 for _,_,ratio,_ in known if ratio<=0.15)
+    forward=sum(1 for _,_,ratio,_ in known if ratio<=0.35)
+    if len(known)<3 or coverage<0.30:
+        scenario="材料不足"
+    elif leaders>=3 or forward>=math.ceil(n*0.40):
+        scenario="ハイペース想定"
+    elif leaders<=1 and forward<=math.ceil(n*0.20):
+        scenario="スローペース想定"
+    else:
+        scenario="ミドルペース想定"
+    fit_map={
+        "ハイペース想定":{"逃げ":50,"先行":58,"差し":84,"追込":90},
+        "スローペース想定":{"逃げ":90,"先行":85,"差し":62,"追込":52},
+        "ミドルペース想定":{"逃げ":70,"先行":78,"差し":82,"追込":74},
+    }
+    for row,style,ratio,count in profiles:
+        row["pace_fit_score"]=fit_map.get(scenario,{}).get(style) if style else None
+    return {
+        "scenario":scenario,
+        "field_size":n,
+        "horses_with_verified_position_history":len(known),
+        "coverage":round(coverage,3),
+        "estimated_leaders":leaders,
+        "estimated_forward_runners":forward,
+        "method":"過去走の公式3・4コーナー位置から脚質比率を算出。ペース想定と適性点は参考補正で、暫定能力点には混ぜない。",
+    }
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--source",default="jra_week_data.json")
@@ -315,6 +372,7 @@ def main():
             "closing_speed":sum("走りの質・余力" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
             "trip_trouble":sum("不利条件" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None)}
         })
+      pace_forecast=forecast_pace(rows)
       ranked=[x for x in rows if x["provisional_score"] is not None]
       ranked.sort(key=lambda x:(x["provisional_score"],x["past_run_average"] or 0,x["past_run_peak"] or 0),reverse=True)
       for i,x in enumerate(ranked,1):x["rank"]=i
@@ -322,7 +380,8 @@ def main():
         if x["provisional_score"] is None:x["rank"]=None
       out_races.append({"date":race.get("date") or src.get("requested_date"),"venue":race.get("venue"),
         "race_number":race.get("race_number"),"race_title":race.get("race_title") or race.get("race_label"),
-        "runner_count":len(rows),"ranked_count":len(ranked),"conditions":race.get("conditions",{}),"ranking":ranked+
+        "runner_count":len(rows),"ranked_count":len(ranked),"conditions":race.get("conditions",{}),
+        "pace_forecast":pace_forecast,"ranking":ranked+
         [x for x in rows if x["rank"] is None]})
     out={"schema_version":"0.3.0","source":"JRA official race cards/results/horse profiles",
       "generated_at":src.get("generated_at"),"target_date_cutoff":src.get("requested_date"),"status":"PARTIAL_EVIDENCE",
@@ -332,7 +391,8 @@ def main():
       "limitations":["JRA result-page lap splits and 3/4-corner positions are parsed where the official result page exposes them; historical pages without these fields remain explicitly unscored.",
         "Condition-fit uses available surface/distance/venue/going fields; course-variant and target-day track-bias evidence are not fully represented.",
         "JRA public source currently supplies no verified workout score in this pipeline; workout_score remains null unless a documented input file is provided.",
-        "Officially recorded trouble keywords are detected when present; unrecorded trip loss is not guessed."],
+        "Officially recorded trouble keywords are detected when present; unrecorded trip loss is not guessed.",
+        "Pace forecast uses verified historical corner positions and is reported separately; jockey intent and unverified pace claims are not inferred."],
       "races":out_races}
     Path(a.output).write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"status":out["status"],"races":len(out_races),

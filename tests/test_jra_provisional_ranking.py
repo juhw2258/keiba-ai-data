@@ -140,6 +140,22 @@ class ProvisionalRankingTests(unittest.TestCase):
         fourth_score,_=ranking.score_past_run(fourth,race,72.0)
         self.assertGreater(win_score,fourth_score)
 
+    def test_non_starters_are_not_scored_as_past_performances(self):
+        race = {
+            "race_summary": "GⅡ",
+            "runners": [{"finish": "1"}, {"finish": "2"}, {"finish": "3"}],
+        }
+        excluded, excluded_evidence = ranking.score_past_run(
+            {"finish": "除外"}, race, 90.0
+        )
+        self.assertIsNone(excluded)
+        self.assertEqual(excluded_evidence["scoring_status"], "not_started")
+        retired, retired_evidence = ranking.score_past_run(
+            {"finish": "中止"}, race, 90.0
+        )
+        self.assertIsNone(retired)
+        self.assertIsNone(retired_evidence["dimension_raw_scores"]["走破内容"])
+
     def test_position_score_rewards_front_runner_holding_position(self):
         race = {
             "race_summary": "2勝クラス",

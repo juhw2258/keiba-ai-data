@@ -48,6 +48,21 @@ class ProvisionalRankingTests(unittest.TestCase):
         row = {"finish": "1", "horse_number": 12, "horse_name": "イクシード"}
         self.assertAlmostEqual(ranking.beaten_lengths_from_winner(row, race), 1.5)
 
+    def test_cumulative_margin_counts_dead_heat_place_once(self):
+        race = {"runners": [
+            {"finish": "1", "horse_number": 1, "horse_name": "勝馬",
+             "result_detail": "1:34.0 / 34.0"},
+            {"finish": "2", "horse_number": 2, "horse_name": "2着同着A",
+             "result_detail": "1:34.1 (ハナ) / 34.1"},
+            {"finish": "2", "horse_number": 3, "horse_name": "2着同着B",
+             "result_detail": "1:34.1 (同着) / 34.0"},
+            {"finish": "3", "horse_number": 4, "horse_name": "3着馬",
+             "result_detail": "1:34.2 (１／２) / 34.2"},
+        ]}
+        self.assertAlmostEqual(
+            ranking.beaten_lengths_from_winner(race["runners"][3], race), 0.55
+        )
+
     def test_winner_margin_is_unknown_when_second_place_gap_is_missing(self):
         race = {"runners": [
             {"finish": "1", "horse_number": 1, "horse_name": "勝馬"},

@@ -131,6 +131,42 @@ class ProbabilityBacktestTests(unittest.TestCase):
         self.assertEqual(result["new_races_added"], 1)
         self.assertEqual(result["races"][0]["winner_index"], 1)
 
+    def test_incomplete_scored_field_is_not_backtested(self):
+        pred = {"date": "2026-12-27", "venue": "中山", "race_number": 9,
+                "field_runner_count": 4, "field_complete": False,
+                "ranking": [{"horse_number": 1, "horse_name": "A", "provisional_score": 80},
+                            {"horse_number": 2, "horse_name": "B", "provisional_score": 70},
+                            {"horse_number": 3, "horse_name": "C", "provisional_score": 60},
+                            {"horse_number": 4, "horse_name": "D", "provisional_score": None}]}
+        result = {"runners": [
+            {"finish": "1", "horse_number": 2, "horse_name": "B"},
+            {"finish": "2", "horse_number": 1, "horse_name": "A"},
+            {"finish": "3", "horse_number": 3, "horse_name": "C"}]}
+        self.assertIsNone(backtest.make_backtest_entry(pred, result, "2026-12-25T08:00:00+00:00"))
+
+    def test_fullwidth_jra_finish_numbers_are_normalized(self):
+        pred = {"date": "2026-12-27", "venue": "中山", "race_number": 9,
+                "ranking": [{"horse_number": 1, "horse_name": "A", "provisional_score": 80},
+                            {"horse_number": 2, "horse_name": "B", "provisional_score": 70},
+                            {"horse_number": 3, "horse_name": "C", "provisional_score": 60}]}
+        result = {"runners": [
+            {"finish": "１", "horse_number": 2, "horse_name": "B"},
+            {"finish": "２", "horse_number": 1, "horse_name": "A"},
+            {"finish": "３", "horse_number": 3, "horse_name": "C"}]}
+        entry = backtest.make_backtest_entry(pred, result, "2026-12-25T08:00:00+00:00")
+        self.assertEqual(entry["winner_index"], 1)
+        self.assertEqual(len(entry["top3_indices"]), 3)
+
+    def test_two_finisher_result_is_not_used_for_calibration(self):
+        pred = {"date": "2026-12-27", "venue": "中山", "race_number": 9,
+                "ranking": [{"horse_number": 1, "horse_name": "A", "provisional_score": 80},
+                            {"horse_number": 2, "horse_name": "B", "provisional_score": 70},
+                            {"horse_number": 3, "horse_name": "C", "provisional_score": 60}]}
+        result = {"runners": [
+            {"finish": "1", "horse_number": 2, "horse_name": "B"},
+            {"finish": "2", "horse_number": 1, "horse_name": "A"}]}
+        self.assertIsNone(backtest.make_backtest_entry(pred, result, "2026-12-25T08:00:00+00:00"))
+
 
 if __name__ == "__main__":
     unittest.main()

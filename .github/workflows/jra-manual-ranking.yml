@@ -72,10 +72,12 @@ jobs:
           ], check=True)
           PY
       - name: Verify pasted race card and merge supplied workouts
+        env:
+          MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
         run: >-
           python scripts/jra_manual_input.py
           --source jra_week_data.json
-          --input ${{ steps.manual.outputs.path }}
+          --input "$MANUAL_INPUT_PATH"
           --output jra_week_data.json
           --workouts-output jra_manual_workouts.json
       - name: Run scoring regression tests

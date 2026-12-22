@@ -142,7 +142,7 @@ def role_selection(rows):
     }
 
 
-def build_race(race, race_index, market, workouts, bias_data, source_date):
+def build_race(race, race_index, market, workouts, workout_videos, bias_data, source_date):
     rows = race.get("ranking", [])
     # Include horses with a ranking row even when their ability evidence is missing.
     rows = [dict(h) for h in rows]
@@ -154,6 +154,10 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
     for h in rows:
         key = horse_key(h)
         workout = (workouts.get("horses") or {}).get(key) or (workouts.get("horses") or {}).get(h.get("horse_name")) or {}
+        video = (workout_videos.get("horses") or {}).get(key) or {}
+        h["workout_video_available"] = bool(video.get("video_available"))
+        h["workout_video_dates"] = video.get("video_records", [{}])[0].get("training_dates", []) if video.get("video_records") else []
+        h["workout_video_match_status"] = video.get("match_status", "not_checked")
         odds = (market.get("horses") or {}).get(key) or (market.get("horses") or {}).get(h.get("horse_name")) or {}
         if isinstance(workout, (int, float)):
             workout = {"score": workout}
@@ -239,6 +243,7 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
         else:
             h["final_mark"] = ""
     workout_coverage = sum(h.get("workout_score") is not None for h in rows) / len(rows)
+    workout_video_coverage = sum(h.get("workout_video_available") for h in rows) / len(rows)
     odds_coverage = sum(h.get("win_odds") is not None for h in rows) / len(rows)
     ability_coverage = len(active) / len(rows)
     conditions = race.get("conditions", {})
@@ -302,7 +307,8 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
             "one_change_longshot": roles["one_change_longshot"].get("horse_name") if roles["one_change_longshot"] else None,
             "betting_status": "market_evidence_available" if odds_coverage == 1 else "odds_missing_or_partial",
         },
-        "coverage": {"ability": round(ability_coverage, 3), "workout": round(workout_coverage, 3),
+        "coverage": {"ability": round(ability_coverage, 3), "workout_scores": round(workout_coverage, 3),
+                     "workout_videos": round(workout_video_coverage, 3),
                      "odds": round(odds_coverage, 3), "opponent_level": race.get("opponent_level_coverage", 0),
                      "day_bias": bias_status},
         "hard_elimination_candidates": [h.get("horse_name") for h in hard_eliminations],
@@ -323,14 +329,16 @@ def main():
     p.add_argument("--ranking", default="jra_provisional_ranking.json")
     p.add_argument("--market", default="")
     p.add_argument("--workouts", default="")
+    p.add_argument("--workout-videos", default="")
     p.add_argument("--track-bias", default="")
     p.add_argument("--output", default="jra_classic_prediction.json")
     args = p.parse_args()
     ranking = read_json(args.ranking)
     market = read_json(args.market)
     workouts = read_json(args.workouts)
+    workout_videos = read_json(args.workout_videos)
     bias = read_json(args.track_bias)
-    races = [build_race(r, i, market, workouts, bias, ranking.get("target_date_cutoff"))
+    races = [build_race(r, i, market, workouts, workout_videos, bias, ranking.get("target_date_cutoff"))
              for i, r in enumerate(ranking.get("races", []))]
     races = [r for r in races if r]
     complete_count = sum(r["complete"] for r in races)

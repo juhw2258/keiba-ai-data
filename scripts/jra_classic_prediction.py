@@ -206,7 +206,10 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
     for h in rows:
         key = horse_key(h)
         workout = (workouts.get("horses") or {}).get(key) or (workouts.get("horses") or {}).get(h.get("horse_name")) or {}
-        video = (workout_videos.get("horses") or {}).get(key) or {}
+        video_key = "|".join(str(x or "") for x in (
+            race.get("date"), race.get("venue"), race.get("race_number"), key
+        ))
+        video = (workout_videos.get("horses") or {}).get(video_key) or {}
         h["workout_video_available"] = bool(video.get("video_available"))
         h["workout_video_dates"] = video.get("video_records", [{}])[0].get("training_dates", []) if video.get("video_records") else []
         h["workout_video_match_status"] = video.get("match_status", "not_checked")

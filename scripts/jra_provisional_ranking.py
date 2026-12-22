@@ -53,43 +53,49 @@ def gap_lengths(detail):
     return float(f.group(1)) if f else None
 
 def beaten_lengths_from_winner(row, race):
-    """Calculate cumulative distance behind the winner from official per-runner margins."""
+    """Calculate cumulative distance behind the winner, counting dead heats once."""
     field = race.get("runners") or race.get("field", [])
     target_pos = number(row.get("finish"))
     if target_pos is None or not field:
         return None
     target_number = number(row.get("horse_number"))
     target_name = str(row.get("horse_name") or "")
+    target_index = next((
+        i for i, runner in enumerate(field)
+        if (target_number is not None and number(runner.get("horse_number")) == target_number)
+        or (target_number is None and target_name and runner.get("horse_name") == target_name)
+    ), None)
+    if target_index is None:
+        return None
     ordered = sorted(
         (runner for runner in field if number(runner.get("finish")) is not None),
         key=lambda runner: number(runner.get("finish")),
     )
-    target_index = next((
-        i for i, runner in enumerate(ordered)
-        if (
-            target_number is not None
-            and number(runner.get("horse_number")) is not None
-            and number(runner.get("horse_number")) == target_number
-        )
-        or (
-            target_name
-            and runner.get("horse_name") == target_name
-            and number(runner.get("horse_number")) is None
-        )
-    ), None)
-    if target_index is None:
-        return None
-    if target_index == 0:
-        # The winner's margin is the second horse's printed margin to the winner.
-        if len(ordered) < 2:
-            return None
-        return gap_lengths(ordered[1].get("result_detail"))
+    if target_pos == 1:
+        positions_to_sum = [2]
+    else:
+        positions_to_sum = list(range(2, target_pos + 1))
     total = 0.0
-    for runner in ordered[1:target_index + 1]:
-        segment = gap_lengths(runner.get("result_detail"))
-        if segment is None:
+    for position in positions_to_sum:
+        tied_runners = [
+            runner for runner in ordered
+            if number(runner.get("finish")) == position
+        ]
+        if not tied_runners:
             return None
-        total += segment
+        # A dead-heat companion may print "(同着)" instead of a second margin.
+        # Use the single valid segment for that placing, never add it twice.
+        segments = [
+            gap_lengths(runner.get("result_detail"))
+            for runner in tied_runners
+        ]
+        valid_segments = [value for value in segments if value is not None]
+        if valid_segments:
+            total += valid_segments[0]
+        elif all("同着" in str(runner.get("result_detail") or "") for runner in tied_runners):
+            continue
+        else:
+            return None
     return round(total, 3)
 
 

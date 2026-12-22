@@ -618,7 +618,11 @@ def main():
         [x for x in rows if x["rank"] is None]})
     all_horses = [horse for race in out_races for horse in race.get("ranking", [])]
     all_past_runs = [run for horse in all_horses for run in horse.get("past_runs", [])]
-    scored_past_runs = [run for run in all_past_runs if run.get("score") is not None]
+    eligible_past_runs = [
+        run for run in all_past_runs
+        if run.get("evidence", {}).get("scoring_status") != "not_started"
+    ]
+    scored_past_runs = [run for run in eligible_past_runs if run.get("score") is not None]
     reference_rows = list(raw_refs.values())
     lap_required_references = [
         item for item in reference_rows
@@ -654,10 +658,18 @@ def main():
         >= horse.get("coverage", {}).get("required_past_runs", 0)
         for horse in all_horses
     )
-    pace_required_runs = [
-        run for run in scored_past_runs
-        if "障害" not in str(run.get("race_summary", ""))
-    ]
+    pace_required_runs = []
+    for run in scored_past_runs:
+        if "障害" in str(run.get("race_summary", "")):
+            continue
+        if run.get("evidence", {}).get("finish") is None:
+            continue
+        if not run.get("evidence", {}).get("position_evidence"):
+            continue
+        reference = raw_refs.get(run.get("race_url"), {})
+        metrics = reference.get("race_metrics") or {}
+        if metrics.get("lap_data_verified") and metrics.get("corner_data_verified"):
+            pace_required_runs.append(run)
     pace_verified_runs = sum(
         "ペース・展開" not in (run.get("evidence", {}).get("missing_evidence") or [])
         for run in pace_required_runs
@@ -701,7 +713,7 @@ def main():
         stage_row(3, "参考レースのラップ・ペース分析", lap_verified_references,
                   len(lap_required_references), "平地競走の公式ラップ検証済み参考レース。障害競走は公式ラップ非掲載のため対象外"),
         stage_row(4, "過去走ごとの展開・位置関係分析", pace_verified_runs,
-                  len(pace_required_runs), "平地競走の公式ラップと通過順が揃った採点済み過去走。障害競走は対象外"),
+                  len(pace_required_runs), "平地競走で完走し、公式ラップ・コーナー位置が取得できた過去走。除外・取消・中止・コーナーなしは対象外"),
         stage_row(5, "各馬の過去走内容評価", len(scored_past_runs),
                   len(all_past_runs), "採点済み過去走／取得済み過去走"),
         stage_row(6, "過去対戦相手の次走・次々走調査",

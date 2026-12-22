@@ -159,7 +159,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(evidence["trouble_evidence"]["status"], "official_adverse_event_found")
         self.assertEqual(evidence["dimension_raw_scores"]["不利条件"], 65.0)
 
-    def test_checked_no_specific_adverse_record_gets_low_confidence_neutral_score(self):
+    def test_checked_no_specific_adverse_record_remains_unknown(self):
         race = {
             "race_summary": "2026年12月1日 2勝クラス",
             "race_events_checked": True,
@@ -172,16 +172,14 @@ class ProvisionalRankingTests(unittest.TestCase):
              "result_detail": "1:34.5 (クビ) / 34.0"},
             race,
         )
-        self.assertEqual(evidence["dimension_raw_scores"]["不利条件"], 50.0)
+        self.assertIsNone(evidence["dimension_raw_scores"]["不利条件"])
         self.assertEqual(
             evidence["trouble_evidence"]["status"],
             "official_section_checked_no_specific_adverse_record",
         )
-        self.assertEqual(evidence["trouble_evidence"]["confidence"], "低")
-        self.assertIn("実際に不利がなかったことの証明ではない",
-                      evidence["trouble_evidence"]["score_interpretation"])
+        self.assertIn("不明", evidence["trouble_evidence"]["score_interpretation"])
 
-    def test_valid_result_page_without_event_heading_is_low_confidence_neutral(self):
+    def test_valid_result_page_without_event_heading_keeps_adversity_unknown(self):
         race = {
             "race_summary": "2025年10月12日 2歳新馬",
             "race_events_checked": True,
@@ -194,12 +192,12 @@ class ProvisionalRankingTests(unittest.TestCase):
              "result_detail": "1:34.5 / 34.0"},
             race,
         )
-        self.assertEqual(evidence["dimension_raw_scores"]["不利条件"], 50.0)
+        self.assertIsNone(evidence["dimension_raw_scores"]["不利条件"])
         self.assertEqual(
             evidence["trouble_evidence"]["status"],
             "official_section_checked_no_specific_adverse_record",
         )
-        self.assertEqual(evidence["trouble_evidence"]["confidence"], "低")
+        self.assertIn("不明", evidence["trouble_evidence"]["score_interpretation"])
 
     def test_unpublished_event_section_remains_unscored_for_adversity(self):
         race = {

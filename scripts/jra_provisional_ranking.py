@@ -688,6 +688,9 @@ def main():
                   ranked_count, len(all_horses),
                   "全出走馬を同一基準で順位化。前段階の未完了は別途残す"),
     ]
+    if any(item["status"] != "complete" for item in stage_audit[:-1]):
+        stage_audit[-1]["status"] = "partial"
+        stage_audit[-1]["detail"] += "。前工程に未完了があるため最終確定扱いにしない"
     all_stages_complete = all(item["status"] == "complete" for item in stage_audit)
     out={"schema_version":"0.4.0","source":"JRA official race cards/results/horse profiles",
       "generated_at":src.get("generated_at"),

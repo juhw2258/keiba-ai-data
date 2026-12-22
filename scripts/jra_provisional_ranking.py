@@ -346,6 +346,7 @@ def rank_opponent_levels(rows):
         key=lambda x: (
             x.get("opponent_level_average"),
             x.get("opponent_level_peak") if x.get("opponent_level_peak") is not None else -1,
+          x.get("direct_head_to_head_score") if x.get("direct_head_to_head_score") is not None else -1,
         ),
         reverse=True,
     )
@@ -480,6 +481,13 @@ def main():
           "opponent_level_global_rank":hs.get("rank"),
           "opponent_level_average":hs.get("opponent_level_average"),
           "opponent_level_peak":hs.get("opponent_level_peak"),
+          "direct_head_to_head_score":hs.get("direct_head_to_head_score"),
+          "direct_head_to_head_count":hs.get("direct_head_to_head_count",0),
+          "direct_head_to_head_wins":hs.get("direct_head_to_head_wins",0),
+          "direct_head_to_head_draws":hs.get("direct_head_to_head_draws",0),
+          "direct_head_to_head_losses":hs.get("direct_head_to_head_losses",0),
+          "direct_opponent_count":hs.get("direct_opponent_count",0),
+          "direct_head_to_head_evidence":hs.get("direct_head_to_head_evidence",[]),
           "opponent_level_coverage":hs.get("opponent_level_coverage"),
           "opponent_reference_race_count":hs.get("reference_race_count",0),
           "opponent_scored_reference_race_count":hs.get("scored_reference_race_count",0),

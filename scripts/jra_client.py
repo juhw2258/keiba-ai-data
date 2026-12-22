@@ -43,7 +43,7 @@ def parse_final_3f(value: str) -> float | None:
     """Extract JRA final 3F, excluding the unrelated trailing field in newer rows."""
     text = (value or "").replace("\xa0", " ")
     # New layout: ... / 34.1 / 105; 105 is not a sectional time.
-    match = re.search(r"/\s*(\d{2}\.\d)\s*/\s*\d{3}\s*$", text)
+    match = re.search(r"/\s*(\d{2}\.\d)\s*/\s*\d{2,3}\s*$", text)
     if not match:
         match = re.search(r"/\s*(\d{2}\.\d)\s*$", text)
     if not match:

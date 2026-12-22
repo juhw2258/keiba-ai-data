@@ -268,23 +268,38 @@ def main() -> None:
 
     today_jst = datetime.now(ZoneInfo("Asia/Tokyo")).date()
 
-    # JRA's own smartphone homepage calls accessJ.html with this published
-    # CNAME and renders the returned official para_sp race-card links.
-    # Use those server-issued CNAMEs rather than synthesizing any URL suffix.
+    # Follow the exact JRA smartphone homepage action:
+    # doAction('/JRADB/accessD.html', 'sw01dli00/80') submits form field
+    # "cname" by POST. That response contains server-issued meeting CNAMEs.
     meetings = {}
+    menu_cname = "sw01dli00/80"
     try:
-        schedule = main_client.post_json_cname("accessJ.html", "pw01iwtS3/CD")
-        meetings = race_seed_meetings_from_schedule(
-            schedule, target_date=target_date, venue_filter=args.venue
-        )
+        selector = main_client.post_cname(menu_cname)
+        discovered = {
+            value for value in (cname_from_tag(tag) for tag in selector.find_all(True))
+            if value and value.startswith(("sw01drl", "pw01drl"))
+        }
+        for meeting_cname in sorted(discovered):
+            meeting = meeting_from_cname(meeting_cname)
+            if not meeting:
+                continue
+            if target_date and meeting["date"] != target_date:
+                continue
+            if args.venue and args.venue not in meeting["label"]:
+                continue
+            meetings[meeting_cname] = meeting
     except Exception as exc:
-        errors.append({"kind": "official_schedule_api", "error": str(exc)})
+        errors.append({
+            "kind": "official_menu_post",
+            "menu_cname": menu_cname,
+            "error": str(exc),
+        })
 
     if not meetings:
         errors.append({
             "kind": "meeting_discovery",
             "error": (
-                "JRA公式の今週開催JSONから出馬表CNAMEを取得できませんでした。"
+                "JRA公式の出馬表メニューから開催CNAMEを取得できませんでした。"
                 "出馬表公開前の可能性があります。通常は木曜16時頃の公開後に再実行してください。"
             ),
             "requested_date": target_date,

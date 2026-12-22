@@ -126,6 +126,8 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertFalse(ranking.past_run_pace_analysis_complete(run))
         run["evidence"]["pace_evidence"] = {"pace_shape": "前傾"}
         run["evidence"]["missing_evidence"] = []
+        self.assertFalse(ranking.past_run_pace_analysis_complete(run))
+        run["evidence"]["position_evidence"]["4コーナー"] = 3
         self.assertTrue(ranking.past_run_pace_analysis_complete(run))
 
     def test_jra_official_race_event_section_is_parsed(self):
@@ -244,8 +246,14 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertTrue(tracker.is_relevant_followup_horse(field[6], field))
         self.assertEqual(tracker.result_time_seconds(field[5]), 94.6)
 
-    def test_empty_history_is_only_complete_for_new_or_maiden_first_start(self):
-        empty = {"past_runs": [], "coverage": {"required_past_runs": 0}}
+    def test_empty_history_requires_a_successfully_checked_official_profile(self):
+        empty = {
+            "past_runs": [],
+            "coverage": {"required_past_runs": 0},
+            "history_checked": True,
+            "history_total_starts": 0,
+            "history_source": "official_horse_profile",
+        }
         self.assertTrue(ranking.history_retrieval_is_complete(empty, "2歳新馬"))
         self.assertTrue(ranking.history_retrieval_is_complete(
             empty, "3歳未勝利", {"class": "未勝利"}
@@ -253,6 +261,37 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertFalse(ranking.history_retrieval_is_complete(
             empty, "3歳以上1勝クラス", {"class": "1勝クラス"}
         ))
+        empty["history_checked"] = False
+        self.assertFalse(ranking.history_retrieval_is_complete(empty, "2歳新馬"))
+
+    def test_stage_two_rejects_missing_official_result_rows(self):
+        horse = {
+            "history_checked": True, "history_total_starts": 1,
+            "coverage": {"required_past_runs": 1},
+            "past_runs": [{"status": "missing_runner_result"}],
+        }
+        self.assertFalse(ranking.history_retrieval_is_complete(horse, "2歳未勝利"))
+        horse["past_runs"] = [{"race_url": "https://app.jra.jp/JRADB/accessS.html"}]
+        self.assertTrue(ranking.history_retrieval_is_complete(horse, "2歳未勝利"))
+
+    def test_stage_one_requires_verified_target_conditions_and_complete_field(self):
+        source = {"status": "complete", "errors": [], "manual_input": {
+            "verified": True, "target": {"date": "20261227", "venue": "中山", "race_number": 11},
+            "runner_count": 2,
+        }}
+        race = {
+            "date": "20261227", "venue": "中山", "race_number": 11,
+            "conditions": {"surface": "芝", "distance_m": 2500, "going": "良"},
+            "runner_count": 2,
+            "runners": [{"horse_number": 1, "horse_name": "馬A"},
+                        {"horse_number": 2, "horse_name": "馬B"}],
+        }
+        self.assertTrue(ranking.target_materials_complete(source, race))
+        race["conditions"]["going"] = None
+        self.assertFalse(ranking.target_materials_complete(source, race))
+        race["conditions"]["going"] = "良"
+        race["runners"][1]["horse_number"] = 1
+        self.assertFalse(ranking.target_materials_complete(source, race))
 
     def test_failed_profile_lookup_is_not_treated_as_no_followup(self):
         self.assertTrue(ranking.followup_is_not_applicable({

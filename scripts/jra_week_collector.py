@@ -457,6 +457,16 @@ def main() -> None:
         try:
             page = main_client.post_cname(race["cname"])
             runners = parse_runners(page, race["url"])
+            target_day = race["date"]
+            for runner in runners:
+                history = runner.get("recent_history", [])
+                runner["recent_history"] = [
+                    item for item in history
+                    if not (
+                        (date_match := re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日", item.get("race_summary", "")))
+                        and f"{date_match.group(1)}{int(date_match.group(2)):02d}{int(date_match.group(3)):02d}" == target_day
+                    )
+                ]
             if not runners:
                 raise RuntimeError("出馬表の出走馬リンクを抽出できませんでした")
             for runner in runners:

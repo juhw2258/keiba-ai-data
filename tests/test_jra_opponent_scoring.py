@@ -109,6 +109,17 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(chosen["date"], "2026-08-15")
         self.assertEqual(basis, "next_start_nonfinish")
 
+    def test_verified_nonfinish_is_kept_when_next_next_is_fallback(self):
+        points, chosen, basis = scoring.next_start_performance([
+            {"date": "2026-08-15", "race_summary": "unknown class",
+             "result_summary": "3着 1:35.0"},
+            {"date": "2026-09-12", "race_summary": "2歳未勝利",
+             "result_summary": "中止着"},
+        ])
+        self.assertIsNone(points)
+        self.assertEqual(chosen["date"], "2026-09-12")
+        self.assertEqual(basis, "next_next_nonfinish_fallback")
+
     def test_excluded_next_record_is_skipped_as_not_a_start(self):
         points, chosen, basis = scoring.next_start_performance([
             {"date": "2026-08-15", "race_summary": "2歳未勝利",

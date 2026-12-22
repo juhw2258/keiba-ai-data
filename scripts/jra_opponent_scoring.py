@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import unicodedata
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -428,6 +429,18 @@ def score_reference_race(race: dict) -> dict:
 
 
 
+def normalized_horse_name(value: object) -> str:
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
+
+
+def unique_name_match(rows: list[dict], name: object) -> dict | None:
+    target = normalized_horse_name(name)
+    if not target:
+        return None
+    matches = [row for row in rows or [] if normalized_horse_name(row.get("horse_name")) == target]
+    return matches[0] if len(matches) == 1 else None
+
+
 def direct_head_to_head(reference_races: list[dict]) -> dict[tuple[str, str], dict]:
     """Summarize verified direct results between horses in the current target field."""
     evidence_by_horse = defaultdict(list)
@@ -519,10 +532,9 @@ def main():
             name, number = app.get("horse_name"), app.get("horse_number")
             if name:
                 pos = None
-                for h in race.get("field", []):
-                    if h.get("horse_name") == name:
-                        pos = finish_position(h.get("finish"))
-                        break
+                matched = unique_name_match(race.get("field", []), name)
+                if matched is not None:
+                    pos = finish_position(matched.get("finish"))
                 by_horse[(name, number)].append({
                     "race_summary": race.get("race_summary"),
                     "race_url": race.get("race_url"),

@@ -17,7 +17,7 @@ def number(value):
 def parse_final_3f(value):
     """Parse only plausible JRA final-3F values, never trailing unrelated fields."""
     text=str(value or "").replace("\xa0"," ")
-    m=re.search(r"/\s*(\d{2}\.\d)\s*/\s*\d{3}\s*$",text)
+    m=re.search(r"/\s*(\d{2}\.\d)\s*/\s*\d{2,3}\s*$",text)
     if not m:
         m=re.search(r"/\s*(\d{2}\.\d)\s*$",text)
     if not m:

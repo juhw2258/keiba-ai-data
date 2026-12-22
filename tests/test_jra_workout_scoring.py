@@ -1,5 +1,7 @@
 import sys
 import unittest
+
+import scripts.jra_workout_scoring as scoring
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -98,6 +100,23 @@ class WorkoutScoringTests(unittest.TestCase):
              "finish_score": 90, "total_time_score": 90}
         ]}}}
         self.assertIsNone(workout.build(data, "2026-12-20")["horses"]["1"]["score"])
+
+    def test_raw_user_supplied_sessions_form_same_cohort_without_external_records(self):
+        data = {
+            "format": "jvlink_raw",
+            "horses": {
+                str(i): {"workouts": [{
+                    "date": "2026-12-24", "training_type": "wood", "center": "美浦",
+                    "course": "W", "direction": "右", "going": "良",
+                    "total_distance_f": 6, "total_4f_seconds": 51.0 + i * 0.1,
+                    "total_2f_seconds": 24.0 + i * 0.1, "last_1f_seconds": 12.0 + i * 0.05,
+                }]}
+                for i in range(1, 7)
+            }
+        }
+        normalized = scoring.normalize_cohort_data(data)
+        self.assertEqual(normalized["horses"]["1"]["workouts"][0]["cohort_size"], 6)
+        self.assertIsNotNone(normalized["horses"]["1"]["workouts"][0]["total_time_score"])
 
 
 if __name__ == "__main__":

@@ -183,8 +183,8 @@ def class_experience_score(history, target_race_summary):
         if finish is None:
             continue
         class_delta = level - target_level
-        base = 56.0 + class_delta * 7.0
-        placing_bonus = {1: 24.0, 2: 19.0, 3: 14.0, 4: 7.0, 5: 3.0}.get(finish, max(-15.0, 2.0 - finish))
+        base = 50.0 + class_delta * 5.0
+        placing_bonus = {1: 24.0, 2: 19.0, 3: 14.0, 4: 7.0, 5: 3.0}.get(finish, -min(20.0, finish * 1.5))
         scores.append(max(0.0, min(100.0, base + placing_bonus)))
         evidence.append({"race": summary, "class_tier": tier, "finish": finish,
                          "score": round(scores[-1], 1)})

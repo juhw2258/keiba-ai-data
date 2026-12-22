@@ -474,6 +474,8 @@ def main():
             "race_date": reference["race_date"],
             "target_date_cutoff": reference_cutoff.isoformat() if reference_cutoff else None,
             "race_metrics": reference.get("race_metrics", {}),
+            "race_events_checked": reference.get("race_events_checked", False),
+            "race_events": reference.get("race_events", []),
             "appearances_in_target_field": reference["appearances"],
             "field": field_rows,
             "top3_followup": tracked_top3,

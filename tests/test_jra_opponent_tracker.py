@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from jra_opponent_tracker import build_reference_index, parse_target_date, reference_target_cutoff
+from jra_opponent_tracker import build_reference_index, horse_profile_key, parse_target_date, reference_target_cutoff
 
 
 class OpponentTrackerDateCutoffTests(unittest.TestCase):
@@ -61,6 +61,12 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         index = build_reference_index(runners, None)
         self.assertEqual(set(index), {"past"})
         self.assertEqual(index["past"]["appearances"][0]["target_date"], "2026-12-19")
+
+    def test_profile_variants_resolve_to_same_stable_horse_id(self):
+        a = "https://app.jra.jp/JRADB/accessU.html?CNAME=sj01ude002022105849/C9"
+        b = "https://app.jra.jp/JRADB/accessU.html?CNAME=sj01ude102022105849/B0"
+        self.assertEqual(horse_profile_key(a), "2022105849")
+        self.assertEqual(horse_profile_key(a), horse_profile_key(b))
 
     def test_missing_target_date_does_not_allow_future_followups(self):
         self.assertIsNone(reference_target_cutoff({"appearances": []}, None))

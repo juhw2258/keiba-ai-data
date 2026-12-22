@@ -445,7 +445,10 @@ def target_materials_complete(source: dict, race: dict) -> bool:
         return False
     date_text = str(race.get("date") or source.get("requested_date") or "")
     digits = "".join(ch for ch in date_text if ch.isdigit())
-    if len(digits) < 8 or not race.get("venue"):
+    if len(digits) != 8 or race.get("venue") not in {
+        "札幌", "函館", "福島", "新潟", "東京", "中山",
+        "中京", "京都", "阪神", "小倉",
+    }:
         return False
     try:
         datetime.strptime(digits[:8], "%Y%m%d")
@@ -469,9 +472,13 @@ def target_materials_complete(source: dict, race: dict) -> bool:
         return False
     numbers = [number(item.get("horse_number")) for item in runners]
     names = [str(item.get("horse_name") or "").strip() for item in runners]
-    if any(value is None for value in numbers) or any(not value for value in names):
+    normalized_names = [
+        re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", name)).strip()
+        for name in names
+    ]
+    if any(value is None or value < 1 for value in numbers) or any(not value for value in normalized_names):
         return False
-    if len(set(numbers)) != len(numbers) or len(set(names)) != len(names):
+    if len(set(numbers)) != len(numbers) or len(set(normalized_names)) != len(normalized_names):
         return False
     declared_count = race.get("runner_count")
     if declared_count is not None and int(declared_count) != len(runners):

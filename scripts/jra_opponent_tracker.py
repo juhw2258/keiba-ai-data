@@ -70,12 +70,16 @@ def horse_profile_key(url: str | None) -> str | None:
     return match.group(1) if match else str(url)
 
 
-def latest_history_rows(history: list[dict] | None, limit: int = 4) -> list[dict]:
-    """Return date-verified starts in newest-first order."""
+def latest_history_rows(
+    history: list[dict] | None,
+    limit: int = 4,
+    target_date: date | None = None,
+) -> list[dict]:
+    """Return the latest date-verified starts strictly before the target date."""
     dated = []
     for row in history or []:
         race_date = parse_jra_date(row.get("race_summary", ""))
-        if race_date is not None:
+        if race_date is not None and (target_date is None or race_date < target_date):
             dated.append((race_date, row))
     return [
         row for _, row in sorted(dated, key=lambda item: item[0], reverse=True)
@@ -130,12 +134,17 @@ def main():
     # The provisional ranking baseline uses each target runner's latest four starts.
     # Keep the collector's fifth row available in cached profiles for next-start fallback,
     # but do not let it enter the target horse's reference-race index.
-    reference_runners = [
-        {**runner, "recent_history": latest_history_rows(
-            runner.get("recent_history", []), args.history_limit
-        )}
-        for runner in runners
-    ]
+    reference_runners = []
+    for runner in runners:
+        runner_target_date = parse_target_date(runner.get("race_date")) or target_date
+        reference_runners.append({
+            **runner,
+            "recent_history": latest_history_rows(
+                runner.get("recent_history", []),
+                args.history_limit,
+                runner_target_date,
+            ),
+        })
     references = build_reference_index(reference_runners, target_date)
     if not references:
         raise SystemExit("ERROR: no date-verified past reference races were found")

@@ -155,7 +155,7 @@ class ProvisionalRankingTests(unittest.TestCase):
             {"finish": "中止"}, race, 90.0
         )
         self.assertIsNone(retired)
-        self.assertIsNone(retired_evidence["dimension_raw_scores"]["走破内容"])
+        self.assertEqual(retired_evidence["scoring_status"], "incomplete_run")
 
     def test_position_score_rewards_front_runner_holding_position(self):
         race = {

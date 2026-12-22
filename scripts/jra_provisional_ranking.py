@@ -117,7 +117,11 @@ def beaten_lengths_from_winner(row, race):
 def score_past_run(row, race, race_level=None, past_summary="", race_level_coverage=1.0):
     """Score a past run only from verified evidence; non-starters are not performances."""
     finish_text = str(row.get("finish") or "")
-    if re.search(r"除外|取消|発走除外", finish_text):
+    normalized_finish = unicodedata.normalize("NFKC", finish_text).strip()
+    if (
+        re.search(r"除外|取消|発走除外", finish_text)
+        or re.match(r"^(?:除|取)", normalized_finish)
+    ):
         return None, {
             "finish": None,
             "scoring_status": "not_started",
@@ -589,7 +593,20 @@ def history_before_target_date(history, target_date):
         item_digits = match.group(1) + f"{int(match.group(2)):02d}" + f"{int(match.group(3)):02d}"
         if item_digits < target_digits:
             eligible.append((item_digits, item))
-    return [item for _, item in sorted(eligible, key=lambda pair: pair[0], reverse=True)]
+    eligible.sort(key=lambda pair: pair[0], reverse=True)
+    unique = []
+    seen = set()
+    for item_date, item in eligible:
+        result_url = str(item.get("race_result_url") or "").strip()
+        identity = (
+            ("url", result_url) if result_url
+            else ("summary", item_date, re.sub(r"\\s+", " ", str(item.get("race_summary") or "")).strip())
+        )
+        if identity in seen:
+            continue
+        seen.add(identity)
+        unique.append(item)
+    return unique
 
 
 def is_two_year_old_new_or_maiden(race):

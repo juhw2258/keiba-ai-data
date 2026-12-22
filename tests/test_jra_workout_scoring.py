@@ -9,6 +9,19 @@ import jra_workout_scoring as workout
 
 
 class WorkoutScoringTests(unittest.TestCase):
+    def test_invalid_or_missing_target_date_fails_closed(self):
+        data = {"horses": {"1": {"provider_rating": "S", "workouts": [
+            {"date": "2026-12-20", "chase_score": 100, "partner_level_score": 100,
+             "finish_score": 100, "total_time_score": 100, "final_work_score": 100,
+             "condition_fit_score": 100}
+        ]}}}
+        for target_date in ("", "not-a-date", None):
+            result = workout.build(data, target_date)["horses"]["1"]
+            self.assertIsNone(result["score"])
+            self.assertEqual(result["confidence"], 0.0)
+            self.assertEqual(result["status"], "invalid_target_date")
+            self.assertEqual(result["verified_sessions"], 0)
+
     def test_component_weights_follow_user_priority(self):
         self.assertGreater(workout.WEIGHTS["chase"], workout.WEIGHTS["partner"])
         self.assertGreater(workout.WEIGHTS["partner"], workout.WEIGHTS["finish"])

@@ -99,14 +99,26 @@ def parse_race_metrics(page_text: str) -> dict:
     # Compare equal-sized opening and closing halves of the full race.
     # Comparing only first/last 600m mislabels races of different distances
     # and overlaps the two sections in short races.
-    half_count = len(laps) // 2
+    # Split the complete lap sequence into two equal-distance halves.
+    # When the number of 200m sections is odd, the central section contributes
+    # half to each side instead of being silently discarded.
+    half_count = len(laps) / 2
+    early_total = late_total = 0.0
+    early_weight = late_weight = 0.0
+    for index, lap in enumerate(laps):
+        early_part = max(0.0, min(index + 1.0, half_count) - index)
+        late_part = max(0.0, (index + 1.0) - max(float(index), half_count))
+        early_total += lap * early_part
+        late_total += lap * late_part
+        early_weight += early_part
+        late_weight += late_part
     early_mean = (
-        sum(laps[:half_count]) / half_count
-        if half_count >= 2 else None
+        early_total / early_weight
+        if early_weight >= 2.0 else None
     )
     late_mean = (
-        sum(laps[-half_count:]) / half_count
-        if half_count >= 2 else None
+        late_total / late_weight
+        if late_weight >= 2.0 else None
     )
     delta = (
         round(late_mean - early_mean, 3)
@@ -127,7 +139,8 @@ def parse_race_metrics(page_text: str) -> dict:
         "pace_comparison_split_count": half_count if delta is not None else 0,
         "early_late_delta": delta,
         "pace_shape": pace,
-        "lap_data_verified": bool(laps),
+        "lap_data_available": bool(laps),
+        "lap_data_verified": delta is not None,
         "corner_data_verified": bool(corner_maps),
     }
 

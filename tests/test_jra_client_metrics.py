@@ -35,7 +35,7 @@ class JRARaceMetricsTests(unittest.TestCase):
             client.session.post = MagicMock(return_value=response)
             page = client.post_cname("sw01dli00/80")
             client.session.post.assert_called_once_with(
-                "https://sp.jra.jp/JRADB/accessD.html",
+                "https://www.jra.go.jp/JRADB/accessD.html",
                 data={"cname": "sw01dli00/80"},
                 timeout=(10, 25),
             )

@@ -903,7 +903,18 @@ def main():
       opponent_level_ranked=rank_opponent_levels(rows)
       pace_forecast=forecast_pace(rows)
       track_bias_ranked=[]
+      target_max_frame=max(
+        (number(horse.get("gate_number")) or 0 for horse in rows),
+        default=0,
+      )
       for horse in rows:
+        draw_score,draw_adjustment,draw_evidence=score_draw_fit(
+          raw_refs.values(),race.get("venue"),race.get("conditions",{}),
+          horse.get("gate_number"),target_max_frame
+        )
+        horse["draw_fit_score"]=draw_score
+        horse["draw_bias_adjustment"]=draw_adjustment
+        horse["draw_fit_evidence"]=draw_evidence
         bias_points,bias_note=track_bias_fit(
           race.get("venue"),race.get("conditions",{}),
           horse.get("running_style"),pace_forecast.get("scenario")
@@ -911,11 +922,13 @@ def main():
         horse["base_provisional_score"]=horse.get("provisional_score")
         horse["track_bias_adjustment"]=bias_points
         horse["track_bias_evidence"]=bias_note
+        total_condition_adjustment=(bias_points or 0.0)+(draw_adjustment or 0.0)
+        horse["combined_condition_adjustment"]=round(total_condition_adjustment,2)
         horse["condition_adjusted_score"]=apply_track_bias_adjustment(
-          horse.get("base_provisional_score"),bias_points
+          horse.get("base_provisional_score"),total_condition_adjustment
         )
-        # The displayed provisional ranking is the condition-adjusted ranking.
-        # Keep the unadjusted ability score alongside it for auditability.
+        # The displayed provisional ranking includes evidenced draw and venue-bias
+        # corrections. Keep the unadjusted ability score and each correction auditable.
         horse["provisional_score"]=horse["condition_adjusted_score"]
       track_bias_ranked=sorted(
         [x for x in rows if x.get("condition_adjusted_score") is not None],
@@ -1044,9 +1057,18 @@ def main():
     track_condition_coverage = (
         track_condition_matched_races / len(out_races) if out_races else 0.0
     )
-    # Keep the per-horse condition score visible even when same-day track
-    # observations are unavailable; stage 10 remains partial until track/draw
-    # evidence is also present.
+    # A user-supplied pre-race going is valid target-condition evidence;
+    # official same-day track observations remain a separately reported field.
+    input_going_covered = sum(
+        bool((race.get("conditions") or {}).get("going")) for race in out_races
+    )
+    going_condition_coverage = (
+        sum(
+            bool((race.get("conditions") or {}).get("going"))
+            or race.get("track_condition_status") == "matched_date"
+            for race in out_races
+        ) / len(out_races) if out_races else 0.0
+    )
     condition_stage_verified = condition_scored
     draw_fit_scored = sum(
         horse.get("draw_fit_score") is not None for horse in condition_required_horses
@@ -1092,8 +1114,8 @@ def main():
                   latest_trend_complete, len(all_horses),
                   "最新値・トレンド・再現性を含む過去走集計"),
         stage_row(10, "今回条件適性評価", condition_stage_verified, len(condition_required_horses),
-                  f"距離・コース・芝ダート・入力馬場の適性{condition_scored}/{len(condition_required_horses)}頭。JRA当日馬場情報{track_condition_matched_races}/{len(out_races)}レース一致。枠順補正{draw_fit_scored}/{len(condition_required_horses)}頭。未取得分は未補正",
-                  force_partial=(track_condition_coverage < 1.0 or draw_fit_scored < len(condition_required_horses))),
+                  f"距離・コース・芝ダート適性{condition_scored}/{len(condition_required_horses)}頭。入力または公式馬場情報{input_going_covered}/{len(out_races)}レース入力済み（公式当日一致{track_condition_matched_races}）。比較可能な過去枠順からの適性{draw_fit_scored}/{len(condition_required_horses)}頭。根拠不足の枠は未補正",
+                  force_partial=(going_condition_coverage < 1.0 or draw_fit_scored < len(condition_required_horses))),
         stage_row(11, "調教評価", workout_scored, len(all_horses),
                   f"調教点と根拠記録あり{workout_scored}頭、うち外部取得時計等の照合済み{workout_clock_verified}頭"),
         stage_row(12, "全馬比較・暫定能力ランキング確定",
@@ -1111,7 +1133,7 @@ def main():
       "stage_audit":stage_audit,"completed_stage_count":sum(x["status"]=="complete" for x in stage_audit),"stage_count":12,
       "official_track_condition_coverage":round(track_condition_coverage,3),
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
-      "ranking_formula":"Base ability = latest four scored past runs: average 75% + peak 25%; each past run is scored out of 100 across six evidence dimensions, including confidence-adjusted reference-race opponent quality and verified within-race closing-speed rank. Available current-condition suitability contributes 5%. Workout influence is 20% for 2yo debut/maiden races and 5% otherwise, both reduced by evidence confidence; provider-grade-only workout evidence uses confidence 0.4. Missing evidence is never invented and all coverage is reported.",
+      "ranking_formula":"Base ability = latest four scored past runs: average 75% + peak 25%; each past run is scored out of 100 across six evidence dimensions, including confidence-adjusted reference-race opponent quality and verified within-race closing-speed rank. Available current-condition suitability contributes 5%. A comparable-history draw adjustment and saved venue/style bias are small additive corrections and are shown separately. Workout influence is 20% for 2yo debut/maiden races and 5% otherwise, both reduced by evidence confidence; provider-grade-only workout evidence uses confidence 0.4. Missing evidence is never invented and all coverage is reported.",
       "past_run_scoring_weights":{"performance":25,"margin":15,"position":15,"pace_and_shape":15,"effort":15,"adversity":15,"minimum_verified_weight":40},
       "limitations":["JRA result-page lap splits and 3/4-corner positions are parsed where the official result page exposes them; historical pages without these fields remain explicitly unscored.",
         "Condition-fit uses available surface/distance/venue/going fields; course-variant and target-day track-bias evidence are not fully represented.",

@@ -9,11 +9,13 @@ on:
       - 'scripts/jra_classic_prediction.py'
       - 'scripts/jra_workout_scoring.py'
       - 'scripts/jra_workout_video_collector.py'
+      - 'scripts/jra_track_condition_collector.py'
       - 'scripts/jra_probability_calibration.py'
       - 'scripts/jra_probability_backtest.py'
       - 'tests/test_jra_classic_prediction.py'
       - 'tests/test_jra_workout_scoring.py'
       - 'tests/test_jra_workout_video_collector.py'
+      - 'tests/test_jra_track_condition_collector.py'
       - 'tests/test_jra_probability_calibration.py'
       - 'tests/test_jra_probability_backtest.py'
       - 'tests/test_jra_opponent_scoring.py'
@@ -124,6 +126,7 @@ jobs:
           --market data/jra_market_odds.json
           --workout-videos jra_workout_videos.json
           --track-bias data/jra_track_bias.json
+          --track-conditions jra_track_conditions.json
           --calibration data/jra_probability_calibration.json
           --output jra_classic_prediction.json
       - name: Save recalculated outputs
@@ -133,6 +136,7 @@ jobs:
           path: |
             jra_week_data.json
             jra_workout_videos.json
+            jra_track_conditions.json
             jra_opponent_data.json
             jra_opponent_scored.json
             jra_provisional_ranking.json

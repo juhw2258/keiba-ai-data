@@ -4,30 +4,30 @@ concurrency:
   cancel-in-progress: true
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/jra_opponent_scoring.py'
-      - 'scripts/jra_manual_input.py'
-      - 'scripts/jra_opponent_tracker.py'
-      - 'scripts/jra_provisional_ranking.py'
-      - 'scripts/jra_workout_scoring.py'
-      - 'scripts/whitegreen_workout_collector.py'
-      - 'scripts/jra_workout_video_collector.py'
-      - 'scripts/jra_netkeiba_workout_collector.py'
-      - 'scripts/jra_workout_partner_enricher.py'
-      - 'scripts/jra_workout_scoring.py'
-      - 'scripts/jra_track_condition_collector.py'
-      - 'data/jra_workout_observations.json'
   workflow_dispatch:
     inputs:
+      target_date:
+        description: "対象レース開催日 YYYY-MM-DD"
+        required: false
+        default: ""
+        type: string
+      target_venue:
+        description: "開催場（例：中山）"
+        required: false
+        default: ""
+        type: string
+      target_race_number:
+        description: "レース番号（例：9）"
+        required: false
+        default: ""
+        type: string
       source_run_id:
-        description: "元データを取得したJRA全レース実行ID"
+        description: "既存のJRA全レース元データ実行ID（通常は空欄）"
         required: false
         default: ""
         type: string
       manual_input_path:
-        description: "任意の手入力レースJSON。空欄ならJRA全レース元データを使用"
+        description: "手入力レースJSONのリポジトリ内パス（任意）"
         required: false
         default: ""
         type: string
@@ -69,7 +69,7 @@ jobs:
             echo "path=" >> "$GITHUB_OUTPUT"
           fi
       - name: Find completed JRA source run
-        if: steps.manual.outputs.path == ''
+        if: steps.manual.outputs.path == '' && github.event.inputs.target_date == ''
         id: source
         uses: actions/github-script@v7
         with:
@@ -102,12 +102,21 @@ jobs:
             }
             throw new Error("No completed JRA source artifact was found.");
       - name: Download completed JRA source data
-        if: steps.manual.outputs.path == ''
+        if: steps.manual.outputs.path == '' && github.event.inputs.target_date == ''
         uses: actions/download-artifact@v4
         with:
           name: jra-provisional-ranking-${{ steps.source.outputs.run_id }}
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ github.token }}
+      - name: Collect one selected official JRA race
+        if: steps.manual.outputs.path == '' && github.event.inputs.target_date != ''
+        run: >-
+          python scripts/jra_week_collector.py
+          --date "${{ github.event.inputs.target_date }}"
+          --venue "${{ github.event.inputs.target_venue }}"
+          --race-number "${{ github.event.inputs.target_race_number }}"
+          --history-limit 4
+          --output jra_week_data.json
       - name: Collect official JRA histories for pasted target race
         if: steps.manual.outputs.path != ''
         env:

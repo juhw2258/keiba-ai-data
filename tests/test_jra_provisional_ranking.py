@@ -342,6 +342,11 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(normal_weight, 0.05)
         self.assertGreater(strong, normal)
 
+    def test_partial_jvlink_workout_evidence_reduces_its_ability_weight(self):
+        score, weight = ranking.combine_ability_score(70, None, 90, True, 0.45)
+        self.assertAlmostEqual(weight, 0.09)
+        self.assertAlmostEqual(score, 71.8)
+
     def test_workout_is_supporting_only_in_ordinary_races(self):
         self.assertFalse(ranking.is_two_year_old_new_or_maiden({"race_title": "3歳1勝クラス"}))
         score, weight = ranking.combine_ability_score(80, None, 100, False)

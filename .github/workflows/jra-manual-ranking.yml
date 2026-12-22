@@ -156,8 +156,9 @@ jobs:
         run: |
           rm -f data/jra_probability_calibration.json
           python - <<'PY'
-          import json
-          from scripts.jra_probability_calibration import valid_races
+          import json, sys
+          sys.path.insert(0, "scripts")
+          from jra_probability_calibration import valid_races
           with open("data/jra_probability_backtest.json", encoding="utf-8") as f:
               rows = valid_races(json.load(f))
           if len(rows) < 100:

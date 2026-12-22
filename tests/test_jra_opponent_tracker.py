@@ -1,10 +1,16 @@
 import unittest
 from datetime import date
 
-from jra_opponent_tracker import build_reference_index, horse_profile_key, latest_history_rows, needs_followup_enrichment, parse_target_date, reference_target_cutoff
+from jra_opponent_tracker import build_reference_index, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_target_cutoff
 
 
 class OpponentTrackerDateCutoffTests(unittest.TestCase):
+    def test_missing_later_start_requires_reference_race_in_profile_window(self):
+        history = [{"race_result_url": "https://jra.test/reference"}]
+        self.assertTrue(profile_contains_reference_race(history, "https://jra.test/reference"))
+        self.assertFalse(profile_contains_reference_race(history, "https://jra.test/not-in-window"))
+        self.assertFalse(profile_contains_reference_race([], "https://jra.test/reference"))
+
     def test_followup_result_matching_normalizes_unicode_and_rejects_ambiguous_names(self):
         from jra_opponent_tracker import match_followup_runner
         matched = match_followup_runner(

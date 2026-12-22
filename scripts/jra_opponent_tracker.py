@@ -29,7 +29,7 @@ def finish_position(value) -> int | None:
 
 def result_time_seconds(row: dict) -> float | None:
     value = str(row.get("race_time") or row.get("result_detail") or "")
-    match = re.search(r"(\\d+):(\\d{2}\\.\\d+)", value)
+    match = re.search(r"(\d+):(\d{2}\.\d+)", value)
     return int(match.group(1)) * 60 + float(match.group(2)) if match else None
 
 

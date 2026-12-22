@@ -79,6 +79,8 @@ def parse_workout_page(html, race, source_url):
                     "race_date": race.get("date"),
                     "race_venue": race.get("venue"),
                     "race_number": race.get("race_number"),
+                    "training_type": "final",
+                    "direction": None,
                     "source_url": source_url,
                 }
                 continue

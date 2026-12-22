@@ -8,6 +8,7 @@ on:
       - 'scripts/jra_week_collector.py'
       - 'scripts/jra_opponent_tracker.py'
       - 'scripts/jra_workout_video_collector.py'
+      - 'scripts/jra_track_condition_collector.py'
   schedule:
     - cron: '30 7 * * 4' # Thursday 16:30 JST after JRA card publication
     - cron: '30 23 * * 4' # Friday 08:30 JST refresh
@@ -96,6 +97,12 @@ jobs:
           python scripts/jra_workout_video_collector.py
           --source jra_week_data.json
           --output jra_workout_videos.json
+      - name: Collect official JRA daily track conditions
+        continue-on-error: true
+        run: >-
+          python scripts/jra_track_condition_collector.py
+          --source jra_week_data.json
+          --output jra_track_conditions.json
       - name: Save JRA collection checkpoint
         if: always()
         uses: actions/upload-artifact@v4
@@ -168,6 +175,7 @@ jobs:
           if [ -f jra_workout_videos.json ]; then OPTIONAL_ARGS+=(--workout-videos jra_workout_videos.json); fi
           if [ -f data/jra_market_odds.json ]; then OPTIONAL_ARGS+=(--market data/jra_market_odds.json); fi
           if [ -f data/jra_track_bias.json ]; then OPTIONAL_ARGS+=(--track-bias data/jra_track_bias.json); fi
+          if [ -f jra_track_conditions.json ]; then OPTIONAL_ARGS+=(--track-conditions jra_track_conditions.json); fi
           if [ -f data/jra_probability_calibration.json ]; then OPTIONAL_ARGS+=(--calibration data/jra_probability_calibration.json); fi
           python scripts/jra_classic_prediction.py \
             --ranking jra_provisional_ranking.json \
@@ -181,6 +189,7 @@ jobs:
           path: |
             jra_week_data.json
             jra_workout_videos.json
+            jra_track_conditions.json
             jra_opponent_data.json
             jra_opponent_scored.json
             jra_provisional_ranking.json

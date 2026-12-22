@@ -1034,4 +1034,54 @@ class ProvisionalRankingTests(unittest.TestCase):
             horse, "3歳以上1勝クラス", {"class": "3歳以上1勝クラス"}
         ))
 
+
+    def test_cached_base_ranking_matches_full_workout_rebuild(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            race_url="https://sp.jra.jp/cached-base-test"
+            source={"requested_date":"20261222","races":[{
+                "date":"20261222","venue":"中山","race_number":1,"race_title":"3歳以上1勝クラス",
+                "conditions":{"surface":"芝","distance_m":1800,"going":"良"},
+                "runners":[{"horse_number":1,"horse_name":"テスト馬","gate_number":1,
+                    "recent_history":[{"race_summary":"2026年12月1日 中山 芝1800 良 1勝クラス","race_result_url":race_url}]}]
+            }]}
+            tracked={"reference_races":[{"race_url":race_url,"race_summary":"2026年12月1日 中山 1勝クラス",
+                "race_metrics":{"lap_data_verified":True,"pace_shape":"平均"},
+                "runners":[{"horse_number":1,"horse_name":"テスト馬","finish":"2",
+                    "result_detail":"1:46.0 (クビ) / 34.0","corner_positions":{"3":3,"4":2},
+                    "final_3f":34.0}]}]}
+            scored={"horses":[{"horse_number":1,"horse_name":"テスト馬","rank":1,
+                "opponent_level_average":78.0,"opponent_level_peak":82.0,
+                "opponent_level_coverage":1.0,"reference_race_count":1,
+                "scored_reference_race_count":1,
+                "reference_races":[{"race_url":race_url,"race_strength_score":78.0,
+                    "race_strength_coverage":1.0}]}],"reference_races":[
+                {"race_url":race_url,"race_strength_score":78.0,"race_strength_coverage":1.0}]}
+            track={"target_date":"2026-12-22","venues":{}}
+            workouts={"horses":{"1":{"score":90,"confidence":0.8,"status":"scored",
+                "verified_sessions":2,"evidence":["時計照合"]}}}
+            for name,data in [("source.json",source),("tracked.json",tracked),
+                              ("scored.json",scored),("track.json",track),("workouts.json",workouts)]:
+                (root/name).write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
+            script=str(Path(__file__).resolve().parents[1]/"scripts"/"jra_provisional_ranking.py")
+            common=["--source",str(root/"source.json"),"--opponent-data",str(root/"tracked.json"),
+                    "--opponents",str(root/"scored.json"),"--track-conditions",str(root/"track.json")]
+            subprocess.run([sys.executable,script,*common,"--output",str(root/"base.json")],
+                           check=True,capture_output=True,text=True)
+            subprocess.run([sys.executable,script,*common,"--workouts",str(root/"workouts.json"),
+                            "--base-ranking",str(root/"base.json"),"--output",str(root/"cached.json")],
+                           check=True,capture_output=True,text=True)
+            subprocess.run([sys.executable,script,*common,"--workouts",str(root/"workouts.json"),
+                            "--output",str(root/"fresh.json")],
+                           check=True,capture_output=True,text=True)
+            cached=json.loads((root/"cached.json").read_text(encoding="utf-8"))["races"][0]["ranking"][0]
+            fresh=json.loads((root/"fresh.json").read_text(encoding="utf-8"))["races"][0]["ranking"][0]
+            for key in ("past_runs","past_run_peak","past_run_average","past_run_composite",
+                        "opponent_level_average","condition_fit_score","condition_fit_evidence",
+                        "draw_fit_score","draw_bias_adjustment","draw_fit_evidence",
+                        "track_bias_adjustment","combined_condition_adjustment",
+                        "workout_score","workout_confidence","workout_weight_applied",
+                        "base_provisional_score","condition_adjusted_score","provisional_score","rank"):
+                self.assertEqual(cached.get(key),fresh.get(key),key)
+
 if __name__=="__main__": unittest.main()

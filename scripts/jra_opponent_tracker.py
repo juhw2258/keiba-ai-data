@@ -381,7 +381,7 @@ def main():
                 "corner_positions": horse.get("corner_positions", {}),
                 "final_3f": horse.get("final_3f"),
                 "race_time": horse.get("race_time"),
-                "prior_races": prior[:8],
+                "prior_races": prior[:4],
                 "next_starts": subsequent[:2],
                 "career_tracking_status": "found" if subsequent else (
                     "target_date_cutoff_missing" if reference_cutoff is None else

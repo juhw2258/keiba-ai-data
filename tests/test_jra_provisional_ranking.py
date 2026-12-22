@@ -1085,4 +1085,19 @@ class ProvisionalRankingTests(unittest.TestCase):
                         "base_provisional_score","condition_adjusted_score","provisional_score","rank"):
                 self.assertEqual(cached.get(key),fresh.get(key),key)
 
+    def test_manual_workflow_always_builds_and_reuses_base_ranking(self):
+        workflow_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "jra-manual-ranking.yml"
+        workflow = workflow_path.read_text(encoding="utf-8")
+        step_name = "      - name: Build reusable base ability ranking before workout finalization"
+        self.assertIn(step_name, workflow)
+        step_start = workflow.index(step_name)
+        next_step = workflow.find("\\n      - name:", step_start + len(step_name))
+        base_step = workflow[step_start: next_step if next_step >= 0 else len(workflow)]
+        self.assertNotIn("\\n        if:", base_step)
+        self.assertIn("jra_base_provisional_ranking.json", base_step)
+        final_start = workflow.index("      - name: Build final provisional ability ranking")
+        final_end = workflow.find("\\n      - name:", final_start + 1)
+        final_step = workflow[final_start: final_end if final_end >= 0 else len(workflow)]
+        self.assertIn("BASE_ARGS+=(--base-ranking jra_base_provisional_ranking.json)", final_step)
+        self.assertIn(chr(34) + "${BASE_ARGS[@]}" + chr(34), final_step)
 if __name__=="__main__": unittest.main()

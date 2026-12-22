@@ -322,7 +322,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertFalse(ranking.target_materials_complete(source, race))
         race["manual_input_verified"] = verified_flag
         race["conditions"]["going"] = None
-        self.assertFalse(ranking.target_materials_complete(source, race))
+        self.assertTrue(ranking.target_materials_complete(source, race))
         race["conditions"]["going"] = "良"
         race["runners"][1]["horse_number"] = 1
         self.assertFalse(ranking.target_materials_complete(source, race))
@@ -334,6 +334,16 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertFalse(ranking.target_materials_complete(source, race))
         race["venue"] = "中山"
         race["runners"][0]["horse_number"] = 0
+        self.assertFalse(ranking.target_materials_complete(source, race))
+
+    def test_pre_race_target_materials_do_not_require_unpublished_going(self):
+        source = {"source": "JRA official website"}
+        race = {"date": "20261227", "venue": "中山", "race_number": 11,
+                "conditions": {"surface": "芝", "distance_m": 2500},
+                "runners": [{"horse_number": 1, "horse_name": "馬A"},
+                            {"horse_number": 2, "horse_name": "馬B"}]}
+        self.assertTrue(ranking.target_materials_complete(source, race))
+        race["conditions"]["going"] = "不明"
         self.assertFalse(ranking.target_materials_complete(source, race))
 
     def test_stage_one_normalizes_all_whitespace_before_duplicate_name_check(self):

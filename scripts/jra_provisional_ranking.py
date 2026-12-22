@@ -685,6 +685,7 @@ def history_before_target_date(history, target_date):
 def is_two_year_old_new_or_maiden(race):
     # JRA pages and pasted cards may mix ASCII/full-width digits and spacing.
     # Normalize before deciding whether workouts may carry the stronger 2yo weight.
+    # This deliberately accepts both JRA's ASCII and full-width numeral rendering.
     text = unicodedata.normalize("NFKC", " ".join(str(x or "") for x in (
         race.get("race_title"), race.get("race_label"),
         (race.get("conditions") or {}).get("age_class"),

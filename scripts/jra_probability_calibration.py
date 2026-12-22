@@ -93,6 +93,8 @@ def fit(data, minimum_races=100, validation_fraction=0.2):
     # Split by whole race dates, never placing races from the same day in
     # both training and holdout sets.
     unique_dates = sorted({row["date"] for row in races})
+    if len(unique_dates) < 2:
+        raise ValueError("時系列校正には最低2つの開催日が必要です。")
     date_split = int(len(unique_dates) * (1.0 - validation_fraction))
     date_split = max(1, min(date_split, len(unique_dates) - 1))
     holdout_start = unique_dates[date_split]

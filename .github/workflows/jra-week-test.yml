@@ -10,6 +10,8 @@ on:
       - 'scripts/jra_opponent_scoring.py'
       - 'tests/test_jra_opponent_scoring.py'
       - 'tests/test_jra_provisional_ranking.py'
+      - 'tests/test_jra_week_collector.py'
+      - 'tests/test_jra_client_metrics.py'
       - '.github/workflows/jra-week-test.yml'
   schedule:
     - cron: '30 7 * * 4' # Thursday 16:30 JST, after JRA entry-list publication

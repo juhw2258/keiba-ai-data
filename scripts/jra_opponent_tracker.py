@@ -306,24 +306,6 @@ def main() -> None:
                 "final_3f": horse.get("final_3f"),
                 "race_time": horse.get("race_time"),
                 "next_starts": next_starts,
-                "subsequent_career_results": later_runs,
-                "best_subsequent_result": max(
-                    later_runs,
-                    key=lambda x: (
-                        {"G1": 100, "G2": 94, "G3": 88, "L": 83, "OP": 79,
-                         "3WIN": 74, "2WIN": 68, "1WIN": 62}.get(
-                            "G1" if re.search(r"G\\s*I\\b|G[Ⅰ]", x.get("race_summary", "").upper()) else
-                            "G2" if re.search(r"G\\s*II\\b|G[Ⅱ]", x.get("race_summary", "").upper()) else
-                            "G3" if re.search(r"G\\s*III\\b|G[Ⅲ]", x.get("race_summary", "").upper()) else
-                            "L" if "リステッド" in x.get("race_summary", "") else
-                            "OP" if "オープン" in x.get("race_summary", "") else
-                            "3WIN" if "3勝クラス" in x.get("race_summary", "") else
-                            "2WIN" if "2勝クラス" in x.get("race_summary", "") else
-                            "1WIN" if "1勝クラス" in x.get("race_summary", "") else "1WIN", 56)
-                        + (35 if "1着" in x.get("result_summary", "") else
-                           25 if "2着" in x.get("result_summary", "") else
-                           18 if "3着" in x.get("result_summary", "") else 0)
-                    ), default=None),
                 "next_start_status": status,
             })
         field_rows = []
@@ -357,7 +339,7 @@ def main() -> None:
                 "final_3f": horse.get("final_3f"),
                 "race_time": horse.get("race_time"),
                 "prior_races": prior[:8],
-                "subsequent_career_results": subsequent,
+                "next_starts": subsequent[:2],
                 "career_tracking_status": "found" if subsequent else (
                     "no_later_start_in_profile_history" if profile else
                     "not_priority" if finish_position(horse.get("finish")) not in (1, 2, 3, 4, 5)

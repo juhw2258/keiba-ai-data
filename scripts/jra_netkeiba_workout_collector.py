@@ -10,6 +10,7 @@ import argparse
 import json
 import re
 import time
+import threading
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path

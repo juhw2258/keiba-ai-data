@@ -343,7 +343,9 @@ def score_reference_race(race: dict) -> dict:
         "field_size": len(field),
         "strength_score": total,
         "strength_band": band,
+        "score_confidence": confidence,
         "score_components": components,
+        "component_coverage": component_coverage,
         "component_raw_scores": raw_components,
         "verified_component_weight": round(available_weight, 3),
         "evidence_coverage": coverage,
@@ -386,18 +388,26 @@ def main():
                     "finish": pos,
                     "race_strength_score": result["strength_score"],
                     "race_strength_band": result["strength_band"],
+                    "race_strength_confidence": result["score_confidence"],
+                    "race_strength_coverage": result["verified_component_weight"],
                     "race_strength_components": result["score_components"],
                 })
 
     horses = []
     for (name, number), rows in by_horse.items():
-        values = [x["race_strength_score"] for x in rows if x.get("race_strength_score") is not None]
+        confidence_weight = {"高": 1.0, "中": 0.7, "低": 0.4}
+        weighted_values = [
+            (x["race_strength_score"], confidence_weight.get(x.get("race_strength_confidence"), 0.0))
+            for x in rows if x.get("race_strength_score") is not None
+        ]
+        values = [value for value, _ in weighted_values]
+        weight_sum = sum(weight for _, weight in weighted_values)
         horses.append({
             "horse_name": name, "horse_number": number,
             "reference_race_count": len(rows),
             "scored_reference_race_count": len(values),
             "opponent_level_coverage": round(len(values) / len(rows), 3) if rows else 0.0,
-            "opponent_level_average": round(sum(values) / len(values), 1) if values else None,
+            "opponent_level_average": round(sum(value * weight for value, weight in weighted_values) / weight_sum, 1) if weight_sum else None,
             "opponent_level_peak": round(max(values), 1) if values else None,
             "reference_races": rows,
         })
@@ -435,7 +445,7 @@ def main():
             "算出したレース水準を、そのレースに出走した対象馬全員の過去対戦レベルに反映する。",
         ],
         "limitations": [
-            "レース水準スコアは確認済み項目の加重平均。確認済み項目の合計ウェイトが40%未満の参考レースは数値化しない。",
+            "確認済み項目の合計実効ウェイトが25%未満の参考レースは数値化せず、信頼度を併記する。",
             "キャリア追跡はJRA馬プロフィールに掲載された範囲（取得上限100走）に依存する。",
             "これは過去対戦レベル指標。各馬の過去走100点能力採点・調教点との統合は別工程。",
         ],

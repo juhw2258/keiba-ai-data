@@ -12,6 +12,22 @@ import jra_opponent_tracker as tracker
 from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):
+
+    def test_race_specific_official_going_is_not_overwritten_by_daily_page(self):
+        conditions = {"surface": "芝", "distance_m": 2000, "going": "良"}
+        resolved, conflict = ranking.resolve_target_going(conditions, "稍重")
+        self.assertEqual(resolved, "良")
+        self.assertTrue(conflict)
+        self.assertEqual(conditions["going"], "良")
+
+    def test_daily_track_going_fills_only_missing_race_going(self):
+        conditions = {"surface": "芝", "distance_m": 2000}
+        resolved, conflict = ranking.resolve_target_going(conditions, "稍重")
+        self.assertEqual(resolved, "稍重")
+        self.assertFalse(conflict)
+        self.assertEqual(conditions["going"], "稍重")
+
+
     def test_margin_parser_skips_non_margin_parentheses_before_race_time(self):
         detail = "モンシーク 2番人気 牡2 / 464kg(初出走) 松山弘平 (56.0) 2:00.5 (１ 1/2) / 34.0"
         self.assertAlmostEqual(ranking.gap_lengths(detail), 1.5)

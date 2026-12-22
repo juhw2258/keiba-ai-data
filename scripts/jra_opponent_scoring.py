@@ -371,6 +371,12 @@ def main():
 
     scored = []
     by_horse = defaultdict(list)
+    # Include every target runner, even when no reference race can be scored.
+    for target_race in source.get("races", []) or []:
+        for runner in target_race.get("runners", []) or []:
+            name, number = runner.get("horse_name"), runner.get("horse_number")
+            if name:
+                by_horse[(name, number)]
     for race in data.get("reference_races", []):
         result = score_reference_race(race)
         scored.append(result)
@@ -415,13 +421,23 @@ def main():
         x["opponent_level_average"] if x["opponent_level_average"] is not None else -1,
         x["opponent_level_peak"] if x["opponent_level_peak"] is not None else -1
     ), reverse=True)
+    rank = 0
+    for horse in horses:
+        if horse["opponent_level_average"] is not None:
+            rank += 1
+            horse["rank"] = rank
+            horse["opponent_level_status"] = "scored"
+        else:
+            horse["rank"] = None
+            horse["opponent_level_status"] = "evidence_insufficient"
 
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official race results and horse profiles",
-        "scoring_version": "1.5",
+        "scoring_version": "1.6",
         "target_date": source.get("requested_date"),
         "target_runner_entries": source.get("runner_entries", 0),
+        "target_horse_count": len(horses),
         "unique_reference_races": len(scored),
         "horse_count_with_reference_scores": sum(1 for h in horses if h["opponent_level_average"] is not None),
         "reference_races_with_scores": sum(1 for r in scored if r["strength_score"] is not None),
@@ -456,7 +472,7 @@ def main():
         "unique_reference_races": len(scored),
         "horse_count": len(horses),
         "full_field_career_coverage": sum(
-            bool(x.get("lower_field_career_evidence")) for x in scored
+            x.get("evidence_coverage", {}).get("relevant_4_5_career", 0) > 0 for x in scored
         ),
         "output": args.output,
     }, ensure_ascii=False, indent=2))

@@ -84,6 +84,40 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertLessEqual(score,100)
 
 
+
+    def test_datewide_collection_ranks_each_race_not_one_combined_field(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            races = [
+                {"date":"20261220","venue":"中山","race_number":1,"race_title":"1R テスト",
+                 "conditions":{"distance_m":1200,"surface":"ダート"},
+                 "runners":[{"horse_number":1,"horse_name":"中山馬","recent_history":[]}]},
+                {"date":"20261220","venue":"阪神","race_number":2,"race_title":"2R テスト",
+                 "conditions":{"distance_m":1800,"surface":"芝"},
+                 "runners":[{"horse_number":1,"horse_name":"阪神馬","recent_history":[]}]},
+            ]
+            source = {"requested_date":"20261220","race":{"races":races,"runners":[
+                horse for race in races for horse in race["runners"]
+            ]}}
+            tracked = {"reference_races":[]}
+            scored = {"horses":[]}
+            for name, data in [("source.json",source),("tracked.json",tracked),("scored.json",scored)]:
+                (root/name).write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
+            subprocess.run([
+                sys.executable,
+                str(Path(__file__).resolve().parents[1]/"scripts"/"jra_provisional_ranking.py"),
+                "--source",str(root/"source.json"),
+                "--opponent-data",str(root/"tracked.json"),
+                "--opponents",str(root/"scored.json"),
+                "--output",str(root/"out.json")
+            ],check=True,capture_output=True,text=True)
+            result=json.loads((root/"out.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(result["races"]),2)
+            self.assertEqual(
+                [(x["venue"],x["race_number"],x["runner_count"]) for x in result["races"]],
+                [("中山",1,1),("阪神",2,1)]
+            )
+
     def test_pipeline_joins_tracked_reference_race_schema(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

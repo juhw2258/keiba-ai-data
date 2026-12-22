@@ -39,6 +39,19 @@ def parse_corner_order(value: str) -> dict[str, int]:
     return positions
 
 
+def parse_final_3f(value: str) -> float | None:
+    """Extract JRA final 3F, excluding the unrelated trailing field in newer rows."""
+    text = (value or "").replace("\xa0", " ")
+    # New layout: ... / 34.1 / 105; 105 is not a sectional time.
+    match = re.search(r"/\s*(\d{2}\.\d)\s*/\s*\d{3}\s*$", text)
+    if not match:
+        match = re.search(r"/\s*(\d{2}\.\d)\s*$", text)
+    if not match:
+        return None
+    result = float(match.group(1))
+    return result if 30.0 <= result <= 45.0 else None
+
+
 def parse_race_metrics(page_text: str) -> dict:
     """Extract JRA's official lap splits, closing sectionals and corner order."""
     lap_match = re.search(
@@ -194,7 +207,7 @@ class JRAClient:
             except (AttributeError, TypeError, ValueError):
                 horse_number = None
             result_detail = cells[3].get_text(" ", strip=True)
-            final_3f_match = re.search(r"/\s*([\d.]+)\s*$", result_detail)
+            final_3f = parse_final_3f(result_detail)
             time_match = re.search(r"(\d+:\d{2}\.\d+)", result_detail)
             runners.append({
                 "finish": cells[0].get_text(" ", strip=True),
@@ -203,7 +216,7 @@ class JRAClient:
                 "horse_name": link.get_text(" ", strip=True),
                 "result_detail": result_detail,
                 "race_time": time_match.group(1) if time_match else None,
-                "final_3f": float(final_3f_match.group(1)) if final_3f_match else None,
+                "final_3f": final_3f,
                 "corner_positions": {
                     corner: positions.get(str(horse_number))
                     for corner, positions in metrics["corner_positions"].items()

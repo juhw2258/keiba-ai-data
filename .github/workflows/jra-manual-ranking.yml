@@ -153,7 +153,8 @@ jobs:
       - name: Fit chronological probability calibration when sample threshold is met
         if: success()
         continue-on-error: true
-        run: >-
+        run: |
+          rm -f data/jra_probability_calibration.json
           python scripts/jra_probability_calibration.py
           --input data/jra_probability_backtest.json
           --output data/jra_probability_calibration.json

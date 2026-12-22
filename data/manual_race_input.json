@@ -230,5 +230,5 @@
       "status": "user_supplied"
     }
   },
-  "fixture_note": "historical end-to-end regression fixture; replace with the target race before live use; conditions cross-checked against official JRA values"
+  "fixture_note": "historical end-to-end regression fixture; replace with the target race before live use; official conditions cross-checked; latest raw-workout pipeline regression"
 }

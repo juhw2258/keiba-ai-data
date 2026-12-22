@@ -16,7 +16,9 @@ on:
       - 'scripts/jra_probability_calibration.py'
       - 'scripts/jra_probability_backtest.py'
       - 'scripts/jra_prediction_snapshot.py'
+      - 'scripts/jra_probability_snapshot_results.py'
       - 'tests/test_jra_prediction_snapshot.py'
+      - 'tests/test_jra_probability_snapshot_results.py'
       - 'tests/test_jra_probability_calibration.py'
       - 'tests/test_jra_probability_backtest.py'
       - 'tests/test_jra_netkeiba_workout_collector.py'
@@ -233,7 +235,11 @@ jobs:
             --output data/jra_prediction_snapshots.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/jra_prediction_snapshots.json
+          python scripts/jra_probability_snapshot_results.py \
+            --snapshots data/jra_prediction_snapshots.json \
+            --history data/jra_probability_backtest.json \
+            --output data/jra_probability_backtest.json
+          git add data/jra_prediction_snapshots.json data/jra_probability_backtest.json
           if ! git diff --cached --quiet; then
             git commit -m "Store pre-race prediction snapshots"
             git push

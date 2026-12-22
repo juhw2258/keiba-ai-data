@@ -22,6 +22,11 @@ WEIGHTS = {
     "condition_fit": 0.08,
 }
 
+# Ordinal conversion used only when no measurable clock cohort is available.
+# It remains low-confidence evidence and is never mixed into a clock-based score.
+PROVIDER_GRADE_POINTS = {"A": 90.0, "B": 75.0, "C": 60.0, "D": 45.0}
+PROVIDER_GRADE_CONFIDENCE = 0.40
+
 
 def parse_date(value):
     if not value:
@@ -164,8 +169,29 @@ def build(data, target_date):
                 sessions.append((day, score, evidence))
         sessions.sort(key=lambda x: x[0], reverse=True)
         if not sessions:
-            results[str(key)] = {"score": None, "confidence": 0.0, "status": "not_available",
-                                 "verified_sessions": 0, "evidence": []}
+            grade = horse.get("provider_rating")
+            if grade in PROVIDER_GRADE_POINTS:
+                results[str(key)] = {
+                    "score": PROVIDER_GRADE_POINTS[grade],
+                    "confidence": PROVIDER_GRADE_CONFIDENCE,
+                    "status": "provider_grade_only",
+                    "verified_sessions": 0,
+                    "latest_date": cutoff.isoformat() if cutoff else None,
+                    "provider_rating": grade,
+                    "provider_comment": horse.get("provider_comment"),
+                    "evidence": [{
+                        "status": "provider_grade_only",
+                        "provider_rating": grade,
+                        "mapped_ordinal_score": PROVIDER_GRADE_POINTS[grade],
+                        "provider_comment": horse.get("provider_comment"),
+                        "provider_name": horse.get("provider_name"),
+                        "source_url": horse.get("provider_source_url"),
+                        "confidence": PROVIDER_GRADE_CONFIDENCE,
+                    }],
+                }
+            else:
+                results[str(key)] = {"score": None, "confidence": 0.0, "status": "not_available",
+                                     "verified_sessions": 0, "evidence": []}
             continue
         # Latest session is primary; one prior session confirms repeatability.
         chosen = sessions[:2]
@@ -179,6 +205,8 @@ def build(data, target_date):
             "status": "scored" if confidence >= 0.7 else "partial_evidence",
             "verified_sessions": len(chosen),
             "latest_date": chosen[0][0].isoformat(),
+            "provider_rating": horse.get("provider_rating"),
+            "provider_comment": horse.get("provider_comment"),
             "evidence": [x[2] for x in chosen],
         }
     return {
@@ -186,6 +214,8 @@ def build(data, target_date):
         "source": data.get("source", "user_supplied_source_attributed_workout_data"),
         "target_date": target_date,
         "scoring_weights": WEIGHTS,
+        "provider_grade_points": PROVIDER_GRADE_POINTS,
+        "provider_grade_confidence": PROVIDER_GRADE_CONFIDENCE,
         "horses": results,
         "limitations": [
             "入力された一次資料・提供元の時計と評価だけを使用。空欄は補完しない。",
@@ -207,9 +237,13 @@ def main():
     data = json.loads(Path(args.input).read_text(encoding="utf-8"))
     result = build(data, args.target_date or data.get("target_date"))
     Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"horses": len(result["horses"]),
-                      "scored": sum(x["score"] is not None for x in result["horses"].values()),
-                      "output": args.output}, ensure_ascii=False))
+    print(json.dumps({
+        "horses": len(result["horses"]),
+        "scored": sum(x["score"] is not None for x in result["horses"].values()),
+        "clock_scored": sum(x.get("verified_sessions", 0) > 0 for x in result["horses"].values()),
+        "provider_grade_only": sum(x.get("status") == "provider_grade_only" for x in result["horses"].values()),
+        "output": args.output,
+    }, ensure_ascii=False))
 
 
 if __name__ == "__main__":

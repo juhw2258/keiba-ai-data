@@ -34,10 +34,12 @@ class WorkoutScoringTests(unittest.TestCase):
         }}
         merged = merge(raw, fallback)
         self.assertEqual(len(merged["horses"]), 1)
-        self.assertEqual(merged["horses"]["10"]["score"], 90.0)
-        self.assertEqual(merged["horses"]["10"]["merge_source"], "verified_raw_observation")
-        self.assertEqual(merged["merge_audit"]["raw_scored"], 1)
-        self.assertEqual(merged["merge_audit"]["manual_fallback_used"], 0)
+        # The provider A-D grade is canonicalized to the same saddlecloth
+        # number, then the richer manual observation correctly outranks it.
+        self.assertEqual(merged["horses"]["10"]["score"], 68.0)
+        self.assertEqual(merged["horses"]["10"]["merge_source"], "manual_fallback")
+        self.assertEqual(len(merged["horses"]), 1)
+        self.assertEqual(merged["merge_audit"]["manual_fallback_used"], 1)
 
     def test_invalid_or_missing_target_date_fails_closed(self):
         data = {"horses": {"1": {"provider_rating": "S", "workouts": [

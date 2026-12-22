@@ -170,7 +170,15 @@ def is_non_start_history(item: dict) -> bool:
     """Identify official entries that did not become an actual start."""
     text = " ".join(str(item.get(key) or "") for key in ("race_summary", "result_summary"))
     text = unicodedata.normalize("NFKC", text)
-    return bool(re.search(r"除外|取消|発走除外", text))
+    result = unicodedata.normalize(
+        "NFKC", str(item.get("result_summary") or "")
+    ).strip()
+    # JRA's horse-history table abbreviates exclusion as the single character
+    # "除" (not always the full word "除外").
+    return bool(
+        re.match(r"^(?:発走除外|除外?|出走取消|取消|取)", result)
+        or re.search(r"発走除外|除外", text)
+    )
 
 
 def actual_start_history(history: list[dict]) -> list[dict]:

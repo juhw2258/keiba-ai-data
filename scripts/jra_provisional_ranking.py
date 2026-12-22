@@ -53,10 +53,8 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
     performance_parts=[]
     if placing is not None:
         performance_parts.append((0.70,placing))
-    if gap_score is not None:
-        performance_parts.append((0.15,gap_score))
     if class_score is not None:
-        performance_parts.append((0.15,class_score))
+        performance_parts.append((0.30,class_score))
     performance_score=(
         sum(w*v for w,v in performance_parts)/sum(w for w,_ in performance_parts)
         if performance_parts else None

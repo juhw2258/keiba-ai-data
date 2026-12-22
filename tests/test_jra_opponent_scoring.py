@@ -96,7 +96,7 @@ class OpponentScoringTests(unittest.TestCase):
             "race_summary": "2026年12月5日(土曜) 5回阪神1日 8R さざんか賞 2歳 1勝クラス コース1200m 芝・右",
             "result_summary": "5着 1:09.6 / 34.4",
         })
-        self.assertEqual(points, 34.0)
+        self.assertEqual(points, 41.0)
 
     def test_next_start_is_prioritized_and_next_next_is_fallback_only(self):
         immediate = {

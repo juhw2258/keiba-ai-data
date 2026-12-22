@@ -261,6 +261,10 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         else:
             h["final_mark"] = ""
     workout_coverage = sum(h.get("workout_score") is not None for h in rows) / len(rows)
+    workout_evidence_coverage = sum(
+        float(h.get("workout_confidence") or 0.0) if h.get("workout_score") is not None else 0.0
+        for h in rows
+    ) / len(rows)
     workout_video_coverage = sum(h.get("workout_video_available") for h in rows) / len(rows)
     odds_coverage = sum(h.get("win_odds") is not None for h in rows) / len(rows)
     ability_coverage = len(active) / len(rows)
@@ -276,7 +280,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
     )
     stage_rows = [
         {"stage": 1, "name": "暫定能力ランキング", "status": "complete" if ability_coverage == 1 else "partial", "coverage": round(ability_coverage, 3)},
-        {"stage": 2, "name": "調教評価・調教ランキング", "status": "complete" if workout_coverage == 1 else "partial_or_missing", "coverage": round(workout_coverage, 3)},
+        {"stage": 2, "name": "調教評価・調教ランキング", "status": "complete" if workout_coverage == 1 and workout_evidence_coverage >= 0.7 else "partial", "coverage": round(workout_coverage, 3), "evidence_coverage": round(workout_evidence_coverage, 3)},
         {"stage": 3, "name": "展開・ペース", "status": "complete" if race.get("pace_forecast", {}).get("scenario") != "材料不足" else "partial", "evidence": race.get("pace_forecast", {})},
         {"stage": 4, "name": "馬場・コース・距離・枠順適性", "status": "complete" if bias_status == "verified_override" and course_fields_present else "partial", "bias_status": bias_status, "course_fields_present": course_fields_present,
          "official_track_condition_matched": track_condition_matched,
@@ -289,14 +293,14 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         {"stage": 10, "name": "勝率・3着以内率", "status": "complete" if active and calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "model_estimate", "calibration_races": calibration.get("race_count", 0), "calibration": "out-of-sample calibrated" if calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "未校正推定値"},
         {"stage": 11, "name": "能力＋条件総合", "status": "complete" if sum(h.get("condition_fit_score") is not None for h in rows) / len(rows) >= 0.8 else "partial"},
         {"stage": 12, "name": "役割選定", "status": "complete" if odds_coverage == 1 else "partial_market_data_missing", "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()}},
-        {"stage": 13, "name": "最終予想", "status": "complete" if odds_coverage == 1 and workout_coverage == 1 and bias_status == "verified_override" and ability_coverage == 1 and calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 and course_fields_present else "partial", "odds_coverage": round(odds_coverage, 3)},
+        {"stage": 13, "name": "最終予想", "status": "complete" if odds_coverage == 1 and workout_coverage == 1 and workout_evidence_coverage >= 0.7 and bias_status == "verified_override" and ability_coverage == 1 and calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 and course_fields_present else "partial", "odds_coverage": round(odds_coverage, 3)},
     ]
     complete = all(x["status"] == "complete" for x in stage_rows)
     pace_coverage = (race.get("pace_forecast") or {}).get("coverage", 0.0)
     confidence_points = (
         ability_coverage * 0.30
         + race.get("opponent_level_coverage", 0.0) * 0.25
-        + workout_coverage * 0.15
+        + workout_coverage * workout_evidence_coverage * 0.15
         + odds_coverage * 0.10
         + pace_coverage * 0.10
         + (1.0 if bias_status == "verified_override" else 0.0) * 0.10
@@ -333,6 +337,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
             "betting_status": "market_evidence_available" if odds_coverage == 1 else "odds_missing_or_partial",
         },
         "coverage": {"ability": round(ability_coverage, 3), "workout_scores": round(workout_coverage, 3),
+                     "workout_evidence": round(workout_evidence_coverage, 3),
                      "workout_videos": round(workout_video_coverage, 3),
                      "odds": round(odds_coverage, 3), "opponent_level": race.get("opponent_level_coverage", 0),
                      "official_track_conditions": "matched" if track_condition_matched else "missing_or_stale",

@@ -15,6 +15,8 @@ on:
       - 'tests/test_jra_workout_partner_enricher.py'
       - 'scripts/jra_probability_calibration.py'
       - 'scripts/jra_probability_backtest.py'
+      - 'scripts/jra_prediction_snapshot.py'
+      - 'tests/test_jra_prediction_snapshot.py'
       - 'tests/test_jra_probability_calibration.py'
       - 'tests/test_jra_probability_backtest.py'
       - 'tests/test_jra_netkeiba_workout_collector.py'
@@ -37,7 +39,7 @@ on:
         required: false
         type: string
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: jra-all-races-ranking-v3
   cancel-in-progress: false
@@ -222,6 +224,22 @@ jobs:
             --ranking jra_provisional_ranking.json \
             "${OPTIONAL_ARGS[@]}" \
             --output jra_classic_prediction.json
+      - name: Persist future-race pre-race score snapshots
+        run: |
+          python scripts/jra_prediction_snapshot.py \
+            --prediction jra_classic_prediction.json \
+            --ranking jra_week_data.json \
+            --history data/jra_prediction_snapshots.json \
+            --output data/jra_prediction_snapshots.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/jra_prediction_snapshots.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Store pre-race prediction snapshots"
+            git push
+          else
+            echo "No new pre-race snapshots to persist."
+          fi
       - name: Save collected data, rankings and partial progress
         if: always()
         uses: actions/upload-artifact@v4

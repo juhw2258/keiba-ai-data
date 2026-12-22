@@ -167,6 +167,21 @@ class ProvisionalRankingTests(unittest.TestCase):
         run["evidence"]["trouble_evidence"] = {"status": "official_section_not_available"}
         self.assertFalse(ranking.past_run_self_analysis_complete(run))
 
+    def test_obstacle_run_does_not_require_flat_race_pace_or_final_3f(self):
+        run = {"race_summary": "障害3歳以上未勝利", "score": 55.0, "evidence": {
+            "dimension_raw_scores": {
+                "走破内容": 70, "着差": 60, "位置取り": 55,
+                "ペース・展開": None,
+            },
+            "effort_evidence": {},
+            "trouble_evidence": {
+                "status": "official_section_checked_no_specific_adverse_record"
+            },
+        }}
+        self.assertTrue(ranking.past_run_self_analysis_complete(run))
+        run["race_summary"] = "3歳以上1勝クラス ダ1800"
+        self.assertFalse(ranking.past_run_self_analysis_complete(run))
+
     def test_stage_eight_accepts_weighted_score_when_adversity_is_unknown(self):
         run = {"score": 80.0, "evidence": {
             "scoring_status": "scored",

@@ -248,6 +248,40 @@ def followup_is_not_applicable(item: dict) -> bool:
     )
 
 
+def past_run_pace_analysis_complete(run: dict) -> bool:
+    """A flat completed run needs both verified pace and positional evidence."""
+    evidence = run.get("evidence") or {}
+    return bool(
+        evidence.get("pace_evidence")
+        and evidence.get("position_evidence")
+        and "ペース・展開" not in (evidence.get("missing_evidence") or [])
+    )
+
+
+def past_run_self_analysis_complete(run: dict) -> bool:
+    """Stage 5 requires the horse's own run evidence, not opponent quality."""
+    evidence = run.get("evidence") or {}
+    raw = evidence.get("dimension_raw_scores") or {}
+    required = ("走破内容", "着差", "位置取り", "ペース・展開")
+    return bool(
+        run.get("score") is not None
+        and all(raw.get(name) is not None for name in required)
+        and evidence.get("effort_evidence")
+        and evidence.get("trouble_evidence")
+    )
+
+
+def past_run_six_dimension_complete(run: dict) -> bool:
+    """Stage 8 is complete only when all six weighted dimensions are evidenced."""
+    evidence = run.get("evidence") or {}
+    raw = evidence.get("dimension_raw_scores") or {}
+    required = (
+        "走破内容", "着差", "位置取り", "ペース・展開",
+        "相手レベル・走りの質", "不利条件",
+    )
+    return bool(run.get("score") is not None and all(raw.get(name) is not None for name in required))
+
+
 def aggregate_past_run_scores(runs):
     """Summarize the latest four starts, preserving recency and repeatability."""
     scored_rows = [
@@ -725,16 +759,15 @@ def main():
             + list(race_row.get("relevant_4_5_career_evidence", []))
         )
     ]
-    # A horse with no later start before the target-date cutoff has no follow-up
-    # result to inspect; count it as not applicable, not as a failed lookup.
-    opponent_followups = [
-        item for item in all_opponent_followups
-        if not followup_is_not_applicable(item)
-    ]
-    followup_verified = sum(
-        item.get("followup_basis") in ("next_start", "next_next_fallback", "next_start_nonfinish", "next_next_nonfinish_fallback")
-        or item.get("evidence_status") == "no_later_start_in_profile_history"
-        for item in opponent_followups
+    # A verified absence of later starts is a checked, not-applicable case.
+    # Failed profile lookups remain in the denominator and keep stage 6 partial.
+    followup_checked = sum(
+        followup_is_not_applicable(item)
+        or item.get("followup_basis") in (
+            "next_start", "next_next_fallback",
+            "next_start_nonfinish", "next_next_nonfinish_fallback",
+        )
+        for item in all_opponent_followups
     )
     # Stage 2 measures retrieval of available history, not whether every
     # retrieved run could be scored. Scoring coverage belongs to stages 5 and 8.
@@ -744,25 +777,20 @@ def main():
         )
         for race in out_races for horse in race.get("ranking", [])
     )
-    pace_required_runs = []
-    for run in scored_past_runs:
-        if "障害" in str(run.get("race_summary", "")):
-            continue
-        if run.get("evidence", {}).get("finish") is None:
-            continue
-        if not run.get("evidence", {}).get("position_evidence"):
-            continue
-        reference = raw_refs.get(run.get("race_url"), {})
-        metrics = reference.get("race_metrics") or {}
-        if (
-            metrics.get("lap_data_verified")
-            and metrics.get("corner_data_verified")
-            and metrics.get("pace_shape")
-        ):
-            pace_required_runs.append(run)
+    # Do not remove a run from the denominator merely because its lap or
+    # corner data failed to load. Every eligible flat past run must be checked.
+    pace_required_runs = [
+        run for run in eligible_past_runs
+        if "障害" not in str(run.get("race_summary", ""))
+    ]
     pace_verified_runs = sum(
-        "ペース・展開" not in (run.get("evidence", {}).get("missing_evidence") or [])
-        for run in pace_required_runs
+        past_run_pace_analysis_complete(run) for run in pace_required_runs
+    )
+    self_analysis_complete_runs = sum(
+        past_run_self_analysis_complete(run) for run in eligible_past_runs
+    )
+    six_dimension_complete_runs = sum(
+        past_run_six_dimension_complete(run) for run in eligible_past_runs
     )
     latest_trend_complete = sum(
         horse.get("past_run_score_count", 0) < 2
@@ -790,7 +818,11 @@ def main():
         condition_scored,
         int(round(track_condition_coverage * len(condition_required_horses))),
     )
-    workout_scored = sum(horse.get("workout_score") is not None for horse in all_horses)
+    workout_scored = sum(
+        horse.get("workout_score") is not None
+        and bool(horse.get("workout_evidence") or horse.get("workout_provider_rating") or horse.get("workout_provider_comment"))
+        for horse in all_horses
+    )
     workout_clock_verified = sum(
         (horse.get("workout_verified_sessions") or 0) > 0 for horse in all_horses
     )
@@ -813,23 +845,23 @@ def main():
         stage_row(3, "参考レースのラップ・ペース分析", lap_verified_references,
                   len(lap_required_references), "平地競走の公式ラップ検証済み参考レース。障害競走は公式ラップ非掲載のため対象外"),
         stage_row(4, "過去走ごとの展開・位置関係分析", pace_verified_runs,
-                  len(pace_required_runs), "平地競走で完走し、公式ラップ・コーナー位置が取得できた過去走。除外・取消・中止・コーナーなしは対象外"),
-        stage_row(5, "各馬の過去走内容評価", len(scored_past_runs),
-                  len(eligible_past_runs), "完走した過去走のみ100点採点。除外・取消・中止・失格は別表示"),
+                  len(pace_required_runs), "全ての対象平地過去走を分母に含め、公式ラップ・位置取りの両方を確認。未取得走も除外せず未完了として計上"),
+        stage_row(5, "各馬の過去走内容評価", self_analysis_complete_runs,
+                  len(eligible_past_runs), f"自身の走破・着差・位置・展開・上がり・公式不利情報を確認。採点済み{len(scored_past_runs)}走／対象{len(eligible_past_runs)}走"),
         stage_row(6, "過去対戦相手の次走・次々走調査",
-                  followup_verified, len(opponent_followups),
-                  "1〜3着馬の次走、次走判定不能時の次々走。未確認は未完了"),
+                  followup_checked, len(all_opponent_followups),
+                  "1〜3着馬と必要な4・5着馬を確認。次走・次々走または公式プロフィールで後続出走なしを確認。取得失敗は未完了"),
         stage_row(7, "過去対戦レベル100点評価", opponent_scored_references,
                   len(opponent_reference_rows), "重複排除した参考レースの採点"),
-        stage_row(8, "過去走6項目100点採点", len(scored_past_runs),
-                  len(eligible_past_runs), "完走した過去走を走破内容・着差・位置・展開・相手・不利で採点。中止等は別表示"),
+        stage_row(8, "過去走6項目100点採点", six_dimension_complete_runs,
+                  len(eligible_past_runs), f"6項目全てに根拠がある過去走のみ完了扱い。採点可能{len(scored_past_runs)}走／6項目完備{six_dimension_complete_runs}走／対象{len(eligible_past_runs)}走"),
         stage_row(9, "最高・平均・最新・推移・安定性集計",
                   latest_trend_complete, len(all_horses),
                   "最新値・トレンド・再現性を含む過去走集計"),
         stage_row(10, "今回条件適性評価", condition_stage_verified, len(condition_required_horses),
                   f"過去走条件適性{condition_scored}/{len(condition_required_horses)}頭。JRA当日馬場情報{track_condition_matched_races}/{len(out_races)}レース一致。過去走なしは適用外"),
         stage_row(11, "調教評価", workout_scored, len(all_horses),
-                  f"調教点あり{workout_scored}頭、うち時計等の検証済み調教あり{workout_clock_verified}頭"),
+                  f"調教点と根拠記録あり{workout_scored}頭、うち外部取得時計等の照合済み{workout_clock_verified}頭"),
         stage_row(12, "全馬比較・暫定能力ランキング確定",
                   ranked_count, len(all_horses),
                   "全出走馬を同一基準で順位化。前段階の未完了は別途残す"),

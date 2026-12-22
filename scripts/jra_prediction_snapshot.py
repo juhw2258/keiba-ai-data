@@ -57,6 +57,7 @@ def snapshot(prediction: dict, ranking: dict, now: datetime | None = None) -> di
             "race_title": race.get("race_title"),
             "prediction_created_at": created_at,
             "scores": [float(h.get("provisional_score", h.get("final_score"))) for h in active],
+            "ranking": [{"horse_number": h.get("horse_number"), "horse_name": h.get("horse_name"), "provisional_score": float(h.get("provisional_score", h.get("final_score")))} for h in active],
             "horse_numbers": [h.get("horse_number") for h in active],
             "horse_names": [h.get("horse_name") for h in active],
             "source_card_url": (source_index.get((race_day.strftime("%Y%m%d"), race.get("venue"), str(race.get("race_number")))) or {}).get("url"),

@@ -118,7 +118,7 @@ GitHub Actions → "JRA all-race provisional ranking" → Run workflow。
 
 
 ## 公開調教取得を含む最新E2E再検証（2026-12-23）
-- 手入力workflow run `51114478586` はsuccess。JRA公式照合から過去4走・対戦追跡・最終ランキングまで一気通貫で再実行し、`jra_provisional_ranking.json` は `COMPLETE`、12/12工程、16/16頭順位付け。
+- 手入力workflow run `51114478586` と、検証用マーカーを除去したクリーン入力での再実行 run `51114689099` はともにsuccess。最新成果物は `COMPLETE`、12/12工程、16/16頭順位付け。
 - netkeiba公開調教ページは2ページともHTTP 200で解析。時計ページは2行、公開A〜D評価は16頭分を取得し、馬番キー16頭に正規化できた。
 - 時計行は2頭のみで比較コホート5頭に届かず、時計ベースの採点は0頭。A〜D評価16頭は低信頼度0.40の補助点として算出したが、既存の根拠付き手入力調教点16頭の方が優先され、重複馬キーなしで16頭分に統合された。
 - 回帰テストは232件成功（JRA code regression tests run `51114437401`、JRA regression suite run `51114437418`）。全角2歳判定、対象日不正時のfail-closed、5頭未満の時計群、公開調教の馬番照合・点数優先順位を含む。

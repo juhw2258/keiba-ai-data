@@ -18,6 +18,33 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(scoring.class_tier("2026年8月30日 札幌 日高S 芝1500"), "3WIN")
         self.assertEqual(scoring.class_tier("3勝クラス"), "3WIN")
 
+    def test_truncated_jra_race_names_keep_their_official_class(self):
+        expected = {
+            "ダイヤモンド": "G3",
+            "小倉牝馬S": "G3",
+            "クイーンS": "G3",
+            "ラジNIK賞": "G3",
+            "サウジRC": "G3",
+            "フローラS": "G2",
+            "アイルランド": "G2",
+            "東スポ2歳S": "G2",
+            "デイリー2S": "G2",
+            "スイートピー": "LISTED",
+            "まほろばS": "LISTED",
+            "東風S": "LISTED",
+            "アンドロメダ": "LISTED",
+            "朱鷺S": "LISTED",
+            "福島民友C": "LISTED",
+            "コスモス賞": "OPEN",
+            "昇竜S": "OPEN",
+            "三河S": "3WIN",
+            "ポプラS": "3WIN",
+            "駒場特別": "2WIN",
+        }
+        for name, tier in expected.items():
+            with self.subTest(name=name):
+                self.assertEqual(scoring.class_tier(name), tier)
+
     def test_later_g1_win_is_major_evidence(self):
         win = {"race_summary": "秋華賞 GⅠ", "result_summary": "1着"}
         fourth = {"race_summary": "秋華賞 GⅠ", "result_summary": "4着"}

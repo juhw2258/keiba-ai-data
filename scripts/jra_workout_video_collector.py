@@ -68,7 +68,9 @@ def match_to_target(source, records):
     runners = []
     for race in source.get("races", []):
         for runner in race.get("runners", []):
-            key = str(runner.get("horse_number") or "")
+            key = "|".join(str(x or "") for x in (
+                race.get("date"), race.get("venue"), race.get("race_number"), runner.get("horse_number")
+            ))
             candidates = by_name.get(normalize_name(runner.get("horse_name")), [])
             trainer = normalize_name(runner.get("trainer"))
             if trainer:

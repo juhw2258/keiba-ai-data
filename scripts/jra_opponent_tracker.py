@@ -62,6 +62,14 @@ def parse_target_date(value) -> date | None:
     return parse_jra_date(str(value or ""))
 
 
+def horse_profile_key(url: str | None) -> str | None:
+    """Normalize JRA accessU variants to the stable ten-digit horse ID."""
+    if not url:
+        return None
+    match = re.search(r"sj01ude[01]0(\d{10})", str(url))
+    return match.group(1) if match else str(url)
+
+
 def build_reference_index(runners: list[dict], target_date: date | None) -> dict[str, dict]:
     """Deduplicate only verified past starts before each runner's target race."""
     references = {}
@@ -112,12 +120,12 @@ def main():
 
     # Reuse target-runner histories already downloaded by the date collector.
     target_profile_histories = {
-        runner.get("horse_profile_url"): {
+        horse_profile_key(runner.get("horse_profile_url")): {
             "url": runner.get("horse_profile_url"),
             "horse_name": runner.get("horse_name", ""),
             "history": runner.get("recent_history", []),
         }
-        for runner in runners if runner.get("horse_profile_url")
+        for runner in runners if horse_profile_key(runner.get("horse_profile_url"))
     }
 
     thread_state = threading.local()
@@ -207,12 +215,13 @@ def main():
             if finish_pos is None or finish_pos > 5:
                 continue
             profile_url = horse.get("horse_profile_url")
-            if profile_url:
-                profile_jobs.setdefault(profile_url, horse.get("horse_name", ""))
+            profile_key = horse_profile_key(profile_url)
+            if profile_key:
+                profile_jobs.setdefault(profile_key, (profile_url, horse.get("horse_name", "")))
 
     print(json.dumps({"stage": "priority_profiles", "reference_races_fetched": len(reference_results), "unique_reference_priority_profiles": len(profile_jobs), "reference_failures": len(failures)}, ensure_ascii=False), flush=True)
 
-    reused_target_profiles = sum(1 for url in profile_jobs if url in target_profile_histories)
+    reused_target_profiles = sum(1 for key in profile_jobs if key in target_profile_histories)
 
     # Save a durable intermediate result before the potentially long profile stage.
     # GitHub Actions can upload this file even if a later step times out.
@@ -237,8 +246,8 @@ def main():
     print(json.dumps({"stage": "checkpoint_saved", "output": args.output}, ensure_ascii=False), flush=True)
 
     def fetch_profile(item):
-        profile_url, horse_name = item
-        cached_target_profile = target_profile_histories.get(profile_url)
+        profile_key, (profile_url, horse_name) = item
+        cached_target_profile = target_profile_histories.get(profile_key)
         # For a target entrant, the collector already stores its latest four
         # starts. Every reference race being scored is among those four, so
         # those rows contain the immediate next start and next-next fallback.
@@ -246,21 +255,22 @@ def main():
         # field, where the reference race may be much older.
         profile_history_limit = 100
         if cached_target_profile and cached_target_profile.get("history"):
-            return profile_url, cached_target_profile, None
+            return profile_key, cached_target_profile, None
         try:
-            return profile_url, get_client().horse_history(profile_url, limit=profile_history_limit), None
+            return profile_key, get_client().horse_history(profile_url, limit=profile_history_limit), None
         except Exception as exc:
-            return profile_url, {"history": []}, str(exc)
+            return profile_key, {"history": []}, str(exc)
 
     profile_rows = []
     horse_profiles = {}
     with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 4))) as pool:
         futures = [pool.submit(fetch_profile, item) for item in profile_jobs.items()]
         for completed, future in enumerate(as_completed(futures), 1):
-            profile_url, profile, error = future.result()
-            profile_rows.append((profile_url, profile, error))
-            horse_profiles[profile_url] = profile
+            profile_key, profile, error = future.result()
+            profile_rows.append((profile_key, profile, error))
+            horse_profiles[profile_key] = profile
             if error:
+                profile_url = profile_jobs[profile_key][0]
                 failures.append({"kind": "horse_profile", "url": profile_url, "error": error})
             if completed % 25 == 0 or completed == len(futures):
                 # Persist completed profiles in the same artifact path so partial
@@ -295,7 +305,7 @@ def main():
         tracked_top3 = []
         for horse in reference["top3"]:
             profile_url = horse.get("horse_profile_url")
-            profile = horse_profiles.get(profile_url or "")
+            profile = horse_profiles.get(horse_profile_key(profile_url))
             later_runs = []
             if profile:
                 for run in profile.get("history", []):
@@ -310,7 +320,7 @@ def main():
             later_runs.sort(key=lambda x: x["date"])
             next_starts = later_runs[:2]
             if profile is None or (profile_url and any(
-                f.get("kind") == "horse_profile" and f.get("url") == profile_url for f in failures
+                f.get("kind") == "horse_profile" and horse_profile_key(f.get("url")) == horse_profile_key(profile_url) for f in failures
             )):
                 status = "profile_fetch_failed"
                 next_start_counts["profile_fetch_failed"] += 1

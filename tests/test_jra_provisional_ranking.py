@@ -8,6 +8,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import jra_provisional_ranking as ranking
 import jra_week_collector as collector
 import jra_opponent_scoring as opponent
+import jra_opponent_tracker as tracker
+from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):
     def test_stage_five_requires_complete_own_run_evidence(self):
@@ -16,7 +18,7 @@ class ProvisionalRankingTests(unittest.TestCase):
                 "走破内容": 80, "着差": 75, "位置取り": 70, "ペース・展開": 65,
             },
             "effort_evidence": {"final_3f": 34.2},
-            "trouble_evidence": {"official_incident_text": "接触"},
+            "trouble_evidence": {"status": "official_adverse_event_found", "official_incident_text": "接触"},
         }}
         self.assertTrue(ranking.past_run_self_analysis_complete(run))
         run["evidence"]["trouble_evidence"] = {}
@@ -41,6 +43,60 @@ class ProvisionalRankingTests(unittest.TestCase):
         run["evidence"]["pace_evidence"] = {"pace_shape": "前傾"}
         run["evidence"]["missing_evidence"] = []
         self.assertTrue(ranking.past_run_pace_analysis_complete(run))
+
+    def test_jra_official_race_event_section_is_parsed(self):
+        parsed = parse_race_events(
+            "結果 払戻金 競走中の出来事等 ・Ａ号は接触。 ・Ｂ号の騎手は斜行。（被害馬：１１番） 開催選択へ戻る"
+        )
+        self.assertTrue(parsed["checked"])
+        self.assertEqual(len(parsed["items"]), 2)
+        self.assertIn("被害馬：１１番", parsed["items"][1])
+        missing = parse_race_events("結果 払戻金")
+        self.assertFalse(missing["checked"])
+
+    def test_official_jra_event_identifies_the_victim_horse(self):
+        race = {
+            "race_summary": "2026年12月1日 2勝クラス",
+            "race_events_checked": True,
+            "race_events": ["加害馬号の騎手が斜行。（被害馬：１１番）"],
+            "runners": [{"finish": "1"}, {"finish": "2"}, {"finish": "3"}, {"finish": "4"}],
+        }
+        row = {
+            "finish": "4", "horse_name": "被害馬", "horse_number": 11,
+            "result_detail": "1:34.5 (１) / 34.0",
+        }
+        _, evidence = ranking.score_past_run(row, race)
+        self.assertEqual(evidence["trouble_evidence"]["status"], "official_adverse_event_found")
+        self.assertEqual(evidence["dimension_raw_scores"]["不利条件"], 65.0)
+
+    def test_checked_official_event_section_is_distinct_from_unchecked(self):
+        checked = {"score": 80.0, "evidence": {
+            "dimension_raw_scores": {
+                "走破内容": 80, "着差": 75, "位置取り": 70, "ペース・展開": 65,
+            },
+            "effort_evidence": {"final_3f": 34.2},
+            "trouble_evidence": {"status": "official_section_checked_no_specific_adverse_record"},
+        }}
+        unchecked = {"score": 80.0, "evidence": {
+            **checked["evidence"],
+            "trouble_evidence": {"status": "official_section_not_available"},
+        }}
+        self.assertTrue(ranking.past_run_self_analysis_complete(checked))
+        self.assertFalse(ranking.past_run_self_analysis_complete(unchecked))
+
+    def test_relevant_midpack_followups_use_time_gap_or_top_three_closing_speed(self):
+        field = [
+            {"finish": "1", "race_time": "1:34.0", "final_3f": 34.8},
+            {"finish": "2", "race_time": "1:34.1", "final_3f": 34.5},
+            {"finish": "3", "race_time": "1:34.2", "final_3f": 34.4},
+            {"finish": "4", "race_time": "1:34.3", "final_3f": 34.7},
+            {"finish": "5", "race_time": "1:34.4", "final_3f": 34.9},
+            {"finish": "6", "race_time": "1:34.6", "final_3f": 35.0},
+            {"finish": "7", "race_time": "1:35.0", "final_3f": 34.0},
+        ]
+        self.assertTrue(tracker.is_relevant_followup_horse(field[5], field))
+        self.assertTrue(tracker.is_relevant_followup_horse(field[6], field))
+        self.assertEqual(tracker.result_time_seconds(field[5]), 94.6)
 
     def test_empty_history_is_only_complete_for_new_or_maiden_first_start(self):
         empty = {"past_runs": [], "coverage": {"required_past_runs": 0}}

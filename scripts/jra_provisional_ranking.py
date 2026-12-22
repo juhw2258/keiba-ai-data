@@ -665,6 +665,10 @@ def past_run_eight_dimension_complete(run: dict) -> bool:
     return verified >= minimum
 
 
+# Backward-compatible alias for existing callers/tests; scoring now has eight dimensions.
+past_run_six_dimension_complete = past_run_eight_dimension_complete
+
+
 def aggregate_past_run_scores(runs):
     """Aggregate the latest four starts while discounting weakly evidenced scores.
 

@@ -462,7 +462,8 @@ def target_materials_complete(source: dict, race: dict) -> bool:
     distance = number(conditions.get("distance_m"))
     if distance is None or distance <= 0:
         return False
-    if conditions.get("going") not in {"良", "稍重", "重", "不良"}:
+    going = conditions.get("going")
+    if going not in (None, "") and going not in {"良", "稍重", "重", "不良"}:
         return False
     # The stage audit is built from ranked output rows, while the source
     # collector uses runners. Accept either verified representation.

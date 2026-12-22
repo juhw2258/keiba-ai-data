@@ -139,8 +139,12 @@ def parse_workout_page(html, race, source_url):
                     "遅れ" if "遅れ" in text else None
                 )
                 normalized_comment = unicodedata.normalize("NFKC", text)
+                tenths = re.search(r"(\d+)秒(\d)", normalized_comment)
                 seconds = re.search(r"(\d+(?:\.\d+)?)秒", normalized_comment)
-                current["partner_time_difference_seconds"] = float(seconds.group(1)) if seconds else None
+                current["partner_time_difference_seconds"] = (
+                    float(f"{int(tenths.group(1))}.{tenths.group(2)}") if tenths else
+                    float(seconds.group(1)) if seconds else None
+                )
                 if current.get("horse_name") and current.get("date") and current.get("total_time_seconds") is not None:
                     records.append(current)
                 current = None

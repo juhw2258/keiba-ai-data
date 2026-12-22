@@ -356,7 +356,10 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         "race_shape": (race.get("pace_forecast") or {}).get("scenario", "材料不足"),
         "race_confidence_grade": confidence_grade,
         "race_confidence_score": round(confidence_points, 3),
-        "stage_status": stage_rows, "complete": complete,
+        "stage_status": stage_rows,
+        "execution_complete": len(stage_rows) == 13,
+        "evidence_complete": complete,
+        "complete": complete,
         "final_marks": [{"horse_name": h.get("horse_name"), "horse_number": h.get("horse_number"),
                          "mark": h.get("final_mark"), "roles": h.get("roles", {})} for h in ranking],
         "conclusion": {
@@ -408,18 +411,33 @@ def main():
              for i, r in enumerate(ranking.get("races", []))]
     races = [r for r in races if r]
     complete_count = sum(r["complete"] for r in races)
+    execution_count = sum(r.get("execution_complete", False) for r in races)
+    evidence_gaps = []
+    for stage in range(1, 14):
+        stage_rows = [x for race in races for x in race.get("stage_status", []) if x.get("stage") == stage]
+        incomplete = sum(x.get("status") != "complete" for x in stage_rows)
+        if incomplete:
+            evidence_gaps.append({
+                "stage": stage,
+                "name": stage_rows[0].get("name") if stage_rows else f"stage_{stage}",
+                "races_with_evidence_gaps": incomplete,
+            })
     output = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "framework": "オークスAIクラシック基礎",
         "priority": ["能力", "展開", "馬場バイアス補正", "オッズ期待値"],
         "status": "complete" if races and complete_count == len(races) else "PARTIAL_EVIDENCE",
+        "execution_status": "complete" if races and execution_count == len(races) else "partial_execution",
         "race_count": len(races), "fully_completed_races": complete_count,
+        "execution_completed_races": execution_count, "evidence_gaps": evidence_gaps,
         "stage_count": 13, "races": races,
         "probability_method": "Plackett-Luce Monte Carlo 5,000 trials; temperature=" + str(calibration.get("temperature")) if calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "Plackett-Luce Monte Carlo 5,000 trials; uncalibrated estimate",
     }
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"status": output["status"], "races": len(races),
-                      "fully_completed_races": complete_count, "output": args.output},
+    print(json.dumps({"status": output["status"], "execution_status": output["execution_status"],
+                      "races": len(races), "execution_completed_races": execution_count,
+                      "fully_completed_races": complete_count, "evidence_gaps": evidence_gaps,
+                      "output": args.output},
                      ensure_ascii=False))
 
 

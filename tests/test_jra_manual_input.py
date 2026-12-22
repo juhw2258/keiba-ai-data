@@ -198,5 +198,58 @@ class ManualInputTests(unittest.TestCase):
             normalize_workout_observations(data, {1})
 
 
+    def test_full_manual_card_to_raw_workout_scoring_integration(self):
+        from scripts.jra_workout_scoring import build
+
+        manual = {
+            "date": "2026-12-27",
+            "venue": "中山",
+            "race_number": 11,
+            "runners": [
+                {"horse_number": i, "horse_name": f"対象馬{i}"}
+                for i in range(1, 7)
+            ],
+            "workout_observations": {
+                "format": "jra_paste",
+                "source": "synthetic_full_pipeline_fixture",
+                "horses": {
+                    str(i): {"horse_name": f"対象馬{i}", "workouts": [{
+                        "date": "2026-12-24", "training_type": "wood",
+                        "center": "美浦", "course": "W", "direction": "右",
+                        "going": "良", "total_distance_f": 6,
+                        "total_4f_seconds": 51.0 + i * 0.1,
+                        "total_2f_seconds": 24.0 + i * 0.1,
+                        "last_1f_seconds": 12.0 + i * 0.05,
+                    }]}
+                    for i in range(1, 7)
+                },
+            },
+        }
+        source = {
+            "source": "JRA official website",
+            "requested_date": "20261227",
+            "races": [{
+                "date": "20261227", "venue": "中山", "race_number": 11,
+                "conditions": {"surface": "芝", "distance_m": 2500},
+                "runners": [
+                    {"horse_number": i, "horse_name": f"対象馬{i}"}
+                    for i in range(1, 7)
+                ],
+            }],
+        }
+        merged, _ = merge_source(source, manual)
+        observations = normalize_workout_observations(manual, set(range(1, 7)))
+        scored = build(observations, "2026-12-27")
+
+        self.assertTrue(merged["manual_input"]["verified"])
+        self.assertEqual(merged["runner_entries"], 6)
+        self.assertEqual(len(observations["horses"]), 6)
+        self.assertEqual(len(scored["horses"]), 6)
+        self.assertTrue(all(scored["horses"][str(i)]["score"] is not None
+                            for i in range(1, 7)))
+        self.assertTrue(all(scored["horses"][str(i)]["verified_sessions"] == 1
+                            for i in range(1, 7)))
+
+
 if __name__ == "__main__":
     unittest.main()

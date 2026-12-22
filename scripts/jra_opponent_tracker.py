@@ -78,7 +78,11 @@ def latest_history_rows(
     """Return the latest date-verified starts strictly before the target date."""
     dated = []
     for row in history or []:
-        race_date = parse_jra_date(row.get("race_summary", ""))
+        summary = str(row.get("race_summary", ""))
+        result = str(row.get("result_summary", ""))
+        if re.search(r"除外|取消|発走除外", summary + " " + result):
+            continue
+        race_date = parse_jra_date(summary)
         if race_date is not None and (target_date is None or race_date < target_date):
             dated.append((race_date, row))
     return [

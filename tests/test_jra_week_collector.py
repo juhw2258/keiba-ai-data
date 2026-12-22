@@ -19,7 +19,7 @@ class JRAWeekCollectorTests(unittest.TestCase):
     def test_official_schedule_json_yields_one_real_seed_per_venue(self):
         schedule = {"kaisai_info": [
             {"sort": "A", "race": [
-                {"para_sp": "sw01dde1006202605080120261227/AA", "race_no": "3"},
+                {"para_sp": "sw01dde1006202605080320261227/AA", "race_no": "3"},
                 {"para_sp": "sw01dde1006202605080120261227/BB", "race_no": "1"},
                 {"para_sp": "sw01dde1009202605080120261227/CC", "race_no": "1"},
             ]},

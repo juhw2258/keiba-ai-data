@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from bs4 import BeautifulSoup
+import jra_week_collector as collector
 from jra_week_collector import (cname_from_tag, race_number_from_cname, meeting_from_cname, race_meta_from_cname, race_seed_meetings_from_schedule)
 
 

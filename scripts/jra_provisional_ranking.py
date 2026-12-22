@@ -53,7 +53,7 @@ def gap_lengths(detail):
     return float(f.group(1)) if f else None
 
 def beaten_lengths_from_winner(row, race):
-    """Calculate cumulative distance behind the winner from official per-runner margins."""
+    """Calculate cumulative margin by distinct official placing groups, including dead heats."""
     field = race.get("runners") or race.get("field", [])
     target_pos = number(row.get("finish"))
     if target_pos is None or not field:
@@ -79,18 +79,58 @@ def beaten_lengths_from_winner(row, race):
     ), None)
     if target_index is None:
         return None
-    if target_index == 0:
-        # The winner's margin is the second horse's printed margin to the winner.
-        if len(ordered) < 2:
+
+    target_pos = number(ordered[target_index].get("finish"))
+    distinct_places = []
+    for runner in ordered:
+        place = number(runner.get("finish"))
+        if place not in distinct_places:
+            distinct_places.append(place)
+
+    if target_pos == 1:
+        winner_group = [runner for runner in ordered if number(runner.get("finish")) == 1]
+        # A dead-heat winner has no winning margin over the other winner.
+        if len(winner_group) > 1:
+            return 0.0
+        groups_to_sum = distinct_places[1:2]
+        if not groups_to_sum:
             return None
-        return gap_lengths(ordered[1].get("result_detail"))
+    else:
+        groups_to_sum = [
+            place for place in distinct_places[1:] if place <= target_pos
+        ]
+
     total = 0.0
-    for runner in ordered[1:target_index + 1]:
-        segment = gap_lengths(runner.get("result_detail"))
-        if segment is None:
+    for place in groups_to_sum:
+        tied_runners = [
+            runner for runner in ordered
+            if number(runner.get("finish")) == place
+        ]
+        segments = [
+            gap_lengths(runner.get("result_detail"))
+            for runner in tied_runners
+        ]
+        valid_segments = [value for value in segments if value is not None]
+        if valid_segments:
+            # A dead-heat companion may show 同着 instead of the shared gap.
+            total += valid_segments[0]
+        elif tied_runners and all(
+            "同着" in str(runner.get("result_detail") or "")
+            for runner in tied_runners
+        ):
+            continue
+        else:
             return None
-        total += segment
     return round(total, 3)
+
+
+def margin_score_from_gap(gap, finish) -> float | None:
+    """Score winning margin positively and beaten margin negatively."""
+    if gap is None:
+        return None
+    place = number(finish)
+    raw = 90.0 + gap * 18.0 if place == 1 else 90.0 - gap * 18.0
+    return round(max(0.0, min(100.0, raw)), 1)
 
 
 def score_past_run(row, race, race_level=None, past_summary="", race_level_coverage=1.0):
@@ -125,7 +165,7 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
     n=len(field)
     placing=100*(1-(pos-1)/max(1,n-1)) if pos and n else None
     gap=beaten_lengths_from_winner(row,race)
-    gap_score=max(0,min(100,90-gap*18)) if gap is not None else None
+    gap_score=margin_score_from_gap(gap, pos)
     tier=opponent.class_tier(race.get("race_summary",""))
     class_score=opponent.CLASS_POINTS[tier] if tier != "UNKNOWN" else None
 

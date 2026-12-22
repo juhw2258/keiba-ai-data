@@ -111,6 +111,9 @@ class JRAClient:
             ttl_seconds = 30 * 24 * 60 * 60
         elif "accessU.html" in parsed.path:
             ttl_seconds = 3 * 24 * 60 * 60
+        elif "accessD.html" in parsed.path and not parsed.query:
+            # The root entry-list menu changes when JRA publishes cards.
+            ttl_seconds = 2 * 60
         else:
             ttl_seconds = 18 * 60 * 60
         if cache_path.exists():

@@ -99,7 +99,7 @@ class ProvisionalRankingTests(unittest.TestCase):
             {"date": "2026-12-01", "race_summary": "有馬記念 G1", "result_summary": "1着"},
         ])
         self.assertEqual(points, 100.0)
-        self.assertEqual(run["race_summary"], "秋華賞 G1")
+        self.assertEqual(run["race_summary"], "GⅠ 秋華賞")
         self.assertEqual(basis, "next_next_fallback")
 
     def test_current_jra_course_format(self):

@@ -19,6 +19,8 @@ def snapshot(prediction: dict, ranking: dict, now: datetime | None = None) -> di
     created_at = now.astimezone(timezone.utc).isoformat()
     today_jst = now.astimezone(ZoneInfo("Asia/Tokyo")).date()
     races = []
+    source_races = ranking.get("race", {}).get("races", []) or ranking.get("races", [])
+    source_index = {(str(x.get("date")), x.get("venue"), str(x.get("race_number"))): x for x in source_races}
     for race in prediction.get("races", []):
         raw_date = str(race.get("date") or "")
         try:
@@ -41,10 +43,7 @@ def snapshot(prediction: dict, ranking: dict, now: datetime | None = None) -> di
             "scores": [float(h["final_score"]) for h in active],
             "horse_numbers": [h.get("horse_number") for h in active],
             "horse_names": [h.get("horse_name") for h in active],
-            "source_card_url": next((x.get("url") for x in ranking.get("source_races", [])
-                                     if x.get("date") == race_day.strftime("%Y%m%d")
-                                     and x.get("venue") == race.get("venue")
-                                     and str(x.get("race_number")) == str(race.get("race_number"))), None),
+            "source_card_url": (source_index.get((race_day.strftime("%Y%m%d"), race.get("venue"), str(race.get("race_number")))) or {}).get("url"),
             "source": "Oakes AI Classic pre-race snapshot",
         })
     return {

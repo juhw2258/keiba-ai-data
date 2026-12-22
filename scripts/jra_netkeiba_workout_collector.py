@@ -105,7 +105,9 @@ def parse_workout_page(html, race, source_url):
 
         comment = row.select_one(".Comment_Cell")
         comment_text = comment.get_text(" ", strip=True) if comment else ""
-        partner = comment.select_one("a") if comment else None
+        partners = comment.select("a") if comment else []
+        partner = partners[0] if partners else None
+        partner_names = [x.get_text(" ", strip=True) for x in partners if x.get_text(" ", strip=True)]
         normalized_comment = unicodedata.normalize("NFKC", comment_text)
         tenths = re.search(r"(\d+)秒(\d)", normalized_comment)
         seconds = re.search(r"(\d+(?:\.\d+)?)秒", normalized_comment)
@@ -154,6 +156,7 @@ def parse_workout_page(html, race, source_url):
             "provider_comment": critic.get_text(" ", strip=True) if critic else None,
             "provider_rating": provider_rating,
             "partner_name": partner.get_text(" ", strip=True) if partner else None,
+            "partner_names": partner_names,
             "partner_comment": comment_text or None,
             "partner_result": partner_result,
             "partner_time_difference_seconds": partner_difference,

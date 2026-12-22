@@ -68,6 +68,7 @@ class JRARaceMetricsTests(unittest.TestCase):
         result = client.race_result("https://app.jra.jp/JRADB/accessS.html?CNAME=test")
         self.assertEqual(result["runners"][0]["final_3f"], 34.2)
         self.assertEqual(result["runners"][0]["race_time"], "2:00.7")
+        self.assertIn("2歳未勝利", result["race_summary"])
         self.assertEqual(result["race_metrics"]["closing_3f"], 34.8)
         self.assertTrue(result["race_metrics"]["lap_data_verified"])
         self.assertEqual(result["runners"][0]["corner_positions"]["3"], 6)

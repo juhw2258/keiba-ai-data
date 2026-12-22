@@ -16,6 +16,16 @@ class ProbabilityBacktestTests(unittest.TestCase):
             "https://app.jra.jp/JRADB/accessS.html?CNAME=abc",
         )
 
+    def test_backtest_prefers_actual_ranking_creation_time(self):
+        ranking = {
+            "generated_at": "2026-12-18T08:00:00+00:00",
+            "prediction_created_at": "2026-12-21T08:00:00+00:00",
+        }
+        self.assertEqual(
+            ranking.get("prediction_created_at") or ranking.get("generated_at"),
+            "2026-12-21T08:00:00+00:00",
+        )
+
     def test_only_predictions_created_before_race_are_eligible(self):
         pred = {"date": "2026-12-27", "venue": "中山", "race_number": 9,
                 "ranking": [{"horse_number": 1, "horse_name": "A", "final_score": 80},

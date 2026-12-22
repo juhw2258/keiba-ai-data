@@ -663,6 +663,7 @@ def main() -> None:
         c.network_requests for c in profile_clients
     )
     output = {
+        "schema_version": "1.1.0",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official website",
         "requested_date": target_date,

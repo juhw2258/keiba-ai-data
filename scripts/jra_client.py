@@ -195,6 +195,44 @@ class JRAClient:
             pass
         return BeautifulSoup(html, "html.parser")
 
+    def post_json_cname(self, endpoint: str, cname: str) -> dict:
+        """Call an official JRA JSON endpoint using its documented CNAME POST."""
+        allowed = {
+            "accessJ.html": "https://sp.jra.jp/JRADB/accessJ.html",
+            "accessL.html": "https://sp.jra.jp/JRADB/accessL.html",
+        }
+        if endpoint not in allowed or not re.fullmatch(r"[A-Za-z0-9/]+", cname):
+            raise ValueError(f"Unsupported JRA JSON request: {endpoint}")
+        url = allowed[endpoint]
+        cache_path = self._cache_path(url + "?POST_CNAME=" + cname)
+        ttl_seconds = 2 * 60
+        if cache_path.exists():
+            try:
+                cached = json.loads(cache_path.read_text(encoding="utf-8"))
+                if time.time() - float(cached["fetched_at"]) <= ttl_seconds:
+                    self.cache_hits += 1
+                    return cached["data"]
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+        with self._lock:
+            elapsed = time.monotonic() - self._last_request
+            if self._last_request and elapsed < self.delay_seconds:
+                time.sleep(self.delay_seconds - elapsed)
+            response = self.session.post(
+                url, data={"CNAME": cname}, timeout=(10, self.timeout)
+            )
+            self._last_request = time.monotonic()
+        response.raise_for_status()
+        data = response.json()
+        self.network_requests += 1
+        try:
+            cache_path.write_text(json.dumps({
+                "fetched_at": time.time(), "data": data,
+            }, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
+        return data
+
     def race_result(self, url: str) -> dict:
         soup = self.get_soup(url)
         tables = soup.find_all("table")

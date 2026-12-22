@@ -53,42 +53,57 @@ def gap_lengths(detail):
     return float(f.group(1)) if f else None
 
 def beaten_lengths_from_winner(row, race):
-    """Calculate cumulative distance behind the winner, counting dead heats once."""
+    """Calculate cumulative margin by distinct official placing groups, including dead heats."""
     field = race.get("runners") or race.get("field", [])
-    target_pos = number(row.get("finish"))
-    if target_pos is None or not field:
+    if not field:
         return None
     target_number = number(row.get("horse_number"))
     target_name = str(row.get("horse_name") or "")
-    target_index = next((
-        i for i, runner in enumerate(field)
-        if target_number is not None and number(runner.get("horse_number")) == target_number
-    ), None)
-    if target_index is None and target_name:
-        target_index = next((
-            i for i, runner in enumerate(field)
-            if runner.get("horse_name") == target_name
-        ), None)
-    if target_index is None:
-        return None
     ordered = sorted(
         (runner for runner in field if number(runner.get("finish")) is not None),
         key=lambda runner: number(runner.get("finish")),
     )
+    target_index = next((
+        i for i, runner in enumerate(ordered)
+        if target_number is not None
+        and number(runner.get("horse_number")) is not None
+        and number(runner.get("horse_number")) == target_number
+    ), None)
+    if target_index is None and target_name:
+        target_index = next((
+            i for i, runner in enumerate(ordered)
+            if runner.get("horse_name") == target_name
+        ), None)
+    if target_index is None:
+        return None
+
+    target_pos = number(ordered[target_index].get("finish"))
+    distinct_places = []
+    for runner in ordered:
+        place = number(runner.get("finish"))
+        if place not in distinct_places:
+            distinct_places.append(place)
+
     if target_pos == 1:
-        positions_to_sum = [2]
+        winner_group = [runner for runner in ordered if number(runner.get("finish")) == 1]
+        if len(winner_group) > 1:
+            return 0.0
+        groups_to_sum = distinct_places[1:2]
+        if not groups_to_sum:
+            return None
     else:
-        positions_to_sum = list(range(2, target_pos + 1))
+        try:
+            target_group_index = distinct_places.index(target_pos)
+        except ValueError:
+            return None
+        groups_to_sum = distinct_places[1:target_group_index + 1]
+
     total = 0.0
-    for position in positions_to_sum:
+    for place in groups_to_sum:
         tied_runners = [
             runner for runner in ordered
-            if number(runner.get("finish")) == position
+            if number(runner.get("finish")) == place
         ]
-        if not tied_runners:
-            return None
-        # A dead-heat companion may print "(同着)" instead of a second margin.
-        # Use the single valid segment for that placing, never add it twice.
         segments = [
             gap_lengths(runner.get("result_detail"))
             for runner in tied_runners
@@ -96,11 +111,23 @@ def beaten_lengths_from_winner(row, race):
         valid_segments = [value for value in segments if value is not None]
         if valid_segments:
             total += valid_segments[0]
-        elif all("同着" in str(runner.get("result_detail") or "") for runner in tied_runners):
+        elif tied_runners and all(
+            "同着" in str(runner.get("result_detail") or "")
+            for runner in tied_runners
+        ):
             continue
         else:
             return None
     return round(total, 3)
+
+
+def margin_score_from_gap(gap, finish) -> float | None:
+    """A wider winning margin is positive; a wider beaten margin is negative."""
+    if gap is None:
+        return None
+    place = number(finish)
+    raw = 90.0 + gap * 18.0 if place == 1 else 90.0 - gap * 18.0
+    return round(max(0.0, min(100.0, raw)), 1)
 
 
 def score_past_run(row, race, race_level=None, past_summary="", race_level_coverage=1.0):
@@ -135,7 +162,7 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
     n=len(field)
     placing=100*(1-(pos-1)/max(1,n-1)) if pos and n else None
     gap=beaten_lengths_from_winner(row,race)
-    gap_score=max(0,min(100,90-gap*18)) if gap is not None else None
+    gap_score=margin_score_from_gap(gap, pos)
     tier=opponent.class_tier(race.get("race_summary",""))
     class_score=opponent.CLASS_POINTS[tier] if tier != "UNKNOWN" else None
 

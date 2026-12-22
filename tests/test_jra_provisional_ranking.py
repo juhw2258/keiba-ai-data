@@ -31,6 +31,7 @@ class ProvisionalRankingTests(unittest.TestCase):
     def test_jra_final_3f_parser_ignores_trailing_unrelated_field(self):
         self.assertEqual(collector.parse_final_3f("イクシード 1:45.2 (１ 1/2) / 34.1 / 105"), 34.1)
         self.assertEqual(collector.parse_final_3f("1:48.4 (ハナ) / 33.6 / 105"), 33.6)
+        self.assertEqual(collector.parse_final_3f("1:45.8 (クビ) / 35.2 / 99"), 35.2)
         self.assertEqual(collector.parse_final_3f("1:46.4 (クビ) / 33.7"), 33.7)
         self.assertIsNone(collector.parse_final_3f("1:46.4 / 105"))
 

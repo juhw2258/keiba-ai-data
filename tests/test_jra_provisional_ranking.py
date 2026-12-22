@@ -36,6 +36,14 @@ class ProvisionalRankingTests(unittest.TestCase):
             ranking.beaten_lengths_from_winner(race["runners"][3], race), 3.0
         )
 
+    def test_cumulative_margin_matches_exact_horse_name_when_field_numbers_are_missing(self):
+        race = {"field": [
+            {"finish": "1", "horse_name": "イクシード", "result_detail": "イクシード 2:00.2 / 33.4"},
+            {"finish": "2", "horse_name": "モンシーク", "result_detail": "モンシーク 2:00.5 (１ 1/2) / 34.0"},
+        ]}
+        row = {"finish": "1", "horse_number": 12, "horse_name": "イクシード"}
+        self.assertAlmostEqual(ranking.beaten_lengths_from_winner(row, race), 1.5)
+
     def test_winner_margin_is_unknown_when_second_place_gap_is_missing(self):
         race = {"runners": [
             {"finish": "1", "horse_number": 1, "horse_name": "勝馬"},

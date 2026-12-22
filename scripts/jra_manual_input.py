@@ -57,7 +57,7 @@ def normalize_workout(value, horse_key: str) -> dict:
         if not 0 <= score <= 100:
             raise ValueError(f"調教点は0〜100: {horse_key}")
         item["score"] = score
-    confidence = float(item.get("confidence", 1.0 if score is not None else 0.0))
+    confidence = float(item.get("confidence", 0.5 if score is not None else 0.0))
     if not 0 <= confidence <= 1:
         raise ValueError(f"調教信頼度は0〜1: {horse_key}")
     item["confidence"] = confidence

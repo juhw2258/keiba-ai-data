@@ -84,6 +84,15 @@ class ManualInputTests(unittest.TestCase):
         self.assertEqual(workouts["horses"]["1"]["score"], 70.6)
         self.assertEqual(workouts["horses"]["1"]["confidence"], 0.47)
 
+    def test_manual_total_score_defaults_to_reduced_confidence(self):
+        data = {
+            "date": "2026-12-27", "venue": "中山", "race_number": 11,
+            "runners": [{"horse_number": 1, "horse_name": "A"}],
+            "workouts": {"1": {"score": 80}},
+        }
+        _, workouts = normalize_manual(data)
+        self.assertEqual(workouts["horses"]["1"]["confidence"], 0.5)
+
     def test_insufficient_workout_components_are_not_scored(self):
         data = {
             "date": "2026-12-27", "venue": "中山", "race_number": 11,

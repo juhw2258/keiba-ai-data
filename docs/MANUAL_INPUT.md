@@ -88,7 +88,7 @@
 
 - `format` は `jvlink_raw` / `netkeiba_public` / `jra_paste`。`jra_paste` はユーザーが貼り付けたJRA調教表を同じ生時計スキーマへ変換した場合に使う。
 - `horses` のキーは出走馬番。対象レースにいない馬番は受け付けません。
-- `jvlink_raw` と `jra_paste` は `total_4f_seconds` / `total_2f_seconds`、`netkeiba_public` は `total_time_seconds` / `last_2f_seconds` を使います。JRA調教表の表示列を秒へ変換するときは、資料に明記された区間だけを入力し、表示されていない区間を推測で作らないでください。
+- `jvlink_raw` と `jra_paste` は `total_4f_seconds` / `total_3f_seconds` / `total_2f_seconds`、`netkeiba_public` は `total_time_seconds` / `last_2f_seconds` を使います。JRA調教表の表示列を秒へ変換するときは、資料に明記された区間だけを入力し、表示されていない区間を推測で作らないでください。
 - 時計がない項目、併せ相手が照合できない項目は欠損のままです。時計順位だけで追走差や併せ相手の強さを推定しません。
 
 ## 重要な制約

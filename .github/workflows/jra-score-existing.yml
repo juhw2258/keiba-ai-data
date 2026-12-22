@@ -10,6 +10,16 @@ on:
         description: "GitHub Actions run ID containing jra-collection artifact"
         required: true
         type: string
+      venue:
+        description: "Target venue (e.g. 中山); enter all for every venue"
+        required: false
+        default: "中山"
+        type: string
+      race_number:
+        description: "Target race number; enter all for every race"
+        required: false
+        default: "9"
+        type: string
 
 concurrency:
   group: jra-scoring-from-collection
@@ -25,6 +35,8 @@ jobs:
     timeout-minutes: 90
     env:
       SOURCE_RUN_ID: ${{ inputs.run_id || '50985989181' }}
+      SOURCE_VENUE: ${{ inputs.venue || '中山' }}
+      SOURCE_RACE_NUMBER: ${{ inputs.race_number || '9' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -57,10 +69,18 @@ jobs:
       - name: Run regression tests
         run: python -m unittest discover -s tests -v
 
+      - name: Select target race(s) from verified collection
+        run: >-
+          python scripts/jra_select_race.py
+          --input jra_week_data.json
+          --output jra_week_data_selected.json
+          --venue "$SOURCE_VENUE"
+          --race-number "$SOURCE_RACE_NUMBER"
+
       - name: Track unique reference races and relevant top-five follow-ups
         run: >-
           python scripts/jra_opponent_tracker_fast.py
-          --input jra_week_data.json
+          --input jra_week_data_selected.json
           --output jra_opponent_data.json
           --history-limit 30
           --delay 1
@@ -71,7 +91,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: jra-opponent-tracking-${{ env.SOURCE_RUN_ID }}
-          path: jra_opponent_data.json
+          path: |
+            jra_opponent_data.json
+            jra_week_data_selected.json
           if-no-files-found: error
           retention-days: 30
 
@@ -79,13 +101,13 @@ jobs:
         run: >-
           python scripts/jra_opponent_scoring.py
           --input jra_opponent_data.json
-          --source jra_week_data.json
+          --source jra_week_data_selected.json
           --output jra_opponent_scored.json
 
-      - name: Build provisional rankings for all collected races
+      - name: Build provisional rankings for selected race(s)
         run: >-
           python scripts/jra_provisional_ranking.py
-          --source jra_week_data.json
+          --source jra_week_data_selected.json
           --opponent-data jra_opponent_data.json
           --opponents jra_opponent_scored.json
           --output jra_provisional_ranking.json
@@ -97,5 +119,6 @@ jobs:
           path: |
             jra_opponent_scored.json
             jra_provisional_ranking.json
+            jra_week_data_selected.json
           if-no-files-found: error
           retention-days: 30

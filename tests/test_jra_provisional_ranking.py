@@ -13,6 +13,15 @@ from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):
 
+    def test_missing_historical_draw_comparison_does_not_block_condition_stage(self):
+        self.assertFalse(ranking.condition_stage_requires_partial(1.0))
+        self.assertFalse(ranking.condition_stage_requires_partial(1))
+
+    def test_missing_target_going_keeps_condition_stage_partial(self):
+        self.assertTrue(ranking.condition_stage_requires_partial(0.99))
+        self.assertTrue(ranking.condition_stage_requires_partial(0.0))
+        self.assertTrue(ranking.condition_stage_requires_partial(None))
+
     def test_race_specific_official_going_is_not_overwritten_by_daily_page(self):
         conditions = {"surface": "芝", "distance_m": 2000, "going": "良"}
         resolved, conflict = ranking.resolve_target_going(conditions, "稍重")

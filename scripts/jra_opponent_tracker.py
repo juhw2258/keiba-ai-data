@@ -13,6 +13,7 @@ import json
 import re
 import threading
 import time
+import unicodedata
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timezone
@@ -25,6 +26,19 @@ import jra_opponent_scoring as opponent
 def finish_position(value) -> int | None:
     match = re.search(r"\d+", str(value or ""))
     return int(match.group(0)) if match else None
+
+
+def normalized_horse_name(value: object) -> str:
+    """Normalize official horse names for safe unique-name result matching."""
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
+
+
+def match_followup_runner(result_runners: list[dict], horse_name: object) -> dict | None:
+    target = normalized_horse_name(horse_name)
+    if not target:
+        return None
+    matches = [row for row in result_runners or [] if normalized_horse_name(row.get("horse_name")) == target]
+    return matches[0] if len(matches) == 1 else None
 
 
 def result_time_seconds(row: dict) -> float | None:
@@ -535,10 +549,8 @@ def main():
                 result_page = followup_results.get(run.get("race_result_url"))
                 if not result_page:
                     continue
-                runner_result = next(
-                    (item for item in result_page.get("runners", [])
-                     if item.get("horse_name") == horse_name),
-                    None,
+                runner_result = match_followup_runner(
+                    result_page.get("runners", []), horse_name
                 )
                 if not runner_result:
                     continue

@@ -118,6 +118,25 @@ class WorkoutScoringTests(unittest.TestCase):
         self.assertEqual(normalized["horses"]["1"]["workouts"][0]["cohort_size"], 6)
         self.assertIsNotNone(normalized["horses"]["1"]["workouts"][0]["total_time_score"])
 
+    def test_raw_user_workout_pipeline_produces_confidence_weighted_scores(self):
+        data = {
+            "format": "jvlink_raw",
+            "horses": {
+                str(i): {"workouts": [{
+                    "date": "2026-12-19", "training_type": "wood", "center": "美浦",
+                    "course": "W", "direction": "右", "going": "良",
+                    "total_distance_f": 6, "total_4f_seconds": 51.0 + i * 0.1,
+                    "total_2f_seconds": 24.0 + i * 0.1, "last_1f_seconds": 12.0 + i * 0.05,
+                }]}
+                for i in range(1, 7)
+            }
+        }
+        result = workout.build(data, "2026-12-20")["horses"]
+        self.assertEqual(len(result), 6)
+        self.assertTrue(all(result[str(i)]["score"] is not None for i in range(1, 7)))
+        self.assertTrue(all(result[str(i)]["confidence"] == 0.45 for i in range(1, 7)))
+        self.assertTrue(all(result[str(i)]["status"] == "partial_evidence" for i in range(1, 7)))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -31,10 +31,10 @@ class JRARaceMetricsTests(unittest.TestCase):
             response.text = "<html><body>JRA selector</body></html>"
             response.raise_for_status.return_value = None
             client.session.post = MagicMock(return_value=response)
-            page = client.post_cname("sw01drl10062026050620261220/4B")
+            page = client.post_cname("sw01dli00/80")
             client.session.post.assert_called_once_with(
                 "https://sp.jra.jp/JRADB/accessD.html",
-                data={"CNAME": "sw01drl10062026050620261220/4B"},
+                data={"cname": "sw01dli00/80"},
                 timeout=(10, 25),
             )
             self.assertIn("JRA selector", page.get_text())

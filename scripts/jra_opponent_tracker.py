@@ -294,7 +294,7 @@ def main() -> None:
                     run_date = parse_jra_date(run.get("race_summary", ""))
                     if (
                         race_date and run_date and run_date > race_date
-                        and (target_date is None or run_date < target_date)
+                        and reference_cutoff is not None and run_date < reference_cutoff
                     ):
                         later_runs.append({**run, "date": run_date.isoformat()})
             later_runs.sort(key=lambda x: x["date"])
@@ -304,6 +304,9 @@ def main() -> None:
             )):
                 status = "profile_fetch_failed"
                 next_start_counts["profile_fetch_failed"] += 1
+            elif reference_cutoff is None:
+                status = "target_date_cutoff_missing"
+                next_start_counts["target_date_cutoff_missing"] += 1
             elif next_starts:
                 status = "found"
                 next_start_counts["found"] += 1
@@ -339,7 +342,7 @@ def main() -> None:
                         prior.append(record)
                     elif (
                         run_date > race_date
-                        and (target_date is None or run_date < target_date)
+                        and reference_cutoff is not None and run_date < reference_cutoff
                         and run.get("race_result_url")
                     ):
                         subsequent.append(record)
@@ -354,6 +357,7 @@ def main() -> None:
                 "prior_races": prior[:8],
                 "next_starts": subsequent[:2],
                 "career_tracking_status": "found" if subsequent else (
+                    "target_date_cutoff_missing" if reference_cutoff is None else
                     "no_later_start_in_profile_history" if profile else
                     "not_priority" if finish_position(horse.get("finish")) not in (1, 2, 3, 4, 5)
                     else "profile_fetch_failed"
@@ -363,6 +367,7 @@ def main() -> None:
             "race_url": reference["url"],
             "race_summary": reference["race_summary"],
             "race_date": reference["race_date"],
+            "target_date_cutoff": reference_cutoff.isoformat() if reference_cutoff else None,
             "race_metrics": reference.get("race_metrics", {}),
             "appearances_in_target_field": reference["appearances"],
             "field": field_rows,

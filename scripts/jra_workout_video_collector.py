@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Collect public JRA Racing Viewer workout-video listings and match target horses.
 
-This records video availability only. It does not pretend that the HTML list
-contains the workout clock or a visual evaluation; those require the video or
-an authorized structured workout-data source.
+This records video availability only and merges repeated horse/trainer entries
+across race and 2yo sections. It does not pretend that the HTML list contains
+the workout clock or a visual evaluation; those require the video or an
+authorized structured workout-data source.
 """
 from __future__ import annotations
 

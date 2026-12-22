@@ -369,6 +369,7 @@ def main() -> None:
     parser.add_argument("--history-limit", type=int, default=4)
     parser.add_argument("--venue", help="開催場名の絞り込み（例：中山）")
     parser.add_argument("--race-number", type=int, help="レース番号の絞り込み（例：9）")
+    parser.add_argument("--cname", help="JRA公式出馬表の正確なレースCNAME（任意。指定時は開催メニューを迂回）")
     parser.add_argument("--delay", type=float, default=1.0)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--cache-dir", default=".cache/jra")
@@ -406,49 +407,77 @@ def main() -> None:
     # "cname" by POST. That response contains server-issued meeting CNAMEs.
     meetings = {}
     menu_cname = "sw01dli00/80"
-    try:
-        selector = main_client.post_cname(menu_cname)
-        discovered = {
-            value for value in (cname_from_tag(tag) for tag in selector.find_all(True))
-            if value and value.startswith(("sw01drl", "pw01drl"))
+    if args.cname:
+        # Optional exact race-card CNAME allows a user-pasted official card
+        # reference to bypass the volatile current-meeting menu. This is useful
+        # for reruns and historical validation; the CNAME is decoded and
+        # checked against the requested date/venue/R before any fetch.
+        meta = race_meta_from_cname(args.cname)
+        if not meta:
+            raise SystemExit("ERROR: --cname is not a valid official JRA race-card CNAME")
+        if target_date and meta["date"] != target_date:
+            raise SystemExit("ERROR: --cname date does not match --date")
+        if args.venue and meta["venue"] != args.venue:
+            raise SystemExit("ERROR: --cname venue does not match --venue")
+        if args.race_number is not None and meta["race_number"] != args.race_number:
+            raise SystemExit("ERROR: --cname race number does not match --race-number")
+        target_date = meta["date"]
+        meetings[args.cname] = {
+            "date": meta["date"], "label": meta["venue"],
+            "race_number": meta["race_number"], "direct_race": True,
         }
-        for meeting_cname in sorted(discovered):
-            meeting = meeting_from_cname(meeting_cname)
-            if not meeting:
-                continue
-            if target_date:
-                if meeting["date"] != target_date:
+    else:
+        try:
+            selector = main_client.post_cname(menu_cname)
+            discovered = {
+                value for value in (cname_from_tag(tag) for tag in selector.find_all(True))
+                if value and value.startswith(("sw01drl", "pw01drl"))
+            }
+            for meeting_cname in sorted(discovered):
+                meeting = meeting_from_cname(meeting_cname)
+                if not meeting:
                     continue
-            elif meeting["date"] < today_jst.strftime("%Y%m%d"):
-                # Before Thursday's card publication JRA may still show last
-                # weekend. Never silently rank already completed races as the
-                # upcoming weekend when the date filter is omitted.
-                continue
-            if args.venue and args.venue not in meeting["label"]:
-                continue
-            meetings[meeting_cname] = meeting
-    except Exception as exc:
-        errors.append({
-            "kind": "official_menu_post",
-            "menu_cname": menu_cname,
-            "error": str(exc),
-        })
+                if target_date:
+                    if meeting["date"] != target_date:
+                        continue
+                elif meeting["date"] < today_jst.strftime("%Y%m%d"):
+                    # Before Thursday's card publication JRA may still show last
+                    # weekend. Never silently rank already completed races as the
+                    # upcoming weekend when the date filter is omitted.
+                    continue
+                if args.venue and args.venue not in meeting["label"]:
+                    continue
+                meetings[meeting_cname] = meeting
+        except Exception as exc:
+            errors.append({
+                "kind": "official_menu_post",
+                "menu_cname": menu_cname,
+                "error": str(exc),
+            })
 
-    if not meetings:
-        errors.append({
-            "kind": "meeting_discovery",
-            "error": (
-                "JRA公式の出馬表メニューから開催CNAMEを取得できませんでした。"
-                "出馬表公開前の可能性があります。通常は木曜16時頃の公開後に再実行してください。"
-            ),
-            "requested_date": target_date,
-            "today_jst": today_jst.isoformat(),
-        })
+        if not meetings:
+            errors.append({
+                "kind": "meeting_discovery",
+                "error": (
+                    "JRA公式の出馬表メニューから開催CNAMEを取得できませんでした。"
+                    "出馬表公開前の可能性があります。通常は木曜16時頃の公開後に再実行してください。"
+                ),
+                "requested_date": target_date,
+                "today_jst": today_jst.isoformat(),
+            })
 
     races = {}
     selector_debug = []
     for meeting_cname, meeting in meetings.items():
         try:
+            if meeting.get("direct_race"):
+                current_number = meeting["race_number"]
+                races[meeting_cname] = {
+                    "cname": meeting_cname, "date": meeting["date"],
+                    "venue": meeting["label"], "race_label": f"{current_number}R",
+                    "race_number": current_number, "url": card_url(meeting_cname),
+                }
+                continue
             page = main_client.post_cname(meeting_cname)
             current_label = ""
             for heading in page.find_all(["h1", "h2", "h3"]):

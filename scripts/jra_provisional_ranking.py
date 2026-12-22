@@ -683,11 +683,14 @@ def history_before_target_date(history, target_date):
 
 
 def is_two_year_old_new_or_maiden(race):
-    text = " ".join(str(x or "") for x in (
+    # JRA pages and pasted cards may mix ASCII/full-width digits and spacing.
+    # Normalize before deciding whether workouts may carry the stronger 2yo weight.
+    text = unicodedata.normalize("NFKC", " ".join(str(x or "") for x in (
         race.get("race_title"), race.get("race_label"),
         (race.get("conditions") or {}).get("age_class"),
         (race.get("conditions") or {}).get("race_class"),
-    ))
+    )))
+    text = re.sub(r"\\s+", "", text)
     return bool(re.search(r"2歳.*(?:新馬|未勝利)|(?:新馬|未勝利).*2歳", text))
 
 

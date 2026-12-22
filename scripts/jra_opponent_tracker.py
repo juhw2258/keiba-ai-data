@@ -484,6 +484,21 @@ def main():
                         subsequent.append(record)
             subsequent.sort(key=lambda x: x["date"])
             followup_relevant = is_relevant_followup_horse(horse, reference["runners"])
+            reference_seen = profile_contains_reference_race(
+                profile.get("history", []) if profile else [], reference.get("url", "")
+            )
+            if not followup_relevant:
+                career_status = "not_priority"
+            elif profile is None:
+                career_status = "profile_fetch_failed"
+            elif reference_cutoff is None:
+                career_status = "target_date_cutoff_missing"
+            elif not reference_seen:
+                career_status = "reference_race_not_found_in_profile_history"
+            elif subsequent:
+                career_status = "found"
+            else:
+                career_status = "no_later_start_in_profile_history"
             field_rows.append({
                 "finish": horse.get("finish"),
                 "frame": horse.get("frame"),
@@ -496,12 +511,8 @@ def main():
                 "race_time": horse.get("race_time"),
                 "prior_races": sorted(prior, key=lambda x: x["date"], reverse=True)[:4],
                 "next_starts": subsequent[:2],
-                "career_tracking_status": "found" if subsequent else (
-                    "target_date_cutoff_missing" if reference_cutoff is None else
-                    "no_later_start_in_profile_history" if profile else
-                    "not_priority" if not followup_relevant
-                    else "profile_fetch_failed"
-                ),
+                "career_tracking_status": career_status,
+                "reference_race_verified_in_profile": reference_seen,
             })
         tracked.append({
             "race_url": reference["url"],

@@ -34,6 +34,21 @@ class SnapshotResultsTests(unittest.TestCase):
         self.assertEqual(result["new_races_added"], 1)
         self.assertEqual(result["races"][0]["winner_index"], 1)
 
+    def test_same_day_early_snapshot_is_joined_but_after_cutoff_is_not(self):
+        base = {
+            "race_key": "2026-12-20|中山|9", "date": "2026-12-20",
+            "venue": "中山", "race_number": 9,
+            "source_card_url": "https://app.jra.jp/JRADB/accessD.html?CNAME=card",
+            "horse_numbers": [1, 2, 3], "horse_names": ["A", "B", "C"],
+            "scores": [80, 70, 60],
+        }
+        early = {**base, "prediction_created_at": "2026-12-19T23:00:00+00:00"}  # JST 08:00
+        late = {**base, "prediction_created_at": "2026-12-20T00:00:00+00:00"}   # JST 09:00
+        self.assertEqual(collector.collect({"races": [early]}, {}, FakeClient(), today=date(2026, 12, 22))["new_races_added"], 1)
+        rejected = collector.collect({"races": [late]}, {}, FakeClient(), today=date(2026, 12, 22))
+        self.assertEqual(rejected["new_races_added"], 0)
+        self.assertEqual(rejected["skipped"][0]["reason"], "snapshot_not_pre_race")
+
     def test_future_snapshot_is_not_joined(self):
         snapshots = {"races": [{
             "race_key": "2026-12-27|中山|9", "date": "2026-12-27",

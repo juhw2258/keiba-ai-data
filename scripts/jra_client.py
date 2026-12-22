@@ -15,7 +15,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
-ALLOWED_HOSTS = {"www.jra.go.jp", "jra.go.jp", "sp.jra.jp", "app.jra.jp"}
+ALLOWED_HOSTS = {"www.jra.go.jp", "jra.go.jp", "sp.jra.jp", "app.jra.jp", "jra.jp"}
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "

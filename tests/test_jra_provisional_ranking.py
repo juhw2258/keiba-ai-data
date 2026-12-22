@@ -12,6 +12,40 @@ import jra_opponent_tracker as tracker
 from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):
+    def test_beaten_margin_is_cumulative_from_winner(self):
+        race = {"runners": [
+            {"finish": "1", "horse_number": 1, "horse_name": "勝馬",
+             "result_detail": "1:34.0 / 34.0"},
+            {"finish": "2", "horse_number": 2, "horse_name": "2着馬",
+             "result_detail": "1:34.1 (1/2) / 34.1"},
+            {"finish": "3", "horse_number": 3, "horse_name": "3着馬",
+             "result_detail": "1:34.2 (1) / 34.2"},
+            {"finish": "4", "horse_number": 4, "horse_name": "4着馬",
+             "result_detail": "1:34.5 (１ 1/2) / 34.5"},
+        ]}
+        self.assertAlmostEqual(
+            ranking.beaten_lengths_from_winner(race["runners"][0], race), 0.5
+        )
+        self.assertAlmostEqual(
+            ranking.beaten_lengths_from_winner(race["runners"][1], race), 0.5
+        )
+        self.assertAlmostEqual(
+            ranking.beaten_lengths_from_winner(race["runners"][2], race), 1.5
+        )
+        self.assertAlmostEqual(
+            ranking.beaten_lengths_from_winner(race["runners"][3], race), 3.0
+        )
+
+    def test_winner_margin_is_unknown_when_second_place_gap_is_missing(self):
+        race = {"runners": [
+            {"finish": "1", "horse_number": 1, "horse_name": "勝馬"},
+            {"finish": "2", "horse_number": 2, "horse_name": "2着馬",
+             "result_detail": "1:34.1 / 34.1"},
+        ]}
+        self.assertIsNone(
+            ranking.beaten_lengths_from_winner(race["runners"][0], race)
+        )
+
     def test_margin_parser_returns_actual_horse_lengths(self):
         self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (１ 1/2) / 34.0"), 1.5)
         self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (1/2) / 34.0"), 0.5)

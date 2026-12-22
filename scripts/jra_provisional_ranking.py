@@ -619,7 +619,10 @@ def main():
     )
     opponent_followups = [
         item for race_row in opponent_reference_rows
-        for item in race_row.get("top3_career_evidence", [])
+        for item in (
+            list(race_row.get("top3_career_evidence", []))
+            + list(race_row.get("relevant_4_5_career_evidence", []))
+        )
     ]
     followup_verified = sum(
         item.get("followup_basis") in ("next_start", "next_next_fallback")

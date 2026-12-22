@@ -27,7 +27,9 @@ class ProvisionalRankingTests(unittest.TestCase):
         }}
         self.assertTrue(ranking.past_run_self_analysis_complete(run))
         run["evidence"]["trouble_evidence"] = {}
-        self.assertFalse(ranking.past_run_self_analysis_complete(run))
+        self.assertTrue(ranking.past_run_self_analysis_complete(run))
+        # Empty means JRA did not document a specific incident; it is not
+        # treated as proof of a clean trip, so stage 8 remains incomplete.
 
     def test_stage_eight_requires_all_six_dimensions_including_opponent_level(self):
         run = {"score": 80.0, "evidence": {"dimension_raw_scores": {

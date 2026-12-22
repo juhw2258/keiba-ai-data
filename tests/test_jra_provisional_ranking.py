@@ -61,7 +61,7 @@ class ProvisionalRankingTests(unittest.TestCase):
             "top3_followup": [
                 {"horse_name": "モンローウォーク", "finish": "1着",
                  "next_starts": [
-                     {"date": "2026-10-18", "race_summary": "秋華賞 G1", "result_summary": "1着"},
+                     {"date": "2026-10-18", "race_summary": "GⅠ 秋華賞", "result_summary": "1着"},
                      {"date": "2026-11-15", "race_summary": "エリザベス女王杯 G1", "result_summary": "1着"},
                  ],
                  "subsequent_career_results": [

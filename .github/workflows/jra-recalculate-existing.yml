@@ -108,6 +108,16 @@ jobs:
           name: jra-provisional-ranking-${{ steps.source.outputs.run_id }}
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ github.token }}
+      - name: Validate single-race target
+        if: steps.manual.outputs.path == '' && github.event.inputs.target_date != ''
+        env:
+          TARGET_DATE: ${{ github.event.inputs.target_date }}
+          TARGET_VENUE: ${{ github.event.inputs.target_venue }}
+          TARGET_RACE_NUMBER: ${{ github.event.inputs.target_race_number }}
+        run: |
+          [[ "$TARGET_DATE" =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}$ ]] || { echo "開催日はYYYY-MM-DDで指定してください"; exit 1; }
+          [[ -n "$TARGET_VENUE" ]] || { echo "開催場が未入力です"; exit 1; }
+          [[ "$TARGET_RACE_NUMBER" =~ ^([1-9]|1[0-2])$ ]] || { echo "レース番号は1〜12で指定してください"; exit 1; }
       - name: Collect one selected official JRA race
         if: steps.manual.outputs.path == '' && github.event.inputs.target_date != ''
         run: >-

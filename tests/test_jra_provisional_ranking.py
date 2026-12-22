@@ -96,7 +96,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         race = {
             "race_summary": "2026年12月20日 中山 2歳未勝利",
             "runners": field,
-            "race_metrics": {"pace_shape": "前傾"},
+            "race_metrics": {"pace_shape": "前傾", "lap_data_verified": True},
         }
         row = {
             "finish": "2",
@@ -117,6 +117,16 @@ class ProvisionalRankingTests(unittest.TestCase):
                            evidence["dimension_raw_scores"]["走りの質・余力"])
         self.assertGreater(fast_score, score)
 
+    def test_unverified_dimensions_are_not_filled_with_neutral_50(self):
+        race = {"race_summary":"条件不明","runners":[{"finish":"1"},{"finish":"2"}]}
+        score,evidence = ranking.score_past_run(
+            {"finish":"1","result_detail":"1:34.0"}, race, None
+        )
+        self.assertIsNone(score)
+        self.assertIsNone(evidence["dimension_raw_scores"]["位置取り"])
+        self.assertIsNone(evidence["dimension_raw_scores"]["不利条件"])
+        self.assertEqual(evidence["verified_weight"],25)
+
     def test_condition_fit_is_scored_separately_from_ability(self):
         history = [{
             "race_summary": "2026年12月5日 中山 2歳未勝利 ダート1800 良 12頭",
@@ -134,8 +144,9 @@ class ProvisionalRankingTests(unittest.TestCase):
         race={"race_summary":"1勝クラス","runners":[{"finish":"1"},{"finish":"2"}]}
         score,evidence=ranking.score_past_run({"finish":"1","result_detail":"1:34.0"},race,50)
         self.assertTrue(evidence["missing_evidence"])
-        self.assertGreaterEqual(score,0)
-        self.assertLessEqual(score,100)
+        self.assertIsNone(score)
+        self.assertEqual(evidence["verified_weight"],25)
+        self.assertEqual(evidence["scoring_status"],"insufficient_verified_evidence")
 
 
 

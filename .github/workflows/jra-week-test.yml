@@ -8,7 +8,11 @@ on:
       - 'scripts/jra_week_collector.py'
       - 'scripts/jra_opponent_tracker.py'
       - 'scripts/jra_workout_video_collector.py'
+      - 'scripts/jra_netkeiba_workout_collector.py'
+      - 'scripts/jra_workout_scoring.py'
       - 'scripts/jra_track_condition_collector.py'
+      - 'tests/test_jra_netkeiba_workout_collector.py'
+      - 'tests/test_jra_workout_scoring.py'
   schedule:
     - cron: '30 7 * * 4' # Thursday 16:30 JST after JRA card publication
     - cron: '30 23 * * 4' # Friday 08:30 JST refresh
@@ -97,6 +101,19 @@ jobs:
           python scripts/jra_workout_video_collector.py
           --source jra_week_data.json
           --output jra_workout_videos.json
+      - name: Collect publicly visible final workout clocks
+        run: >-
+          python scripts/jra_netkeiba_workout_collector.py
+          --source jra_week_data.json
+          --output jra_workout_observations.json
+          --workers 4
+          --delay 0.35
+      - name: Score verified workout clock observations
+        if: hashFiles('jra_workout_observations.json') != ''
+        run: >-
+          python scripts/jra_workout_scoring.py
+          --input jra_workout_observations.json
+          --output jra_workouts.json
       - name: Collect official JRA daily track conditions
         continue-on-error: true
         run: >-
@@ -111,6 +128,8 @@ jobs:
           path: |
             jra_week_data.json
             jra_workout_videos.json
+            jra_workout_observations.json
+            jra_workouts.json
             jra_track_conditions.json
           if-no-files-found: warn
           retention-days: 30
@@ -131,7 +150,7 @@ jobs:
           path: jra_opponent_data.json
           if-no-files-found: warn
           retention-days: 30
-      - name: Score optional workout observations
+      - name: Override with explicitly supplied structured workout data
         if: hashFiles('data/jra_workout_observations.json') != ''
         run: >-
           python scripts/jra_workout_scoring.py
@@ -197,6 +216,7 @@ jobs:
             jra_opponent_scored.json
             jra_provisional_ranking.json
             jra_classic_prediction.json
+            jra_workout_observations.json
             jra_workouts.json
             jra_probability_calibration.json
           if-no-files-found: warn

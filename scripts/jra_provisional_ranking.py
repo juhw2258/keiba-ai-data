@@ -1283,7 +1283,7 @@ def main():
         stage_row(7, "過去対戦レベル100点評価", opponent_scored_references,
                   len(opponent_reference_rows), "重複排除した参考レースの採点"),
         stage_row(8, "過去走6項目100点採点", six_dimension_complete_runs,
-                  len(eligible_past_runs), f"6項目全てに根拠がある過去走のみ完了扱い。採点可能{len(scored_past_runs)}走／6項目完備{six_dimension_complete_runs}走／対象{len(eligible_past_runs)}走"),
+                  len(eligible_past_runs), f"確認済み根拠の重みが最低40点以上の過去走を採点完了扱い。欠損項目は加点せず再正規化。採点済み{len(scored_past_runs)}走／基準充足{six_dimension_complete_runs}走／対象{len(eligible_past_runs)}走"),
         stage_row(9, "最高・平均・最新・推移・安定性集計",
                   latest_trend_complete, len(all_horses),
                   "最新値・トレンド・再現性を含む過去走集計"),

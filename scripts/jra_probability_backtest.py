@@ -78,7 +78,7 @@ def make_backtest_entry(prediction_race, result, prediction_created_at):
 
 
 def collect(source, prediction, ranking, history, client):
-    prediction_created_at = ranking.get("generated_at")
+    prediction_created_at = ranking.get("prediction_created_at") or ranking.get("generated_at")
     history_rows = list(history.get("races", []))
     existing = {x.get("race_key") for x in history_rows}
     source_races = {

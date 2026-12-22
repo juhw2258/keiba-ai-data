@@ -314,6 +314,7 @@ def score_reference_race(race: dict) -> dict:
         )
         top3_rows.append({
             "horse_name": horse.get("horse_name"), "finish": pos,
+            "followup_relevant": bool(horse.get("followup_relevant") or pos in (4, 5)),
             "followup_points": best, "followup_result": best_run,
             "followup_basis": followup_basis, "next_start_count": len(next_starts),
             "followup_class_tier": followup_tier,
@@ -326,7 +327,9 @@ def score_reference_race(race: dict) -> dict:
     lower_rows = []
     for horse in field:
         pos = finish_position(horse.get("finish"))
-        if pos not in (4, 5):
+        if pos is None or pos <= 3:
+            continue
+        if pos not in (4, 5) and not horse.get("followup_relevant"):
             continue
         later = horse.get("next_starts", [])[:2]
         best, best_run, followup_basis = next_start_performance(later)
@@ -592,7 +595,7 @@ def main():
             "レース格は15%。格だけでレース順位を決めない。",
             "出走馬のレース前能力は直近4走の平均を75%、ピークを25%として集約し、レース水準の20%で評価する。",
             "1〜3着馬の次走実績を最優先し、次走の結果が判定不能な場合だけ次々走で補完する。G1勝利はG1のクラス点と1着加点で強く評価する。",
-            "4・5着馬は補助材料として次走を評価し、判定不能時のみ次々走で補完する。",
+            "4・5着馬に加え、3着馬とのタイム差が0.5秒以内または上がり3F上位3位の中団馬を補助対象にし、次走を評価する。判定不能時のみ次々走で補完する。",
             "レース内容は検証済みの上位馬タイム差がある場合だけ採点し、ラップ・ペース・コーナー位置は取得できた範囲を根拠として保存する。未取得項目は加点・減点しない。",
             "データ不足は低評価や中立点に置き換えず、確認済み項目だけで再正規化し、根拠カバレッジを別に記録する。",
             "算出したレース水準を、そのレースに出走した対象馬全員の過去対戦レベルに反映する。",

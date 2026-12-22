@@ -195,88 +195,45 @@ def main() -> None:
         return list(unique.values())
 
     today_jst = datetime.now(ZoneInfo("Asia/Tokyo")).date()
-    days = [datetime.strptime(target_date, "%Y%m%d").date()] if target_date else [
-        today_jst + timedelta(days=i) for i in range(15)
-    ]
 
+    # Start from the real JRA smartphone entry-list menu. Its venue/date
+    # controls contain server-issued DRL CNAMEs; never synthesize their suffix.
     meetings = {}
-    # One valid 1R selector page exposes the official 1R CNAMEs for every
-    # venue on that date. Discover those real CNAMEs instead of guessing
-    # each venue's JRA-issued two-character suffix.
-    for day in days:
-        day_key = day.strftime("%Y%m%d")
-        try:
-            day_meetings = calendar_meetings(day)
-            discovered = set()
-            for meeting in day_meetings:
-                if args.venue and args.venue not in meeting["venue"]:
-                    continue
-                prefix = "10" if meeting["track_code"] <= "06" else "01"
-                seed_cname = (
-                    f"sw01dde{prefix}{meeting['track_code']}{day.year}"
-                    f"{meeting['meeting_no']:02d}{meeting['day_no']:02d}01{day_key}/DC"
-                )
-                try:
-                    seed_page = main_client.post_cname(seed_cname)
-                except Exception:
-                    continue
-                if not seed_page.select("a[href*='accessU.html']"):
-                    continue
-                seed_candidates = {
-                    value for value in (cname_from_tag(tag) for tag in seed_page.find_all(True))
-                    if value
-                }
-                seed_candidates.update(
-                    unquote(value) for value in re.findall(
-                        r"(?:sw|pw)01dd[de][A-Za-z0-9/%]+", str(seed_page)
-                    )
-                )
-                seed_candidates.add(seed_cname)
-                for cname in seed_candidates:
-                    if date_from_cname(cname) != day_key or race_number_from_cname(cname) != 1:
-                        continue
-                    meta = re.search(
-                        r"(?:sw|pw)01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
-                        cname,
-                    )
-                    if not meta:
-                        continue
-                    track_code, meeting_no, day_no = meta.groups()
-                    venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
-                    if not venue or not any(
-                        x["venue"] == venue
-                        and x["meeting_no"] == int(meeting_no)
-                        and x["day_no"] == int(day_no)
-                        for x in day_meetings
-                    ):
-                        continue
-                    if args.venue and args.venue not in venue:
-                        continue
-                    meetings.setdefault(cname, {
-                        "label": venue, "date": day_key,
-                        "track_code": track_code,
-                        "meeting_no": int(meeting_no), "day_no": int(day_no),
-                    })
-                    discovered.add(venue)
-                if len(discovered) >= sum(
-                    1 for x in day_meetings
-                    if not args.venue or args.venue in x["venue"]
-                ):
-                    break
-        except Exception as exc:
-            status_code = getattr(getattr(exc, "response", None), "status_code", None)
-            if status_code in {403, 404, 503}:
+    menu_url = "https://sp.jra.jp/JRADB/accessD.html"
+    try:
+        menu_page = main_client.get_soup(menu_url)
+        menu_cnames = {
+            value for value in (cname_from_tag(tag) for tag in menu_page.find_all(True))
+            if value and value.startswith(("sw01drl", "pw01drl"))
+        }
+        for menu_cname in sorted(menu_cnames):
+            date_key = date_from_cname(menu_cname)
+            meta = re.search(
+                r"(?:sw|pw)01drl(?:10|01)(\\d{2})20\\d{2}(\\d{2})(\\d{2})20\\d{6}",
+                menu_cname,
+            )
+            if not date_key or not meta:
                 continue
-            errors.append({
-                "kind": "meeting_discovery",
-                "date": day.strftime("%Y-%m-%d"),
-                "error": str(exc),
-            })
+            if target_date and date_key != target_date:
+                continue
+            track_code, meeting_no, day_no = meta.groups()
+            venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
+            if not venue or (args.venue and args.venue not in venue):
+                continue
+            meetings[menu_cname] = {
+                "label": venue, "date": date_key, "track_code": track_code,
+                "meeting_no": int(meeting_no), "day_no": int(day_no),
+            }
+    except Exception as exc:
+        errors.append({"kind": "official_menu_discovery", "url": menu_url, "error": str(exc)})
 
     if not meetings:
         errors.append({
             "kind": "meeting_discovery",
-            "error": "JRA公式開催日程から開催を特定できませんでした。出馬表公開前、またはCNAME仕様変更の可能性があります。",
+            "error": (
+                "JRA公式の出馬表メニューから開催CNAMEを取得できませんでした。"
+                "開催週の木曜16時頃の出馬表公開後に再実行してください。"
+            ),
             "requested_date": target_date,
             "today_jst": today_jst.isoformat(),
         })

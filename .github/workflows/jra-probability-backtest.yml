@@ -72,14 +72,18 @@ jobs:
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ github.token }}
       - name: Add strictly out-of-sample results
-        run: >-
-          python scripts/jra_probability_backtest.py
-          --source jra_week_data.json
-          --prediction jra_classic_prediction.json
-          --ranking jra_provisional_ranking.json
-          --history data/jra_probability_backtest.json
-          --output data/jra_probability_backtest.json
+        id: backtest
+        run: |
+          python scripts/jra_probability_backtest.py \
+            --source jra_week_data.json \
+            --prediction jra_classic_prediction.json \
+            --ranking jra_provisional_ranking.json \
+            --history data/jra_probability_backtest.json \
+            --output data/jra_probability_backtest.json
+          ADDED=$(python -c 'import json; print(json.load(open("data/jra_probability_backtest.json"))["new_races_added"])')
+          echo "added=$ADDED" >> "$GITHUB_OUTPUT"
       - name: Commit updated backtest history
+        if: steps.backtest.outputs.added != '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

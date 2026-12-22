@@ -10,6 +10,38 @@ import jra_week_collector as collector
 import jra_opponent_scoring as opponent
 
 class ProvisionalRankingTests(unittest.TestCase):
+    def test_stage_five_requires_complete_own_run_evidence(self):
+        run = {"score": 80.0, "evidence": {
+            "dimension_raw_scores": {
+                "走破内容": 80, "着差": 75, "位置取り": 70, "ペース・展開": 65,
+            },
+            "effort_evidence": {"final_3f": 34.2},
+            "trouble_evidence": {"official_incident_text": "接触"},
+        }}
+        self.assertTrue(ranking.past_run_self_analysis_complete(run))
+        run["evidence"]["trouble_evidence"] = {}
+        self.assertFalse(ranking.past_run_self_analysis_complete(run))
+
+    def test_stage_eight_requires_all_six_dimensions_including_opponent_level(self):
+        run = {"score": 80.0, "evidence": {"dimension_raw_scores": {
+            "走破内容": 80, "着差": 75, "位置取り": 70, "ペース・展開": 65,
+            "相手レベル・走りの質": 72, "不利条件": 65,
+        }}}
+        self.assertTrue(ranking.past_run_six_dimension_complete(run))
+        run["evidence"]["dimension_raw_scores"]["相手レベル・走りの質"] = None
+        self.assertFalse(ranking.past_run_six_dimension_complete(run))
+
+    def test_stage_four_does_not_count_missing_pace_data_as_verified(self):
+        run = {"evidence": {
+            "pace_evidence": {},
+            "position_evidence": {"3コーナー": 4},
+            "missing_evidence": ["ペース・展開"],
+        }}
+        self.assertFalse(ranking.past_run_pace_analysis_complete(run))
+        run["evidence"]["pace_evidence"] = {"pace_shape": "前傾"}
+        run["evidence"]["missing_evidence"] = []
+        self.assertTrue(ranking.past_run_pace_analysis_complete(run))
+
     def test_empty_history_is_only_complete_for_new_or_maiden_first_start(self):
         empty = {"past_runs": [], "coverage": {"required_past_runs": 0}}
         self.assertTrue(ranking.history_retrieval_is_complete(empty, "2歳新馬"))

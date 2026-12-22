@@ -50,6 +50,19 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
             date(2026, 12, 20),
         )
 
+    def test_configured_four_run_reference_window_is_supported(self):
+        runners = [{
+            "horse_name": "A", "horse_number": "1", "race_date": "20261220",
+            "recent_history": [
+                {"race_summary": f"2026年12月{day}日 中山1R", "race_result_url": f"race{day}"}
+                for day in ("19", "12", "05", "01", "前")
+            ],
+        }]
+        # The tracker main path slices to --history-limit=4 before indexing.
+        four_runs = [{**runners[0], "recent_history": runners[0]["recent_history"][:4]}]
+        index = build_reference_index(four_runs, None)
+        self.assertEqual(set(index), {"race19", "race12", "race05", "race01"})
+
     def test_date_wide_index_excludes_target_race_from_its_own_history(self):
         runners = [{
             "horse_name": "A", "horse_number": "1", "race_date": "20261219",

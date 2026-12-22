@@ -49,7 +49,7 @@ def date_from_cname(cname: str) -> str | None:
 
 def race_number_from_cname(cname: str) -> int | None:
     # JRA's per-race selector cards use dde; ddd is the separate detailed-card view.
-    if not cname.startswith(("sw01dde", "sw01ddd")):
+    if not cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd")):
         return None
     # CNAMEs encode the race number between meeting code and target race date.
     match = re.search(r"20\d{6}(\d{2})20\d{6}", cname)
@@ -204,19 +204,19 @@ def main() -> None:
     # already carries the date, venue code and race number in each CNAME.
     requested_days = {day.strftime("%Y%m%d") for day in days}
     try:
-        menu_page = main_client.post_cname("sw01dli00/80")
+        menu_page = main_client.post_cname("pw01dli00/80")
         candidates = {
             value for value in (cname_from_tag(tag) for tag in menu_page.find_all(True))
             if value
         }
         candidates.update(
-            unquote(value) for value in re.findall(r"sw01dd[de][A-Za-z0-9/%]+", str(menu_page))
+            unquote(value) for value in re.findall(r"(?:sw|pw)01dd[de][A-Za-z0-9/%]+", str(menu_page))
         )
         for cname in sorted(candidates):
             day_key = date_from_cname(cname)
             if day_key not in requested_days or race_number_from_cname(cname) is None:
                 continue
-            meta = re.search(r"sw01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})", cname)
+            meta = re.search(r"(?:sw|pw)01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})", cname)
             if not meta:
                 continue
             track_code, meeting_no, day_no = meta.groups()
@@ -314,7 +314,7 @@ def main() -> None:
                     ][:5],
                 })
             for cname in candidate_cnames:
-                if not cname.startswith(("sw01dde", "sw01ddd")) or date_from_cname(cname) != meeting["date"]:
+                if not cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd")) or date_from_cname(cname) != meeting["date"]:
                     continue
                 number = race_number_from_cname(cname)
                 if number is None:

@@ -2,8 +2,8 @@
 """Score the actual strength of JRA reference races and feed it to each runner.
 
 The score separates race quality from an individual horse's performance.
-All values are evidence-based 0-100 estimates; missing evidence is neutral,
-and coverage is always reported separately.
+All values are evidence-based 0-100 estimates; missing components are omitted
+from the weighted score and their coverage is always reported separately.
 """
 from __future__ import annotations
 
@@ -498,7 +498,7 @@ def main():
             "1〜3着馬の次走実績を最優先し、次走の結果が判定不能な場合だけ次々走で補完する。G1勝利はG1のクラス点と1着加点で強く評価する。",
             "4・5着馬は補助材料として次走を評価し、判定不能時のみ次々走で補完する。",
             "レース内容は検証済みラップ・ペース・着差データがある場合だけ評価し、未取得時は中立点と欠損を明示する。",
-            "データ不足は低評価に置き換えず、中立点と根拠カバレッジを別々に記録する。",
+            "データ不足は低評価や中立点に置き換えず、確認済み項目だけで再正規化し、根拠カバレッジを別に記録する。",
             "算出したレース水準を、そのレースに出走した対象馬全員の過去対戦レベルに反映する。",
         ],
         "limitations": [

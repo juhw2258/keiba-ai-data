@@ -19,6 +19,14 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(conditions["distance_m"], 1800)
         self.assertEqual(conditions["surface"], "ダート")
         self.assertEqual(conditions["direction"], "右")
+        mobile_soup = collector.BeautifulSoup(
+            "<main><h3>1R 2歳未勝利</h3><p>コース 1800m ダート・左</p></main>",
+            "html.parser",
+        )
+        mobile_conditions = collector.parse_race_conditions(mobile_soup)
+        self.assertEqual(mobile_conditions["distance_m"], 1800)
+        self.assertEqual(mobile_conditions["surface"], "ダート")
+        self.assertEqual(mobile_conditions["direction"], "左")
 
     def test_gap_parser(self):
         self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (クビ) / 34.0"),0.15)

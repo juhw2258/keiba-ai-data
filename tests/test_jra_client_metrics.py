@@ -1,12 +1,29 @@
 import sys
 import unittest
+from unittest.mock import MagicMock
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from jra_client import parse_corner_order, parse_race_metrics
+from jra_client import JRAClient, parse_corner_order, parse_race_metrics
 
 
 class JRARaceMetricsTests(unittest.TestCase):
+    def test_meeting_menu_cname_uses_official_post_navigation(self):
+        with TemporaryDirectory() as cache:
+            client = JRAClient(delay_seconds=0, cache_dir=cache)
+            response = MagicMock()
+            response.text = "<html><body>JRA selector</body></html>"
+            response.raise_for_status.return_value = None
+            client.session.post = MagicMock(return_value=response)
+            page = client.post_cname("sw01drl10062026050620261220/4B")
+            client.session.post.assert_called_once_with(
+                "https://sp.jra.jp/JRADB/accessD.html",
+                data={"CNAME": "sw01drl10062026050620261220/4B"},
+                timeout=(10, 25),
+            )
+            self.assertIn("JRA selector", page.get_text())
+
     def test_corner_order_groups_share_the_same_rank(self):
         positions = parse_corner_order("16(6,12)(10,11)(7,14)(4,8,9)(2,13)(3,1)-(5,15)")
         self.assertEqual(positions["16"], 1)

@@ -204,9 +204,15 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
                 "events_checked": 0,
             }
         else:
-            trouble_status = "JRA公式の競走中の出来事等を確認。馬別の不利記録なし"
+            # Absence of a horse-specific note is not proof of a clean trip.
+            # Use an explicitly low-confidence neutral proxy, not an advantage.
+            trouble_score = 50.0
+            trouble_status = "JRA公式の競走中の出来事等を確認。馬別の不利記録なし（中立・低確度）"
             trouble_evidence = {
                 "status": "official_section_checked_no_specific_adverse_record",
+                "evidence_basis": "no_horse_specific_adverse_record_published",
+                "score_interpretation": "中立50点。実際に不利がなかったことの証明ではない",
+                "confidence": "低",
                 "events_checked": len(race.get("race_events", []) or []),
             }
     else:

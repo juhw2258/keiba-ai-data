@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect all JRA race cards listed for a date and their runners' recent histories."""
+"""Collect JRA race cards and recent histories using current official race-card markup."""
 from __future__ import annotations
 
 # Current race CNAMEs must be discovered from official JRA links, not synthesized.

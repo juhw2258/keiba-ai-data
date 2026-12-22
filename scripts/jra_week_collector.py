@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 
 from jra_client import JRAClient
 
-BASE = "https://www.jra.go.jp/JRADB/accessD.html"
+BASE = "https://app.jra.jp/JRADB/accessD.html"
 HOME = "https://www.jra.go.jp/"
 CALENDAR_BASE = "https://www.jra.go.jp/keiba/calendar{year}/{year}/{month}/{date}.html"
 TRACK_CODES = {"札幌":"01","函館":"02","福島":"03","新潟":"04","東京":"05","中山":"06","中京":"07","京都":"08","阪神":"09","小倉":"10"}
@@ -216,7 +216,7 @@ def main() -> None:
             day_key = date_from_cname(cname)
             if day_key not in requested_days or race_number_from_cname(cname) is None:
                 continue
-            meta = re.search(r"sw01dd[de](?:10|01)(\\d{2})20\\d{2}(\\d{2})(\\d{2})", cname)
+            meta = re.search(r"sw01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})", cname)
             if not meta:
                 continue
             track_code, meeting_no, day_no = meta.groups()
@@ -355,7 +355,7 @@ def main() -> None:
             )
             first_race_cname = next((
                 cname for cname in selector_cnames
-                if cname.startswith("sw01dde")
+                if cname.startswith(("sw01dde", "sw01ddd"))
                 and date_from_cname(cname) == meeting["date"]
                 and race_number_from_cname(cname) == 1
             ), None)

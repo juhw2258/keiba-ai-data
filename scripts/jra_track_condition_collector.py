@@ -40,8 +40,13 @@ def parse_venue_page(html, url, venue):
     )
     baba = soup.select_one("#baba")
     course = baba.get("data-current-course") if baba else None
-    cushion = numeric(soup.select_one("#cushion_num").get_text(" ", strip=True)
-                      if soup.select_one("#cushion_num") else None)
+    cushion_node = (
+        soup.select_one("#cushion_num strong")
+        or soup.select_one("#cushion_data .content strong")
+        or soup.select_one(".cushion_data strong")
+        or soup.select_one("#cushion_num")
+    )
+    cushion = numeric(cushion_node.get_text(" ", strip=True) if cushion_node else None)
     turf_line = soup.select_one("#turf_line")
     dirt_line = soup.select_one("#dirt_line")
 
@@ -55,8 +60,8 @@ def parse_venue_page(html, url, venue):
 
     course_node = soup.select_one(".course .content")
     turf_node = soup.select_one(".turf_condition .content")
-    cushion_time = soup.select_one("#cushion_list option[selected]")
-    moisture_time = soup.select_one("#moist_list option[selected]")
+    cushion_time = soup.select_one("#cushion_list option[selected]") or soup.select_one("#cushion_data select option[selected]")
+    moisture_time = soup.select_one("#moist_list option[selected]") or soup.select_one("#moist_data select option[selected]")
     weather = None
     for row in soup.select("table tr"):
         cells = row.find_all(["th", "td"])

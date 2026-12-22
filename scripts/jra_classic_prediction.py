@@ -313,6 +313,9 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         for h in rows
     ) / len(rows)
     workout_video_coverage = sum(h.get("workout_video_available") for h in rows) / len(rows)
+    workout_clock_count = sum((h.get("workout_verified_sessions") or 0) > 0 for h in rows)
+    workout_grade_only_count = sum(h.get("workout_status") == "provider_grade_only" for h in rows)
+    workout_unscored_count = sum(h.get("workout_score") is None for h in rows)
     odds_coverage = sum(h.get("win_odds") is not None for h in rows) / len(rows)
     ability_coverage = len(active) / len(rows)
     conditions = race.get("conditions", {})
@@ -330,7 +333,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
     reference_available = race.get("opponent_level_coverage", 0) >= 0.8
     stage_rows = [
         {"stage": 1, "name": "暫定能力ランキング", "status": "complete" if ability_coverage == 1 else "partial", "coverage": round(ability_coverage, 3)},
-        {"stage": 2, "name": "調教評価・調教ランキング", "status": "complete" if workout_coverage == 1 and workout_evidence_coverage >= 0.7 else "partial", "coverage": round(workout_coverage, 3), "evidence_coverage": round(workout_evidence_coverage, 3)},
+        {"stage": 2, "name": "調教評価・調教ランキング", "status": "complete" if workout_coverage == 1 and workout_evidence_coverage >= 0.7 else "partial", "coverage": round(workout_coverage, 3), "evidence_coverage": round(workout_evidence_coverage, 3), "clock_scored_count": workout_clock_count, "provider_grade_only_count": workout_grade_only_count, "unscored_count": workout_unscored_count, "video_coverage": round(workout_video_coverage, 3)},
         {"stage": 3, "name": "展開・ペース", "status": "complete" if pace_available else "not_applicable_newcomers" if is_newcomer_race else "partial", "evidence": race.get("pace_forecast", {})},
         {"stage": 4, "name": "馬場・コース・距離・枠順適性", "status": "complete" if bias_status == "verified_override" and course_fields_present else "partial", "bias_status": bias_status, "hanshin_turf_variant": hanshin_turf_variant(race), "course_fields_present": course_fields_present,
          "official_track_condition_matched": track_condition_matched,

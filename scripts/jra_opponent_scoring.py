@@ -448,16 +448,13 @@ def direct_head_to_head(reference_races: list[dict]) -> dict[tuple[str, str], di
         appearances = race.get("appearances_in_target_field", []) or []
         if len(appearances) < 2:
             continue
-        finish_by_name = {
-            str(row.get("horse_name")): finish_position(row.get("finish"))
-            for row in race.get("field", [])
-        }
         targets = []
         seen = set()
         for app in appearances:
             name = str(app.get("horse_name") or "")
             target_number = str(app.get("horse_number") or "")
-            pos = finish_by_name.get(name)
+            matched = unique_name_match(race.get("field", []), name)
+            pos = finish_position(matched.get("finish")) if matched else None
             identity = (target_number, name)
             if name and pos is not None and identity not in seen:
                 seen.add(identity)

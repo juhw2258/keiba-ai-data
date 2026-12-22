@@ -11,6 +11,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 import jra_opponent_scoring as opponent
 
+def condition_stage_requires_partial(going_condition_coverage):
+    """Going must be known; unavailable historical draw comparisons are optional."""
+    try:
+        return float(going_condition_coverage) < 1.0
+    except (TypeError, ValueError):
+        return True
+
+
 def track_surface_key(surface):
     if surface == "芝":
         return "turf"
@@ -1302,7 +1310,7 @@ def main():
                   "最新値・トレンド・再現性を含む過去走集計"),
         stage_row(10, "今回条件適性評価", condition_stage_verified, len(condition_required_horses),
                   f"距離・コース・芝ダート適性{condition_scored}/{len(condition_required_horses)}頭。入力または公式馬場情報{input_going_covered}/{len(out_races)}レース入力済み（公式当日一致{track_condition_matched_races}）。比較可能な過去枠順からの適性{draw_fit_scored}/{len(condition_required_horses)}頭。根拠不足の枠は未補正",
-                  force_partial=(going_condition_coverage < 1.0 or draw_fit_scored < len(condition_required_horses))),
+                  force_partial=condition_stage_requires_partial(going_condition_coverage)),
         stage_row(11, "調教評価", workout_scored, len(all_horses),
                   f"調教点と根拠記録あり{workout_scored}頭、うち外部取得時計等の照合済み{workout_clock_verified}頭"),
         stage_row(12, "全馬比較・暫定能力ランキング確定",

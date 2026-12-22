@@ -17,6 +17,25 @@ class WorkoutScoringTests(unittest.TestCase):
         self.assertIsNone(score)
         self.assertEqual(evidence["status"], "insufficient_verified_evidence")
 
+    def test_jvlink_raw_clocks_are_ranked_against_same_day_cohort(self):
+        cohort = []
+        for i, total in enumerate([48.0, 49.0, 50.0, 51.0, 52.0]):
+            cohort.append({
+                "date": "20261224", "training_type": "HC", "center": "美浦",
+                "course": "坂路", "horse_id": str(i), "total_4f_seconds": total,
+                "total_2f_seconds": total / 2, "last_1f_seconds": 12.0 + i,
+            })
+        data = {
+            "format": "jvlink_raw",
+            "cohort_records": cohort,
+            "horses": {"1": {"horse_name": "対象馬", "workouts": [cohort[0]]}},
+        }
+        result = workout.build(data, "2026-12-27")["horses"]["1"]
+        self.assertEqual(result["score"], 100.0)
+        self.assertEqual(result["confidence"], 0.45)
+        self.assertEqual(result["status"], "partial_evidence")
+        self.assertEqual(result["evidence"][0]["verified_weight"], 0.45)
+
     def test_partner_result_adjusts_partner_quality(self):
         fast = workout.partner_score({"partner_level_score": 80, "partner_result": "先着"})
         slow = workout.partner_score({"partner_level_score": 80, "partner_result": "遅れ"})

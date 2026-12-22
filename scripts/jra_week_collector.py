@@ -173,6 +173,7 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
         return []
     runners = []
     seen = set()
+    last_gate_number = None
     rows = table.find_all("tr")
     for index, row in enumerate(rows):
         links = [
@@ -193,6 +194,29 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
         elif len(cells) == 2:
             number_text = cells[0].get_text(" ", strip=True)
         number_match = re.match(r"\d+", number_text)
+
+        gate_cell = row.select_one("td.wban")
+        if gate_cell:
+            gate_match = re.search(r"\d+", gate_cell.get_text(" ", strip=True))
+            if gate_match:
+                last_gate_number = int(gate_match.group(0))
+        uma_cell = row.select_one("td.uma")
+        odds_node = row.select_one(".tanOz")
+        odds_text = odds_node.get_text(" ", strip=True) if odds_node else ""
+        odds_match = re.search(r"(?<!\d)(\d+(?:\.\d+)?)", odds_text)
+        popularity_match = re.search(r"(\d+)番人気", odds_text)
+        body_node = row.select_one(".batai")
+        body_text = body_node.get_text(" ", strip=True) if body_node else ""
+        body_match = re.search(r"(\d{3})kg\s*\(([+-]?\d+)\)", body_text)
+        body_weight = int(body_match.group(1)) if body_match else None
+        body_weight_change = int(body_match.group(2)) if body_match else None
+        age_text = uma_cell.get_text(" ", strip=True) if uma_cell else ""
+        age_match = re.search(r"([牡牝セ])\s*(\d+)", age_text)
+        links_in_row = row.find_all("a")
+        jockey = links_in_row[1].get_text(" ", strip=True) if len(links_in_row) > 1 else None
+        trainer = links_in_row[2].get_text(" ", strip=True) if len(links_in_row) > 2 else None
+        carried_match = re.search(r"\((\d{2}\.\d)\)", age_text)
+        carried_weight = float(carried_match.group(1)) if carried_match else None
 
         history = []
         history_status = "missing"
@@ -223,7 +247,17 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
 
         runners.append({
             "horse_number": int(number_match.group(0)) if number_match else None,
+            "gate_number": last_gate_number,
             "horse_name": link.get_text(" ", strip=True),
+            "sex": age_match.group(1) if age_match else None,
+            "age": int(age_match.group(2)) if age_match else None,
+            "win_odds": float(odds_match.group(1)) if odds_match else None,
+            "popularity": int(popularity_match.group(1)) if popularity_match else None,
+            "horse_weight": body_weight,
+            "horse_weight_change": body_weight_change,
+            "jockey": jockey,
+            "carried_weight": carried_weight,
+            "trainer": trainer,
             "horse_profile_url": profile_url,
             "recent_history": history,
             "history_parse_status": history_status,

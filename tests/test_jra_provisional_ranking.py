@@ -295,9 +295,11 @@ class ProvisionalRankingTests(unittest.TestCase):
                 ]}]}]}
             tracked={"reference_races":[{"race_url":"https://sp.jra.jp/test","race_summary":"2026年12月1日 ローズS",
               "field":[{"horse_name":"テスト馬","finish":"2","result_detail":"1:46.0 (クビ)"}]}]}
-            scored={"horses":[{"horse_number":1,"horse_name":"テスト馬","opponent_level_average":78.0,
-              "opponent_level_peak":82.0,"reference_races":[{"race_url":"https://sp.jra.jp/test",
-              "race_strength_score":78.0}]}]}
+            scored={"horses":[{"horse_number":1,"horse_name":"テスト馬","rank":1,
+              "opponent_level_average":78.0,"opponent_level_peak":82.0,
+              "opponent_level_coverage":1.0,"reference_race_count":4,
+              "scored_reference_race_count":4,
+              "reference_races":[{"race_url":"https://sp.jra.jp/test","race_strength_score":78.0}]}]}
             for name,data in [("source.json",source),("tracked.json",tracked),("scored.json",scored)]:
                 (root/name).write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
             run=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/"scripts"/"jra_provisional_ranking.py"),
@@ -308,7 +310,11 @@ class ProvisionalRankingTests(unittest.TestCase):
             horse=result["races"][0]["ranking"][0]
             self.assertEqual(horse["horse_name"],"テスト馬")
             self.assertIsNotNone(horse["past_runs"][0]["score"])
+            self.assertEqual(horse["opponent_level_rank"],1)
             self.assertEqual(horse["opponent_level_average"],78.0)
+            self.assertEqual(horse["opponent_level_coverage"],1.0)
+            self.assertEqual(horse["opponent_reference_race_count"],4)
+            self.assertEqual(horse["opponent_scored_reference_race_count"],4)
 
 
     def test_target_history_is_sorted_newest_first(self):

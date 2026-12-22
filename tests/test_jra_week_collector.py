@@ -186,7 +186,7 @@ class JRAWeekCollectorTests(unittest.TestCase):
         }
         self.assertEqual(collector.TRACK_CODES, expected)
         for venue, code in expected.items():
-            cname = f"sw01dde1{code}202605080120261227/BB"
+            cname = f"sw01dde10{code}202605080120261227/BB"
             meta = race_meta_from_cname(cname)
             self.assertIsNotNone(meta, venue)
             self.assertEqual(meta["venue"], venue)

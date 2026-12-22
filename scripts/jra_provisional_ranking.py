@@ -51,6 +51,8 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
             "verified_weight": 0,
             "verified_coverage_pct": 0.0,
             "minimum_verified_weight": 40,
+            "dimension_points": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")},
+            "dimension_raw_scores": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")},
         }
     if re.search(r"中止|失格", finish_text):
         return None, {
@@ -61,6 +63,8 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
             "verified_weight": 0,
             "verified_coverage_pct": 0.0,
             "minimum_verified_weight": 40,
+            "dimension_points": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")},
+            "dimension_raw_scores": {name: None for name in ("走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件")},
         }
     pos=number(row.get("finish"))
     field=race.get("runners") or race.get("field",[])

@@ -230,5 +230,5 @@
       "status": "user_supplied"
     }
   },
-  "fixture_note": "historical regression fixture for single-race 12-stage audit; rerun after official same-day track-condition integration; replace before live use"
+  "fixture_note": "historical regression fixture for verifying JRA race-specific going precedence over daily track page"
 }

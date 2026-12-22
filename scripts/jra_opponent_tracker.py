@@ -213,10 +213,14 @@ def main() -> None:
         # The date collector stores only the last four starts. That is not
         # enough to inspect all follow-up starts from an older reference race.
         # Reuse only a genuinely complete profile history; otherwise fetch it.
-        if cached_target_profile and len(cached_target_profile.get("history", [])) >= args.history_limit:
+        # Reference races span the target runners' last four starts. Fetch a
+        # sufficiently deep official profile history so older reference races
+        # still expose their immediate next start and (when needed) next-next.
+        profile_history_limit = max(args.history_limit, 100)
+        if cached_target_profile and len(cached_target_profile.get("history", [])) >= profile_history_limit:
             return profile_url, cached_target_profile, None
         try:
-            return profile_url, get_client().horse_history(profile_url, limit=args.history_limit), None
+            return profile_url, get_client().horse_history(profile_url, limit=profile_history_limit), None
         except Exception as exc:
             return profile_url, {"history": []}, str(exc)
 

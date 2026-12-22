@@ -23,6 +23,7 @@ on:
       - 'scripts/jra_prediction_snapshot.py'
       - 'scripts/jra_probability_snapshot_results.py'
       - 'scripts/jra_merge_prediction_history.py'
+      - '.github/workflows/jra-week-test.yml'
       - 'tests/test_jra_merge_prediction_history.py'
       - 'tests/test_jra_prediction_snapshot.py'
       - 'tests/test_jra_probability_snapshot_results.py'
@@ -182,7 +183,6 @@ jobs:
           --output jra_base_provisional_ranking.json
 
       - name: Enrich workout partners against base ability scores
-        continue-on-error: true
         run: >-
           python scripts/jra_workout_partner_enricher.py
           --input jra_workout_observations.json
@@ -190,7 +190,6 @@ jobs:
           --output jra_workout_observations_enriched.json
 
       - name: Score workout evidence
-        continue-on-error: true
         run: >-
           python scripts/jra_workout_scoring.py
           --input jra_workout_observations_enriched.json

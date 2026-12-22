@@ -578,6 +578,14 @@ def rank_opponent_levels(rows):
     return ranked
 
 
+def apply_track_bias_adjustment(base_score, adjustment):
+    """Apply only a known venue/style bias as a small additive condition correction."""
+    if base_score is None:
+        return None
+    delta = float(adjustment) if adjustment is not None else 0.0
+    return round(max(0.0, min(100.0, float(base_score) + delta)), 1)
+
+
 def track_bias_fit(venue, conditions, style, pace_scenario):
     """Apply saved venue bias only where available evidence supports it."""
     surface = (conditions or {}).get("surface")
@@ -778,13 +786,15 @@ def main():
           race.get("venue"),race.get("conditions",{}),
           horse.get("running_style"),pace_forecast.get("scenario")
         )
+        horse["base_provisional_score"]=horse.get("provisional_score")
         horse["track_bias_adjustment"]=bias_points
         horse["track_bias_evidence"]=bias_note
-        horse["condition_adjusted_score"]=(
-          round(max(0,min(100,horse["provisional_score"]+bias_points)),1)
-          if horse.get("provisional_score") is not None and bias_points is not None else
-          horse.get("provisional_score")
+        horse["condition_adjusted_score"]=apply_track_bias_adjustment(
+          horse.get("base_provisional_score"),bias_points
         )
+        # The displayed provisional ranking is the condition-adjusted ranking.
+        # Keep the unadjusted ability score alongside it for auditability.
+        horse["provisional_score"]=horse["condition_adjusted_score"]
       track_bias_ranked=sorted(
         [x for x in rows if x.get("condition_adjusted_score") is not None],
         key=lambda x:(x["condition_adjusted_score"],x.get("past_run_average") or 0),reverse=True

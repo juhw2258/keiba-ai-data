@@ -199,10 +199,9 @@ def main() -> None:
     ]
 
     meetings = {}
-    # JRA's current public calendar is served from jra.jp (validated via live official pages). For each
-    # scheduled meeting, request its official 1R selector CNAME; the /DC
-    # suffix is the documented/current selector form (verified against
-    # JRA's live 2026-12-20 card), then collect the real links it exposes.
+    # JRA's current public calendar is served from jra.jp. The official 1R
+    # selector CNAME uses the /DC suffix; each selector page exposes the
+    # genuine CNAME links for the remaining races at that meeting.
     for day in days:
         day_key = day.strftime("%Y%m%d")
         try:
@@ -214,34 +213,11 @@ def main() -> None:
                     f"sw01dde10{meeting['track_code']}{day.year}"
                     f"{meeting['meeting_no']:02d}{meeting['day_no']:02d}01{day_key}/DC"
                 )
-                seed_page = main_client.post_cname(seed_cname)
-                candidates = {
-                    value for value in (cname_from_tag(tag) for tag in seed_page.find_all(True))
-                    if value
-                }
-                candidates.update(
-                    unquote(value) for value in re.findall(
-                        r"(?:sw|pw)01dd[de][A-Za-z0-9/%]+", str(seed_page)
-                    )
-                )
-                candidates.add(seed_cname)
-                for cname in sorted(candidates):
-                    if date_from_cname(cname) != day_key or race_number_from_cname(cname) is None:
-                        continue
-                    meta = re.search(
-                        r"(?:sw|pw)01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
-                        cname,
-                    )
-                    if not meta:
-                        continue
-                    track_code, meeting_no, day_no = meta.groups()
-                    venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
-                    if venue != meeting["venue"]:
-                        continue
-                    meetings.setdefault(cname, {
-                        "label": venue, "date": day_key,
-                        "meeting_no": int(meeting_no), "day_no": int(day_no),
-                    })
+                meetings.setdefault(seed_cname, {
+                    "label": meeting["venue"], "date": day_key,
+                    "meeting_no": meeting["meeting_no"],
+                    "day_no": meeting["day_no"],
+                })
         except Exception as exc:
             status_code = getattr(getattr(exc, "response", None), "status_code", None)
             # Upcoming races may be on the public calendar before their

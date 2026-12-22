@@ -1179,11 +1179,19 @@ def main():
         (number(horse.get("gate_number")) or 0 for horse in rows),
         default=0,
       )
+      # Draw-fit evidence depends on the inside/middle/outside group, not
+      # the individual gate number. Calculate each group once per target race.
+      # This preserves the exact score/evidence while avoiding repeated scans
+      # across every historical reference-race field for horses in the same group.
+      draw_fit_cache={}
       for horse in rows:
-        draw_score,draw_adjustment,draw_evidence=score_draw_fit(
-          raw_refs.values(),race.get("venue"),race.get("conditions",{}),
-          horse.get("gate_number"),target_max_frame
-        )
+        target_draw_group=draw_group(horse.get("gate_number"),target_max_frame)
+        if target_draw_group not in draw_fit_cache:
+          draw_fit_cache[target_draw_group]=score_draw_fit(
+            raw_refs.values(),race.get("venue"),race.get("conditions",{}),
+            horse.get("gate_number"),target_max_frame
+          )
+        draw_score,draw_adjustment,draw_evidence=draw_fit_cache[target_draw_group]
         horse["draw_fit_score"]=draw_score
         horse["draw_bias_adjustment"]=draw_adjustment
         horse["draw_fit_evidence"]=draw_evidence

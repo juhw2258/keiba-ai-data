@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Collect strictly post-race JRA results for pre-race probability backtesting."""
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import date, datetime, timezone
+from pathlib import Path
+from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
+from jra_client import JRAClient
+
+
+def parse_day(value):
+    if not value:
+        return None
+    text = str(value)
+    for fmt in ("%Y-%m-%d", "%Y%m%d"):
+        try:
+            return datetime.strptime(text[:10], fmt).date()
+        except ValueError:
+            pass
+    return None
+
+
+def extract_result_url(soup, page_url):
+    for link in soup.select("a[href*='accessS.html']"):
+        label = link.get_text(" ", strip=True)
+        if "結果" in label:
+            return urljoin(page_url, link.get("href", ""))
+    return None
+
+
+def make_backtest_entry(prediction_race, result, prediction_created_at):
+    race_day = parse_day(prediction_race.get("date"))
+    prediction_day = parse_day(prediction_created_at)
+    if not race_day or not prediction_day or prediction_day >= race_day:
+        return None
+    active = [h for h in prediction_race.get("ranking", [])
+              if h.get("final_score") is not None]
+    winner = next((h for h in result.get("runners", []) if str(h.get("finish")) == "1"), None)
+    if not winner:
+        return None
+    winner_index = next((i for i, h in enumerate(active)
+                         if str(h.get("horse_number")) == str(winner.get("horse_number"))
+                         and h.get("horse_name") == winner.get("horse_name")), None)
+    if winner_index is None or len(active) < 3:
+        return None
+    return {
+        "race_key": f"{race_day.isoformat()}|{prediction_race.get('venue')}|{prediction_race.get('race_number')}",
+        "date": race_day.isoformat(),
+        "venue": prediction_race.get("venue"),
+        "race_number": prediction_race.get("race_number"),
+        "prediction_created_at": prediction_created_at,
+        "scores": [float(h["final_score"]) for h in active],
+        "horse_numbers": [h.get("horse_number") for h in active],
+        "horse_names": [h.get("horse_name") for h in active],
+        "winner_index": winner_index,
+        "winner_horse_name": winner.get("horse_name"),
+        "source": "JRA official race result",
+    }
+
+
+def collect(source, prediction, ranking, history, client):
+    prediction_created_at = ranking.get("generated_at")
+    history_rows = list(history.get("races", []))
+    existing = {x.get("race_key") for x in history_rows}
+    source_races = {
+        (str(r.get("date")), r.get("venue"), str(r.get("race_number"))): r
+        for r in source.get("races", [])
+    }
+    added = []
+    skipped = []
+    for predicted in prediction.get("races", []):
+        race_day = parse_day(predicted.get("date"))
+        prediction_day = parse_day(prediction_created_at)
+        if not race_day or not prediction_day or prediction_day >= race_day:
+            skipped.append({"race": predicted.get("race_title"), "reason": "prediction_not_verified_as_pre_race"})
+            continue
+        key = (race_day.strftime("%Y%m%d"), predicted.get("venue"), str(predicted.get("race_number")))
+        card = source_races.get(key)
+        if not card or not card.get("url"):
+            skipped.append({"race": predicted.get("race_title"), "reason": "source_card_missing"})
+            continue
+        race_key = f"{race_day.isoformat()}|{predicted.get('venue')}|{predicted.get('race_number')}"
+        if race_key in existing:
+            continue
+        try:
+            soup = client.get_soup(card["url"])
+            result_url = extract_result_url(soup, card["url"])
+            if not result_url:
+                skipped.append({"race": race_key, "reason": "result_not_published"})
+                continue
+            result = client.race_result(result_url)
+            entry = make_backtest_entry(predicted, result, prediction_created_at)
+            if entry:
+                added.append(entry)
+                existing.add(race_key)
+            else:
+                skipped.append({"race": race_key, "reason": "winner_not_in_scored_field"})
+        except Exception as exc:
+            skipped.append({"race": race_key, "reason": str(exc)})
+    merged = history_rows + added
+    merged.sort(key=lambda x: (x.get("date", ""), x.get("race_key", "")))
+    return {
+        "schema_version": "1.0.0",
+        "source": "JRA official pre-race predictions joined to official results",
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "races": merged,
+        "new_races_added": len(added),
+        "skipped": skipped,
+    }
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--source", default="jra_week_data.json")
+    p.add_argument("--prediction", default="jra_classic_prediction.json")
+    p.add_argument("--ranking", default="jra_provisional_ranking.json")
+    p.add_argument("--history", default="data/jra_probability_backtest.json")
+    p.add_argument("--output", default="data/jra_probability_backtest.json")
+    p.add_argument("--delay", type=float, default=0.8)
+    p.add_argument("--cache-dir", default=".cache/jra")
+    args = p.parse_args()
+    source = json.loads(Path(args.source).read_text(encoding="utf-8"))
+    prediction = json.loads(Path(args.prediction).read_text(encoding="utf-8"))
+    ranking = json.loads(Path(args.ranking).read_text(encoding="utf-8"))
+    history = json.loads(Path(args.history).read_text(encoding="utf-8")) if Path(args.history).is_file() else {}
+    client = JRAClient(delay_seconds=args.delay, timeout=20, cache_dir=args.cache_dir)
+    result = collect(source, prediction, ranking, history, client)
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({"new_races_added": result["new_races_added"],
+                      "total_races": len(result["races"]),
+                      "skipped": len(result["skipped"]),
+                      "output": args.output}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

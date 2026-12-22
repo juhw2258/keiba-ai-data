@@ -17,7 +17,7 @@ from bs4 import BeautifulSoup
 
 from jra_client import JRAClient
 
-BASE = "https://app.jra.jp/JRADB/accessD.html"
+BASE = "https://www.jra.go.jp/JRADB/accessD.html"
 HOME = "https://www.jra.go.jp/"
 CALENDAR_BASE = "https://www.jra.go.jp/keiba/calendar{year}/{year}/{month}/{date}.html"
 TRACK_CODES = {"札幌":"01","函館":"02","福島":"03","新潟":"04","東京":"05","中山":"06","中京":"07","京都":"08","阪神":"09","小倉":"10"}
@@ -47,7 +47,7 @@ def date_from_cname(cname: str) -> str | None:
 
 def race_number_from_cname(cname: str) -> int | None:
     # JRA's per-race selector cards use dde; ddd is the separate detailed-card view.
-    if not cname.startswith(("sw01dde", "sw01ddd")):
+    if not cname.startswith(("pw01dde", "pw01ddd")):
         return None
     # CNAMEs encode the race number between meeting code and target race date.
     match = re.search(r"20\d{6}(\d{2})20\d{6}", cname)
@@ -203,25 +203,37 @@ def main() -> None:
             day_meetings = calendar_meetings(day)
             if not day_meetings:
                 continue
-            first = day_meetings[0]
-            seed_cname = (
-                f"sw01dde10{first['track_code']}{day.year}"
-                f"{first['meeting_no']:02d}{first['day_no']:02d}01{day_key}/DC"
+            # Never synthesize a JRA CNAME: its trailing check digit is
+            # issued by JRA and a guessed token returns an error page.
+            # Start from the official race-card selector and retain genuine
+            # race-card CNAMEs for the requested date.
+            menu_page = main_client.post_cname("pw01dli00/80")
+            candidates = {
+                value for value in (cname_from_tag(tag) for tag in menu_page.find_all(True))
+                if value
+            }
+            candidates.update(
+                unquote(value) for value in re.findall(r"pw01dde[A-Za-z0-9/%]+", str(menu_page))
             )
-            seed_page = main_client.post_cname(seed_cname)
-            selector_rows = {}
-            for tag in seed_page.find_all(["a", "area"]):
-                cname = cname_from_tag(tag)
-                if not cname or "dde" not in cname or date_from_cname(cname) != day_key:
+            for cname in sorted(candidates):
+                if date_from_cname(cname) != day_key or race_number_from_cname(cname) is None:
                     continue
-                label = tag.get_text(" ", strip=True)
-                if label in TRACK_CODES:
-                    selector_rows[cname] = {"label": label, "date": day_key}
-            selector_rows.setdefault(seed_cname, {"label": first["venue"], "date": day_key})
-            for cname, meeting in selector_rows.items():
-                if args.venue and args.venue not in meeting["label"]:
+                meta = re.search(r"pw01dde(?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})", cname)
+                if not meta:
                     continue
-                meetings[cname] = meeting
+                track_code, meeting_no, day_no = meta.groups()
+                venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
+                if not venue or not any(
+                    x["venue"] == venue and x["meeting_no"] == int(meeting_no)
+                    and x["day_no"] == int(day_no) for x in day_meetings
+                ):
+                    continue
+                if args.venue and args.venue not in venue:
+                    continue
+                meetings.setdefault(cname, {
+                    "label": venue, "date": day_key,
+                    "meeting_no": int(meeting_no), "day_no": int(day_no),
+                })
         except Exception as exc:
             status_code = getattr(getattr(exc, "response", None), "status_code", None)
             if status_code == 404:

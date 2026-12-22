@@ -609,9 +609,13 @@ def main():
     all_past_runs = [run for horse in all_horses for run in horse.get("past_runs", [])]
     scored_past_runs = [run for run in all_past_runs if run.get("score") is not None]
     reference_rows = list(raw_refs.values())
+    lap_required_references = [
+        item for item in reference_rows
+        if "障害" not in str(item.get("race_summary", ""))
+    ]
     lap_verified_references = sum(
         bool((item.get("race_metrics") or {}).get("lap_data_verified"))
-        for item in reference_rows
+        for item in lap_required_references
     )
     opponent_reference_rows = opp.get("reference_races", []) or []
     opponent_scored_references = sum(
@@ -633,9 +637,13 @@ def main():
         >= horse.get("coverage", {}).get("required_past_runs", 0)
         for horse in all_horses
     )
+    pace_required_runs = [
+        run for run in scored_past_runs
+        if "障害" not in str(run.get("race_summary", ""))
+    ]
     pace_verified_runs = sum(
         "ペース・展開" not in (run.get("evidence", {}).get("missing_evidence") or [])
-        for run in scored_past_runs
+        for run in pace_required_runs
     )
     latest_trend_complete = sum(
         horse.get("past_run_score_count", 0) < 2

@@ -51,6 +51,46 @@
 - 調教点を数値化できない場合は score と component_scores を省略し、短評・観測内容だけを evidence に残す。未確認の点数は作らない。
 - 調教の生時計・追走差・併せ相手の実力などは、確認できた項目だけを evidence に記録する。入力した短評を時計計測済みデータと混同しない。
 
+### 生の調教時計を渡す場合
+
+総合調教点を手入力する代わりに、確認できた生時計を `workout_observations` で渡せます。時計の比較は同じ日・調教センター・コース・方向・馬場・距離の組だけで行い、比較対象が5頭未満なら時計順位を採点しません。
+
+```json
+{
+  "workout_observations": {
+    "format": "jvlink_raw",
+    "source": "JV-Link出力",
+    "horses": {
+      "1": {
+        "workouts": [{
+          "date": "2026-12-24",
+          "training_type": "wood",
+          "center": "美浦",
+          "course": "W",
+          "direction": "右",
+          "going": "良",
+          "total_distance_f": 6,
+          "total_4f_seconds": 51.2,
+          "total_2f_seconds": 24.3,
+          "last_1f_seconds": 12.1,
+          "partner_names": ["併せ相手名"],
+          "partner_result": "先着"
+        }]
+      },
+      "2": {"workouts": [{"date": "2026-12-24", "training_type": "wood", "center": "美浦", "course": "W", "direction": "右", "going": "良", "total_distance_f": 6, "total_4f_seconds": 51.5, "total_2f_seconds": 24.5, "last_1f_seconds": 12.2}]},
+      "3": {"workouts": [{"date": "2026-12-24", "training_type": "wood", "center": "美浦", "course": "W", "direction": "右", "going": "良", "total_distance_f": 6, "total_4f_seconds": 51.7, "total_2f_seconds": 24.6, "last_1f_seconds": 12.3}]},
+      "4": {"workouts": [{"date": "2026-12-24", "training_type": "wood", "center": "美浦", "course": "W", "direction": "右", "going": "良", "total_distance_f": 6, "total_4f_seconds": 51.9, "total_2f_seconds": 24.8, "last_1f_seconds": 12.4}]},
+      "5": {"workouts": [{"date": "2026-12-24", "training_type": "wood", "center": "美浦", "course": "W", "direction": "右", "going": "良", "total_distance_f": 6, "total_4f_seconds": 52.1, "total_2f_seconds": 25.0, "last_1f_seconds": 12.5}]}
+    }
+  }
+}
+```
+
+- `format` は `jvlink_raw` または `netkeiba_public`。
+- `horses` のキーは出走馬番。対象レースにいない馬番は受け付けません。
+- `jvlink_raw` は `total_4f_seconds` / `total_2f_seconds`、`netkeiba_public` は `total_time_seconds` / `last_2f_seconds` を使います。
+- 時計がない項目、併せ相手が照合できない項目は欠損のままです。時計順位だけで追走差や併せ相手の強さを推定しません。
+
 ## 重要な制約
 
 この入力アダプターは貼り付けた出馬表をJRA公式から当日取得した出馬表と照合し、調教情報をランキングに渡すもの。手動入力がある場合は古い全レース収集Artifactを流用せず、指定レースを新規収集する。手入力1レース専用ワークフローは、貼り付けた調教情報を使うため外部調教サイトの再取得を省略する。過去走・参考レース・対戦相手の追跡はJRA公式収集データに依存する。公式データ側に対象レースまたは過去走がない場合、勝手に補完せずエラー／証拠不足として扱う。全12工程の実行完了と証拠充足は別判定であり、証拠不足のランキングを完全版とは表示しない。

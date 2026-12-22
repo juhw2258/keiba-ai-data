@@ -61,7 +61,7 @@ def make_backtest_entry(prediction_race, result, prediction_created_at):
     finishers = sorted(
         [h for h in result.get("runners", []) if norm(h.get("finish")).isdigit()
          and 1 <= int(norm(h.get("finish"))) <= 3],
-        key=lambda h: int(norm(h.get("finish")),
+        key=lambda h: int(norm(h.get("finish"))),
     )
     for finisher in finishers:
         index = active_index(finisher)

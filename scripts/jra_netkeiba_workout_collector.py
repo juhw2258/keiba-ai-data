@@ -22,7 +22,7 @@ TRACK_CODES = {
     "札幌": "01", "函館": "02", "福島": "03", "新潟": "04", "東京": "05",
     "中山": "06", "中京": "07", "京都": "08", "阪神": "09", "小倉": "10",
 }
-BASE_URL = "https://race.sp.netkeiba.com/?pid=oikiri&race_id={race_id}"
+BASE_URL = "https://race.netkeiba.com/race/oikiri.html?race_id={race_id}&type=2"
 
 
 def normalize_name(value):
@@ -51,7 +51,7 @@ def parse_time_cell(cell):
 
 
 def parse_training_date(value, target_date):
-    match = re.search(r"(\d{2})/(\d{1,2})/(\d{1,2})", str(value or ""))
+    match = re.search(r"(?:20)?(\d{2})/(\d{1,2})/(\d{1,2})", str(value or ""))
     if not match:
         return None
     year = int(target_date[:4]) if target_date and len(str(target_date)) >= 4 else 2000 + int(match.group(1))
@@ -62,96 +62,104 @@ def parse_training_date(value, target_date):
 
 def parse_workout_page(html, race, source_url):
     soup = BeautifulSoup(html, "html.parser", from_encoding="utf-8")
+    table = soup.select_one("table.OikiriTable.Stable_Time")
+    if table is None:
+        return []
     records = []
-    for table in soup.select("table.Stable_Time.oikiri"):
-        current = None
-        def finish_current():
-            if current and current.get("horse_name") and current.get("date") and current.get("total_time_seconds") is not None:
-                records.append(current.copy())
+    for row in table.select("tr.HorseList"):
+        name_node = row.select_one(".Horse_Info .Horse_Name a") or row.select_one(".Horse_Info .bamei")
+        name = name_node.get_text(" ", strip=True) if name_node else ""
+        date_node = row.select_one("td.Training_Day")
+        time_node = row.select_one(".TrainingTimeData")
+        if not name or date_node is None or time_node is None:
+            continue
+        date_value = parse_training_date(date_node.get_text(" ", strip=True), str(race.get("date", "")))
+        time_cells = time_node.select(".TrainingTimeDataList li") or time_node.select("li")
+        if not date_value or len(time_cells) < 5:
+            continue
+        values = [parse_time_cell(cell) for cell in time_cells[:5]]
+        total_distance = 6 if values[0] is not None else 4
+        total_time = values[0] if values[0] is not None else values[1]
+        if total_time is None:
+            continue
 
-        for row in table.select("tbody tr"):
-            if "HorseList" in (row.get("class") or []):
-                finish_current()
-                node = row.select_one(".Horse_Info .bamei")
-                name = node.get_text(" ", strip=True) if node else ""
-                current = {
-                    "horse_name": name,
-                    "normalized_horse_name": normalize_name(name),
-                    "race_date": race.get("date"),
-                    "race_venue": race.get("venue"),
-                    "race_number": race.get("race_number"),
-                    "training_type": "final",
-                    "direction": None,
-                    "source_url": source_url,
-                }
-                continue
-            if current is None:
-                continue
-            place = row.select_one(".Training_Day")
-            if place:
-                raw = place.get_text(" ", strip=True)
-                current["date"] = parse_training_date(raw, str(race.get("date", "")))
-                current["training_place_raw"] = raw
-                current["center"] = "栗東" if "栗" in raw else "美浦" if "美" in raw else None
-                current["course"] = (
-                    "坂路" if "坂" in raw else
-                    "ウッド" if "W" in unicodedata.normalize("NFKC", raw).upper() else
-                    "ポリ" if "ポリ" in raw else
-                    "芝" if "芝" in raw else
-                    "ダート" if "ダート" in raw else "その他"
-                )
-                current["going"] = next((x for x in ("不良", "重", "稍", "良") if x in raw), None)
-                rating = row.select_one(".Training_Critic")
-                if rating:
-                    classes = " ".join(rating.get("class", [])) + " " + " ".join(
-                        x for child in rating.select("*") for x in child.get("class", [])
-                    )
-                    grade = re.search(r"Rank_([ABCD])", classes)
-                    current["provider_comment"] = rating.get_text(" ", strip=True)
-                    current["provider_rating"] = grade.group(1) if grade else None
-                continue
-            time_row = row.select_one("td.TrainingTimeData") or (
-                row if "TrainingTimeData" in (row.get("class") or []) else None
-            )
-            if time_row:
-                cells = time_row.select("td")
-                if len(cells) >= 5:
-                    values = [parse_time_cell(cell) for cell in cells[:5]]
-                    current["cumulative_times"] = values
-                    current["total_distance_f"] = 6 if values[0] is not None else 4
-                    current["total_time_seconds"] = values[0] if values[0] is not None else values[1]
-                    current["last_1f_seconds"] = values[4]
-                    if current["total_distance_f"] == 6:
-                        split = re.findall(r"\((\d+(?:\.\d+)?)\)", cells[3].get_text(" ", strip=True))
-                        current["last_2f_seconds"] = float(split[0]) if split else None
-                    else:
-                        current["last_2f_seconds"] = values[3]
-                    current["workload"] = cells[5].get_text(" ", strip=True) if len(cells) > 5 else None
-                continue
-            comment = row.select_one("td.Comment_Cell")
-            if comment:
-                current["partner_comment"] = comment.get_text(" ", strip=True)
-                partner = comment.select_one("a")
-                current["partner_name"] = partner.get_text(" ", strip=True) if partner else None
-                text = current["partner_comment"]
-                current["partner_result"] = (
-                    "先着" if "先着" in text else
-                    "同入" if "併入" in text or "同入" in text else
-                    "遅れ" if "遅れ" in text else None
-                )
-                normalized_comment = unicodedata.normalize("NFKC", text)
-                tenths = re.search(r"(\d+)秒(\d)", normalized_comment)
-                seconds = re.search(r"(\d+(?:\.\d+)?)秒", normalized_comment)
-                current["partner_time_difference_seconds"] = (
-                    float(f"{int(tenths.group(1))}.{tenths.group(2)}") if tenths else
-                    float(seconds.group(1)) if seconds else None
-                )
-                if current.get("horse_name") and current.get("date") and current.get("total_time_seconds") is not None:
-                    records.append(current)
-                current = None
-        finish_current()
+        cells = row.select("td")
+        date_index = next((i for i, cell in enumerate(cells) if "Training_Day" in (cell.get("class") or [])), None)
+        course_raw = cells[date_index + 1].get_text(" ", strip=True) if date_index is not None and len(cells) > date_index + 1 else ""
+        going = cells[date_index + 2].get_text(" ", strip=True) if date_index is not None and len(cells) > date_index + 2 else None
+        jockey = cells[date_index + 3].get_text(" ", strip=True) if date_index is not None and len(cells) > date_index + 3 else None
+        normalized_course = unicodedata.normalize("NFKC", course_raw).upper()
+        center = "栗東" if "栗" in course_raw else "美浦" if "美" in course_raw else None
+        course = (
+            "坂路" if "坂" in course_raw else
+            "ウッド" if "W" in normalized_course or "CW" in normalized_course else
+            "ポリ" if "ポリ" in course_raw else
+            "芝" if "芝" in course_raw else
+            "ダート" if "ダート" in course_raw else "その他"
+        )
+        if total_distance == 6:
+            split = re.findall(r"\((\d+(?:\.\d+)?)\)", time_cells[3].get_text(" ", strip=True))
+            last_2f = float(split[0]) if split else None
+        else:
+            last_2f = values[3]
+
+        comment = row.select_one(".Comment_Cell")
+        comment_text = comment.get_text(" ", strip=True) if comment else ""
+        partner = comment.select_one("a") if comment else None
+        normalized_comment = unicodedata.normalize("NFKC", comment_text)
+        tenths = re.search(r"(\d+)秒(\d)", normalized_comment)
+        seconds = re.search(r"(\d+(?:\.\d+)?)秒", normalized_comment)
+        partner_difference = (
+            float(f"{int(tenths.group(1))}.{tenths.group(2)}") if tenths else
+            float(seconds.group(1)) if seconds else None
+        )
+        partner_result = (
+            "先着" if "先着" in comment_text else
+            "同入" if "併入" in comment_text or "同入" in comment_text else
+            "遅れ" if "遅れ" in comment_text else None
+        )
+        rank_cell = next((cell for cell in cells if any(
+            re.fullmatch(r"Rank_[ABCD]", class_name) for class_name in (cell.get("class") or [])
+        )), None)
+        provider_rating = None
+        if rank_cell:
+            rank_match = re.search(r"\b([ABCD])\b", rank_cell.get_text(" ", strip=True))
+            provider_rating = rank_match.group(1) if rank_match else None
+        critic = row.select_one(".Training_Critic")
+        workload = row.select_one(".TrainingLoad")
+        number = row.select_one(".Umaban")
+        frame = row.select_one("td[class*='Waku']")
+        records.append({
+            "horse_name": name,
+            "normalized_horse_name": normalize_name(name),
+            "horse_number": number.get_text(" ", strip=True) if number else None,
+            "gate_number": frame.get_text(" ", strip=True) if frame else None,
+            "race_date": race.get("date"),
+            "race_venue": race.get("venue"),
+            "race_number": race.get("race_number"),
+            "date": date_value,
+            "training_type": "final",
+            "center": center,
+            "course": course,
+            "course_raw": course_raw,
+            "direction": None,
+            "going": going,
+            "jockey": jockey,
+            "total_distance_f": total_distance,
+            "total_time_seconds": total_time,
+            "cumulative_times": values,
+            "last_2f_seconds": last_2f,
+            "last_1f_seconds": values[4],
+            "workload": workload.get_text(" ", strip=True) if workload else None,
+            "provider_comment": critic.get_text(" ", strip=True) if critic else None,
+            "provider_rating": provider_rating,
+            "partner_name": partner.get_text(" ", strip=True) if partner else None,
+            "partner_comment": comment_text or None,
+            "partner_result": partner_result,
+            "partner_time_difference_seconds": partner_difference,
+            "source_url": source_url,
+        })
     return records
-
 
 def collect(source, delay=0.25, workers=4, timeout=20):
     races = source.get("races", [])

@@ -3,10 +3,10 @@
 
 This first production pipeline version scores every available past run and
 integrates the separately calculated opponent-level scores. Missing evidence is
-never invented: neutral placeholders and coverage flags are emitted.
+never invented: unknown dimensions are omitted and evidence coverage is emitted.
 """
 from __future__ import annotations
-import argparse, json, re, unicodedata
+import argparse, json, re, unicodedata, math
 from pathlib import Path
 import jra_opponent_scoring as opponent
 

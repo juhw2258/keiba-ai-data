@@ -13,6 +13,27 @@ from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):
 
+    def test_past_result_matching_prefers_official_horse_number_over_name(self):
+        field = [
+            {"horse_number": 1, "horse_name": "旧表記"},
+            {"horse_number": 2, "horse_name": "別の馬"},
+        ]
+        matched = ranking.match_runner_result(
+            field, {"horse_number": 1, "horse_name": "表記ゆれ"}
+        )
+        self.assertEqual(matched["horse_number"], 1)
+
+    def test_past_result_matching_falls_back_to_normalized_unique_name(self):
+        field = [{"horse_name": "ＡＢＣ 　ホース", "finish": "1"}]
+        matched = ranking.match_runner_result(
+            field, {"horse_name": "ABC ホース"}
+        )
+        self.assertEqual(matched["finish"], "1")
+
+    def test_past_result_matching_rejects_ambiguous_name_fallback(self):
+        field = [{"horse_name": "同名"}, {"horse_name": "同名"}]
+        self.assertIsNone(ranking.match_runner_result(field, {"horse_name": "同名"}))
+
     def test_missing_historical_draw_comparison_does_not_block_condition_stage(self):
         self.assertFalse(ranking.condition_stage_requires_partial(1.0))
         self.assertFalse(ranking.condition_stage_requires_partial(1))

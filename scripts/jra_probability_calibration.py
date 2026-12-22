@@ -30,19 +30,33 @@ def valid_races(data):
             clean = [float(x) for x in scores]
         except (TypeError, ValueError):
             continue
-        rows.append((clean, winner))
+        top3 = race.get("top3_indices") or [winner]
+        if not isinstance(top3, list):
+            top3 = [winner]
+        clean_top3 = []
+        for index in top3[:3]:
+            if isinstance(index, int) and 0 <= index < len(clean) and index not in clean_top3:
+                clean_top3.append(index)
+        if not clean_top3 or clean_top3[0] != winner:
+            clean_top3 = [winner]
+        rows.append((clean, winner, clean_top3))
     return rows
 
 
 def evaluate(races, temperature):
     logloss = 0.0
     brier = 0.0
-    for scores, winner in races:
+    for scores, winner, top3 in races:
         probs = softmax(scores, temperature)
-        logloss -= math.log(max(probs[winner], 1e-12))
         brier += sum((p - (1.0 if i == winner else 0.0)) ** 2 for i, p in enumerate(probs))
+        remaining = list(range(len(scores)))
+        for index in top3:
+            denominator = sum(probs[i] for i in remaining)
+            logloss -= math.log(max(probs[index] / denominator, 1e-12))
+            remaining.remove(index)
     count = len(races)
-    return logloss / count, brier / count
+    positions = sum(len(row[2]) for row in races)
+    return logloss / max(1, positions), brier / count
 
 
 def fit(data, minimum_races=100):

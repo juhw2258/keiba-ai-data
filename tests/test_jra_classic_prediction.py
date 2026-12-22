@@ -36,7 +36,7 @@ class ClassicPredictionTests(unittest.TestCase):
                  "opponent_level_peak": 74, "running_style": "追込"},
             ],
         }
-        result = classic.build_race(race, 0, {}, {}, {}, "2026-12-20")
+        result = classic.build_race(race, 0, {}, {}, {}, {}, "2026-12-20")
         self.assertEqual(result["roles"]["expected_value_s"], None)
         self.assertEqual(result["roles"]["hole_s"], None)
         self.assertTrue(all(x["expected_value"] is None for x in result["ranking"]))
@@ -65,7 +65,7 @@ class ClassicPredictionTests(unittest.TestCase):
             ],
         }
         market = {"horses": {"1": {"win_odds": 2.0}, "2": {"win_odds": 9.0}, "3": {"win_odds": 30.0}}}
-        result = classic.build_race(race, 0, market, {}, {}, "2026-12-20")
+        result = classic.build_race(race, 0, market, {}, {}, {}, "2026-12-20")
         self.assertTrue(all(x["expected_value"] is not None for x in result["ranking"]))
         self.assertTrue(all(x["win_probability"] is not None for x in result["ranking"]))
         self.assertLessEqual(len(result["buy_line"]), 5)

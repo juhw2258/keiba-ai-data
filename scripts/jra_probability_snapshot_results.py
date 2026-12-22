@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 from jra_client import JRAClient
 from jra_probability_backtest import extract_result_url, make_backtest_entry
+from jra_prediction_snapshot import is_pre_race_snapshot
 
 
 def collect(snapshots: dict, history: dict, client, today=None) -> dict:
@@ -29,8 +30,7 @@ def collect(snapshots: dict, history: dict, client, today=None) -> dict:
             continue
         try:
             created = saved.get("prediction_created_at")
-            created_day = datetime.fromisoformat(str(created).replace("Z", "+00:00")).astimezone(ZoneInfo("Asia/Tokyo")).date()
-            if created_day >= race_day:
+            if not is_pre_race_snapshot(created, race_day):
                 skipped.append({"race": key, "reason": "snapshot_not_pre_race"})
                 continue
             card_url = saved.get("source_card_url")

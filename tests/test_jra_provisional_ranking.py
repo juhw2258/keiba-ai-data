@@ -79,7 +79,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(first["followup_class_tier"], "G1")
         self.assertEqual(first["followup_class_points"], 90.0)
         self.assertEqual(first["followup_placing_points"], 10.0)
-        self.assertEqual(first["followup_result"]["race_summary"], "秋華賞 G1")
+        self.assertEqual(first["followup_result"]["race_summary"], "GⅠ 秋華賞")
 
     def test_later_career_peak_does_not_replace_valid_immediate_next_start(self):
         points, run, basis = opponent.next_start_performance([
@@ -99,7 +99,7 @@ class ProvisionalRankingTests(unittest.TestCase):
             {"date": "2026-12-01", "race_summary": "有馬記念 G1", "result_summary": "1着"},
         ])
         self.assertEqual(points, 100.0)
-        self.assertEqual(run["race_summary"], "GⅠ 秋華賞")
+        self.assertEqual(run["race_summary"], "秋華賞 G1")
         self.assertEqual(basis, "next_next_fallback")
 
     def test_current_jra_course_format(self):

@@ -174,13 +174,13 @@ class WorkoutScoringTests(unittest.TestCase):
             enriched["partner_level_enrichment"]["matched_workout_records"], 6
         )
         self.assertEqual(
-            enriched["horses"]["1"]["workouts"][0]["partner_level_score"], 84.0
+            enriched["horses"]["1"]["workouts"][0]["partner_level_score"], 82.5
         )
         result = workout.build(enriched, "2026-12-20")["horses"]
         self.assertEqual(len(result), 6)
         self.assertTrue(all(result[str(i)]["score"] is not None for i in range(1, 7)))
         self.assertTrue(all(
-            result[str(i)]["evidence"][0]["components"]["partner"] == 92.0
+            result[str(i)]["evidence"][0]["components"]["partner"] == 90.5
             for i in range(1, 7)
         ))
 

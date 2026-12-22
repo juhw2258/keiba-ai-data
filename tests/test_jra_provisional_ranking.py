@@ -13,6 +13,48 @@ from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):
 
+    def test_agreed_opponent_weights_by_past_race_class(self):
+        self.assertEqual(ranking.opponent_weight_for_race("2025年 2歳新馬"), 0.40)
+        self.assertEqual(ranking.opponent_weight_for_race("2025年 2歳1勝クラス"), 0.40)
+        self.assertEqual(ranking.opponent_weight_for_race("2025年 3歳未勝利"), 0.30)
+        self.assertEqual(ranking.opponent_weight_for_race("2025年 3歳1勝クラス"), 0.30)
+        self.assertEqual(ranking.opponent_weight_for_race("2025年 3歳以上1勝クラス"), 0.30)
+        self.assertEqual(ranking.opponent_weight_for_race("2025年 2勝クラス"), 0.25)
+        self.assertEqual(ranking.opponent_weight_for_race("2025年 3勝クラス"), 0.25)
+        self.assertEqual(ranking.opponent_weight_for_race("2025年 G2"), 0.25)
+
+    def test_class_experience_rewards_higher_class_good_results_for_first_time_promotee(self):
+        score, evidence = ranking.class_experience_score(
+            [
+                {"race_summary": "2026年 9月 阪神 G2 芝1800", "result_summary": "3着"},
+                {"race_summary": "2026年 3月 中山 G3 芝1800", "result_summary": "3着"},
+                {"race_summary": "2026年 5月 東京 1勝クラス 芝1800", "result_summary": "1着"},
+            ],
+            "3歳以上2勝クラス 芝1800",
+        )
+        self.assertEqual(evidence["status"], "scored")
+        self.assertGreaterEqual(score, 90.0)
+
+    def test_class_experience_does_not_reward_grade_participation_without_good_finish(self):
+        score, evidence = ranking.class_experience_score(
+            [{"race_summary": "2026年 9月 阪神 G2 芝1800", "result_summary": "12着"}],
+            "3歳以上2勝クラス 芝1800",
+        )
+        self.assertLess(score, 60.0)
+
+    def test_missing_class_history_remains_unknown_not_neutral_fifty(self):
+        score, evidence = ranking.class_experience_score([], "3歳以上1勝クラス")
+        self.assertIsNone(score)
+        self.assertEqual(evidence["status"], "no_verified_class_result")
+
+    def test_workout_score_never_changes_ability_score(self):
+        base = ranking.combine_ability_score(80.0, None, None)
+        strong_workout = ranking.combine_ability_score(80.0, None, 100.0, True, 1.0)
+        weak_workout = ranking.combine_ability_score(80.0, None, 20.0, False, 1.0)
+        self.assertEqual(base, (80.0, 0.0))
+        self.assertEqual(strong_workout, base)
+        self.assertEqual(weak_workout, base)
+
     def test_past_result_matching_prefers_horse_identity_over_current_race_number(self):
         field = [
             {"horse_number": 10, "horse_name": "別の馬", "finish": "8"},

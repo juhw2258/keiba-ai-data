@@ -74,6 +74,23 @@ class JRARaceMetricsTests(unittest.TestCase):
         self.assertEqual(result["runners"][0]["corner_positions"]["3"], 6)
         self.assertEqual(result["runners"][0]["corner_positions"]["4"], 6)
 
+    def test_horse_history_reads_name_from_bamei_section_not_generic_h1(self):
+        html = """
+        <html><head><title>競走馬情報</title></head><body>
+        <h1 id="titleDiv">競走馬情報</h1>
+        <div class="bameiSection">
+          ブラックルビー<br><span class="oujiBamei">Black Ruby(JPN)</span>
+        </div>
+        <table><tr><th>年月日</th><th>着順</th></tr>
+        <tr><td>2026年10月25日 東京 芝1800m</td><td>8着</td></tr></table>
+        </body></html>
+        """
+        client = JRAClient(delay_seconds=0)
+        client.get_soup = lambda _url: BeautifulSoup(html, "html.parser")
+        result = client.horse_history("https://app.jra.jp/JRADB/accessU.html?CNAME=test")
+        self.assertEqual(result["horse_name"], "ブラックルビー")
+        self.assertEqual(len(result["history"]), 1)
+
     def test_corner_order_groups_share_the_same_rank(self):
         positions = parse_corner_order("16(6,12)(10,11)(7,14)(4,8,9)(2,13)(3,1)-(5,15)")
         self.assertEqual(positions["16"], 1)

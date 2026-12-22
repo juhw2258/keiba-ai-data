@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Probe official JRA menu and current race-card hosts for CNAME discovery."""
+"""Probe official JRA menu and current race-card hosts for CNAME discovery (connectivity check)."""
 import re
 import requests
 from bs4 import BeautifulSoup

@@ -19,7 +19,6 @@ on:
       - 'tests/test_jra_workout_video_collector.py'
       - 'tests/test_jra_track_condition_collector.py'
       - 'data/jra_workout_observations.json'
-      - 'data/jra_probability_backtest.json'
       - 'tests/test_jra_opponent_scoring.py'
       - 'tests/test_jra_provisional_ranking.py'
       - '.github/workflows/jra-recalculate-existing.yml'

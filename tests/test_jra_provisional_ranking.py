@@ -12,6 +12,10 @@ import jra_opponent_tracker as tracker
 from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):
+    def test_margin_parser_skips_non_margin_parentheses_before_race_time(self):
+        detail = "モンシーク 2番人気 牡2 / 464kg(初出走) 松山弘平 (56.0) 2:00.5 (１ 1/2) / 34.0"
+        self.assertAlmostEqual(ranking.gap_lengths(detail), 1.5)
+
     def test_beaten_margin_is_cumulative_from_winner(self):
         race = {"runners": [
             {"finish": "1", "horse_number": 1, "horse_name": "勝馬",

@@ -89,6 +89,12 @@ jobs:
           done
           echo "JRA data collection did not reach complete status after three attempts."
           exit 1
+      - name: Collect public JRA Racing Viewer workout-video listings
+        continue-on-error: true
+        run: >-
+          python scripts/jra_workout_video_collector.py
+          --source jra_week_data.json
+          --output jra_workout_videos.json
       - name: Save JRA collection checkpoint
         if: always()
         uses: actions/upload-artifact@v4
@@ -142,6 +148,7 @@ jobs:
           name: jra-provisional-ranking-${{ github.run_id }}
           path: |
             jra_week_data.json
+            jra_workout_videos.json
             jra_opponent_data.json
             jra_opponent_scored.json
             jra_provisional_ranking.json

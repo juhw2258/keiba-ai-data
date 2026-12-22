@@ -310,4 +310,16 @@ class ProvisionalRankingTests(unittest.TestCase):
             self.assertIsNotNone(horse["past_runs"][0]["score"])
             self.assertEqual(horse["opponent_level_average"],78.0)
 
+
+    def test_target_history_is_sorted_newest_first(self):
+        history = [
+            {"race_summary": "2026年10月1日 中山 1勝クラス"},
+            {"race_summary": "2026年12月19日 中山 2勝クラス"},
+            {"race_summary": "2026年11月7日 東京 未勝利"},
+        ]
+        eligible = ranking.history_before_target_date(history, "20261220")
+        self.assertIn("12月19日", eligible[0]["race_summary"])
+        self.assertIn("11月7日", eligible[1]["race_summary"])
+        self.assertIn("10月1日", eligible[2]["race_summary"])
+
 if __name__=="__main__": unittest.main()

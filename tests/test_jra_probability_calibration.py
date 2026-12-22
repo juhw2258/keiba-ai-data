@@ -1,5 +1,6 @@
 import sys
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -15,17 +16,45 @@ class ProbabilityCalibrationTests(unittest.TestCase):
     def test_invalid_or_insufficient_races_are_not_calibrated(self):
         with self.assertRaises(ValueError):
             calibration.fit({"races": [
-                {"scores": [90, 80, 70], "winner_index": 0}
+                {"date": "2026-01-02", "prediction_created_at": "2026-01-01",
+                 "scores": [90, 80, 70], "winner_index": 0}
             ]})
 
-    def test_fit_uses_only_valid_out_of_sample_race_rows(self):
+    def test_same_day_or_post_race_snapshots_are_excluded(self):
+        data = {"races": [
+            {"date": "2026-01-02", "prediction_created_at": "2026-01-02T08:00:00Z",
+             "scores": [90, 80, 70], "winner_index": 0},
+            {"date": "2026-01-03", "prediction_created_at": "2026-01-04T08:00:00Z",
+             "scores": [90, 80, 70], "winner_index": 0},
+            {"date": "2026-01-05", "prediction_created_at": "2026-01-04T08:00:00Z",
+             "scores": [90, 80, 70], "winner_index": 0},
+        ]}
+        rows = calibration.valid_races(data)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["date"], date(2026, 1, 5))
+
+    def test_fit_uses_chronological_training_and_unseen_holdout(self):
         races = []
+        start = date(2026, 1, 2)
         for i in range(120):
-            races.append({"scores": [90, 80, 70, 60], "winner_index": 0 if i % 2 == 0 else 1})
-        races.append({"scores": [90], "winner_index": 0})
+            race_day = start + timedelta(days=i)
+            races.append({
+                "date": race_day.isoformat(),
+                "prediction_created_at": (race_day - timedelta(days=1)).isoformat() + "T08:00:00Z",
+                "scores": [90, 80, 70, 60],
+                "winner_index": 0 if i % 2 == 0 else 1,
+                "top3_indices": [0, 1, 2] if i % 2 == 0 else [1, 0, 2],
+            })
+        races.append({
+            "date": "2026-08-01", "prediction_created_at": "2026-08-02T08:00:00Z",
+            "scores": [90, 80, 70, 60], "winner_index": 0,
+        })
         result = calibration.fit({"source": "synthetic test", "races": races})
         self.assertTrue(result["validated"])
         self.assertEqual(result["race_count"], 120)
+        self.assertEqual(result["training_race_count"], 96)
+        self.assertEqual(result["validation_race_count"], 24)
+        self.assertLess(result["training_date_range"][1], result["validation_date_range"][0])
         self.assertGreaterEqual(result["temperature"], 0.5)
         self.assertLessEqual(result["temperature"], 20.0)
 

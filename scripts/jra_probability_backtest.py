@@ -38,7 +38,7 @@ def make_backtest_entry(prediction_race, result, prediction_created_at):
     if not race_day or not is_pre_race_snapshot(prediction_created_at, race_day):
         return None
     active = [h for h in prediction_race.get("ranking", [])
-              if h.get("final_score") is not None]
+              if h.get("provisional_score", h.get("final_score")) is not None]
     winner = next((h for h in result.get("runners", []) if str(h.get("finish")) == "1"), None)
     if not winner:
         return None
@@ -67,7 +67,7 @@ def make_backtest_entry(prediction_race, result, prediction_created_at):
         "venue": prediction_race.get("venue"),
         "race_number": prediction_race.get("race_number"),
         "prediction_created_at": prediction_created_at,
-        "scores": [float(h["final_score"]) for h in active],
+        "scores": [float(h.get("provisional_score", h.get("final_score"))) for h in active],
         "horse_numbers": [h.get("horse_number") for h in active],
         "horse_names": [h.get("horse_name") for h in active],
         "winner_index": winner_index,
@@ -89,11 +89,12 @@ def collect(source, prediction, ranking, history, client):
     skipped = []
     for predicted in prediction.get("races", []):
         race_day = parse_day(predicted.get("date"))
-        if not race_day or not is_pre_race_snapshot(prediction_created_at, race_day):
+        race_prediction_created_at = predicted.get("prediction_created_at") or prediction_created_at
+        if not race_day or not is_pre_race_snapshot(race_prediction_created_at, race_day):
             skipped.append({"race": predicted.get("race_title"), "reason": "prediction_not_verified_as_pre_race"})
             continue
         key = (race_day.strftime("%Y%m%d"), predicted.get("venue"), str(predicted.get("race_number")))
-        card = source_races.get(key)
+        card = source_races.get(key) or {"url": predicted.get("source_card_url")}
         if not card or not card.get("url"):
             skipped.append({"race": predicted.get("race_title"), "reason": "source_card_missing"})
             continue
@@ -107,7 +108,7 @@ def collect(source, prediction, ranking, history, client):
                 skipped.append({"race": race_key, "reason": "result_not_published"})
                 continue
             result = client.race_result(result_url)
-            entry = make_backtest_entry(predicted, result, prediction_created_at)
+            entry = make_backtest_entry(predicted, result, race_prediction_created_at)
             if entry:
                 added.append(entry)
                 existing.add(race_key)

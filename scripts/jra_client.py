@@ -62,7 +62,8 @@ def parse_race_events(page_text: str) -> dict:
     for stop in ("開催選択へ", "開催選択へ戻る", "レース選択へ", "印刷用ページ", "ページトップへ"):
         if stop in body:
             body = body.split(stop, 1)[0]
-    body = body.strip()
+    body = re.split(r"\\s+1R\\s+2R\\s+3R(?:\\s+4R)?", body, maxsplit=1)[0]
+    body = body.replace("[Input]", "").strip()
     if not body:
         return {"checked": True, "items": []}
     items = []

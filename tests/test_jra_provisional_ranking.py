@@ -782,8 +782,12 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(evidence["verified_weight"],30)
 
     def test_opponent_level_adjustment_is_scaled_by_evidence_coverage(self):
-        race = {"race_summary":"GⅡ", "runners":[{"finish":"1"},{"finish":"2"},{"finish":"3"},{"finish":"4"}]}
-        row = {"finish":"1", "result_detail":"1:34.0 (クビ)"}
+        race = {"race_summary":"2026年12月20日 中山 GⅡ", "runners":[
+            {"finish":"1","result_detail":"1:34.0"},
+            {"finish":"2","result_detail":"1:34.1 (クビ)"},
+            {"finish":"3","result_detail":"1:34.3"},
+            {"finish":"4","result_detail":"1:34.6"}]}
+        row = {"finish":"1", "result_detail":"1:34.0"}
         full, full_evidence = ranking.score_past_run(row, race, 90.0, race_level_coverage=1.0)
         partial, partial_evidence = ranking.score_past_run(row, race, 90.0, race_level_coverage=0.25)
         self.assertGreater(full, partial)
@@ -791,8 +795,12 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(partial_evidence["race_level_confidence_scale"],0.5)
 
     def test_opponent_race_strength_is_a_real_15_point_dimension(self):
-        race = {"race_summary":"GⅡ", "runners":[{"finish":"1"},{"finish":"2"},{"finish":"3"},{"finish":"4"}]}
-        row = {"finish":"1", "result_detail":"1:34.0 (クビ)"}
+        race = {"race_summary":"2026年12月20日 中山 GⅡ", "runners":[
+            {"finish":"1","result_detail":"1:34.0"},
+            {"finish":"2","result_detail":"1:34.1 (クビ)"},
+            {"finish":"3","result_detail":"1:34.3"},
+            {"finish":"4","result_detail":"1:34.6"}]}
+        row = {"finish":"1", "result_detail":"1:34.0"}
         strong, strong_evidence = ranking.score_past_run(
             row, race, 90.0, race_level_coverage=1.0
         )
@@ -803,6 +811,30 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(strong_evidence["opponent_level_weight"],0.25)
         self.assertEqual(strong_evidence["confidence_adjusted_race_level"],90.0)
         self.assertEqual(neutral_evidence["confidence_adjusted_race_level"],50.0)
+
+    def test_opponent_weight_is_class_specific_and_all_two_year_old_classes_match(self):
+        self.assertEqual(ranking.opponent_weight_for_race("2歳新馬"),0.40)
+        self.assertEqual(ranking.opponent_weight_for_race("2歳未勝利"),0.40)
+        self.assertEqual(ranking.opponent_weight_for_race("2歳1勝クラス"),0.40)
+        self.assertEqual(ranking.opponent_weight_for_race("2歳GⅡ"),0.40)
+        self.assertEqual(ranking.opponent_weight_for_race("3歳未勝利"),0.30)
+        self.assertEqual(ranking.opponent_weight_for_race("3歳1勝クラス"),0.30)
+        self.assertEqual(ranking.opponent_weight_for_race("3歳以上1勝クラス"),0.30)
+        self.assertEqual(ranking.opponent_weight_for_race("2勝クラス"),0.25)
+        self.assertEqual(ranking.opponent_weight_for_race("3勝クラス"),0.25)
+        self.assertEqual(ranking.opponent_weight_for_race("GⅡ"),0.25)
+
+    def test_class_experience_rewards_proven_higher_class_form_before_promotion(self):
+        history = [
+            {"race_summary":"2026年9月13日 阪神 ローズS GⅡ", "result_summary":"3着 1:45.2"},
+            {"race_summary":"2026年5月23日 東京 牝1勝クラス", "result_summary":"1着 1:46.4"},
+            {"race_summary":"2026年3月21日 中山 フラワーC GⅢ", "result_summary":"3着 1:48.4"},
+        ]
+        score,evidence = ranking.class_experience_score(history,"2勝クラス")
+        self.assertIsNotNone(score)
+        self.assertGreaterEqual(score,85.0)
+        self.assertEqual(evidence["status"],"scored")
+        self.assertEqual(ranking.class_experience_score([],"2勝クラス")[0],None)
 
     def test_running_style_and_target_pace_use_verified_corner_history(self):
         rows=[]

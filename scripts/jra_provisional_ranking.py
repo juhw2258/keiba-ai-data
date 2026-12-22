@@ -1074,7 +1074,7 @@ def main():
             "base_provisional_score":round(provisional,1) if provisional is not None else None,
             "condition_adjusted_score":final_score,"provisional_score":final_score,
             "ability_status":"SCORED" if horse.get("past_run_score_count",0) else "WORKOUT_ONLY" if workout_score is not None else horse.get("ability_status"),
-            "ability_note":"過去走・調教データに基づく能力点" if workout_score is not None else "過去走データに基づく能力点（調教評価は未取得）",
+            "ability_note":("過去走・調教データに基づく能力点" if workout_score is not None else "過去走データに基づく能力点（調教評価は未取得）") if horse.get("past_run_score_count",0) else ("過去走なし。調教点のみ。" if workout_score is not None else "過去走なし／調教データ未取得のため能力点は保留"),
           })
           horse.setdefault("coverage",{})["workout"]="provided" if workout_score is not None else "not_available"
           rows.append(horse)

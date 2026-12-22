@@ -10,6 +10,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 from jra_client import JRAClient
+from jra_prediction_snapshot import is_pre_race_snapshot
 
 
 def parse_day(value):
@@ -34,8 +35,7 @@ def extract_result_url(soup, page_url):
 
 def make_backtest_entry(prediction_race, result, prediction_created_at):
     race_day = parse_day(prediction_race.get("date"))
-    prediction_day = parse_day(prediction_created_at)
-    if not race_day or not prediction_day or prediction_day >= race_day:
+    if not race_day or not is_pre_race_snapshot(prediction_created_at, race_day):
         return None
     active = [h for h in prediction_race.get("ranking", [])
               if h.get("final_score") is not None]
@@ -89,8 +89,7 @@ def collect(source, prediction, ranking, history, client):
     skipped = []
     for predicted in prediction.get("races", []):
         race_day = parse_day(predicted.get("date"))
-        prediction_day = parse_day(prediction_created_at)
-        if not race_day or not prediction_day or prediction_day >= race_day:
+        if not race_day or not is_pre_race_snapshot(prediction_created_at, race_day):
             skipped.append({"race": predicted.get("race_title"), "reason": "prediction_not_verified_as_pre_race"})
             continue
         key = (race_day.strftime("%Y%m%d"), predicted.get("venue"), str(predicted.get("race_number")))

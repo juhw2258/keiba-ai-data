@@ -24,7 +24,7 @@ WEIGHTS = {
 
 # Ordinal conversion used only when no measurable clock cohort is available.
 # It remains low-confidence evidence and is never mixed into a clock-based score.
-PROVIDER_GRADE_POINTS = {"A": 90.0, "B": 75.0, "C": 60.0, "D": 45.0}
+PROVIDER_GRADE_POINTS = {"S": 100.0, "A": 90.0, "B": 75.0, "C": 60.0, "D": 45.0}
 PROVIDER_GRADE_CONFIDENCE = 0.40
 
 
@@ -197,6 +197,9 @@ def build(data, target_date):
                         "provider_comment": horse.get("provider_comment"),
                         "provider_name": horse.get("provider_name"),
                         "source_url": horse.get("provider_source_url"),
+                        "provider_flags": horse.get("provider_flags"),
+                        "provider_pre_race_only": horse.get("provider_pre_race_only", False),
+                        "secondary_provider_evidence": horse.get("secondary_provider_evidence", []),
                         "confidence": PROVIDER_GRADE_CONFIDENCE,
                     }],
                 }
@@ -218,6 +221,9 @@ def build(data, target_date):
             "latest_date": chosen[0][0].isoformat(),
             "provider_rating": horse.get("provider_rating"),
             "provider_comment": horse.get("provider_comment"),
+            "provider_flags": horse.get("provider_flags"),
+            "provider_pre_race_only": horse.get("provider_pre_race_only", False),
+            "secondary_provider_evidence": horse.get("secondary_provider_evidence", []),
             "evidence": [x[2] for x in chosen],
         }
     return {

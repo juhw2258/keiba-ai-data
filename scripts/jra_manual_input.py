@@ -69,8 +69,9 @@ def normalize_manual(data: dict) -> tuple[dict, dict]:
     date = compact_date(data.get("date"))
     venue = str(data.get("venue") or "").strip()
     race_number = int(data.get("race_number") or 0)
-    if not venue or race_number < 1:
-        raise ValueError("venue と race_number は必須です")
+    valid_venues = {"札幌", "函館", "福島", "新潟", "東京", "中山", "中京", "京都", "阪神", "小倉"}
+    if venue not in valid_venues or not 1 <= race_number <= 12:
+        raise ValueError("venue はJRA10競馬場の正式表記、race_number は1〜12で指定してください")
     runners = data.get("runners") or []
     if not runners:
         raise ValueError("runners が空です")
@@ -88,7 +89,10 @@ def normalize_manual(data: dict) -> tuple[dict, dict]:
         normalized.append({"horse_number": number, "horse_name": name})
     workouts = {}
     for key, value in (data.get("workouts") or {}).items():
-        workouts[str(key)] = normalize_workout(value, str(key))
+        horse_key = str(key)
+        if not horse_key.isdigit() or int(horse_key) not in seen_numbers:
+            raise ValueError(f"調教情報の馬番が出走馬に存在しません: {horse_key}")
+        workouts[horse_key] = normalize_workout(value, horse_key)
     race = {
         "date": date,
         "venue": venue,
@@ -128,9 +132,22 @@ def merge_source(source: dict, manual: dict) -> tuple[dict, dict]:
     ]
     if mismatches:
         raise ValueError(f"馬番と馬名の組合せが公式データと不一致: {mismatches}")
-    # Preserve official history and race-result URLs; use pasted conditions only
-    # when they are explicitly supplied and never overwrite historical evidence.
-    official["conditions"] = {**(official.get("conditions") or {}), **target["conditions"]}
+    # Official JRA target conditions are authoritative. User input may fill
+    # fields absent from the official page, but may never silently overwrite
+    # a verified surface/distance/going/course condition.
+    official_conditions = official.get("conditions") or {}
+    conflicts = {
+        key: (official_conditions[key], value)
+        for key, value in target["conditions"].items()
+        if key in official_conditions and official_conditions[key] not in (None, "")
+        and value not in (None, "") and official_conditions[key] != value
+    }
+    if conflicts:
+        raise ValueError(f"入力条件がJRA公式条件と不一致: {conflicts}")
+    official["conditions"] = {
+        **target["conditions"],
+        **{k: v for k, v in official_conditions.items() if v not in (None, "")},
+    }
     if target["race_title"]:
         official["manual_race_title"] = target["race_title"]
     official["manual_input_verified"] = True

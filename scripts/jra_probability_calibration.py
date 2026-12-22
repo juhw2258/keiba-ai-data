@@ -7,6 +7,7 @@ import json
 import math
 from datetime import date, datetime, timezone
 from pathlib import Path
+from jra_prediction_snapshot import is_pre_race_snapshot
 
 
 def parse_day(value):
@@ -36,9 +37,8 @@ def valid_races(data):
     rows = []
     for race in data.get("races", []):
         race_day = parse_day(race.get("date"))
-        prediction_day = parse_day(race.get("prediction_created_at"))
-        # Only snapshots demonstrably created before the race can enter calibration.
-        if not race_day or not prediction_day or prediction_day >= race_day:
+        # Same-day snapshots count only when saved before 08:45 JST.
+        if not race_day or not is_pre_race_snapshot(race.get("prediction_created_at"), race_day):
             continue
         scores = race.get("scores", [])
         winner = race.get("winner_index")
@@ -117,7 +117,7 @@ def fit(data, minimum_races=100, validation_fraction=0.2):
         "source": data.get("source"),
         "created_at": datetime.now(timezone.utc).isoformat(),
         "limitations": [
-            "レース前に保存された予測だけを使用。予測日がレース当日以降の行は除外。",
+            "レース前に保存された予測だけを使用。前日以前、または当日08:45 JSTより前の記録のみ採用。",
             "日付順の前80%で温度を学習し、後20%を未使用の時系列ホールドアウトとして評価。",
             "ホールドアウトは学習に使用しない。新しい開催データが蓄積したら定期的に再評価。",
             "100レース未満、または検証20レース未満では校正モデルを発行しない。",

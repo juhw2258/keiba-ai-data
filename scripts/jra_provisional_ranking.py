@@ -726,6 +726,16 @@ def main():
         horse.get("condition_fit_score") is not None
         for horse in condition_required_horses
     )
+    track_condition_matched_races = sum(
+        race.get("track_condition_status") == "matched_date" for race in out_races
+    )
+    track_condition_coverage = (
+        track_condition_matched_races / len(out_races) if out_races else 0.0
+    )
+    condition_stage_verified = min(
+        condition_scored,
+        int(round(track_condition_coverage * len(condition_required_horses))),
+    )
     workout_scored = sum(horse.get("workout_score") is not None for horse in all_horses)
     workout_clock_verified = sum(
         (horse.get("workout_verified_sessions") or 0) > 0 for horse in all_horses
@@ -762,8 +772,8 @@ def main():
         stage_row(9, "最高・平均・最新・推移・安定性集計",
                   latest_trend_complete, len(all_horses),
                   "最新値・トレンド・再現性を含む過去走集計"),
-        stage_row(10, "今回条件適性評価", condition_scored, len(condition_required_horses),
-                  "過去走のある馬を対象に距離・コース・芝ダート・馬場等を評価。過去走なしは適用外"),
+        stage_row(10, "今回条件適性評価", condition_stage_verified, len(condition_required_horses),
+                  f"過去走条件適性{condition_scored}/{len(condition_required_horses)}頭。JRA当日馬場情報{track_condition_matched_races}/{len(out_races)}レース一致。過去走なしは適用外"),
         stage_row(11, "調教評価", workout_scored, len(all_horses),
                   f"調教点あり{workout_scored}頭、うち時計等の検証済み調教あり{workout_clock_verified}頭"),
         stage_row(12, "全馬比較・暫定能力ランキング確定",

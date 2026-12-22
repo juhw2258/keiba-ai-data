@@ -244,7 +244,7 @@ class ProvisionalRankingTests(unittest.TestCase):
 
     def test_missing_data_is_explicit(self):
         race={"race_summary":"1勝クラス","runners":[{"finish":"1"},{"finish":"2"}]}
-        score,evidence=ranking.score_past_run({"finish":"1","result_detail":"1:34.0"},race,50)
+        score,evidence=ranking.score_past_run({"finish":"1","result_detail":"1:34.0"},race,None)
         self.assertTrue(evidence["missing_evidence"])
         self.assertIsNone(score)
         self.assertEqual(evidence["verified_weight"],25)

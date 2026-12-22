@@ -127,11 +127,13 @@ def read_jv_records(jv, data_spec, from_time, option, wait_seconds=180):
                 empty_wait = 0
             elif code == -1:
                 break
-            elif code in (-3, 0):
+            elif code == -3:
                 empty_wait += 1
                 if empty_wait * 0.25 > wait_seconds:
                     raise TimeoutError(f"Timed out waiting for {data_spec} records")
                 time.sleep(0.25)
+            elif code == 0:
+                break
             else:
                 raise RuntimeError(f"JVGets({data_spec}) failed: {code}")
     finally:
@@ -179,9 +181,11 @@ def collect_with_jvlink(source, target_date, output):
                 if not entry or normalize_name(entry["horse_name"]) != normalize_name(runner.get("horse_name")):
                     continue
                 horse_number = str(runner.get("horse_number"))
-                target_ids[entry["horse_id"]] = horse_number
-                target_horses[horse_number] = {
-                    "horse_name": runner.get("horse_name"),
+                horse_name = runner.get("horse_name")
+                target_ids[entry["horse_id"]] = horse_name
+                target_horses[horse_name] = {
+                    "horse_name": horse_name,
+                    "horse_number": runner.get("horse_number"),
                     "horse_id": entry["horse_id"],
                     "workouts": [],
                 }
@@ -210,8 +214,8 @@ def collect_with_jvlink(source, target_date, output):
             if (x["date"], x["training_type"], x["center"], x["course"], x.get("direction")) in cohort_keys
         ]
         for record in target_records:
-            horse_number = target_ids[record["horse_id"]]
-            target_horses[horse_number]["workouts"].append(record)
+            horse_name = target_ids[record["horse_id"]]
+            target_horses[horse_name]["workouts"].append(record)
         for horse in target_horses.values():
             horse["workouts"].sort(key=lambda x: (x["date"], x.get("time") or ""), reverse=True)
 

@@ -161,7 +161,7 @@ class JRAClient:
             url = "https://app.jra.jp/JRADB/accessD.html?CNAME=" + quote(cname, safe="/")
             cache_key = url
         cache_path = self._cache_path(cache_key)
-        ttl_seconds = 60 * 60 if is_menu or "dli" in cname else 6 * 60 * 60
+        ttl_seconds = 2 * 60 if "dli" in cname else 60 * 60 if "drl" in cname else 6 * 60 * 60
         if cache_path.exists():
             try:
                 cached = json.loads(cache_path.read_text(encoding="utf-8"))

@@ -282,6 +282,9 @@ class JRAClient:
         return {
             "url": url,
             "title": soup.title.get_text(" ", strip=True) if soup.title else "",
+            # The official result header includes the race name and class
+            # (e.g. "2歳 1勝クラス"), needed to score later performances.
+            "race_summary": page_text[:1200],
             "race_metrics": metrics,
             "runners": runners,
             "top3": [x for x in runners if x["finish"] in {"1", "2", "3"}],

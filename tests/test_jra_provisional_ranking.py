@@ -10,6 +10,26 @@ import jra_week_collector as collector
 import jra_opponent_scoring as opponent
 
 class ProvisionalRankingTests(unittest.TestCase):
+    def test_empty_history_is_only_complete_for_new_or_maiden_first_start(self):
+        empty = {"past_runs": [], "coverage": {"required_past_runs": 0}}
+        self.assertTrue(ranking.history_retrieval_is_complete(empty, "2歳新馬"))
+        self.assertTrue(ranking.history_retrieval_is_complete(
+            empty, "3歳未勝利", {"class": "未勝利"}
+        ))
+        self.assertFalse(ranking.history_retrieval_is_complete(
+            empty, "3歳以上1勝クラス", {"class": "1勝クラス"}
+        ))
+
+    def test_failed_profile_lookup_is_not_treated_as_no_followup(self):
+        self.assertTrue(ranking.followup_is_not_applicable({
+            "followup_basis": "no_next_start",
+            "evidence_status": "no_later_start_in_profile_history",
+        }))
+        self.assertFalse(ranking.followup_is_not_applicable({
+            "followup_basis": "no_next_start",
+            "evidence_status": "profile_fetch_failed",
+        }))
+
 
     def test_past_run_ability_composite_is_average_75_peak_25(self):
         result = ranking.aggregate_past_run_scores([

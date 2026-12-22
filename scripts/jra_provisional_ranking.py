@@ -40,7 +40,18 @@ def gap_lengths(detail):
     return float(f.group(1))*0.2 if f else None
 
 def score_past_run(row, race, race_level=None, past_summary="", race_level_coverage=1.0):
-    """Score a past run only from verified evidence; unknown dimensions are omitted."""
+    """Score a past run only from verified evidence; non-starters are not performances."""
+    finish_text = str(row.get("finish") or "")
+    if re.search(r"除外|取消|発走除外", finish_text):
+        return None, {
+            "finish": None,
+            "scoring_status": "not_started",
+            "not_scored_reason": "除外・取消のため実際の走行なし",
+            "missing_evidence": ["走破内容", "着差", "位置取り", "ペース・展開", "相手レベル・走りの質", "不利条件"],
+            "verified_weight": 0,
+            "verified_coverage_pct": 0.0,
+            "minimum_verified_weight": 40,
+        }
     pos=number(row.get("finish"))
     field=race.get("runners") or race.get("field",[])
     n=len(field)
@@ -54,8 +65,8 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
     performance_parts=[]
     if placing is not None:
         performance_parts.append((0.70,placing))
-    if class_score is not None:
-        performance_parts.append((0.30,class_score))
+        if class_score is not None:
+            performance_parts.append((0.30,class_score))
     performance_score=(
         sum(w*v for w,v in performance_parts)/sum(w for w,_ in performance_parts)
         if performance_parts else None

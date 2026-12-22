@@ -785,12 +785,12 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(evidence["verified_weight"],20)
 
     def test_opponent_level_adjustment_is_scaled_by_evidence_coverage(self):
-        race = {"race_summary":"2026年12月20日 中山 GⅡ", "runners":[
+        race = {"race_summary":"2026年12月20日 中山 GⅡ", "race_metrics":{"lap_data_verified":True,"pace_shape":"平均"}, "runners":[
             {"finish":"1","result_detail":"1:34.0"},
             {"finish":"2","result_detail":"1:34.1 (クビ)"},
             {"finish":"3","result_detail":"1:34.3"},
             {"finish":"4","result_detail":"1:34.6"}]}
-        row = {"finish":"1", "result_detail":"1:34.0"}
+        row = {"finish":"1", "result_detail":"1:34.0", "corner_positions":{"3":2,"4":1}}
         full, full_evidence = ranking.score_past_run(row, race, 90.0, race_level_coverage=1.0)
         partial, partial_evidence = ranking.score_past_run(row, race, 90.0, race_level_coverage=0.25)
         self.assertGreater(full, partial)

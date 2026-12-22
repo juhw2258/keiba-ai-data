@@ -28,6 +28,12 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(mobile_conditions["surface"], "ダート")
         self.assertEqual(mobile_conditions["direction"], "左")
 
+    def test_jra_final_3f_parser_ignores_trailing_unrelated_field(self):
+        self.assertEqual(collector.parse_final_3f("イクシード 1:45.2 (１ 1/2) / 34.1 / 105"), 34.1)
+        self.assertEqual(collector.parse_final_3f("1:48.4 (ハナ) / 33.6 / 105"), 33.6)
+        self.assertEqual(collector.parse_final_3f("1:46.4 (クビ) / 33.7"), 33.7)
+        self.assertIsNone(collector.parse_final_3f("1:46.4 / 105"))
+
     def test_gap_parser(self):
         self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (クビ) / 34.0"),0.15)
         self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (１ 1/2) / 34.0"),0.3)

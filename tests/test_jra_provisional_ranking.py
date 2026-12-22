@@ -158,6 +158,25 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIsNone(unknown)
         self.assertIn("補正保留", note)
 
+    def test_opponent_scoring_includes_selected_midpack_followup(self):
+        race = {
+            "race_summary": "3歳以上2勝クラス",
+            "field": [
+                {"horse_name": "1着馬", "finish": "1"},
+                {"horse_name": "2着馬", "finish": "2"},
+                {"horse_name": "3着馬", "finish": "3"},
+                {"horse_name": "4着馬", "finish": "4"},
+                {"horse_name": "5着馬", "finish": "5"},
+                {"horse_name": "中団馬", "finish": "6", "followup_relevant": True,
+                 "next_starts": [{"race_summary": "3歳以上1勝クラス", "result_summary": "1着"}]},
+            ],
+            "top3_followup": [],
+        }
+        scored = opponent.score_reference_race(race)
+        lower = scored["relevant_4_5_career_evidence"]
+        self.assertIn("中団馬", [row["horse_name"] for row in lower])
+        self.assertTrue(next(row for row in lower if row["horse_name"] == "中団馬")["followup_relevant"])
+
     def test_top3_followup_uses_next_start_and_rewards_g1_win(self):
         race = {
             "race_summary": "ローズS",

@@ -92,7 +92,7 @@ class OpponentScoringTests(unittest.TestCase):
 
 
     def test_official_followup_race_header_supplies_class_for_next_start(self):
-        points = opponent.performance_points({
+        points = scoring.performance_points({
             "race_summary": "2026年12月5日(土曜) 5回阪神1日 8R さざんか賞 2歳 1勝クラス コース1200m 芝・右",
             "result_summary": "5着 1:09.6 / 34.4",
         })

@@ -51,7 +51,8 @@ class OpponentScoringTests(unittest.TestCase):
         with_star = scoring.score_reference_race(base)
         base["top3_followup"][0]["next_starts"] = []
         without_star = scoring.score_reference_race(base)
-        self.assertGreater(with_star["strength_score"], without_star["strength_score"])
+        self.assertIsNotNone(with_star["strength_score"])
+        self.assertIsNone(without_star["strength_score"])
 
     def test_relevant_fourth_and_fifth_later_success_affects_race_score(self):
         race = {

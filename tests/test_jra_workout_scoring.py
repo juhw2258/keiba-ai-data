@@ -122,6 +122,38 @@ class WorkoutScoringTests(unittest.TestCase):
         ]}}}
         self.assertIsNone(workout.build(data, "2026-12-20")["horses"]["1"]["score"])
 
+    def test_jra_short_month_day_dates_are_resolved_from_target_date(self):
+        self.assertEqual(
+            workout.parse_date("12/9", workout.parse_date("2026-12-20")),
+            workout.parse_date("2026-12-09"),
+        )
+        self.assertEqual(
+            workout.parse_date("12/16", workout.parse_date("2026-12-20")),
+            workout.parse_date("2026-12-16"),
+        )
+
+    def test_jra_short_dates_cross_year_boundary_without_future_leakage(self):
+        target = workout.parse_date("2027-01-02")
+        self.assertEqual(workout.parse_date("12/28", target), workout.parse_date("2026-12-28"))
+        self.assertEqual(workout.parse_date("1/5", target), workout.parse_date("2026-01-05"))
+
+    def test_jra_short_date_workouts_are_scored_before_target_cutoff(self):
+        data = {
+            "format": "jra_paste",
+            "horses": {
+                str(i): {"workouts": [{
+                    "date": "12/16", "training_type": "wood", "center": "美浦",
+                    "course": "W", "direction": "右", "going": "良",
+                    "total_distance_f": 6, "total_4f_seconds": 51.0 + i * 0.1,
+                    "total_3f_seconds": 37.0 + i * 0.1,
+                    "last_1f_seconds": 12.0 + i * 0.05,
+                }]} for i in range(1, 7)
+            },
+        }
+        result = workout.build(data, "2026-12-20")["horses"]
+        self.assertTrue(all(result[str(i)]["score"] is not None for i in range(1, 7)))
+        self.assertTrue(all(result[str(i)]["latest_date"] == "2026-12-16" for i in range(1, 7)))
+
     def test_raw_user_supplied_sessions_form_same_cohort_without_external_records(self):
         data = {
             "format": "jvlink_raw",

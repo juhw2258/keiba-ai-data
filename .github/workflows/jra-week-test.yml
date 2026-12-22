@@ -1,7 +1,6 @@
 name: JRA all-race provisional ranking
 
 on:
-      - '.github/workflows/jra-week-test.yml'
   schedule:
     - cron: '30 7 * * 4' # Thursday 16:30 JST, after JRA entry-list publication
     - cron: '0 23 * * 4' # Friday 08:00 JST fallback if Thursday publication is delayed

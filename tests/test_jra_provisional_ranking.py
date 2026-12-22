@@ -37,6 +37,9 @@ class ProvisionalRankingTests(unittest.TestCase):
         first = scored["top3_career_evidence"][0]
         self.assertEqual(first["followup_basis"], "next_start")
         self.assertEqual(first["followup_points"], 100.0)
+        self.assertEqual(first["followup_class_tier"], "G1")
+        self.assertEqual(first["followup_class_points"], 90.0)
+        self.assertEqual(first["followup_placing_points"], 10.0)
         self.assertEqual(first["followup_result"]["race_summary"], "秋華賞 G1")
 
     def test_later_career_peak_does_not_replace_valid_immediate_next_start(self):

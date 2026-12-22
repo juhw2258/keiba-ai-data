@@ -410,6 +410,73 @@ def score_reference_race(race: dict) -> dict:
     }
 
 
+
+def direct_head_to_head(reference_races: list[dict]) -> dict[tuple[str, str], dict]:
+    """Summarize verified direct results between horses in the current target field."""
+    evidence_by_horse = defaultdict(list)
+    for race in reference_races:
+        appearances = race.get("appearances_in_target_field", []) or []
+        if len(appearances) < 2:
+            continue
+        finish_by_name = {
+            str(row.get("horse_name")): finish_position(row.get("finish"))
+            for row in race.get("field", [])
+        }
+        targets = []
+        seen = set()
+        for app in appearances:
+            name = str(app.get("horse_name") or "")
+            target_number = str(app.get("horse_number") or "")
+            pos = finish_by_name.get(name)
+            identity = (target_number, name)
+            if name and pos is not None and identity not in seen:
+                seen.add(identity)
+                targets.append((identity, name, pos))
+        for i, (identity, name, pos) in enumerate(targets):
+            for other_identity, other_name, other_pos in targets[i + 1:]:
+                if pos < other_pos:
+                    outcome, reverse = "win", "loss"
+                elif pos > other_pos:
+                    outcome, reverse = "loss", "win"
+                else:
+                    outcome = reverse = "draw"
+                base = {
+                    "race_url": race.get("race_url"),
+                    "race_summary": race.get("race_summary"),
+                    "race_date": race.get("race_date"),
+                }
+                evidence_by_horse[identity].append({
+                    **base, "opponent_horse_name": other_name,
+                    "opponent_target_horse_number": other_identity[0],
+                    "finish": pos, "opponent_finish": other_pos,
+                    "outcome": outcome,
+                })
+                evidence_by_horse[other_identity].append({
+                    **base, "opponent_horse_name": name,
+                    "opponent_target_horse_number": identity[0],
+                    "finish": other_pos, "opponent_finish": pos,
+                    "outcome": reverse,
+                })
+    output = {}
+    for identity, evidence in evidence_by_horse.items():
+        wins = sum(x["outcome"] == "win" for x in evidence)
+        draws = sum(x["outcome"] == "draw" for x in evidence)
+        losses = sum(x["outcome"] == "loss" for x in evidence)
+        count = wins + draws + losses
+        output[identity] = {
+            "direct_head_to_head_count": count,
+            "direct_head_to_head_wins": wins,
+            "direct_head_to_head_draws": draws,
+            "direct_head_to_head_losses": losses,
+            "direct_head_to_head_score": round(100.0 * (wins + 0.5 * draws) / count, 1) if count else None,
+            "direct_opponent_count": len({x["opponent_horse_name"] for x in evidence}),
+            "direct_head_to_head_evidence": sorted(
+                evidence, key=lambda x: (x.get("race_date") or "", x.get("race_summary") or ""), reverse=True
+            ),
+        }
+    return output
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", default="jra_opponent_data.json")
@@ -421,6 +488,7 @@ def main():
 
     scored = []
     by_horse = defaultdict(list)
+    direct_records = direct_head_to_head(data.get("reference_races", []))
     # Include every target runner, even when no reference race can be scored.
     for target_race in source.get("races", []) or []:
         for runner in target_race.get("runners", []) or []:
@@ -465,6 +533,12 @@ def main():
             "opponent_level_coverage": round(len(values) / len(rows), 3) if rows else 0.0,
             "opponent_level_average": round(sum(value * weight for value, weight in weighted_values) / weight_sum, 1) if weight_sum else None,
             "opponent_level_peak": round(max(values), 1) if values else None,
+            **direct_records.get((str(number or ""), str(name or "")), {
+                "direct_head_to_head_count": 0, "direct_head_to_head_wins": 0,
+                "direct_head_to_head_draws": 0, "direct_head_to_head_losses": 0,
+                "direct_head_to_head_score": None, "direct_opponent_count": 0,
+                "direct_head_to_head_evidence": [],
+            }),
             "reference_races": rows,
         })
     horses.sort(key=lambda x: (
@@ -484,7 +558,7 @@ def main():
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official race results and horse profiles",
-        "scoring_version": "1.7",
+        "scoring_version": "1.8",
         "target_date": source.get("requested_date"),
         "target_runner_entries": source.get("runner_entries", 0),
         "target_horse_count": len(horses),
@@ -509,6 +583,7 @@ def main():
             "レース内容は検証済みの上位馬タイム差がある場合だけ採点し、ラップ・ペース・コーナー位置は取得できた範囲を根拠として保存する。未取得項目は加点・減点しない。",
             "データ不足は低評価や中立点に置き換えず、確認済み項目だけで再正規化し、根拠カバレッジを別に記録する。",
             "算出したレース水準を、そのレースに出走した対象馬全員の過去対戦レベルに反映する。",
+            "対象馬同士が同じ参考レースで直接対決した場合、公式着順から勝敗・引分・対戦数を別指標として集計する。直接対決は証拠がある場合のみ表示し、未対戦を負け扱いしない。",
         ],
         "limitations": [
             "確認済み項目の合計実効ウェイトが25%未満の参考レースは数値化せず、信頼度を併記する。",

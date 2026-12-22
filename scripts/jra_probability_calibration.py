@@ -36,6 +36,8 @@ def softmax(scores, temperature):
 def valid_races(data):
     rows = []
     for race in data.get("races", []):
+        if race.get("field_complete") is False or race.get("result_top3_complete") is False:
+            continue
         race_day = parse_day(race.get("date"))
         # Same-day snapshots count only when saved before 08:45 JST.
         if not race_day or not is_pre_race_snapshot(race.get("prediction_created_at"), race_day):

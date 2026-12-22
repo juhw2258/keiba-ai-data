@@ -1111,6 +1111,7 @@ def main():
           "history_checked":h.get("history_checked") is True,
           "history_total_starts":h.get("history_total_starts"),
           "history_source":h.get("history_source"),
+          "history_scope":h.get("history_scope"),
           "history_non_start_records":h.get("history_non_start_records",[]),
           "coverage":{"past_runs":sum(1 for run in runs if run.get("status") != "missing_runner_result"),"required_past_runs":min(4,int(h.get("history_total_starts") or 0)) if h.get("history_checked") is True and h.get("history_total_starts") is not None else 4,
             "workout":"provided" if workout_score is not None else "not_available",

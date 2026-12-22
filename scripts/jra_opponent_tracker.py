@@ -33,6 +33,15 @@ def normalized_horse_name(value: object) -> str:
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
 
 
+def profile_contains_reference_race(history: list[dict], reference_url: str) -> bool:
+    """A missing later start is conclusive only if the reference race is in the profile window."""
+    target = str(reference_url or "").strip()
+    return bool(target) and any(
+        str(row.get("race_result_url") or "").strip() == target
+        for row in history or []
+    )
+
+
 def match_followup_runner(result_runners: list[dict], horse_name: object) -> dict | None:
     target = normalized_horse_name(horse_name)
     if not target:
@@ -406,10 +415,7 @@ def main():
             later_runs = []
             profile_history = profile.get("history", []) if profile else []
             reference_url = str(reference.get("url") or "").strip()
-            reference_seen = bool(reference_url) and any(
-                str(run.get("race_result_url") or "").strip() == reference_url
-                for run in profile_history
-            )
+            reference_seen = profile_contains_reference_race(profile_history, reference_url)
             if profile:
                 for run in profile_history:
                     if not run.get("race_result_url"):

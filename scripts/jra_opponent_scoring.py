@@ -336,6 +336,7 @@ def score_reference_race(race: dict) -> dict:
         weight = 1.0 / (1.0 + max(0, pos - 4) * 0.08)
         lower_rows.append({
             "horse_name": horse.get("horse_name"), "finish": pos,
+            "followup_relevant": bool(horse.get("followup_relevant") or pos in (4, 5)),
             "followup_points": best, "followup_result": best_run,
             "followup_basis": followup_basis, "next_start_count": len(later),
             "evidence_status": "found" if best is not None else horse.get("career_tracking_status", "insufficient_history"),

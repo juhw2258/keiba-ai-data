@@ -499,13 +499,13 @@ def main():
         fit_score,fit_evidence=score_condition_fit(
           eligible_history,race.get("conditions",{}),race.get("venue")
         )
-        # Ability remains primary. Training has stronger influence only for 2yo
-        # debut/maiden races; in other races it is supporting evidence.
-        # Stage 1 is ability only; course/distance suitability stays separate.
+        # Past-run ability remains primary. Current-condition fit is a small
+        # 5% modifier; training is 20% for 2yo debut/maiden and 5% otherwise,
+        # scaled by the confidence of the workout evidence.
         provisional=past_composite
         strong_workout = is_two_year_old_new_or_maiden(race)
         provisional, workout_weight_applied = combine_ability_score(
-          provisional, None, workout_score, strong_workout, workout_confidence
+          provisional, fit_score, workout_score, strong_workout, workout_confidence
         )
         ability_status=(
           "SCORED" if vals else "WORKOUT_ONLY" if workout_score is not None

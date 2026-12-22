@@ -142,13 +142,22 @@ def role_selection(rows):
     }
 
 
-def build_race(race, race_index, market, workouts, workout_videos, bias_data, calibration, source_date):
+def build_race(race, race_index, market, workouts, workout_videos, bias_data, track_conditions, calibration, source_date):
     rows = race.get("ranking", [])
     # Include horses with a ranking row even when their ability evidence is missing.
     rows = [dict(h) for h in rows]
     if not rows:
         return None
     bias, bias_note, bias_status = track_bias_for_race(race, bias_data)
+    track_condition = (track_conditions.get("venues") or {}).get(race.get("venue"), {})
+    race_date = str(race.get("date") or source_date or "")
+    if len(race_date) == 8 and race_date.isdigit():
+        race_date = f"{race_date[:4]}-{race_date[4:6]}-{race_date[6:8]}"
+    track_condition_matched = bool(
+        track_condition and track_condition.get("meeting_date") == race_date
+    )
+    if not track_condition_matched:
+        track_condition = {}
     known_scores = [as_float(h.get("condition_adjusted_score", h.get("provisional_score"))) for h in rows]
     field_avg = sum(x for x in known_scores if x is not None) / max(1, sum(x is not None for x in known_scores))
     for h in rows:
@@ -251,14 +260,17 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, ca
     conditions = race.get("conditions", {})
     course_fields_present = bool(
         conditions.get("surface") and conditions.get("distance_m")
-        and conditions.get("going") and conditions.get("course_variant")
-        and all(h.get("gate_number") is not None and h.get("weight_carried") is not None for h in rows)
+        and (conditions.get("direction") or conditions.get("course_variant"))
+        and (track_condition.get("course_usage_code") or conditions.get("course_variant"))
+        and all(h.get("gate_number") is not None and h.get("carried_weight") is not None for h in rows)
     )
     stage_rows = [
         {"stage": 1, "name": "暫定能力ランキング", "status": "complete" if ability_coverage == 1 else "partial", "coverage": round(ability_coverage, 3)},
         {"stage": 2, "name": "調教評価・調教ランキング", "status": "complete" if workout_coverage == 1 else "partial_or_missing", "coverage": round(workout_coverage, 3)},
         {"stage": 3, "name": "展開・ペース", "status": "complete" if race.get("pace_forecast", {}).get("scenario") != "材料不足" else "partial", "evidence": race.get("pace_forecast", {})},
-        {"stage": 4, "name": "馬場・コース・距離・枠順適性", "status": "complete" if bias_status == "verified_override" and course_fields_present else "partial", "bias_status": bias_status, "course_fields_present": course_fields_present, "bias_note": bias_note},
+        {"stage": 4, "name": "馬場・コース・距離・枠順適性", "status": "complete" if bias_status == "verified_override" and course_fields_present else "partial", "bias_status": bias_status, "course_fields_present": course_fields_present,
+         "official_track_condition_matched": track_condition_matched,
+         "bias_note": bias_note},
         {"stage": 5, "name": "参考レース取得", "status": "complete" if race.get("opponent_level_coverage", 0) >= 0.8 else "partial", "opponent_level_coverage": race.get("opponent_level_coverage", 0)},
         {"stage": 6, "name": "参考レースで能力評価肉付け・修正", "status": "complete" if race.get("opponent_level_coverage", 0) >= 0.8 else "partial"},
         {"stage": 7, "name": "完全消し候補", "status": "complete", "candidates": [h.get("horse_name") for h in hard_eliminations], "rule": "能力下位25%かつピーク能力・対戦水準の裏付けが弱い馬のみ。デビュー馬・証拠不足馬は消さない"},
@@ -295,6 +307,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, ca
         "date": race.get("date") or source_date, "venue": race.get("venue"),
         "race_number": race.get("race_number"), "race_title": race.get("race_title"),
         "conditions": race.get("conditions", {}), "pace_forecast": race.get("pace_forecast"),
+        "official_track_conditions": track_condition,
         "race_shape": (race.get("pace_forecast") or {}).get("scenario", "材料不足"),
         "race_confidence_grade": confidence_grade,
         "race_confidence_score": round(confidence_points, 3),
@@ -312,6 +325,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, ca
         "coverage": {"ability": round(ability_coverage, 3), "workout_scores": round(workout_coverage, 3),
                      "workout_videos": round(workout_video_coverage, 3),
                      "odds": round(odds_coverage, 3), "opponent_level": race.get("opponent_level_coverage", 0),
+                     "official_track_conditions": "matched" if track_condition_matched else "missing_or_stale",
                      "day_bias": bias_status},
         "hard_elimination_candidates": [h.get("horse_name") for h in hard_eliminations],
         "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()},
@@ -333,6 +347,7 @@ def main():
     p.add_argument("--workouts", default="")
     p.add_argument("--workout-videos", default="")
     p.add_argument("--track-bias", default="")
+    p.add_argument("--track-conditions", default="")
     p.add_argument("--calibration", default="")
     p.add_argument("--output", default="jra_classic_prediction.json")
     args = p.parse_args()
@@ -341,8 +356,9 @@ def main():
     workouts = read_json(args.workouts)
     workout_videos = read_json(args.workout_videos)
     bias = read_json(args.track_bias)
+    track_conditions = read_json(args.track_conditions)
     calibration = read_json(args.calibration)
-    races = [build_race(r, i, market, workouts, workout_videos, bias, calibration, ranking.get("target_date_cutoff"))
+    races = [build_race(r, i, market, workouts, workout_videos, bias, track_conditions, calibration, ranking.get("target_date_cutoff"))
              for i, r in enumerate(ranking.get("races", []))]
     races = [r for r in races if r]
     complete_count = sum(r["complete"] for r in races)

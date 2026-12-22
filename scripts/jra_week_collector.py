@@ -199,7 +199,7 @@ def main() -> None:
     ]
 
     meetings = {}
-    # JRA's current public calendar is served from jra.jp. For each
+    # JRA's current public calendar is served from jra.jp (validated via live official pages). For each
     # scheduled meeting, request its official 1R selector CNAME; the /DC
     # suffix is the documented/current selector form (verified against
     # JRA's live 2026-12-20 card), then collect the real links it exposes.

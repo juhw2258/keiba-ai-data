@@ -52,6 +52,28 @@ class WorkoutScoringTests(unittest.TestCase):
         self.assertEqual(result["evidence"][0]["verified_weight"], 0.45)
 
 
+    def test_raw_clock_cohort_requires_five_exactly_matching_conditions(self):
+        horses = {}
+        for i in range(1, 5):
+            horses[str(i)] = {"workouts": [{
+                "date": "2026-12-19", "training_type": "wood", "center": "美浦",
+                "course": "W", "direction": "右", "going": "良",
+                "total_distance_f": 6, "total_4f_seconds": 51.0 + i * 0.1,
+                "total_2f_seconds": 24.0 + i * 0.1, "last_1f_seconds": 12.0 + i * 0.05,
+            }]}
+        horses["5"] = {"workouts": [{
+            "date": "2026-12-19", "training_type": "wood", "center": "美浦",
+            "course": "W", "direction": "左", "going": "良",
+            "total_distance_f": 6, "total_4f_seconds": 49.0,
+            "total_2f_seconds": 23.0, "last_1f_seconds": 11.5,
+        }]}
+        data = {"format": "jvlink_raw", "horses": horses}
+        normalized = workout.normalize_cohort_data(data)
+        self.assertEqual(normalized["horses"]["1"]["workouts"][0]["cohort_size"], 4)
+        self.assertIsNone(normalized["horses"]["1"]["workouts"][0]["total_time_score"])
+        self.assertEqual(normalized["horses"]["5"]["workouts"][0]["cohort_size"], 1)
+        self.assertIsNone(normalized["horses"]["5"]["workouts"][0]["total_time_score"])
+
     def test_jra_paste_uses_3f_split_when_2f_is_not_published(self):
         data = {
             "format": "jra_paste",

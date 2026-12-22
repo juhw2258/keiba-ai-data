@@ -68,6 +68,22 @@ class NetkeibaWorkoutCollectorTests(unittest.TestCase):
         self.assertEqual(rows[0]["last_1f_seconds"], 11.3)
         self.assertEqual(rows[0]["course"], "ウッド")
 
+    def test_provider_grade_view_extracts_full_field_ordinals(self):
+        html = """<table class="OikiriTable Stable_Time"><tbody>
+        <tr class="OikiriDataHead1 HorseList"><td class="Umaban">1</td>
+          <td class="Horse_Info"><div class="Horse_Name"><a>評価A馬</a></div></td>
+          <td class="Training_Critic">気配上々</td><td class="Rank_気配上々">A</td></tr>
+        <tr class="OikiriDataHead2 HorseList"><td class="Umaban">2</td>
+          <td class="Horse_Info"><div class="Horse_Name"><a>評価B馬</a></div></td>
+          <td class="Training_Critic">順調</td><td class="Rank_順調">B</td></tr>
+        </tbody></table>"""
+        race = {"date": "20261220", "venue": "中山", "race_number": 1}
+        rows = collector.parse_provider_grade_page(html.encode("utf-8"), race, "https://example.test")
+        self.assertEqual(len(rows), 2)
+        self.assertEqual([x["provider_rating"] for x in rows], ["A", "B"])
+        self.assertEqual(rows[0]["date"], "2026-12-20")
+        self.assertEqual(rows[1]["horse_number"], "2")
+
     def test_public_workout_percentiles_use_only_same_cohort(self):
         cohort = []
         for i, total in enumerate([52.0, 53.0, 54.0, 55.0, 56.0]):

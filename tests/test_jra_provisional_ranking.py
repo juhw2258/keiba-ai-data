@@ -798,12 +798,12 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(partial_evidence["race_level_confidence_scale"],0.5)
 
     def test_opponent_race_strength_is_a_real_15_point_dimension(self):
-        race = {"race_summary":"2026年12月20日 中山 GⅡ", "runners":[
+        race = {"race_summary":"2026年12月20日 中山 GⅡ", "race_metrics":{"lap_data_verified":True,"pace_shape":"平均"}, "runners":[
             {"finish":"1","result_detail":"1:34.0"},
             {"finish":"2","result_detail":"1:34.1 (クビ)"},
             {"finish":"3","result_detail":"1:34.3"},
             {"finish":"4","result_detail":"1:34.6"}]}
-        row = {"finish":"1", "result_detail":"1:34.0"}
+        row = {"finish":"1", "result_detail":"1:34.0", "corner_positions":{"3":2,"4":1}}
         strong, strong_evidence = ranking.score_past_run(
             row, race, 90.0, race_level_coverage=1.0
         )
@@ -962,12 +962,13 @@ class ProvisionalRankingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
             source={"generated_at":"2026-12-22T00:00:00Z","requested_date":"20261222",
-              "races":[{"date":"20261222","venue":"中山","race_number":1,"race_title":"テスト","conditions":{"surface":"芝","distance_m":1800,"going":"良"},
+              "races":[{"date":"20261222","venue":"中山","race_number":1,"race_title":"3歳以上1勝クラス","conditions":{"surface":"芝","distance_m":1800,"going":"良"},
                 "runners":[{"horse_number":1,"horse_name":"テスト馬","recent_history":[
                   {"race_summary":"2026年12月1日 中山 芝1800 良 ローズS","race_result_url":"https://sp.jra.jp/test"}
                 ]}]}]}
             tracked={"reference_races":[{"race_url":"https://sp.jra.jp/test","race_summary":"2026年12月1日 ローズS",
-              "field":[{"horse_name":"テスト馬","finish":"2","result_detail":"1:46.0 (クビ)"}]}]}
+              "race_metrics":{"lap_data_verified":True,"pace_shape":"平均"},
+              "field":[{"horse_name":"テスト馬","finish":"2","result_detail":"1:46.0 (クビ)","corner_positions":{"3":1,"4":1}}]}]}
             scored={"horses":[{"horse_number":1,"horse_name":"テスト馬","rank":1,
               "opponent_level_average":78.0,"opponent_level_peak":82.0,
               "opponent_level_coverage":1.0,"reference_race_count":4,

@@ -271,5 +271,7 @@ jobs:
             jra_base_provisional_ranking.json
             jra_workouts.json
             jra_probability_calibration.json
+            data/jra_prediction_snapshots.json
+            data/jra_probability_backtest.json
           if-no-files-found: warn
           retention-days: 30

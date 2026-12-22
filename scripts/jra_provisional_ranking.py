@@ -14,6 +14,17 @@ def number(value):
     m=re.search(r"\d+",str(value or ""))
     return int(m.group()) if m else None
 
+def parse_final_3f(value):
+    """Parse only plausible JRA final-3F values, never trailing unrelated fields."""
+    text=str(value or "").replace("\xa0"," ")
+    m=re.search(r"/\s*(\d{2}\.\d)\s*/\s*\d{3}\s*$",text)
+    if not m:
+        m=re.search(r"/\s*(\d{2}\.\d)\s*$",text)
+    if not m:
+        return None
+    result=float(m.group(1))
+    return result if 30.0 <= result <= 45.0 else None
+
 def gap_lengths(detail):
     m=re.search(r"\(([^)]+)\)",str(detail or ""))
     if not m:return None
@@ -68,15 +79,27 @@ def score_past_run(row, race, race_level, past_summary=""):
         pace_evidence={"pace_shape":pace_shape,"early_position_ratio":round(early_ratio,3)}
 
     final_3f=row.get("final_3f")
+    if final_3f is not None:
+        try:
+            final_3f=float(final_3f)
+        except (TypeError,ValueError):
+            final_3f=None
+        if final_3f is not None and not 30.0 <= final_3f <= 45.0:
+            final_3f=None
     if final_3f is None:
-        m=re.search(r"(?:3F\s*|/\s*)([\d.]+)\s*$",str(row.get("result_detail","")))
-        final_3f=float(m.group(1)) if m else None
+        final_3f=parse_final_3f(row.get("result_detail",""))
     field_3fs=[]
     for runner in field:
         value=runner.get("final_3f")
+        if value is not None:
+            try:
+                value=float(value)
+            except (TypeError,ValueError):
+                value=None
+            if value is not None and not 30.0 <= value <= 45.0:
+                value=None
         if value is None:
-            m=re.search(r"(?:3F\s*|/\s*)([\d.]+)\s*$",str(runner.get("result_detail","")))
-            value=float(m.group(1)) if m else None
+            value=parse_final_3f(runner.get("result_detail",""))
         if value is not None:
             field_3fs.append(float(value))
     effort_score=50.0

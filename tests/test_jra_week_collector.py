@@ -9,6 +9,17 @@ from jra_week_collector import (cname_from_tag, race_number_from_cname, meeting_
 
 
 class JRAWeekCollectorTests(unittest.TestCase):
+    def test_entry_field_coverage_counts_only_verified_values(self):
+        coverage = week.entry_field_coverage([
+            {"gate_number": 1, "carried_weight": 56.0, "jockey": "J", "horse_weight": 480, "horse_weight_change": 2, "win_odds": 3.2},
+            {"gate_number": None, "carried_weight": 55.0, "jockey": "", "horse_weight": None, "horse_weight_change": None, "win_odds": None},
+        ])
+        self.assertEqual(coverage["gate_number"]["coverage"], 0.5)
+        self.assertEqual(coverage["carried_weight"]["coverage"], 1.0)
+        self.assertEqual(coverage["jockey"]["coverage"], 0.5)
+        self.assertEqual(coverage["horse_weight"]["coverage"], 0.5)
+        self.assertEqual(coverage["win_odds"]["count"], 1)
+
     def test_race_card_extracts_odds_frame_jockey_and_weights(self):
         html = """
         <table>

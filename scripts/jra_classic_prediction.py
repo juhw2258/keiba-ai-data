@@ -335,6 +335,8 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
     is_newcomer_race = newcomer_only(rows)
     pace_available = race.get("pace_forecast", {}).get("scenario") != "材料不足"
     reference_available = race.get("opponent_level_coverage", 0) >= 0.8
+    direct_h2h_horses = sum((h.get("direct_head_to_head_count") or 0) > 0 for h in rows)
+    direct_h2h_comparisons = sum(h.get("direct_head_to_head_count") or 0 for h in rows) // 2
     stage_rows = [
         {"stage": 1, "name": "暫定能力ランキング", "status": "complete" if ability_coverage == 1 else "partial", "coverage": round(ability_coverage, 3)},
         {"stage": 2, "name": "調教評価・調教ランキング", "status": "complete" if workout_coverage == 1 and workout_evidence_coverage >= 0.7 else "partial", "coverage": round(workout_coverage, 3), "evidence_coverage": round(workout_evidence_coverage, 3), "clock_scored_count": workout_clock_count, "provider_grade_only_count": workout_grade_only_count, "unscored_count": workout_unscored_count, "video_coverage": round(workout_video_coverage, 3)},
@@ -347,7 +349,9 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         {"stage": 5, "name": "参考レース取得", "status": "not_applicable_newcomers" if is_newcomer_race else "complete" if reference_available else "partial", "opponent_level_coverage": race.get("opponent_level_coverage", 0)},
         {"stage": 6, "name": "参考レースで能力評価肉付け・修正", "status": "not_applicable_newcomers" if is_newcomer_race else "complete" if reference_available else "partial"},
         {"stage": 7, "name": "完全消し候補", "status": "complete", "candidates": [h.get("horse_name") for h in hard_eliminations], "rule": "能力下位25%かつピーク能力・対戦水準の裏付けが弱い馬のみ。デビュー馬・証拠不足馬は消さない"},
-        {"stage": 8, "name": "過去対戦レベル分析", "status": "not_applicable_newcomers" if is_newcomer_race else "complete" if reference_available else "partial"},
+        {"stage": 8, "name": "過去対戦レベル分析", "status": "not_applicable_newcomers" if is_newcomer_race else "complete" if reference_available else "partial",
+         "direct_head_to_head_horses": direct_h2h_horses,
+         "direct_head_to_head_comparisons": direct_h2h_comparisons},
         {"stage": 9, "name": "最終能力ランキング", "status": "complete" if ability_coverage == 1 else "partial"},
         {"stage": 10, "name": "勝率・3着以内率", "status": "complete" if active and calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "model_estimate", "calibration_races": calibration.get("race_count", 0), "calibration": "out-of-sample calibrated" if calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "未校正推定値"},
         {"stage": 11, "name": "能力＋条件総合", "status": "complete" if sum(h.get("condition_fit_score") is not None for h in rows) / len(rows) >= 0.8 else "partial"},
@@ -407,6 +411,8 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
                      "official_track_conditions": "matched" if track_condition_matched else "missing_or_stale",
                      "gate": round(gate_coverage, 3), "carried_weight": round(carried_weight_coverage, 3),
                      "jockey": round(jockey_coverage, 3), "horse_weight": round(horse_weight_coverage, 3),
+                     "direct_head_to_head_horses": direct_h2h_horses,
+                     "direct_head_to_head_comparisons": direct_h2h_comparisons,
                      "day_bias": bias_status},
         "hard_elimination_candidates": [h.get("horse_name") for h in hard_eliminations],
         "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()},

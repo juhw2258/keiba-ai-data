@@ -199,6 +199,26 @@ def build(data, target_date):
         data = normalize_cohort_data(data)
     cutoff = parse_date(target_date)
     results = {}
+    if cutoff is None:
+        # Fail closed: without a valid target date, future workouts cannot be
+        # distinguished from pre-race evidence and must never enter a ranking.
+        for key in (data.get("horses") or {}):
+            results[str(key)] = {
+                "score": None, "confidence": 0.0, "status": "invalid_target_date",
+                "verified_sessions": 0, "latest_date": None, "evidence": [],
+            }
+        return {
+            "schema_version": "1.0.0",
+            "source": data.get("source", "user_supplied_source_attributed_workout_data"),
+            "target_date": target_date,
+            "scoring_weights": WEIGHTS,
+            "provider_grade_points": PROVIDER_GRADE_POINTS,
+            "provider_grade_confidence": PROVIDER_GRADE_CONFIDENCE,
+            "horses": results,
+            "limitations": [
+                "対象日が有効な日付として確認できないため、未来データ混入防止のため調教点を採点しない。",
+            ],
+        }
     for key, horse in (data.get("horses") or {}).items():
         sessions = []
         for record in horse.get("workouts", []):

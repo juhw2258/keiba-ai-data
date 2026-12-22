@@ -275,11 +275,12 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertTrue(ranking.history_retrieval_is_complete(horse, "2歳未勝利"))
 
     def test_stage_one_requires_verified_target_conditions_and_complete_field(self):
-        source = {"status": "complete", "errors": [], "manual_input": {
+        source = {"source": "JRA official website", "status": "partial", "errors": [], "manual_input": {
             "verified": True, "target": {"date": "20261227", "venue": "中山", "race_number": 11},
             "runner_count": 2,
         }}
         race = {
+            "manual_input_verified": True,
             "date": "20261227", "venue": "中山", "race_number": 11,
             "conditions": {"surface": "芝", "distance_m": 2500, "going": "良"},
             "runner_count": 2,

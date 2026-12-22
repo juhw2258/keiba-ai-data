@@ -127,6 +127,15 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIsNone(evidence["dimension_raw_scores"]["不利条件"])
         self.assertEqual(evidence["verified_weight"],25)
 
+    def test_opponent_level_adjustment_is_scaled_by_evidence_coverage(self):
+        race = {"race_summary":"GⅡ", "runners":[{"finish":"1"},{"finish":"2"},{"finish":"3"},{"finish":"4"}]}
+        row = {"finish":"1", "result_detail":"1:34.0 (クビ)"}
+        full, full_evidence = ranking.score_past_run(row, race, 90.0, race_level_coverage=1.0)
+        partial, partial_evidence = ranking.score_past_run(row, race, 90.0, race_level_coverage=0.25)
+        self.assertGreater(full, partial)
+        self.assertEqual(full_evidence["race_level_confidence_scale"],1.0)
+        self.assertEqual(partial_evidence["race_level_confidence_scale"],0.5)
+
     def test_condition_fit_is_scored_separately_from_ability(self):
         history = [{
             "race_summary": "2026年12月5日 中山 2歳未勝利 ダート1800 良 12頭",

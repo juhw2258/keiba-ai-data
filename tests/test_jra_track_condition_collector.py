@@ -12,7 +12,7 @@ class TrackConditionCollectorTests(unittest.TestCase):
         <a href="/keiba/baba/index.html">中山競馬場</a>
         <a href="/keiba/baba/index2.html">阪神競馬場</a>
         """
-        found = track.discover_venues(html)
+        found = track.discover_venues(html.encode("utf-8"))
         self.assertEqual(found["中山"], "https://www.jra.go.jp/keiba/baba/index.html")
         self.assertEqual(found["阪神"], "https://www.jra.go.jp/keiba/baba/index2.html")
 

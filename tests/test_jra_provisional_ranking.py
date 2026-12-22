@@ -166,6 +166,17 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(rows[0]["pace_fit_score"],50)
         self.assertEqual(rows[-1]["pace_fit_score"],90)
 
+    def test_pace_forecast_can_identify_a_slow_scenario(self):
+        rows=[]
+        ratios=[0.1,0.3,0.7,0.8,0.9,0.85]
+        for ratio in ratios:
+            pos=round(1+ratio*9)
+            rows.append({"past_runs":[
+                {"evidence":{"position_evidence":{"3コーナー":pos},"field_size":10}},
+            ]})
+        pace=ranking.forecast_pace(rows)
+        self.assertEqual(pace["scenario"],"スローペース想定")
+
     def test_condition_fit_is_scored_separately_from_ability(self):
         history = [{
             "race_summary": "2026年12月5日 中山 2歳未勝利 ダート1800 良 12頭",

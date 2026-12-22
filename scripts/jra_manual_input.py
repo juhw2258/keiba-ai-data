@@ -25,6 +25,46 @@ def load_json(path: str) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+WORKOUT_WEIGHTS = {
+    "chase": 0.25, "partner": 0.22, "finish": 0.18,
+    "total_time": 0.15, "final_work": 0.12, "condition_fit": 0.08,
+}
+
+
+def normalize_workout(value, horse_key: str) -> dict:
+    item = dict(value) if isinstance(value, dict) else {"score": value}
+    components = item.get("component_scores") or {}
+    if components and item.get("score") is None:
+        weighted, weight_sum = 0.0, 0.0
+        for key, raw in components.items():
+            if key not in WORKOUT_WEIGHTS:
+                raise ValueError(f"未対応の調教評価項目: {horse_key}/{key}")
+            score = float(raw)
+            if not 0 <= score <= 100:
+                raise ValueError(f"調教構成点は0〜100: {horse_key}/{key}")
+            weighted += WORKOUT_WEIGHTS[key] * score
+            weight_sum += WORKOUT_WEIGHTS[key]
+        if weight_sum >= 0.35:
+            item["score"] = round(weighted / weight_sum, 1)
+            item.setdefault("confidence", round(weight_sum, 2))
+        else:
+            item["score"] = None
+            item.setdefault("confidence", 0.0)
+            item["status"] = "insufficient_workout_evidence"
+    score = item.get("score")
+    if score is not None:
+        score = float(score)
+        if not 0 <= score <= 100:
+            raise ValueError(f"調教点は0〜100: {horse_key}")
+        item["score"] = score
+    confidence = float(item.get("confidence", 1.0 if score is not None else 0.0))
+    if not 0 <= confidence <= 1:
+        raise ValueError(f"調教信頼度は0〜1: {horse_key}")
+    item["confidence"] = confidence
+    item.setdefault("status", "user_supplied")
+    return item
+
+
 def normalize_manual(data: dict) -> tuple[dict, dict]:
     date = compact_date(data.get("date"))
     venue = str(data.get("venue") or "").strip()
@@ -48,19 +88,7 @@ def normalize_manual(data: dict) -> tuple[dict, dict]:
         normalized.append({"horse_number": number, "horse_name": name})
     workouts = {}
     for key, value in (data.get("workouts") or {}).items():
-        item = dict(value) if isinstance(value, dict) else {"score": value}
-        score = item.get("score")
-        if score is not None:
-            score = float(score)
-            if not 0 <= score <= 100:
-                raise ValueError(f"調教点は0〜100: {key}")
-            item["score"] = score
-        confidence = float(item.get("confidence", 1.0 if score is not None else 0.0))
-        if not 0 <= confidence <= 1:
-            raise ValueError(f"調教信頼度は0〜1: {key}")
-        item["confidence"] = confidence
-        item.setdefault("status", "user_supplied")
-        workouts[str(key)] = item
+        workouts[str(key)] = normalize_workout(value, str(key))
     race = {
         "date": date,
         "venue": venue,

@@ -161,7 +161,7 @@ def main():
 
     print(json.dumps({"stage": "reference_races", "unique_reference_races": len(references)}, ensure_ascii=False), flush=True)
     race_rows = []
-    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 4))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 6))) as pool:
         futures = [pool.submit(fetch_race, item) for item in references.items()]
         for completed, future in enumerate(as_completed(futures), 1):
             race_rows.append(future.result())
@@ -270,7 +270,7 @@ def main():
 
     profile_rows = []
     horse_profiles = {}
-    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 4))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 6))) as pool:
         futures = [pool.submit(fetch_profile, item) for item in profile_jobs.items()]
         for completed, future in enumerate(as_completed(futures), 1):
             profile_key, profile, error = future.result()

@@ -660,7 +660,13 @@ def main():
         )
         for horse in all_horses
     )
-    condition_scored = sum(horse.get("condition_fit_score") is not None for horse in all_horses)
+    condition_required_horses = [
+        horse for horse in all_horses if horse.get("past_run_score_count", 0) > 0
+    ]
+    condition_scored = sum(
+        horse.get("condition_fit_score") is not None
+        for horse in condition_required_horses
+    )
     workout_scored = sum(horse.get("workout_score") is not None for horse in all_horses)
     workout_clock_verified = sum(
         (horse.get("workout_verified_sessions") or 0) > 0 for horse in all_horses
@@ -697,10 +703,10 @@ def main():
         stage_row(9, "最高・平均・最新・推移・安定性集計",
                   latest_trend_complete, len(all_horses),
                   "最新値・トレンド・再現性を含む過去走集計"),
-        stage_row(10, "今回条件適性評価", condition_scored, len(all_horses),
-                  "距離・コース・芝ダート・馬場等の取得範囲"),
-        stage_row(11, "調教評価", workout_clock_verified, len(all_horses),
-                  f"調教点あり{workout_scored}頭、時計等の検証済み調教あり{workout_clock_verified}頭"),
+        stage_row(10, "今回条件適性評価", condition_scored, len(condition_required_horses),
+                  "過去走のある馬を対象に距離・コース・芝ダート・馬場等を評価。過去走なしは適用外"),
+        stage_row(11, "調教評価", workout_scored, len(all_horses),
+                  f"調教点あり{workout_scored}頭、うち時計等の検証済み調教あり{workout_clock_verified}頭"),
         stage_row(12, "全馬比較・暫定能力ランキング確定",
                   ranked_count, len(all_horses),
                   "全出走馬を同一基準で順位化。前段階の未完了は別途残す"),

@@ -12,7 +12,7 @@ on:
         type: string
 
 concurrency:
-  group: jra-all-race-ranking
+  group: jra-scoring-from-collection
   cancel-in-progress: true
 
 permissions:

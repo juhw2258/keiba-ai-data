@@ -158,6 +158,24 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertEqual(status, "verified_override")
         self.assertEqual(bias["front"], 3)
 
+    def test_uncalibrated_probabilities_do_not_certify_ev_or_hole_roles(self):
+        rows = [
+            {"horse_name": "A", "final_score": 90, "win_probability": 0.20,
+             "top3_probability": 0.25, "win_odds": 8.0, "market_implied_probability": 0.125,
+             "expected_value": 1.6, "opponent_level_average": 70},
+            {"horse_name": "B", "final_score": 80, "win_probability": 0.10,
+             "top3_probability": 0.20, "win_odds": 20.0, "market_implied_probability": 0.05,
+             "expected_value": 2.0, "opponent_level_average": 65},
+        ]
+        provisional = classic.role_selection(rows, calibrated=False)
+        self.assertIsNone(provisional["expected_value_s"])
+        self.assertIsNone(provisional["hole_s"])
+        self.assertEqual(provisional["expected_value_candidate"]["horse_name"], "B")
+        self.assertEqual(provisional["hole_candidate"]["horse_name"], "B")
+        certified = classic.role_selection(rows, calibrated=True)
+        self.assertEqual(certified["expected_value_s"]["horse_name"], "B")
+        self.assertEqual(certified["hole_s"]["horse_name"], "B")
+
     def test_axis_and_buy_line_are_deduplicated_and_limited(self):
         rows = [
             {"horse_number": i, "horse_name": str(i), "final_score": 100-i,

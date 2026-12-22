@@ -373,6 +373,12 @@ def main():
             "trip_trouble":sum("不利条件" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None)}
         })
       pace_forecast=forecast_pace(rows)
+      condition_ranked=sorted(
+        [x for x in rows if x.get("condition_fit_score") is not None],
+        key=lambda x:x["condition_fit_score"],reverse=True
+      )
+      for condition_rank,horse in enumerate(condition_ranked,1):
+        horse["condition_rank"]=condition_rank
       workout_ranked=sorted(
         [x for x in rows if x.get("workout_score") is not None],
         key=lambda x:x["workout_score"],reverse=True
@@ -388,6 +394,9 @@ def main():
         "race_number":race.get("race_number"),"race_title":race.get("race_title") or race.get("race_label"),
         "runner_count":len(rows),"ranked_count":len(ranked),"conditions":race.get("conditions",{}),
         "pace_forecast":pace_forecast,
+        "condition_ranked_count":len(condition_ranked),
+        "condition_coverage":round(len(condition_ranked)/len(rows),3) if rows else 0.0,
+        "condition_ranking":condition_ranked,
         "workout_status":"available" if workout_ranked else "not_available",
         "workout_ranked_count":len(workout_ranked),
         "workout_coverage":round(len(workout_ranked)/len(rows),3) if rows else 0.0,

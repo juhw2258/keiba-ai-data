@@ -39,6 +39,38 @@ class JRARaceMetricsTests(unittest.TestCase):
             )
             self.assertIn("JRA selector", page.get_text())
 
+    def test_official_result_rows_parse_final_3f_and_corner_metrics(self):
+        html = """
+        <html><head><title>レース結果</title></head><body>
+        <h2>2026年11月8日(日曜) 5回東京2日</h2>
+        <h3>3R 2歳未勝利</h3>
+        <table><tbody>
+        <tr><th>着順</th><th>枠</th><th>馬番</th><th>馬名</th></tr>
+        <tr><td>1</td><td>8</td><td>14</td><td>
+          <a href="https://app.jra.jp/JRADB/accessU.html?CNAME=sj01ude/B9">シェーンリヒト</a>
+          1番人気 牡2 / 442kg(0) 津村明秀 2:00.7 / 34.2
+        </td></tr>
+        <tr><td>2</td><td>6</td><td>10</td><td>
+          <a href="https://app.jra.jp/JRADB/accessU.html?CNAME=sj01ude/8C">ポルターガイスト</a>
+          5番人気 牡2 / 476kg(-6) 石橋脩 2:00.9 (１) / 33.9
+        </td></tr>
+        </tbody></table>
+        <p>ハロンタイム 12.6 - 11.8 - 12.3 - 12.1 - 12.5 - 12.3 - 12.3 - 11.4 - 11.5 - 11.9</p>
+        <p>上り 4F 47.1 - 3F 34.8</p>
+        <p>3コーナー 3,5(1,8,11)-(2,14)(6,9)(13,10)4,7,12-15</p>
+        <p>4コーナー 3,5,11(1,8)(2,14)(6,9)(13,4,10)(12,7)-15</p>
+        </body></html>
+        """
+        client = JRAClient(delay_seconds=0)
+        client.get_soup = lambda _url: BeautifulSoup(html, "html.parser")
+        result = client.race_result("https://app.jra.jp/JRADB/accessS.html?CNAME=test")
+        self.assertEqual(result["runners"][0]["final_3f"], 34.2)
+        self.assertEqual(result["runners"][0]["race_time"], "2:00.7")
+        self.assertEqual(result["race_metrics"]["closing_3f"], 34.8)
+        self.assertTrue(result["race_metrics"]["lap_data_verified"])
+        self.assertEqual(result["runners"][0]["corner_positions"]["3"], 6)
+        self.assertEqual(result["runners"][0]["corner_positions"]["4"], 6)
+
     def test_corner_order_groups_share_the_same_rank(self):
         positions = parse_corner_order("16(6,12)(10,11)(7,14)(4,8,9)(2,13)(3,1)-(5,15)")
         self.assertEqual(positions["16"], 1)

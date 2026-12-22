@@ -199,29 +199,71 @@ def main() -> None:
     ]
 
     meetings = {}
-    # JRA's current public calendar is served from jra.jp. The official 1R
-    # selector CNAME uses the /DC suffix; each selector page exposes the
-    # genuine CNAME links for the remaining races at that meeting.
+    # One valid 1R selector page exposes the official 1R CNAMEs for every
+    # venue on that date. Discover those real CNAMEs instead of guessing
+    # each venue's JRA-issued two-character suffix.
     for day in days:
         day_key = day.strftime("%Y%m%d")
         try:
             day_meetings = calendar_meetings(day)
+            discovered = set()
             for meeting in day_meetings:
                 if args.venue and args.venue not in meeting["venue"]:
                     continue
+                prefix = "10" if meeting["track_code"] <= "06" else "01"
                 seed_cname = (
-                    f"sw01dde10{meeting['track_code']}{day.year}"
+                    f"sw01dde{prefix}{meeting['track_code']}{day.year}"
                     f"{meeting['meeting_no']:02d}{meeting['day_no']:02d}01{day_key}/DC"
                 )
-                meetings.setdefault(seed_cname, {
-                    "label": meeting["venue"], "date": day_key,
-                    "meeting_no": meeting["meeting_no"],
-                    "day_no": meeting["day_no"],
-                })
+                try:
+                    seed_page = main_client.post_cname(seed_cname)
+                except Exception:
+                    continue
+                if not seed_page.select("a[href*='accessU.html']"):
+                    continue
+                seed_candidates = {
+                    value for value in (cname_from_tag(tag) for tag in seed_page.find_all(True))
+                    if value
+                }
+                seed_candidates.update(
+                    unquote(value) for value in re.findall(
+                        r"(?:sw|pw)01dd[de][A-Za-z0-9/%]+", str(seed_page)
+                    )
+                )
+                seed_candidates.add(seed_cname)
+                for cname in seed_candidates:
+                    if date_from_cname(cname) != day_key or race_number_from_cname(cname) != 1:
+                        continue
+                    meta = re.search(
+                        r"(?:sw|pw)01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
+                        cname,
+                    )
+                    if not meta:
+                        continue
+                    track_code, meeting_no, day_no = meta.groups()
+                    venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
+                    if not venue or not any(
+                        x["venue"] == venue
+                        and x["meeting_no"] == int(meeting_no)
+                        and x["day_no"] == int(day_no)
+                        for x in day_meetings
+                    ):
+                        continue
+                    if args.venue and args.venue not in venue:
+                        continue
+                    meetings.setdefault(cname, {
+                        "label": venue, "date": day_key,
+                        "track_code": track_code,
+                        "meeting_no": int(meeting_no), "day_no": int(day_no),
+                    })
+                    discovered.add(venue)
+                if len(discovered) >= sum(
+                    1 for x in day_meetings
+                    if not args.venue or args.venue in x["venue"]
+                ):
+                    break
         except Exception as exc:
             status_code = getattr(getattr(exc, "response", None), "status_code", None)
-            # Upcoming races may be on the public calendar before their
-            # entries are released. Skip these until the official card exists.
             if status_code in {403, 404, 503}:
                 continue
             errors.append({
@@ -312,7 +354,18 @@ def main() -> None:
                 if not cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd")) or date_from_cname(cname) != meeting["date"]:
                     continue
                 number = race_number_from_cname(cname)
-                if number is None:
+                meta = re.search(
+                    r"(?:sw|pw)01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
+                    cname,
+                )
+                if number is None or not meta:
+                    continue
+                track_code, meeting_no, day_no = meta.groups()
+                if (
+                    track_code != meeting.get("track_code")
+                    or int(meeting_no) != meeting.get("meeting_no")
+                    or int(day_no) != meeting.get("day_no")
+                ):
                     continue
                 races[cname] = {
                     "cname": cname, "date": meeting["date"],
@@ -353,6 +406,11 @@ def main() -> None:
                 if cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd"))
                 and date_from_cname(cname) == meeting["date"]
                 and race_number_from_cname(cname) == 1
+                and (meta := re.search(
+                    r"(?:sw|pw)01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
+                    cname,
+                ))
+                and meta.group(1) == meeting.get("track_code")
             ), None)
             if first_race_cname:
                 for old_cname, item in list(races.items()):

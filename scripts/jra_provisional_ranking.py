@@ -726,24 +726,14 @@ def is_two_year_old_new_or_maiden(race):
 
 
 def combine_ability_score(base, condition_fit, workout, strong_workout=False, workout_confidence=1.0):
-    """Training is a strong modifier only for 2yo debut/maiden races; missing components reduce influence."""
-    nominal_workout_weight = 0.20 if strong_workout else 0.05
-    confidence = max(0.0, min(1.0, float(workout_confidence or 0.0))) if workout is not None else 0.0
-    workout_weight = nominal_workout_weight * confidence
-    condition_weight = 0.05 if condition_fit is not None else 0.0
+    """Training is displayed independently and never changes the provisional ability score."""
+    condition_weight = 0.05 if condition_fit is not None and base is not None else 0.0
     if base is None:
-        estimate = (50.0 + (float(workout) - 50.0) * confidence) if workout is not None else None
-        return (round(estimate, 1) if estimate is not None else None,
-                workout_weight if workout is not None else 0.0)
-    if workout is None and condition_fit is None:
-        return round(base, 1), 0.0
-    if workout is None:
-        return round(base * (1.0 - condition_weight) + condition_fit * condition_weight, 1), 0.0
-    remaining = 1.0 - workout_weight - condition_weight
-    score = base * remaining + workout * workout_weight
-    if condition_fit is not None:
-        score += condition_fit * condition_weight
-    return round(score, 1), workout_weight
+        return None, 0.0
+    score = base * (1.0-condition_weight)
+    if condition_weight:
+        score += float(condition_fit) * condition_weight
+    return round(score, 1), 0.0
 
 
 def resolve_target_going(target_conditions, declared_going):

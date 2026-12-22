@@ -229,7 +229,7 @@ def main() -> None:
                     if date_from_cname(cname) != day_key or race_number_from_cname(cname) is None:
                         continue
                     meta = re.search(
-                        r"(?:sw|pw)01dd[de](?:10|01)(\\d{2})20\\d{2}(\\d{2})(\\d{2})",
+                        r"(?:sw|pw)01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
                         cname,
                     )
                     if not meta:

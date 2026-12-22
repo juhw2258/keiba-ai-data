@@ -373,6 +373,12 @@ def main():
             "trip_trouble":sum("不利条件" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None)}
         })
       pace_forecast=forecast_pace(rows)
+      workout_ranked=sorted(
+        [x for x in rows if x.get("workout_score") is not None],
+        key=lambda x:x["workout_score"],reverse=True
+      )
+      for workout_rank,horse in enumerate(workout_ranked,1):
+        horse["workout_rank"]=workout_rank
       ranked=[x for x in rows if x["provisional_score"] is not None]
       ranked.sort(key=lambda x:(x["provisional_score"],x["past_run_average"] or 0,x["past_run_peak"] or 0),reverse=True)
       for i,x in enumerate(ranked,1):x["rank"]=i
@@ -381,7 +387,12 @@ def main():
       out_races.append({"date":race.get("date") or src.get("requested_date"),"venue":race.get("venue"),
         "race_number":race.get("race_number"),"race_title":race.get("race_title") or race.get("race_label"),
         "runner_count":len(rows),"ranked_count":len(ranked),"conditions":race.get("conditions",{}),
-        "pace_forecast":pace_forecast,"ranking":ranked+
+        "pace_forecast":pace_forecast,
+        "workout_status":"available" if workout_ranked else "not_available",
+        "workout_ranked_count":len(workout_ranked),
+        "workout_coverage":round(len(workout_ranked)/len(rows),3) if rows else 0.0,
+        "workout_ranking":workout_ranked,
+        "ranking":ranked+
         [x for x in rows if x["rank"] is None]})
     out={"schema_version":"0.3.0","source":"JRA official race cards/results/horse profiles",
       "generated_at":src.get("generated_at"),"target_date_cutoff":src.get("requested_date"),"status":"PARTIAL_EVIDENCE",

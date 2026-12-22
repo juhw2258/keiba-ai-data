@@ -22,7 +22,7 @@ TRACK_CODES = {
     "札幌": "01", "函館": "02", "福島": "03", "新潟": "04", "東京": "05",
     "中山": "06", "中京": "07", "京都": "08", "阪神": "09", "小倉": "10",
 }
-BASE_URL = "https://race.netkeiba.com/race/oikiri.html?race_id={race_id}&type=2"
+BASE_URL = "https://race.netkeiba.com/race/oikiri.html?race_id={race_id}&type={view_type}"
 
 
 def normalize_name(value):
@@ -161,13 +161,55 @@ def parse_workout_page(html, race, source_url):
         })
     return records
 
+def parse_provider_grade_page(html, race, source_url):
+    """Read the publicly rendered provider A-D assessment without inventing clock values."""
+    soup = BeautifulSoup(html, "html.parser", from_encoding="utf-8")
+    table = soup.select_one("table.OikiriTable.Stable_Time")
+    if table is None:
+        return []
+    race_date = str(race.get("date") or "")
+    assessment_date = f"{race_date[:4]}-{race_date[4:6]}-{race_date[6:8]}" if len(race_date) == 8 else None
+    records = []
+    for row in table.select("tr.HorseList"):
+        name_node = row.select_one(".Horse_Info .Horse_Name a") or row.select_one(".Horse_Info .bamei")
+        number = row.select_one(".Umaban")
+        critic = row.select_one(".Training_Critic")
+        rank_cell = next((cell for cell in row.select("td") if any(
+            class_name.startswith("Rank_") for class_name in (cell.get("class") or [])
+        )), None)
+        if not name_node or not rank_cell:
+            continue
+        grade_match = re.search(r"\b([ABCD])\b", rank_cell.get_text(" ", strip=True))
+        if not grade_match:
+            continue
+        name = name_node.get_text(" ", strip=True)
+        frame = row.select_one("td[class*='Waku']")
+        records.append({
+            "horse_name": name,
+            "normalized_horse_name": normalize_name(name),
+            "horse_number": number.get_text(" ", strip=True) if number else None,
+            "gate_number": frame.get_text(" ", strip=True) if frame else None,
+            "race_date": race_date,
+            "race_venue": race.get("venue"),
+            "race_number": race.get("race_number"),
+            "date": assessment_date,
+            "training_type": "provider_grade",
+            "provider_rating": grade_match.group(1),
+            "provider_comment": critic.get_text(" ", strip=True) if critic else None,
+            "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
+            "source_url": source_url,
+        })
+    return records
+
+
 def collect(source, delay=0.25, workers=4, timeout=20):
     races = source.get("races", [])
     jobs = []
     for race in races:
         race_id = race_id_from_cname(race.get("cname"), race.get("venue"))
         if race_id:
-            jobs.append((race, BASE_URL.format(race_id=race_id)))
+            for view_type in ("2", "3"):
+                jobs.append((race, BASE_URL.format(race_id=race_id, view_type=view_type), view_type))
     session_headers = {
         "User-Agent": "Mozilla/5.0 (compatible; race-data-research/1.0)",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -179,7 +221,7 @@ def collect(source, delay=0.25, workers=4, timeout=20):
     last_request_at = [0.0]
 
     def fetch(item):
-        race, url = item
+        race, url, view_type = item
         with request_lock:
             wait = delay - (time.monotonic() - last_request_at[0])
             if wait > 0:
@@ -188,16 +230,17 @@ def collect(source, delay=0.25, workers=4, timeout=20):
         response = requests.get(url, headers=session_headers, timeout=timeout)
         response.raise_for_status()
         # Pass bytes to BeautifulSoup so its UTF-8 meta declaration is honored.
-        records = parse_workout_page(response.content, race, url)
+        records = (parse_workout_page(response.content, race, url) if view_type == "2"
+                   else parse_provider_grade_page(response.content, race, url))
         return records, {"venue": race.get("venue"), "race_number": race.get("race_number"),
-                         "race_id": url.rsplit("=", 1)[-1], "http_status": response.status_code,
-                         "public_rows": len(records), "url": url}
+                         "view_type": view_type, "race_id": url.split("race_id=", 1)[-1].split("&", 1)[0],
+                         "http_status": response.status_code, "public_rows": len(records), "url": url}
 
     results = []
     errors = []
     with ThreadPoolExecutor(max_workers=max(1, min(int(workers), 4))) as pool:
         futures = [pool.submit(fetch, item) for item in jobs]
-        for future, (race, url) in zip(futures, jobs):
+        for future, (race, url, view_type) in zip(futures, jobs):
             try:
                 rows, audit = future.result()
                 results.extend(rows)
@@ -205,7 +248,7 @@ def collect(source, delay=0.25, workers=4, timeout=20):
                 errors.append(audit)
             except Exception as exc:
                 errors.append({"venue": race.get("venue"), "race_number": race.get("race_number"),
-                               "url": url, "status": "fetch_error", "error": str(exc)})
+                               "view_type": view_type, "url": url, "status": "fetch_error", "error": str(exc)})
     target_horses = {}
     for race in races:
         for horse in race.get("runners", []):
@@ -214,25 +257,40 @@ def collect(source, delay=0.25, workers=4, timeout=20):
                 "horse_name": name, "horse_number": horse.get("horse_number"),
                 "trainer": horse.get("trainer"), "workouts": [],
             })
-    matched = 0
+    matched_clock_rows = 0
+    matched_grade_rows = 0
     for record in results:
         horse = target_horses.get(record["normalized_horse_name"])
-        if horse:
+        if not horse:
+            continue
+        if record.get("training_type") == "provider_grade":
+            horse["provider_rating"] = record.get("provider_rating")
+            horse["provider_comment"] = record.get("provider_comment")
+            horse["provider_name"] = record.get("provider_name")
+            horse["provider_source_url"] = record.get("source_url")
+            matched_grade_rows += 1
+        else:
             horse["workouts"].append(record)
-            matched += 1
+            matched_clock_rows += 1
+    grade_horse_count = sum(bool(x.get("provider_rating")) for x in target_horses.values())
+    clock_horse_count = sum(bool(x["workouts"]) for x in target_horses.values())
     output = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "format": "netkeiba_public",
-        "source": "netkeiba race-specific final-workout pages; publicly rendered rows only",
+        "source": "netkeiba race-specific final-workout clocks and public provider A-D grades; publicly rendered rows only",
         "target_date": source.get("requested_date"),
         "target_race_count": len(races),
         "requested_page_count": len(jobs),
         "parsed_page_count": sum(x.get("status") == "parsed" for x in errors),
-        "public_workout_row_count": len(results),
-        "matched_target_horse_count": sum(bool(x["workouts"]) for x in target_horses.values()),
-        "matched_workout_row_count": matched,
+        "public_workout_row_count": sum(x.get("view_type") == "2" and x.get("status") == "parsed" for x in errors),
+        "public_clock_record_count": matched_clock_rows,
+        "public_grade_record_count": matched_grade_rows,
+        "matched_clock_horse_count": clock_horse_count,
+        "matched_grade_horse_count": grade_horse_count,
+        "matched_target_horse_count": sum(bool(x["workouts"] or x.get("provider_rating")) for x in target_horses.values()),
+        "matched_workout_row_count": matched_clock_rows + matched_grade_rows,
         "horses": {v["horse_name"]: v for v in target_horses.values()},
-        "cohort_records": results,
+        "cohort_records": [x for x in results if x.get("total_time_seconds") is not None],
         "page_audit": errors,
         "limitations": [
             "ログイン・有料会員制限の回避は行わず、公開ページに表示された行だけを取得。",
@@ -258,7 +316,9 @@ def main():
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: output[k] for k in (
         "target_race_count", "requested_page_count", "parsed_page_count",
-        "public_workout_row_count", "matched_target_horse_count", "matched_workout_row_count"
+        "public_workout_row_count", "public_clock_record_count", "public_grade_record_count",
+        "matched_clock_horse_count", "matched_grade_horse_count", "matched_target_horse_count",
+        "matched_workout_row_count"
     )} | {"output": args.output}, ensure_ascii=False))
 
 

@@ -216,14 +216,13 @@ def main() -> None:
     def fetch_profile(item):
         profile_url, horse_name = item
         cached_target_profile = target_profile_histories.get(profile_url)
-        # The date collector stores only the last four starts. That is not
-        # enough to inspect all follow-up starts from an older reference race.
-        # Reuse only a genuinely complete profile history; otherwise fetch it.
-        # Reference races span the target runners' last four starts. Fetch a
-        # sufficiently deep official profile history so older reference races
-        # still expose their immediate next start and (when needed) next-next.
-        profile_history_limit = max(args.history_limit, 100)
-        if cached_target_profile and len(cached_target_profile.get("history", [])) >= profile_history_limit:
+        # For a target entrant, the collector already stores its latest four
+        # starts. Every reference race being scored is among those four, so
+        # those rows contain the immediate next start and next-next fallback.
+        # Reuse them; fetch a deep profile only for opponents outside the target
+        # field, where the reference race may be much older.
+        profile_history_limit = 100
+        if cached_target_profile and cached_target_profile.get("history"):
             return profile_url, cached_target_profile, None
         try:
             return profile_url, get_client().horse_history(profile_url, limit=profile_history_limit), None

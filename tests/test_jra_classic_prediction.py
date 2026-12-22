@@ -104,6 +104,37 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertEqual(result["official_track_conditions"]["course_usage_code"], "A")
         self.assertTrue(result["stage_status"][3]["course_fields_present"])
 
+    def test_entry_field_coverage_is_reported_from_jra_card_fields(self):
+        race = {
+            "date": "2026-12-20", "venue": "中山", "race_number": 9,
+            "conditions": {"surface": "芝", "distance_m": 1800, "direction": "右", "course_variant": "A"},
+            "pace_forecast": {"scenario": "ミドルペース想定"},
+            "opponent_level_coverage": 1.0,
+            "ranking": [
+                {"horse_number": 1, "horse_name": "A", "provisional_score": 90,
+                 "condition_adjusted_score": 90, "past_run_average": 85, "past_run_peak": 92,
+                 "opponent_level_average": 80, "opponent_level_peak": 90, "gate_number": 1,
+                 "carried_weight": 56.0, "jockey": "騎手A", "horse_weight": 480},
+                {"horse_number": 2, "horse_name": "B", "provisional_score": 80,
+                 "condition_adjusted_score": 80, "past_run_average": 78, "past_run_peak": 82,
+                 "opponent_level_average": 70, "opponent_level_peak": 82, "gate_number": 2,
+                 "carried_weight": 55.0, "jockey": "騎手B", "horse_weight": 460},
+                {"horse_number": 3, "horse_name": "C", "provisional_score": 70,
+                 "condition_adjusted_score": 70, "past_run_average": 69, "past_run_peak": 73,
+                 "opponent_level_average": 68, "opponent_level_peak": 74, "gate_number": 3,
+                 "carried_weight": 57.0, "jockey": "騎手C", "horse_weight": 500},
+            ],
+        }
+        bias = {"surface_races": {"2026-12-20|中山|芝": {
+            "bias": {"front": 1.5, "closer": -0.5}, "note": "当日確認"}}}
+        result = classic.build_race(race, 0, {}, {}, {}, bias, {}, {}, "2026-12-20")
+        stage4 = result["stage_status"][3]
+        self.assertEqual(stage4["gate_coverage"], 1.0)
+        self.assertEqual(stage4["carried_weight_coverage"], 1.0)
+        self.assertEqual(stage4["jockey_coverage"], 1.0)
+        self.assertEqual(stage4["horse_weight_coverage"], 1.0)
+        self.assertTrue(stage4["course_fields_present"])
+
     def test_hanshin_turf_inner_outer_bias_uses_jra_distance_classification(self):
         override = {"surface_races": {
             "2026-12-20|阪神|芝": {

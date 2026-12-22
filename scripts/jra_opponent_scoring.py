@@ -210,6 +210,9 @@ def next_start_performance(next_starts: list[dict] | None) -> tuple[float | None
     if score is not None:
         return score, runs[0], "next_start"
     if len(runs) > 1:
+        second_result = str(runs[1].get("result_summary", ""))
+        if re.search(r"中止|失格|競走中止", second_result):
+            return None, runs[1], "next_next_nonfinish_fallback"
         score = performance_points(runs[1])
         if score is not None:
             return score, runs[1], "next_next_fallback"

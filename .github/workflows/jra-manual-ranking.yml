@@ -89,8 +89,6 @@ jobs:
           --output jra_week_data.json
           --workouts-output jra_manual_workouts.json
           --observations-output jra_manual_workout_observations.json
-            jra_public_workout_observations.json
-            jra_workout_observations_selected.json
       - name: Collect publicly visible workout clocks and provider grades
         continue-on-error: true
         run: >-

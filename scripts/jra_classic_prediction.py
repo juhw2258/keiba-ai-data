@@ -145,7 +145,7 @@ def probability_band(p):
     return "低"
 
 
-def role_selection(rows):
+def role_selection(rows, calibrated=False):
     scored = [h for h in rows if h.get("final_score") is not None]
     if not scored:
         return {"axis": [], "expected_value_s": None, "win_bet": None,
@@ -156,13 +156,15 @@ def role_selection(rows):
     ev_candidates = [h for h in scored if h.get("expected_value") is not None
                      and h["expected_value"] >= 1.05
                      and h.get("win_probability", 0) > h.get("market_implied_probability", 1)]
-    expected = max(ev_candidates, key=lambda h: h["expected_value"]) if ev_candidates else None
+    expected_candidate = max(ev_candidates, key=lambda h: h["expected_value"]) if ev_candidates else None
+    expected = expected_candidate if calibrated else None
     win_bet = expected if expected and expected["win_probability"] >= 0.12 else None
-    # Hole-S requires actual market odds; no forced longshot tag without prices.
+    # EV-S and Hole-S are not certified from uncalibrated probabilities.
     holes = [h for h in scored if h.get("win_odds") is not None and h["win_odds"] >= 8
              and h.get("top3_probability", 0) >= 0.18
              and h.get("opponent_level_average") is not None]
-    hole = max(holes, key=lambda h: h["top3_probability"] * math.log1p(h["win_odds"])) if holes else None
+    hole_candidate = max(holes, key=lambda h: h["top3_probability"] * math.log1p(h["win_odds"])) if holes else None
+    hole = hole_candidate if calibrated else None
     middle = len(ranked) // 2
     pico = [h for h in ranked[middle:] if
             (h.get("past_run_peak") or 0) >= (h.get("field_ability_average") or 0) + 4
@@ -173,8 +175,10 @@ def role_selection(rows):
     return {
         "axis": axis,
         "expected_value_s": expected,
+        "expected_value_candidate": expected_candidate,
         "win_bet": win_bet,
-        "hole_s": max([hole], key=lambda x: x["top3_probability"]) if hole else None,
+        "hole_s": hole,
+        "hole_candidate": hole_candidate,
         "pico": pico,
         "one_change_longshot": max(one_change, key=lambda h: h["trend"]) if one_change else None,
     }
@@ -235,8 +239,8 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         h["final_score"] = round(score, 2) if score is not None else None
 
     active = [h for h in rows if h.get("final_score") is not None]
+    calibrated = bool(calibration.get("validated") is True and calibration.get("race_count", 0) >= 100)
     if active:
-        calibrated = bool(calibration.get("validated") is True and calibration.get("race_count", 0) >= 100)
         temperature = as_float(calibration.get("temperature")) if calibrated else 5.5
         probs = stable_softmax([h["final_score"] for h in active], temperature or 5.5)
         seed = sum(ord(ch) for ch in f"{source_date}|{race.get('venue')}|{race.get('race_number')}")
@@ -254,7 +258,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
                      reverse=True)
     for rank, h in enumerate(ranking, 1):
         h["classic_rank"] = rank if h.get("final_score") is not None else None
-    roles = role_selection(ranking)
+    roles = role_selection(ranking, calibrated=calibrated)
     axis_ids = {(h.get("horse_number"), h.get("horse_name")) for h in roles["axis"]}
     role_map = {
         "expected_value_s": roles["expected_value_s"],
@@ -323,7 +327,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         {"stage": 9, "name": "最終能力ランキング", "status": "complete" if ability_coverage == 1 else "partial"},
         {"stage": 10, "name": "勝率・3着以内率", "status": "complete" if active and calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "model_estimate", "calibration_races": calibration.get("race_count", 0), "calibration": "out-of-sample calibrated" if calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "未校正推定値"},
         {"stage": 11, "name": "能力＋条件総合", "status": "complete" if sum(h.get("condition_fit_score") is not None for h in rows) / len(rows) >= 0.8 else "partial"},
-        {"stage": 12, "name": "役割選定", "status": "complete" if odds_coverage == 1 else "partial_market_data_missing", "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()}},
+        {"stage": 12, "name": "役割選定", "status": "complete" if odds_coverage == 1 and calibrated else "partial_probability_calibration" if odds_coverage == 1 else "partial_market_data_missing", "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()}},
         {"stage": 13, "name": "最終予想", "status": "complete" if odds_coverage == 1 and workout_coverage == 1 and workout_evidence_coverage >= 0.7 and bias_status == "verified_override" and ability_coverage == 1 and calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 and course_fields_present else "partial", "odds_coverage": round(odds_coverage, 3)},
     ]
     complete = all(x["status"] == "complete" for x in stage_rows)
@@ -365,8 +369,10 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         "conclusion": {
             "axis": [h.get("horse_name") for h in roles["axis"]],
             "expected_value_s": roles["expected_value_s"].get("horse_name") if roles["expected_value_s"] else None,
-            "win_bet": "可能" if roles["win_bet"] else "不可／条件未達",
+            "expected_value_candidate": roles["expected_value_candidate"].get("horse_name") if roles["expected_value_candidate"] else None,
+            "win_bet": "可能" if roles["win_bet"] else "不可／校正済み確率または条件未達",
             "hole_s": roles["hole_s"].get("horse_name") if roles["hole_s"] else None,
+            "hole_candidate": roles["hole_candidate"].get("horse_name") if roles["hole_candidate"] else None,
             "one_change_longshot": roles["one_change_longshot"].get("horse_name") if roles["one_change_longshot"] else None,
             "betting_status": "market_evidence_available" if odds_coverage == 1 else "odds_missing_or_partial",
         },

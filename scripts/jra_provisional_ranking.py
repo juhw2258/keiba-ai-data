@@ -535,7 +535,11 @@ def history_before_target_date(history, target_date):
     for item in history or []:
         summary = str(item.get("race_summary", "")).replace("\xa0", " ")
         result = str(item.get("result_summary", ""))
-        if re.search(r"除外|取消|発走除外", summary + " " + result):
+        normalized_result = unicodedata.normalize("NFKC", result).strip()
+        if (
+            re.search(r"除外|取消|発走除外", summary + " " + result)
+            or re.match(r"^(?:除|取)", normalized_result)
+        ):
             continue
         match = re.search(
             r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日",

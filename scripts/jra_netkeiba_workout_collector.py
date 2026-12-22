@@ -214,7 +214,7 @@ def collect(source, delay=0.25, workers=4, timeout=20):
         "User-Agent": "Mozilla/5.0 (compatible; race-data-research/1.0)",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "ja,en-US;q=0.8,en;q=0.6",
-        "Referer": "https://race.sp.netkeiba.com/",
+        "Referer": "https://race.netkeiba.com/",
     }
 
     request_lock = threading.Lock()
@@ -273,6 +273,11 @@ def collect(source, delay=0.25, workers=4, timeout=20):
             matched_grade_rows += 1
         else:
             horse["workouts"].append(record)
+            if record.get("provider_rating") and not horse.get("provider_rating"):
+                horse["provider_rating"] = record.get("provider_rating")
+                horse["provider_comment"] = record.get("provider_comment")
+                horse["provider_name"] = "デイリースポーツ提供（netkeiba公開調教評価）"
+                horse["provider_source_url"] = record.get("source_url")
             matched_clock_rows += 1
     grade_horse_count = sum(bool(x.get("provider_rating")) for x in target_horses.values())
     clock_horse_count = sum(bool(x["workouts"]) for x in target_horses.values())

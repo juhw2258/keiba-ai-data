@@ -55,7 +55,7 @@ class WorkoutVideoCollectorTests(unittest.TestCase):
         result = collector.match_to_target(source, records)
         item = result["horses"]["4"]
         self.assertEqual(item["match_status"], "matched")
-        self.assertEqual(item["video_records"][0]["training_dates"], ["12/16", "12/9"])
+        self.assertEqual(item["video_records"][0]["training_dates"], ["12/9", "12/16"])
         self.assertEqual(item["video_records"][0]["sections"], ["pre01", "tra01"])
 
     def test_unlisted_horse_is_not_scored_as_bad_workout(self):

@@ -230,5 +230,5 @@
       "status": "user_supplied"
     }
   },
-  "fixture_note": "historical regression fixture for verifying JRA race-specific going precedence over daily track page"
+  "fixture_note": "historical regression fixture; verifies JRA race-specific going is preserved when same-day track page differs"
 }

@@ -21,6 +21,16 @@ class PredictionSnapshotTests(unittest.TestCase):
         self.assertEqual(result["races"][0]["race_key"], "2026-12-27|中山|9")
         self.assertEqual(result["races"][0]["scores"], [89.0, 88.0, 87.0])
 
+    def test_same_day_snapshot_is_saved_only_before_0845_jst(self):
+        prediction = {"races": [{
+            "date": "2026-12-20", "venue": "中山", "race_number": 9,
+            "ranking": [{"horse_number": i, "horse_name": str(i), "final_score": 90-i} for i in range(1, 4)],
+        }]}
+        early = datetime(2026, 12, 19, 23, 0, tzinfo=timezone.utc)  # JST 08:00
+        late = datetime(2026, 12, 20, 0, 0, tzinfo=timezone.utc)   # JST 09:00
+        self.assertEqual(len(snapshots.snapshot(prediction, {}, early)["races"]), 1)
+        self.assertEqual(len(snapshots.snapshot(prediction, {}, late)["races"]), 0)
+
     def test_merge_keeps_latest_snapshot_per_race_and_old_races(self):
         old = {"races": [
             {"race_key": "2026-12-27|中山|9", "prediction_created_at": "2026-12-24T00:00:00+00:00", "scores": [1]},

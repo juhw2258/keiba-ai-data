@@ -7,8 +7,47 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import jra_provisional_ranking as ranking
 import jra_week_collector as collector
+import jra_opponent_scoring as opponent
 
 class ProvisionalRankingTests(unittest.TestCase):
+
+    def test_top3_followup_uses_next_start_and_rewards_g1_win(self):
+        race = {
+            "race_summary": "ローズS",
+            "field": [
+                {"horse_name": "モンローウォーク", "finish": "1着"},
+                {"horse_name": "2着馬", "finish": "2着"},
+                {"horse_name": "3着馬", "finish": "3着"},
+            ],
+            "top3_followup": [
+                {"horse_name": "モンローウォーク", "finish": "1着",
+                 "next_starts": [
+                     {"date": "2026-10-18", "race_summary": "秋華賞 G1", "result_summary": "1着"},
+                     {"date": "2026-11-15", "race_summary": "エリザベス女王杯 G1", "result_summary": "1着"},
+                 ],
+                 "subsequent_career_results": [
+                     {"date": "2026-10-18", "race_summary": "秋華賞 G1", "result_summary": "1着"},
+                     {"date": "2026-11-15", "race_summary": "エリザベス女王杯 G1", "result_summary": "1着"},
+                 ]},
+                {"horse_name": "2着馬", "finish": "2着", "next_starts": []},
+                {"horse_name": "3着馬", "finish": "3着", "next_starts": []},
+            ],
+        }
+        scored = opponent.score_reference_race(race)
+        first = scored["top3_career_evidence"][0]
+        self.assertEqual(first["followup_basis"], "next_start")
+        self.assertEqual(first["followup_points"], 100.0)
+        self.assertEqual(first["followup_result"]["race_summary"], "秋華賞 G1")
+
+    def test_next_next_is_only_a_fallback_when_next_result_unreadable(self):
+        points, run, basis = opponent.next_start_performance([
+            {"date": "2026-10-01", "race_summary": "判定不能", "result_summary": "中止"},
+            {"date": "2026-11-01", "race_summary": "秋華賞 G1", "result_summary": "1着"},
+            {"date": "2026-12-01", "race_summary": "有馬記念 G1", "result_summary": "1着"},
+        ])
+        self.assertEqual(points, 100.0)
+        self.assertEqual(run["race_summary"], "秋華賞 G1")
+        self.assertEqual(basis, "next_next_fallback")
 
     def test_current_jra_course_format(self):
         soup = collector.BeautifulSoup(

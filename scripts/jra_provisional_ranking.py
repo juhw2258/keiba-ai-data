@@ -672,7 +672,11 @@ def main():
             continue
         reference = raw_refs.get(run.get("race_url"), {})
         metrics = reference.get("race_metrics") or {}
-        if metrics.get("lap_data_verified") and metrics.get("corner_data_verified"):
+        if (
+            metrics.get("lap_data_verified")
+            and metrics.get("corner_data_verified")
+            and metrics.get("pace_shape")
+        ):
             pace_required_runs.append(run)
     pace_verified_runs = sum(
         "ペース・展開" not in (run.get("evidence", {}).get("missing_evidence") or [])

@@ -28,18 +28,39 @@ PROVIDER_GRADE_POINTS = {"S": 100.0, "A": 90.0, "B": 75.0, "C": 60.0, "D": 45.0}
 PROVIDER_GRADE_CONFIDENCE = 0.40
 
 
-def parse_date(value):
+def parse_date(value, reference_date=None):
+    """Parse full dates and JRA table dates like '12/9' using the target year.
+
+    A month/day later than the target date is interpreted as the prior year,
+    which handles training tables spanning December/January without guessing
+    a future session into the pre-race window.
+    """
     if not value:
         return None
-    text = str(value)
+    text = str(value).strip()
     for fmt in ("%Y-%m-%d", "%Y/%m/%d", "%Y%m%d"):
         try:
             return datetime.strptime(text[:10], fmt).date()
         except ValueError:
             pass
     m = re.search(r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日", text)
-    return date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
-
+    if m:
+        return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    if reference_date is not None:
+        md = re.search(r"(?<!\d)(\d{1,2})\s*[月/.-]\s*(\d{1,2})日?(?!\d)", text)
+        if md:
+            month, day = int(md.group(1)), int(md.group(2))
+            try:
+                parsed = date(reference_date.year, month, day)
+            except ValueError:
+                return None
+            if parsed > reference_date:
+                try:
+                    parsed = date(reference_date.year - 1, month, day)
+                except ValueError:
+                    return None
+            return parsed
+    return None
 
 def chase_score(record):
     if record.get("chase_score") is not None:
@@ -181,7 +202,7 @@ def build(data, target_date):
     for key, horse in (data.get("horses") or {}).items():
         sessions = []
         for record in horse.get("workouts", []):
-            day = parse_date(record.get("date"))
+            day = parse_date(record.get("date"), cutoff)
             if not day or (cutoff and (day > cutoff or (cutoff - day).days > 28)):
                 continue
             score, evidence = score_session(record)

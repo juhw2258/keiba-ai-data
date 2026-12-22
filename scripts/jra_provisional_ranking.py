@@ -143,7 +143,61 @@ def beaten_lengths_from_winner(row, race):
     return round(total, 3)
 
 
-def score_past_run(row, race, race_level=None, past_summary="", race_level_coverage=1.0):
+def parse_elapsed_seconds(value):
+    """Parse an individual JRA finish time from a result-detail string."""
+    m = re.search(r"(\d+):(\d{2}\.\d)", unicodedata.normalize("NFKC", str(value or "")))
+    return int(m.group(1)) * 60 + float(m.group(2)) if m else None
+
+
+def opponent_weight_for_race(summary):
+    """Return the agreed opponent-level share for the class of a past race."""
+    text = unicodedata.normalize("NFKC", str(summary or ""))
+    if "2歳" in text:
+        return 0.40
+    tier = opponent.class_tier(text)
+    if tier in {"MAIDEN", "1WIN"} and "3歳" in text:
+        return 0.30
+    if tier == "1WIN":
+        return 0.30
+    return 0.25
+
+
+def class_experience_score(history, target_race_summary):
+    """Score proven class readiness; higher-class participation alone is insufficient."""
+    target_tier = opponent.class_tier(target_race_summary)
+    order = {"DEBUT": 0, "MAIDEN": 1, "1WIN": 2, "2WIN": 3,
+             "3WIN": 4, "OPEN": 5, "LISTED": 6, "G3": 7, "G2": 8, "G1": 9}
+    target_level = order.get(target_tier)
+    if target_level is None:
+        return None, {"status": "target_class_unknown"}
+    scores, evidence = [], []
+    for item in (history or [])[:4]:
+        summary = str(item.get("race_summary") or "")
+        tier = opponent.class_tier(summary)
+        level = order.get(tier)
+        if level is None:
+            continue
+        result = unicodedata.normalize("NFKC", str(item.get("result_summary") or ""))
+        match = re.search(r"(\d+)\s*着", result)
+        finish = int(match.group(1)) if match else None
+        if finish is None:
+            continue
+        class_delta = level - target_level
+        base = 56.0 + class_delta * 7.0
+        placing_bonus = {1: 24.0, 2: 19.0, 3: 14.0, 4: 7.0, 5: 3.0}.get(finish, max(-15.0, 2.0 - finish))
+        scores.append(max(0.0, min(100.0, base + placing_bonus)))
+        evidence.append({"race": summary, "class_tier": tier, "finish": finish,
+                         "score": round(scores[-1], 1)})
+    if not scores:
+        return 50.0, {"status": "no_verified_class_result", "evidence": []}
+    best, average = max(scores), sum(scores) / len(scores)
+    return round(0.70 * best + 0.30 * average, 1), {
+        "status": "scored", "evidence": evidence,
+        "best": round(best, 1), "average": round(average, 1)
+    }
+
+
+def score_past_run(row, race, race_level=None, past_summary="", race_level_coverage=1.0, horse_history=None, target_race_summary=""):
     """Score a past run only from verified evidence; non-starters are not performances."""
     finish_text = str(row.get("finish") or "")
     normalized_finish = unicodedata.normalize("NFKC", finish_text).strip()
@@ -219,19 +273,20 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
     placing=100*(1-(pos-1)/max(1,n-1)) if pos and n else None
     gap=beaten_lengths_from_winner(row,race)
     gap_score=max(0,min(100,90-gap*18)) if gap is not None else None
-    tier=opponent.class_tier(race.get("race_summary",""))
-    class_score=opponent.CLASS_POINTS[tier] if tier != "UNKNOWN" else None
-
-    # The 25-point performance dimension uses only components that exist.
-    performance_parts=[]
-    if placing is not None:
-        performance_parts.append((0.70,placing))
-        if class_score is not None:
-            performance_parts.append((0.30,class_score))
-    performance_score=(
-        sum(w*v for w,v in performance_parts)/sum(w for w,_ in performance_parts)
-        if performance_parts else None
-    )
+    performance_score=placing
+    horse_time=parse_elapsed_seconds(row.get("result_detail"))
+    field_times=[parse_elapsed_seconds(x.get("result_detail")) for x in field]
+    valid_times=[x for x in field_times if x is not None]
+    time_score=None
+    time_evidence={}
+    if horse_time is not None and len(valid_times)>=3:
+        faster=sum(1 for value in valid_times if value>horse_time)
+        ties=sum(1 for value in valid_times if abs(value-horse_time)<0.05)
+        time_score=100.0*((faster+0.5*ties)/len(valid_times))
+        time_evidence={"elapsed_seconds":round(horse_time,2),"field_time_count":len(valid_times),
+                       "faster_horses":faster,"tied_horses":ties,
+                       "method":"同一レース内の走破時計順位"}
+    class_score,class_evidence=class_experience_score(horse_history,target_race_summary)
 
     corners=row.get("corner_positions") or {}
     # Never substitute one corner for the other: doing so invents a zero
@@ -374,33 +429,32 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
         50.0+(race_level-50.0)*confidence_scale
         if race_level is not None else None
     )
-    quality_parts=[x for x in (effort_score,trusted_race_level) if x is not None]
-    opponent_quality_score=(
-        sum(quality_parts)/len(quality_parts) if quality_parts else None
-    )
-    quality_status=(
-        "上り3F比較＋過去対戦レベル"
-        if effort_score is not None and trusted_race_level is not None else
-        "過去対戦レベル（信頼度補正済み）"
-        if trusted_race_level is not None else effort_status
-    )
     dimensions={
-      "走破内容":(25,performance_score,"着順・着差・レース格"),
-      "着差":(15,gap_score,"着差"),
-      "位置取り":(15,position_score,position_status),
-      "ペース・展開":(15,pace_score,pace_status),
-      "相手レベル・走りの質":(15,opponent_quality_score,quality_status),
-      "不利条件":(15,trouble_score,trouble_status),
+      "走破内容":(20,performance_score,"着順・レース内での走破内容"),
+      "走破タイム":(15,time_score,"同一レース内の個別走破時計順位"),
+      "着差":(10,gap_score,"勝ち馬からの着差"),
+      "位置取り":(10,position_score,position_status),
+      "ペース・展開":(10,pace_score,pace_status),
+      "走りの質・余力":(10,effort_score,effort_status),
+      "不利・条件面":(10,trouble_score,trouble_status),
+      "クラス実績":(15,class_score,"今回の目標クラスに対する過去の好走実績"),
     }
     available_weight=sum(weight for weight,value,_ in dimensions.values() if value is not None)
-    raw=(
+    own_score=(
         sum(weight*value for weight,value,_ in dimensions.values() if value is not None)/available_weight
         if available_weight else None
     )
-    score=max(0,min(100,raw)) if raw is not None and available_weight>=40 else None
+    opponent_weight=opponent_weight_for_race(race.get("race_summary",""))
+    integrated_score=own_score
+    if own_score is not None and trusted_race_level is not None:
+        integrated_score=own_score*(1.0-opponent_weight)+trusted_race_level*opponent_weight
+    score=max(0,min(100,integrated_score)) if integrated_score is not None and available_weight>=40 else None
     missing=[name for name,(_,value,_) in dimensions.items() if value is None]
     return (round(score,1) if score is not None else None),{
       "finish":pos,"field_size":n,"gap_lengths":gap,"race_level":race_level,
+      "own_performance_score":round(own_score,1) if own_score is not None else None,
+      "opponent_level_weight":opponent_weight,
+      "integrated_score":round(integrated_score,1) if integrated_score is not None else None,
       "dimension_points":{
           k:(round(w*v/available_weight,2) if v is not None and available_weight else None)
           for k,(w,v,_) in dimensions.items()
@@ -413,7 +467,7 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
       "race_level_coverage":round(race_level_coverage,3),
       "race_level_confidence_scale":round(confidence_scale,3),
       "confidence_adjusted_race_level":round(trusted_race_level,1) if trusted_race_level is not None else None,
-      "opponent_quality_score":round(opponent_quality_score,1) if opponent_quality_score is not None else None,
+      "time_evidence":time_evidence,"class_experience_evidence":class_evidence,
       "position_evidence":position_evidence,"pace_evidence":pace_evidence,
       "effort_evidence":effort_evidence,"trouble_evidence":trouble_evidence
     }
@@ -1110,7 +1164,9 @@ def main():
           race_level_coverage=race_level_data.get("race_strength_coverage",0.0)
           val,evidence=score_past_run(
             row,rawrace,race_score,past.get("race_summary",""),
-            race_level_coverage=race_level_coverage
+            race_level_coverage=race_level_coverage,
+            horse_history=eligible_history,
+            target_race_summary=race.get("race_title") or race.get("race_label") or ""
           )
           runs.append({"race_summary":past.get("race_summary"),"race_url":url,"score":val,"evidence":evidence})
         past_summary=aggregate_past_run_scores(runs)

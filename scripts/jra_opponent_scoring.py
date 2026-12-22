@@ -19,14 +19,14 @@ from pathlib import Path
 CLASS_POINTS = {
     "G1": 100.0, "G2": 92.0, "G3": 84.0, "LISTED": 76.0,
     "OPEN": 70.0, "3WIN": 64.0, "2WIN": 58.0, "1WIN": 52.0,
-    "MAIDEN": 46.0, "DEBUT": 42.0, "UNKNOWN": 50.0,
+    "MAIDEN": 46.0, "DEBUT": 42.0, 
 }
 # Achievement score uses a lower class baseline so a G1 4th/5th is not
 # accidentally treated as equal to a G1 winner after clamping.
 PERFORMANCE_CLASS_BASE = {
     "G1": 90.0, "G2": 82.0, "G3": 74.0, "LISTED": 66.0,
     "OPEN": 60.0, "3WIN": 54.0, "2WIN": 48.0, "1WIN": 42.0,
-    "MAIDEN": 36.0, "DEBUT": 32.0, "UNKNOWN": 40.0,
+    "MAIDEN": 36.0, "DEBUT": 32.0, 
 }
 GRADE_WEIGHT = 0.15
 FIELD_PRE_WEIGHT = 0.20
@@ -143,7 +143,10 @@ def performance_points(run: dict) -> float | None:
     pos = finish_position(run.get("result_summary", ""))
     if pos is None:
         return None
-    base = PERFORMANCE_CLASS_BASE[class_tier(run.get("race_summary", ""))]
+    tier = class_tier(run.get("race_summary", ""))
+    if tier == "UNKNOWN":
+        return None
+    base = PERFORMANCE_CLASS_BASE[tier]
     placing = {1: 10.0, 2: 7.0, 3: 4.0, 4: 1.0, 5: -1.0}.get(pos, -7.0)
     return round(clamp(base + placing), 1)
 

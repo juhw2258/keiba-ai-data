@@ -193,6 +193,22 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
     }
 
 
+def aggregate_past_run_scores(runs):
+    """Ability baseline: latest-four mean 75%, best run 25%."""
+    scored = [float(row["score"]) for row in (runs or [])[:4]
+              if row.get("score") is not None]
+    if not scored:
+        return {"average": None, "peak": None, "composite": None, "used": 0}
+    average = sum(scored) / len(scored)
+    peak = max(scored)
+    return {
+        "average": round(average, 1),
+        "peak": round(peak, 1),
+        "composite": round(0.75 * average + 0.25 * peak, 1),
+        "used": len(scored),
+    }
+
+
 def history_before_target_date(history, target_date):
     """Keep only date-verified starts strictly earlier than the target race, newest first."""
     target_digits = re.sub(r"\D", "", str(target_date or ""))[:8]
@@ -438,9 +454,11 @@ def main():
             race_level_coverage=race_level_coverage
           )
           runs.append({"race_summary":past.get("race_summary"),"race_url":url,"score":val,"evidence":evidence})
+        past_summary=aggregate_past_run_scores(runs)
         vals=[x["score"] for x in runs if x.get("score") is not None]
-        avg=sum(vals)/len(vals) if vals else None
-        peak=max(vals) if vals else None
+        avg=past_summary["average"]
+        peak=past_summary["peak"]
+        past_composite=past_summary["composite"]
         recent=next((x["score"] for x in runs if x.get("score") is not None),None)
         trend=(runs[0]["score"]-runs[-1]["score"]) if len(runs)>=2 and runs[0].get("score") is not None and runs[-1].get("score") is not None else None
         workout=workouts.get(str(h.get("horse_number"))) or workouts.get(h.get("horse_name"))
@@ -455,10 +473,11 @@ def main():
         )
         # Ability remains primary. Training has stronger influence only for 2yo
         # debut/maiden races; in other races it is supporting evidence.
-        provisional=(0.60*avg+0.25*peak+0.15*recent) if vals else None
+        # Stage 1 is ability only; course/distance suitability stays separate.
+        provisional=past_composite
         strong_workout = is_two_year_old_new_or_maiden(race)
         provisional, workout_weight_applied = combine_ability_score(
-          provisional, fit_score, workout_score, strong_workout, workout_confidence
+          provisional, None, workout_score, strong_workout, workout_confidence
         )
         ability_status=(
           "SCORED" if vals else "WORKOUT_ONLY" if workout_score is not None
@@ -475,6 +494,8 @@ def main():
           "ability_note":("過去走・調教データに基づく能力点" if workout_score is not None else "過去走データに基づく能力点（調教評価は未取得）") if vals else "過去走なし。調教点のみ。" if workout_score is not None else "過去走なし／調教データ未取得のため能力点は保留",
           "past_run_peak":round(peak,1) if peak is not None else None,
           "past_run_average":round(avg,1) if avg is not None else None,
+          "past_run_composite":past_composite,
+          "past_run_score_count":past_summary["used"],
           "recent_score":round(recent,1) if recent is not None else None,
           "trend":round(trend,1) if trend is not None else None,
           "opponent_level_rank":None,
@@ -573,7 +594,7 @@ def main():
       "prediction_created_at":datetime.now(timezone.utc).isoformat(),
       "target_date_cutoff":src.get("requested_date"),"status":"PARTIAL_EVIDENCE",
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
-      "ranking_formula":"0.60*past-run average + 0.25*past-run peak + 0.15*most recent past-run score; each run's 15-point opponent-quality/effort dimension combines verified reference-race strength (confidence-adjusted) with within-race final-3F rank; verified condition fit applies 5%; workout influence is 20% for 2yo debut/maiden races and 5% otherwise.",
+      "ranking_formula":"Latest four scored past runs: average 75% + peak 25%; each past run is scored out of 100 across six evidence dimensions, including confidence-adjusted reference-race opponent quality and verified within-race closing-speed rank. Condition suitability is output separately and does not alter the ability-only provisional score. Workout influence is 20% for 2yo debut/maiden races and 5% otherwise, reduced by workout evidence confidence.",
       "past_run_scoring_weights":{"performance":25,"margin":15,"position":15,"pace_and_shape":15,"effort":15,"adversity":15,"minimum_verified_weight":40},
       "limitations":["JRA result-page lap splits and 3/4-corner positions are parsed where the official result page exposes them; historical pages without these fields remain explicitly unscored.",
         "Condition-fit uses available surface/distance/venue/going fields; course-variant and target-day track-bias evidence are not fully represented.",

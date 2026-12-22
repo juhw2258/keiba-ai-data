@@ -1,10 +1,24 @@
 import unittest
 from datetime import date
 
-from jra_opponent_tracker import build_reference_index, horse_profile_key, latest_history_rows, parse_target_date, reference_target_cutoff
+from jra_opponent_tracker import build_reference_index, horse_profile_key, latest_history_rows, needs_followup_enrichment, parse_target_date, reference_target_cutoff
 
 
 class OpponentTrackerDateCutoffTests(unittest.TestCase):
+    def test_followup_page_fetch_is_limited_to_unreadable_profile_evidence(self):
+        self.assertFalse(needs_followup_enrichment({
+            "race_summary": "2026年12月5日 阪神 2歳未勝利 芝1200",
+            "result_summary": "5着 1:09.6",
+        }))
+        self.assertTrue(needs_followup_enrichment({
+            "race_summary": "2026年12月5日 阪神 さざんか賞 芝1200",
+            "result_summary": "5着 1:09.6",
+        }))
+        self.assertFalse(needs_followup_enrichment({
+            "race_summary": "2026年12月5日 阪神 2歳未勝利 芝1200",
+            "result_summary": "中止",
+        }))
+
     def test_multi_date_run_uses_earliest_target_date_for_shared_reference(self):
         reference = {
             "appearances": [

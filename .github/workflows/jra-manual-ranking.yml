@@ -64,7 +64,7 @@ jobs:
           input_path = os.environ["MANUAL_INPUT_PATH"]
           with open(input_path, encoding="utf-8") as f:
               data = json.load(f)
-          subprocess.run([
+          command = [
               sys.executable, "scripts/jra_week_collector.py",
               "--date", str(data["date"]),
               "--venue", str(data["venue"]),
@@ -74,7 +74,10 @@ jobs:
               "--delay", "0.75",
               "--cache-dir", ".cache/jra",
               "--output", "jra_week_data.json",
-          ], check=True)
+          ]
+          if data.get("cname"):
+              command.extend(["--cname", str(data["cname"])])
+          subprocess.run(command, check=True)
           PY
       - name: Verify pasted race card and merge supplied workouts
         env:

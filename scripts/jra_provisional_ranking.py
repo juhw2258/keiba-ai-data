@@ -402,12 +402,22 @@ def target_materials_complete(source: dict, race: dict) -> bool:
         return False
     date_text = str(race.get("date") or source.get("requested_date") or "")
     digits = "".join(ch for ch in date_text if ch.isdigit())
-    if len(digits) < 8 or not race.get("venue") or not number(race.get("race_number")):
+    if len(digits) < 8 or not race.get("venue"):
+        return False
+    try:
+        datetime.strptime(digits[:8], "%Y%m%d")
+    except ValueError:
+        return False
+    race_number = number(race.get("race_number"))
+    if race_number is None or not 1 <= race_number <= 12:
         return False
     conditions = race.get("conditions") or {}
-    if not conditions.get("surface") or not number(conditions.get("distance_m")):
+    if conditions.get("surface") not in {"芝", "ダート", "ダ"}:
         return False
-    if not conditions.get("going"):
+    distance = number(conditions.get("distance_m"))
+    if distance is None or distance <= 0:
+        return False
+    if conditions.get("going") not in {"良", "稍重", "重", "不良"}:
         return False
     runners = race.get("runners") or []
     if not runners:

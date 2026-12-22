@@ -202,6 +202,21 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
     for rank, h in enumerate(ranking, 1):
         h["classic_rank"] = rank if h.get("final_score") is not None else None
     roles = role_selection(ranking)
+    axis_ids = {(h.get("horse_number"), h.get("horse_name")) for h in roles["axis"]}
+    role_map = {
+        "expected_value_s": roles["expected_value_s"],
+        "hole_s": roles["hole_s"],
+        "one_change_longshot": roles["one_change_longshot"],
+    }
+    for h in ranking:
+        identity = (h.get("horse_number"), h.get("horse_name"))
+        h["roles"] = {
+            "axis": identity in axis_ids,
+            "expected_value_s": role_map["expected_value_s"] is h,
+            "hole_s": role_map["hole_s"] is h,
+            "one_change_longshot": role_map["one_change_longshot"] is h,
+            "pico": any(x is h for x in roles["pico"]),
+        }
     # Elimination is conservative: unknown-history/debut horses are never hard-eliminated.
     hard_eliminations = []
     if len(active) >= 5:
@@ -210,6 +225,19 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
             if h.get("final_score") is not None and h["final_score"] <= cutoff:
                 if (h.get("past_run_peak") or 0) < field_avg - 5 and (h.get("opponent_level_peak") or 0) < 65:
                     hard_eliminations.append(h)
+    for h in ranking:
+        if h.get("horse_name") in [x.get("horse_name") for x in hard_eliminations]:
+            h["final_mark"] = "消"
+        elif h.get("classic_rank") == 1:
+            h["final_mark"] = "◎"
+        elif h.get("classic_rank") == 2:
+            h["final_mark"] = "○"
+        elif h.get("classic_rank") == 3:
+            h["final_mark"] = "▲"
+        elif h.get("classic_rank") is not None and h["classic_rank"] <= 8:
+            h["final_mark"] = "△"
+        else:
+            h["final_mark"] = ""
     workout_coverage = sum(h.get("workout_score") is not None for h in rows) / len(rows)
     odds_coverage = sum(h.get("win_odds") is not None for h in rows) / len(rows)
     ability_coverage = len(active) / len(rows)
@@ -235,6 +263,16 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
         {"stage": 13, "name": "最終予想", "status": "complete" if odds_coverage == 1 and workout_coverage == 1 and bias_status == "verified_override" and ability_coverage == 1 else "partial", "odds_coverage": round(odds_coverage, 3)},
     ]
     complete = all(x["status"] == "complete" for x in stage_rows)
+    pace_coverage = (race.get("pace_forecast") or {}).get("coverage", 0.0)
+    confidence_points = (
+        ability_coverage * 0.30
+        + race.get("opponent_level_coverage", 0.0) * 0.25
+        + workout_coverage * 0.15
+        + odds_coverage * 0.10
+        + pace_coverage * 0.10
+        + (1.0 if bias_status == "verified_override" else 0.0) * 0.10
+    )
+    confidence_grade = "A" if confidence_points >= 0.85 else "B" if confidence_points >= 0.70 else "C" if confidence_points >= 0.50 else "保留"
     buy_candidates = roles["axis"] + [x for x in
         [roles["expected_value_s"], roles["hole_s"], roles["one_change_longshot"]] if x]
     buy_line = []
@@ -250,7 +288,20 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
         "date": race.get("date") or source_date, "venue": race.get("venue"),
         "race_number": race.get("race_number"), "race_title": race.get("race_title"),
         "conditions": race.get("conditions", {}), "pace_forecast": race.get("pace_forecast"),
+        "race_shape": (race.get("pace_forecast") or {}).get("scenario", "材料不足"),
+        "race_confidence_grade": confidence_grade,
+        "race_confidence_score": round(confidence_points, 3),
         "stage_status": stage_rows, "complete": complete,
+        "final_marks": [{"horse_name": h.get("horse_name"), "horse_number": h.get("horse_number"),
+                         "mark": h.get("final_mark"), "roles": h.get("roles", {})} for h in ranking],
+        "conclusion": {
+            "axis": [h.get("horse_name") for h in roles["axis"]],
+            "expected_value_s": roles["expected_value_s"].get("horse_name") if roles["expected_value_s"] else None,
+            "win_bet": "可能" if roles["win_bet"] else "不可／条件未達",
+            "hole_s": roles["hole_s"].get("horse_name") if roles["hole_s"] else None,
+            "one_change_longshot": roles["one_change_longshot"].get("horse_name") if roles["one_change_longshot"] else None,
+            "betting_status": "market_evidence_available" if odds_coverage == 1 else "odds_missing_or_partial",
+        },
         "coverage": {"ability": round(ability_coverage, 3), "workout": round(workout_coverage, 3),
                      "odds": round(odds_coverage, 3), "opponent_level": race.get("opponent_level_coverage", 0),
                      "day_bias": bias_status},

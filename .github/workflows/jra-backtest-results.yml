@@ -1,0 +1,67 @@
+name: Collect JRA results for saved pre-race predictions
+
+on:
+  schedule:
+    - cron: "0 17 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: jra-prediction-history
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Prepare empty current-card source
+        run: |
+          printf '{"races":[]}' > jra_backtest_source.json
+          printf '{"generated_at":""}' > jra_backtest_ranking.json
+      - name: Collect published JRA results for saved predictions
+        run: |
+          python scripts/jra_probability_backtest.py \
+            --source jra_backtest_source.json \
+            --prediction data/jra_prediction_snapshots.json \
+            --ranking jra_backtest_ranking.json \
+            --history data/jra_probability_backtest.json \
+            --output data/jra_probability_backtest.json
+      - name: Fit chronological calibration when evidence threshold is met
+        continue-on-error: true
+        run: |
+          rm -f data/jra_probability_calibration.json
+          python scripts/jra_probability_calibration.py \
+            --input data/jra_probability_backtest.json \
+            --output data/jra_probability_calibration.json
+      - name: Persist new official outcomes and calibration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/jra_probability_backtest.json
+          if [ -f data/jra_probability_calibration.json ]; then git add data/jra_probability_calibration.json; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Collect JRA outcomes for saved pre-race predictions"
+            git push
+          fi
+      - name: Save backtest audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-prediction-backtest-${{ github.run_id }}
+          path: |
+            data/jra_prediction_snapshots.json
+            data/jra_probability_backtest.json
+            data/jra_probability_calibration.json
+          if-no-files-found: ignore
+          retention-days: 90

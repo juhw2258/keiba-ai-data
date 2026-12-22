@@ -24,9 +24,12 @@ def normalize_name(value):
 
 
 def parse_training_page(html):
-    soup = BeautifulSoup(html, "html.parser")
+    soup = BeautifulSoup(html, "html.parser", from_encoding="utf-8")
     records = []
-    for table in soup.select("table.tr_list"):
+    tables = soup.select("table.tr_list")
+    if not tables:
+        raise ValueError("JRA Racing Viewer markup changed or no training tables were returned.")
+    for table in tables:
         race_line = table.find_parent(class_="race_line")
         section = race_line.get("id") if race_line else None
         caption = table.select_one("caption h2")
@@ -128,7 +131,7 @@ def main():
     args = p.parse_args()
     response = requests.get(args.url, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
     response.raise_for_status()
-    records = parse_training_page(response.text)
+    records = parse_training_page(response.content)
     source = json.loads(Path(args.source).read_text(encoding="utf-8"))
     result = match_to_target(source, records)
     Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -68,9 +68,13 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
     position_evidence={}
     if early is not None and late is not None and n:
         advance=early-late
-        position_score=max(0,min(100,50+advance*5))
+        frontness=(n-late)/max(1,n-1)
+        # Reward both a useful position entering the straight and the ability
+        # to advance; a front-runner holding position must not score as neutral.
+        position_score=max(0,min(100,60+advance*3+frontness*20))
         position_status="検証済み：3・4コーナー位置"
-        position_evidence={"3コーナー":early,"4コーナー":late,"位置上昇":advance}
+        position_evidence={"3コーナー":early,"4コーナー":late,"位置上昇":advance,
+                           "直線入口位置":round(frontness,3)}
 
     metrics=race.get("race_metrics") or {}
     pace_shape=metrics.get("pace_shape")

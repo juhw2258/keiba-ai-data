@@ -18,6 +18,31 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
             date(2026, 12, 19),
         )
 
+    def test_reference_index_excludes_target_day_and_deduplicates_shared_races(self):
+        runners = [
+            {
+                "horse_name":"A","horse_number":1,"race_date":"20261220",
+                "recent_history":[
+                    {"race_summary":"2026年12月19日 中山1R","race_result_url":"https://jra.test/race19"},
+                    {"race_summary":"2026年12月20日 中山1R","race_result_url":"https://jra.test/race20"},
+                    {"race_summary":"2026年12月21日 中山1R","race_result_url":"https://jra.test/race21"},
+                ],
+            },
+            {
+                "horse_name":"B","horse_number":2,"race_date":"20261221",
+                "recent_history":[
+                    {"race_summary":"2026年12月19日 中山1R","race_result_url":"https://jra.test/race19"},
+                    {"race_summary":"2026年12月20日 中山1R","race_result_url":"https://jra.test/race20"},
+                ],
+            },
+        ]
+        refs = build_reference_index(runners,None)
+        self.assertEqual(set(refs),{"https://jra.test/race19","https://jra.test/race20"})
+        self.assertEqual(len(refs["https://jra.test/race19"]["appearances"]),2)
+        self.assertEqual(len(refs["https://jra.test/race20"]["appearances"]),1)
+        self.assertEqual(reference_target_cutoff(refs["https://jra.test/race19"],None),date(2026,12,20))
+        self.assertEqual(reference_target_cutoff(refs["https://jra.test/race20"],None),date(2026,12,21))
+
     def test_explicit_target_date_overrides_appearance_dates(self):
         reference = {"appearances": [{"target_date": "20261219"}]}
         self.assertEqual(

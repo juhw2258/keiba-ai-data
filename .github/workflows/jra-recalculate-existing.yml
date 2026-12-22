@@ -10,6 +10,8 @@ on:
       - 'scripts/jra_opponent_scoring.py'
       - 'scripts/jra_provisional_ranking.py'
       - 'scripts/jra_workout_scoring.py'
+      - 'scripts/whitegreen_workout_collector.py'
+      - 'tests/test_whitegreen_workout_collector.py'
       - 'scripts/jra_workout_video_collector.py'
       - 'scripts/jra_netkeiba_workout_collector.py'
       - 'scripts/jra_workout_partner_enricher.py'

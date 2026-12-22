@@ -143,14 +143,22 @@ class JRAClient:
         return BeautifulSoup(html, "html.parser")
 
     def post_cname(self, cname: str) -> BeautifulSoup:
-        """Navigate JRA's official smartphone race-card menu via its cname form."""
+        """Navigate JRA's official menu (POST) and race-card (GET) CNAMEs."""
         if not re.fullmatch(r"[A-Za-z0-9/]+", cname):
             raise ValueError(f"Invalid JRA CNAME: {cname}")
-        # JRA race-card CNAMEs are served by the official race database host.
         from urllib.parse import quote
-        url = "https://app.jra.jp/JRADB/accessD.html?CNAME=" + quote(cname, safe="/")
-        cache_path = self._cache_path(url)
-        ttl_seconds = 60 * 60 if "dli" in cname or "drl" in cname else 6 * 60 * 60
+        is_menu = "drl" in cname
+        if is_menu:
+            # The live JRA smartphone menu uses doAction() to POST the CNAME
+            # to the same-origin endpoint. A guessed GET query returns
+            # ERR_GETMETHOD / param_error, so preserve the official method.
+            url = "https://sp.jra.jp/JRADB/accessD.html"
+            cache_key = url + "?POST_CNAME=" + quote(cname, safe="/")
+        else:
+            url = "https://app.jra.jp/JRADB/accessD.html?CNAME=" + quote(cname, safe="/")
+            cache_key = url
+        cache_path = self._cache_path(cache_key)
+        ttl_seconds = 60 * 60 if is_menu or "dli" in cname else 6 * 60 * 60
         if cache_path.exists():
             try:
                 cached = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -164,7 +172,12 @@ class JRAClient:
             elapsed = time.monotonic() - self._last_request
             if self._last_request and elapsed < self.delay_seconds:
                 time.sleep(self.delay_seconds - elapsed)
-            response = self.session.get(url, timeout=(10, self.timeout))
+            if is_menu:
+                response = self.session.post(
+                    url, data={"CNAME": cname}, timeout=(10, self.timeout)
+                )
+            else:
+                response = self.session.get(url, timeout=(10, self.timeout))
             self._last_request = time.monotonic()
         response.raise_for_status()
         response.encoding = "shift_jis"

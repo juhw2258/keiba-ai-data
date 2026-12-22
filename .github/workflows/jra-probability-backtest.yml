@@ -57,10 +57,10 @@ jobs:
                 run_id: run.id,
                 per_page: 100
               });
-              const expected = \`jra-provisional-ranking-\${run.id}\`;
+              const expected = "jra-provisional-ranking-" + run.id;
               if (artifacts.data.artifacts.some(a => a.name === expected && !a.expired)) {
                 core.setOutput("run_id", String(run.id));
-                core.info(\`Using pre-race JRA prediction run \${run.id}\`);
+                core.info("Using pre-race JRA prediction run " + run.id);
                 return;
               }
             }
@@ -68,9 +68,9 @@ jobs:
       - name: Download pre-race prediction and source data
         uses: actions/download-artifact@v4
         with:
-          name: jra-provisional-ranking-\${{ steps.source.outputs.run_id }}
-          run-id: \${{ steps.source.outputs.run_id }}
-          github-token: \${{ github.token }}
+          name: jra-provisional-ranking-${{ steps.source.outputs.run_id }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ github.token }}
       - name: Add strictly out-of-sample results
         run: >-
           python scripts/jra_probability_backtest.py

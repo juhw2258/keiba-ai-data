@@ -31,6 +31,30 @@ def number(value):
     m=re.search(r"\d+",str(value or ""))
     return int(m.group()) if m else None
 
+
+def match_runner_result(field, horse):
+    """Match a runner by official horse number first, then normalized name.
+
+    Names can differ in whitespace/Unicode normalization between JRA profile
+    and result pages. A unique horse number is the stable race-local key.
+    """
+    rows = list(field or [])
+    target_number = number(horse.get("horse_number"))
+    if target_number is not None:
+        matches = [row for row in rows if number(row.get("horse_number")) == target_number]
+        if len(matches) == 1:
+            return matches[0]
+        if len(matches) > 1:
+            return None
+    target_name = re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(horse.get("horse_name") or ""))).strip()
+    if not target_name:
+        return None
+    matches = [
+        row for row in rows
+        if re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(row.get("horse_name") or ""))).strip() == target_name
+    ]
+    return matches[0] if len(matches) == 1 else None
+
 def parse_final_3f(value):
     """Parse only plausible JRA final-3F values, never trailing unrelated fields."""
     text=str(value or "").replace("\xa0"," ")
@@ -962,7 +986,7 @@ def main():
         for past in eligible_history[:4]:
           url=past.get("race_result_url")
           rawrace=raw_refs.get(url,{})
-          row=next((x for x in (rawrace.get("runners") or rawrace.get("field",[])) if x.get("horse_name")==h.get("horse_name")),None)
+          row=match_runner_result(rawrace.get("runners") or rawrace.get("field",[]), h)
           if row is None:
             # No matching official result row: do not fabricate a performance score.
             runs.append({"race_summary":past.get("race_summary"),"score":None,"status":"missing_runner_result"})

@@ -194,17 +194,30 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
 
 
 def aggregate_past_run_scores(runs):
-    """Ability baseline: latest-four mean 75%, best run 25%."""
-    scored = [float(row["score"]) for row in (runs or [])[:4]
-              if row.get("score") is not None]
+    """Summarize the latest four starts, preserving recency and repeatability."""
+    scored_rows = [
+        row for row in (runs or [])[:4]
+        if row.get("score") is not None
+    ]
+    scored = [float(row["score"]) for row in scored_rows]
     if not scored:
-        return {"average": None, "peak": None, "composite": None, "used": 0}
+        return {
+            "average": None, "peak": None, "composite": None, "latest": None,
+            "trend": None, "consistency": None, "used": 0,
+        }
     average = sum(scored) / len(scored)
     peak = max(scored)
+    latest = scored[0]
+    trend = scored[0] - scored[-1] if len(scored) >= 2 else None
+    variance = sum((value - average) ** 2 for value in scored) / len(scored)
+    consistency = max(0.0, min(100.0, 100.0 - variance ** 0.5 * 2.0))
     return {
         "average": round(average, 1),
         "peak": round(peak, 1),
         "composite": round(0.75 * average + 0.25 * peak, 1),
+        "latest": round(latest, 1),
+        "trend": round(trend, 1) if trend is not None else None,
+        "consistency": round(consistency, 1),
         "used": len(scored),
     }
 
@@ -496,8 +509,11 @@ def main():
           "past_run_average":round(avg,1) if avg is not None else None,
           "past_run_composite":past_composite,
           "past_run_score_count":past_summary["used"],
-          "recent_score":round(recent,1) if recent is not None else None,
-          "trend":round(trend,1) if trend is not None else None,
+          "past_run_latest":past_summary["latest"],
+          "past_run_trend":past_summary["trend"],
+          "past_run_consistency":past_summary["consistency"],
+          "recent_score":past_summary["latest"],
+          "trend":past_summary["trend"],
           "opponent_level_rank":None,
           "opponent_level_global_rank":hs.get("rank"),
           "opponent_level_average":hs.get("opponent_level_average"),

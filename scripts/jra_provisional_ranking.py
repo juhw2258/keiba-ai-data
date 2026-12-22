@@ -178,7 +178,9 @@ def main():
     if a.workouts:
       w=json.loads(Path(a.workouts).read_text(encoding="utf-8"))
       workouts={str(k):v for k,v in w.get("horses",{}).items()}
-    races=src.get("races",[]) or ([src["race"]] if src.get("race") else [])
+    races = src.get("races") or src.get("race", {}).get("races") or (
+      [src["race"]] if src.get("race") and src["race"].get("runners") else []
+    )
     out_races=[]
     for race in races:
       rows=[]

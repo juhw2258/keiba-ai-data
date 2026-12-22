@@ -46,12 +46,12 @@ def match_runner_result(field, horse):
             return matches[0]
         if len(matches) > 1:
             return None
-    target_name = re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(horse.get("horse_name") or ""))).strip()
+    target_name = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(horse.get("horse_name") or ""))).strip()
     if not target_name:
         return None
     matches = [
         row for row in rows
-        if re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(row.get("horse_name") or ""))).strip() == target_name
+        if re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(row.get("horse_name") or ""))).strip() == target_name
     ]
     return matches[0] if len(matches) == 1 else None
 

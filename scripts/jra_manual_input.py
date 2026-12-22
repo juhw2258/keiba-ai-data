@@ -135,6 +135,18 @@ def merge_source(source: dict, manual: dict) -> tuple[dict, dict]:
         official["manual_race_title"] = target["race_title"]
     official["manual_input_verified"] = True
     official["runners"] = sorted(official["runners"], key=lambda x: int(x.get("horse_number") or 0))
+    # Narrow every downstream stage to the pasted target race only.
+    # The tracker reads source["race"]["runners"]; the ranking builder reads
+    # source["races"], so both views must contain the same verified field.
+    source["races"] = [official]
+    source["race"] = {
+        **(source.get("race") or {}),
+        "url": official.get("url") or (source.get("race") or {}).get("url"),
+        "runners": official["runners"],
+        "races": [official],
+    }
+    source["race_count"] = 1
+    source["runner_entries"] = len(official["runners"])
     source["manual_input"] = {
         "verified": True,
         "target": {k: target[k] for k in ("date", "venue", "race_number")},

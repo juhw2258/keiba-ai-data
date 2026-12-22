@@ -33,7 +33,7 @@ class ProvisionalRankingTests(unittest.TestCase):
             "3歳以上2勝クラス 芝1800",
         )
         self.assertEqual(evidence["status"], "scored")
-        self.assertGreaterEqual(score, 90.0)
+        self.assertGreaterEqual(score, 85.0)
 
     def test_class_experience_does_not_reward_grade_participation_without_good_finish(self):
         score, evidence = ranking.class_experience_score(

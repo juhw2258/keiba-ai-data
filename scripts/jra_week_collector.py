@@ -165,6 +165,27 @@ def parse_race_conditions(soup) -> dict:
     }
 
 
+def history_rows_before_target(history: list[dict], target_date: str) -> list[dict]:
+    """Keep only official horse-history rows strictly before the target date."""
+    target = normalize_date(target_date)
+    if not target:
+        return []
+    rows = []
+    for item in history or []:
+        match = re.search(
+            r"(20\d{2})年(\d{1,2})月(\d{1,2})日",
+            str(item.get("race_summary") or ""),
+        )
+        if not match:
+            continue
+        row_date = (
+            f"{match.group(1)}{int(match.group(2)):02d}{int(match.group(3)):02d}"
+        )
+        if row_date < target:
+            rows.append(item)
+    return rows
+
+
 def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     tables = soup.find_all("table")
     # JRA's responsive page places navigation tables before the entry table.
@@ -220,10 +241,12 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
 
         history = []
         history_status = "missing"
+        history_section_present = False
         if index + 1 < len(rows):
             history_row = rows[index + 1]
             history_text = history_row.get_text(" ", strip=True)
             if "前４走成績" in history_text or "前4走成績" in history_text:
+                history_section_present = True
                 history_status = "parsed"
                 for item in history_row.find_all("li"):
                     summary = item.get_text(" ", strip=True)
@@ -234,12 +257,12 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
                         ),
                         None,
                     )
-                    if not result_link or not re.search(r"20\d{2}年", summary):
+                    if not re.search(r"20\d{2}年", summary):
                         continue
                     history.append({
                         "race_summary": summary,
                         "result_summary": summary,
-                        "race_result_url": urljoin(page_url, result_link.get("href", "")),
+                        "race_result_url": urljoin(page_url, result_link.get("href", "")) if result_link else None,
                     })
                 date_count = len(re.findall(r"20\d{2}年", history_text))
                 if date_count > len(history):
@@ -261,6 +284,8 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
             "horse_profile_url": profile_url,
             "recent_history": history,
             "history_parse_status": history_status,
+            "history_section_present": history_section_present,
+            "history_card_count": len(history),
         })
     return runners
 
@@ -557,7 +582,15 @@ def main() -> None:
             if not runners:
                 raise RuntimeError("出馬表の出走馬リンクを抽出できませんでした")
             for runner in runners:
-                if runner.get("history_parse_status") != "parsed":
+                # Four complete card rows are sufficient for the requested
+                # latest-four window. Fewer than four rows must be checked against
+                # the official horse profile to distinguish a genuinely short
+                # career from a truncated/missing card history.
+                if (
+                    runner.get("history_parse_status") != "parsed"
+                    or len(runner.get("recent_history", [])) < args.history_limit
+                    or any(not item.get("race_result_url") for item in runner.get("recent_history", [])[:args.history_limit])
+                ):
                     profile_jobs.setdefault(
                         runner["horse_profile_url"], runner["horse_name"]
                     )
@@ -623,13 +656,17 @@ def main() -> None:
             profile = get_profile_client().horse_history(
                 profile_url, limit=max(args.history_limit, 100)
             )
-            profile["history"] = [
-                item for item in profile.get("history", [])
-                if item.get("race_result_url")
-            ][:args.history_limit]
+            all_history = profile.get("history", []) or []
+            profile["history_checked"] = True
+            # Keep the full retrieved window until the target-date cutoff is
+            # applied. This prevents post-target starts from counting as history.
+            profile["history"] = all_history
             return profile_url, profile, None
         except Exception as exc:
-            return profile_url, {"horse_name": horse_name, "history": []}, str(exc)
+            return profile_url, {
+                "horse_name": horse_name, "history": [],
+                "history_total_starts": None, "history_checked": False,
+            }, str(exc)
 
     with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 4))) as pool:
         profile_rows = list(pool.map(fetch_profile, profile_jobs.items()))
@@ -647,11 +684,32 @@ def main() -> None:
     flat_runners = []
     for race in race_rows:
         for runner in race["runners"]:
-            if runner.get("history_parse_status") != "parsed":
-                runner["recent_history"] = profiles.get(
-                    runner["horse_profile_url"], {}
-                ).get("history", [])
+            profile = profiles.get(runner["horse_profile_url"])
+            card_history = runner.get("recent_history", [])
+            runner["race_date"] = race["date"]
+            target_day = str(runner.get("race_date") or "")
+            if profile and profile.get("history_checked"):
+                past_profile_history = history_rows_before_target(
+                    profile.get("history", []), target_day
+                )
+                runner["recent_history"] = past_profile_history[:args.history_limit]
+                runner["history_checked"] = True
+                runner["history_total_starts"] = len(past_profile_history)
+                runner["history_source"] = "official_horse_profile"
+            else:
+                past_card_history = history_rows_before_target(card_history, target_day)
+                runner["recent_history"] = past_card_history[:args.history_limit]
+                card_has_four = (
+                    runner.get("history_parse_status") == "parsed"
+                    and len(past_card_history) >= args.history_limit
+                    and all(item.get("race_result_url") for item in past_card_history[:args.history_limit])
+                )
+                runner["history_checked"] = bool(card_has_four)
+                runner["history_total_starts"] = args.history_limit if card_has_four else None
+                runner["history_source"] = "official_race_card_four_rows" if card_has_four else "unverified_or_incomplete"
             runner.pop("history_parse_status", None)
+            runner.pop("history_section_present", None)
+            runner.pop("history_card_count", None)
             runner["race_date"] = race["date"]
             runner["race_number"] = race["race_number"]
             runner["race_label"] = race["race_label"]

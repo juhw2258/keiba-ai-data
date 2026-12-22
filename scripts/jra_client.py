@@ -96,8 +96,25 @@ def parse_race_metrics(page_text: str) -> dict:
             corner_maps[str(corner)] = parse_corner_order(match.group(1))
     first3 = sum(laps[:3]) if len(laps) >= 3 else None
     last3 = sum(laps[-3:]) if len(laps) >= 3 else None
-    delta = round(last3 - first3, 2) if first3 is not None and last3 is not None else None
-    pace = ("前傾" if delta >= 0.6 else "後傾" if delta <= -0.6 else "均衡") if delta is not None else None
+    # Compare equal-sized opening and closing halves of the full race.
+    # Comparing only first/last 600m mislabels races of different distances
+    # and overlaps the two sections in short races.
+    half_count = len(laps) // 2
+    early_mean = (
+        sum(laps[:half_count]) / half_count
+        if half_count >= 2 else None
+    )
+    late_mean = (
+        sum(laps[-half_count:]) / half_count
+        if half_count >= 2 else None
+    )
+    delta = (
+        round(late_mean - early_mean, 3)
+        if early_mean is not None and late_mean is not None and len(laps) >= 4
+        else None
+    )
+    # A 0.35s per-200m change between equal halves is a meaningful pace shift.
+    pace = ("前傾" if delta >= 0.35 else "後傾" if delta <= -0.35 else "均衡") if delta is not None else None
     return {
         "lap_times": laps,
         "closing_4f": float(uphill_match.group(1)) if uphill_match else None,
@@ -105,6 +122,9 @@ def parse_race_metrics(page_text: str) -> dict:
         "corner_positions": corner_maps,
         "first_3f_sum": round(first3, 2) if first3 is not None else None,
         "last_3f_sum": round(last3, 2) if last3 is not None else None,
+        "early_section_average": round(early_mean, 3) if early_mean is not None else None,
+        "late_section_average": round(late_mean, 3) if late_mean is not None else None,
+        "pace_comparison_split_count": half_count if delta is not None else 0,
         "early_late_delta": delta,
         "pace_shape": pace,
         "lap_data_verified": bool(laps),

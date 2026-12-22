@@ -101,5 +101,23 @@ class JRARaceMetricsTests(unittest.TestCase):
         self.assertTrue(metrics["corner_data_verified"])
 
 
+    def test_pace_shape_compares_equal_halves_of_full_race(self):
+        metrics = parse_race_metrics(
+            "ハロンタイム 12.0 - 12.0 - 12.0 - 12.0 - 12.0 - "
+            "11.5 - 11.5 - 11.5 - 11.5 - 11.5"
+        )
+        self.assertAlmostEqual(metrics["early_section_average"], 12.0)
+        self.assertAlmostEqual(metrics["late_section_average"], 11.5)
+        self.assertAlmostEqual(metrics["early_late_delta"], -0.5)
+        self.assertEqual(metrics["pace_shape"], "後傾")
+        self.assertEqual(metrics["pace_comparison_split_count"], 5)
+
+    def test_too_few_lap_splits_do_not_receive_a_pace_label(self):
+        metrics = parse_race_metrics("ハロンタイム 12.0 - 11.5 - 11.0")
+        self.assertTrue(metrics["lap_data_verified"])
+        self.assertIsNone(metrics["pace_shape"])
+        self.assertIsNone(metrics["early_late_delta"])
+
+
 if __name__ == "__main__":
     unittest.main()

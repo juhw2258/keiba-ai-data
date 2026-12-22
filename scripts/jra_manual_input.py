@@ -74,8 +74,8 @@ def normalize_workout_observations(data: dict, valid_horse_numbers: set[int]) ->
     if not isinstance(raw, dict):
         raise ValueError("workout_observations はJSONオブジェクトで指定してください")
     fmt = raw.get("format")
-    if fmt not in {"jvlink_raw", "netkeiba_public"}:
-        raise ValueError("workout_observations.format は jvlink_raw または netkeiba_public")
+    if fmt not in {"jvlink_raw", "netkeiba_public", "jra_paste"}:
+        raise ValueError("workout_observations.format は jvlink_raw / netkeiba_public / jra_paste")
     horses = raw.get("horses") or {}
     if not isinstance(horses, dict) or not horses:
         raise ValueError("workout_observations.horses が空です")

@@ -307,6 +307,12 @@ class ProvisionalRankingTests(unittest.TestCase):
         race["runners"][1]["horse_number"] = 2
         race["date"] = "20261340"
         self.assertFalse(ranking.target_materials_complete(source, race))
+        race["date"] = "20261227"
+        race["venue"] = "架空競馬場"
+        self.assertFalse(ranking.target_materials_complete(source, race))
+        race["venue"] = "中山"
+        race["runners"][0]["horse_number"] = 0
+        self.assertFalse(ranking.target_materials_complete(source, race))
 
     def test_failed_profile_lookup_is_not_treated_as_no_followup(self):
         self.assertTrue(ranking.followup_is_not_applicable({

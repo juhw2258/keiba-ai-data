@@ -500,8 +500,12 @@ def main():
         try: workout_confidence=float(workout_confidence) if workout_confidence is not None else 0.0
         except (TypeError,ValueError): workout_confidence=0.0
         target_conditions=dict(race.get("conditions",{}) or {})
-        target_date_iso=re.sub(r"^(\\d{4})(\\d{2})(\\d{2})$",r"\\1-\\2-\\3",
-                               str(race.get("date") or src.get("requested_date") or ""))
+        target_date_raw=str(race.get("date") or src.get("requested_date") or "")
+        target_date_digits=re.sub(r"\\D", "", target_date_raw)[:8]
+        target_date_iso=(
+          f"{target_date_digits[:4]}-{target_date_digits[4:6]}-{target_date_digits[6:8]}"
+          if len(target_date_digits)==8 else target_date_raw
+        )
         venue_condition=track_venues.get(race.get("venue"), {})
         venue_meeting_date=str(venue_condition.get("meeting_date") or "")
         official_condition_matched=bool(

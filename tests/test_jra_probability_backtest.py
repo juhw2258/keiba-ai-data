@@ -39,6 +39,20 @@ class ProbabilityBacktestTests(unittest.TestCase):
         entry = backtest.make_backtest_entry(pred, result, "2026-12-25T08:00:00+00:00")
         self.assertEqual(entry["winner_index"], 1)
         self.assertEqual(entry["top3_indices"], [1, 0, 2])
+
+    def test_provisional_score_is_accepted_for_real_ranking_schema(self):
+        pred = {"date": "2026-12-27", "venue": "中山", "race_number": 9,
+                "ranking": [{"horse_number": 1, "horse_name": "A", "provisional_score": 80},
+                            {"horse_number": 2, "horse_name": "B", "provisional_score": 70},
+                            {"horse_number": 3, "horse_name": "C", "provisional_score": 60}]}
+        result = {"runners": [
+            {"finish": "1", "horse_number": 2, "horse_name": "B"},
+            {"finish": "2", "horse_number": 1, "horse_name": "A"},
+            {"finish": "3", "horse_number": 3, "horse_name": "C"},
+        ]}
+        entry = backtest.make_backtest_entry(pred, result, "2026-12-25T08:00:00+00:00")
+        self.assertEqual(entry["scores"], [80.0, 70.0, 60.0])
+        self.assertEqual(entry["winner_index"], 1)
         self.assertIsNone(backtest.make_backtest_entry(pred, result, "2026-12-27T08:00:00+00:00"))
 
     def test_early_same_day_prediction_is_pre_race_but_late_one_is_not(self):

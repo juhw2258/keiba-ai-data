@@ -445,8 +445,16 @@ def history_retrieval_is_complete(horse: dict, race_title: str = "",
         return True
     conditions = race_conditions or {}
     race_context = f"{race_title} {conditions.get('class', '')}"
-    # Zero prior starts is accepted only when the official profile was checked
-    # and the target is a new/maiden race; a failed/empty scrape is never enough.
+    # Zero prior JRA starts is a verified not-applicable case when the
+    # official horse profile was checked and the collector explicitly applied
+    # the JRA-only scope. This includes transferred horses whose recent starts
+    # were all outside JRA; those local results are never scored as JRA form.
+    if (
+        horse.get("history_source") == "official_horse_profile"
+        and horse.get("history_scope") == "JRA_official_only"
+    ):
+        return True
+    # Legacy/new-maiden inputs remain accepted only with an official profile.
     return horse.get("history_source") == "official_horse_profile" and (
         "新馬" in race_context or "未勝利" in race_context
     )

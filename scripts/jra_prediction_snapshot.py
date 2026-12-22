@@ -79,6 +79,9 @@ def snapshot(prediction: dict, ranking: dict, now: datetime | None = None) -> di
 
 def merge(existing: dict, fresh: dict) -> dict:
     by_key = {x.get("race_key"): x for x in existing.get("races", []) if x.get("race_key")}
+    if not fresh.get("races"):
+        if existing:
+            return {**existing, "snapshot_count": len(by_key)}
     for row in fresh.get("races", []):
         key = row.get("race_key")
         if not key:

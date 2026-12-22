@@ -208,7 +208,16 @@ def history_before_target_date(history, target_date):
         item_digits = match.group(1) + f"{int(match.group(2)):02d}" + f"{int(match.group(3)):02d}"
         if item_digits < target_digits:
             eligible.append(item)
-    return eligible
+    dated = []
+    for item in eligible:
+        match = re.search(
+            r"(20\\d{2})年\\s*(\\d{1,2})月\\s*(\\d{1,2})日",
+            str(item.get("race_summary", "")).replace("\\xa0", " "),
+        )
+        if match:
+            key = match.group(1) + f"{int(match.group(2)):02d}" + f"{int(match.group(3)):02d}"
+            dated.append((key, item))
+    return [item for _, item in sorted(dated, key=lambda pair: pair[0], reverse=True)]
 
 
 def score_condition_fit(history, target_conditions, target_venue):

@@ -266,7 +266,7 @@ def score_reference_race(race: dict) -> dict:
         pos = finish_position(horse.get("finish"))
         if pos not in (4, 5):
             continue
-        later = horse.get("subsequent_career_results", [])[:2]
+        later = horse.get("next_starts", [])[:2]
         best, best_run, followup_basis = next_start_performance(later)
         weight = 1.0 / (1.0 + max(0, pos - 4) * 0.08)
         lower_rows.append({

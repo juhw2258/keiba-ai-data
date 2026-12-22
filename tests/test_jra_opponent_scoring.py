@@ -41,7 +41,8 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(a["direct_head_to_head_losses"], 1)
         self.assertAlmostEqual(a["direct_head_to_head_score"], 66.7, places=1)
         self.assertEqual(b["direct_head_to_head_wins"], 1)
-        self.assertEqual(b["direct_head_to_head_losses"], 1)
+        self.assertEqual(b["direct_head_to_head_losses"], 2)
+        self.assertAlmostEqual(b["direct_head_to_head_score"], 33.3, places=1)
         self.assertEqual(a["direct_opponent_count"], 2)
 
     def test_grade_parser(self):

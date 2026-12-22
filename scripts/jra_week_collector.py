@@ -636,11 +636,10 @@ def main() -> None:
                 profile_url, limit=max(args.history_limit, 100)
             )
             all_history = profile.get("history", []) or []
-            profile["history_total_starts"] = len(all_history)
             profile["history_checked"] = True
-            # Keep dated rows even when JRA omitted a result link. Such a row
-            # must remain visible and make downstream retrieval incomplete.
-            profile["history"] = all_history[:args.history_limit]
+            # Keep the full retrieved window until the target-date cutoff is
+            # applied. This prevents post-target starts from counting as history.
+            profile["history"] = all_history
             return profile_url, profile, None
         except Exception as exc:
             return profile_url, {
@@ -666,17 +665,28 @@ def main() -> None:
         for runner in race["runners"]:
             profile = profiles.get(runner["horse_profile_url"])
             card_history = runner.get("recent_history", [])
+            target_day = str(runner.get("race_date") or "")
+            def before_target(item):
+                match = re.search(r"(20\\d{2})年(\\d{1,2})月(\\d{1,2})日", str(item.get("race_summary") or ""))
+                if not match:
+                    return False
+                key = f"{match.group(1)}{int(match.group(2)):02d}{int(match.group(3)):02d}"
+                return bool(target_day and key < target_day)
             if profile and profile.get("history_checked"):
-                runner["recent_history"] = profile.get("history", [])
+                past_profile_history = [
+                    item for item in profile.get("history", []) if before_target(item)
+                ]
+                runner["recent_history"] = past_profile_history[:args.history_limit]
                 runner["history_checked"] = True
-                runner["history_total_starts"] = profile.get("history_total_starts")
+                runner["history_total_starts"] = len(past_profile_history)
                 runner["history_source"] = "official_horse_profile"
             else:
-                runner["recent_history"] = card_history
+                past_card_history = [item for item in card_history if before_target(item)]
+                runner["recent_history"] = past_card_history[:args.history_limit]
                 card_has_four = (
                     runner.get("history_parse_status") == "parsed"
-                    and len(card_history) >= args.history_limit
-                    and all(item.get("race_result_url") for item in card_history[:args.history_limit])
+                    and len(past_card_history) >= args.history_limit
+                    and all(item.get("race_result_url") for item in past_card_history[:args.history_limit])
                 )
                 runner["history_checked"] = bool(card_has_four)
                 runner["history_total_starts"] = args.history_limit if card_has_four else None

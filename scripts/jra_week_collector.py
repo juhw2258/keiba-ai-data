@@ -72,7 +72,8 @@ def card_url(cname: str) -> str:
 def parse_race_conditions(soup) -> dict:
     text = soup.get_text(" ", strip=True)
     course = re.search(
-        r"コース\s*([\d,]+)\s*m\s*(芝|ダート)(?:\s*[・ ]\s*(左|右))?(?:\s*(内|外))?",
+        r"コース\s*[:：]?\s*([\d,]+)\s*(?:m|メートル)\s*[（(]\s*(芝|ダート)"
+        r"(?:\s*[・ ]\s*(左|右))?(?:\s*(内|外))?",
         text,
     )
     turf_going = re.search(r"芝[:：]\s*(良|稍重|重|不良)", text)
@@ -464,13 +465,19 @@ def main() -> None:
                         runner["horse_profile_url"], runner["horse_name"]
                     )
             title = ""
+            race_heading_pattern = re.compile(
+                r"(新馬|未勝利|[123]勝クラス|オープン|ステークス|Ｓ|カップ|記念|杯|賞|Ｇ[ⅠⅡⅢ]|G[123])"
+            )
             for heading in page.find_all(["h1", "h2", "h3"]):
                 heading_text = heading.get_text(" ", strip=True)
-                if heading_text and re.search(r"\d{1,2}R", heading_text):
+                if heading_text and race_heading_pattern.search(heading_text):
                     title = heading_text
                     break
+            race_label = race.get("race_label", "")
+            if title and race_label not in title:
+                title = f"{race_label} {title}"
             if not title:
-                title = race.get("race_label", "")
+                title = race_label
             race_rows.append({
                 **race,
                 "race_title": title,

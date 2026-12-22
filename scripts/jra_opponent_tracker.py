@@ -68,6 +68,12 @@ def main() -> None:
     references: dict[str, dict] = {}
     for runner in runners:
         for past in runner.get("recent_history", []):
+            # A completed target race may already appear on the runners'
+            # current JRA profile. It is the race being analyzed, never a
+            # historical opponent-strength reference for itself.
+            past_date = parse_jra_date(past.get("race_summary", ""))
+            if target_date and past_date == target_date:
+                continue
             url = past.get("race_result_url")
             if not url:
                 continue

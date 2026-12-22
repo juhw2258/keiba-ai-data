@@ -121,7 +121,7 @@ def collect(source, prediction, ranking, history, client):
     return {
         "schema_version": "1.0.0",
         "source": "JRA official pre-race predictions joined to official results",
-        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": (datetime.now(timezone.utc).isoformat() if added else history.get("updated_at") or datetime.now(timezone.utc).isoformat()),
         "races": merged,
         "new_races_added": len(added),
         "skipped": skipped,

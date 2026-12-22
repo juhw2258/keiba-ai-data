@@ -8,6 +8,10 @@ on:
     branches: [main]
     paths:
       - 'scripts/jra_opponent_scoring.py'
+      - 'scripts/jra_manual_input.py'
+      - 'tests/test_jra_manual_input.py'
+      - 'docs/MANUAL_INPUT.md'
+      - 'data/manual_race_input.json'
       - 'scripts/jra_opponent_tracker.py'
       - 'tests/test_jra_opponent_tracker.py'
       - 'scripts/jra_provisional_ranking.py'
@@ -101,6 +105,14 @@ jobs:
           name: jra-provisional-ranking-${{ steps.source.outputs.run_id }}
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ github.token }}
+      - name: Verify pasted race card and merge supplied workouts
+        if: hashFiles('data/manual_race_input.json') != ''
+        run: >-
+          python scripts/jra_manual_input.py
+          --source jra_week_data.json
+          --input data/manual_race_input.json
+          --output jra_week_data.json
+          --workouts-output jra_manual_workouts.json
       - name: Run scoring regression tests
         run: python -m unittest discover -s tests -v
       - name: Refresh four-run opponent and reference-race evidence
@@ -175,6 +187,7 @@ jobs:
           WORKOUT_ARGS=()
           TRACK_ARGS=()
           if [ -f jra_workouts.json ]; then WORKOUT_ARGS+=(--workouts jra_workouts.json); fi
+          if [ -f jra_manual_workouts.json ]; then WORKOUT_ARGS+=(--workouts jra_manual_workouts.json); fi
           if [ -f jra_track_conditions.json ]; then TRACK_ARGS+=(--track-conditions jra_track_conditions.json); fi
           python scripts/jra_provisional_ranking.py \
             --source jra_week_data.json \
@@ -189,6 +202,7 @@ jobs:
           name: jra-recalculated-${{ github.run_id }}
           path: |
             jra_week_data.json
+            jra_manual_workouts.json
             jra_workout_videos.json
             jra_workout_observations.json
             jra_workout_observations_fallback.json

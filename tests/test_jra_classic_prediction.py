@@ -146,7 +146,7 @@ class ClassicPredictionTests(unittest.TestCase):
                 for i in range(1, 6)
             ],
         }
-        result = classic.build_race(race, 0, {}, {}, {}, "2026-12-20")
+        result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
         stages = {x["stage"]: x["status"] for x in result["stage_status"]}
         for stage in (3, 5, 6, 8):
             self.assertEqual(stages[stage], "not_applicable_newcomers")

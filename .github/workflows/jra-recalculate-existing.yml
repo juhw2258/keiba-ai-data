@@ -104,6 +104,7 @@ jobs:
           --ranking jra_provisional_ranking.json
           --workouts jra_workouts.json
           --market data/jra_market_odds.json
+          --workout-videos jra_workout_videos.json
           --track-bias data/jra_track_bias.json
           --output jra_classic_prediction.json
       - name: Save recalculated outputs
@@ -112,6 +113,7 @@ jobs:
           name: jra-recalculated-${{ github.run_id }}
           path: |
             jra_week_data.json
+            jra_workout_videos.json
             jra_opponent_data.json
             jra_opponent_scored.json
             jra_provisional_ranking.json

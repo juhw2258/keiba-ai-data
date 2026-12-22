@@ -25,6 +25,34 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(scoring.performance_points(fourth), 91.0)
         self.assertGreater(scoring.performance_points(win), scoring.performance_points(fourth))
 
+
+    def test_next_start_is_prioritized_and_next_next_is_fallback_only(self):
+        immediate = {
+            "date": "2026-10-01",
+            "race_summary": "1勝クラス",
+            "result_summary": "5着",
+        }
+        next_next = {
+            "date": "2026-10-15",
+            "race_summary": "GⅠ 秋華賞",
+            "result_summary": "1着",
+        }
+        points, used, basis = scoring.next_start_performance([next_next, immediate])
+        self.assertEqual(basis, "next_start")
+        self.assertEqual(used, immediate)
+        self.assertEqual(points, scoring.performance_points(immediate))
+
+        unreadable = {
+            "date": "2026-10-01",
+            "race_summary": "地方交流競走",
+            "result_summary": "1着",
+        }
+        points, used, basis = scoring.next_start_performance([unreadable, next_next])
+        self.assertEqual(basis, "next_next_fallback")
+        self.assertEqual(used, next_next)
+        self.assertEqual(points, 100.0)
+
+
     def test_immediate_next_start_changes_race_score(self):
         base = {
             "race_summary": "ローズステークス GⅡ",

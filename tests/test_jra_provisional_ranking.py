@@ -94,7 +94,7 @@ class ProvisionalRankingTests(unittest.TestCase):
 
     def test_next_next_is_only_a_fallback_when_next_result_unreadable(self):
         points, run, basis = opponent.next_start_performance([
-            {"date": "2026-10-01", "race_summary": "判定不能", "result_summary": "中止"},
+            {"date": "2026-10-01", "race_summary": "判定不能", "result_summary": "判定不能"},
             {"date": "2026-11-01", "race_summary": "秋華賞 G1", "result_summary": "1着"},
             {"date": "2026-12-01", "race_summary": "有馬記念 G1", "result_summary": "1着"},
         ])

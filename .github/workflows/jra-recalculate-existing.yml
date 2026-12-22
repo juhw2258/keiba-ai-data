@@ -186,8 +186,11 @@ jobs:
         run: |
           WORKOUT_ARGS=()
           TRACK_ARGS=()
-          if [ -f jra_workouts.json ]; then WORKOUT_ARGS+=(--workouts jra_workouts.json); fi
-          if [ -f jra_manual_workouts.json ]; then WORKOUT_ARGS+=(--workouts jra_manual_workouts.json); fi
+          if [ -f jra_manual_workouts.json ]; then
+            WORKOUT_ARGS+=(--workouts jra_manual_workouts.json)
+          elif [ -f jra_workouts.json ]; then
+            WORKOUT_ARGS+=(--workouts jra_workouts.json)
+          fi
           if [ -f jra_track_conditions.json ]; then TRACK_ARGS+=(--track-conditions jra_track_conditions.json); fi
           python scripts/jra_provisional_ranking.py \
             --source jra_week_data.json \

@@ -13,15 +13,28 @@ from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):
 
-    def test_past_result_matching_prefers_official_horse_number_over_name(self):
+    def test_past_result_matching_prefers_horse_identity_over_current_race_number(self):
         field = [
-            {"horse_number": 1, "horse_name": "旧表記"},
-            {"horse_number": 2, "horse_name": "別の馬"},
+            {"horse_number": 10, "horse_name": "別の馬", "finish": "8"},
+            {"horse_number": 3, "horse_name": "クルビデンス", "finish": "1"},
         ]
         matched = ranking.match_runner_result(
-            field, {"horse_number": 1, "horse_name": "表記ゆれ"}
+            field, {"horse_number": 10, "horse_name": "クルビデンス"}
         )
-        self.assertEqual(matched["horse_number"], 1)
+        self.assertEqual(matched["finish"], "1")
+        self.assertEqual(matched["horse_number"], 3)
+
+    def test_past_result_matching_does_not_use_current_number_if_named_horse_is_absent(self):
+        field = [{"horse_number": 10, "horse_name": "別の馬", "finish": "8"}]
+        matched = ranking.match_runner_result(
+            field, {"horse_number": 10, "horse_name": "クルビデンス"}
+        )
+        self.assertIsNone(matched)
+
+    def test_past_result_matching_uses_number_only_when_name_is_missing(self):
+        field = [{"horse_number": 10, "horse_name": "別の馬", "finish": "8"}]
+        matched = ranking.match_runner_result(field, {"horse_number": 10})
+        self.assertEqual(matched["finish"], "8")
 
     def test_past_result_matching_falls_back_to_normalized_unique_name(self):
         field = [{"horse_name": "ＡＢＣ 　ホース", "finish": "1"}]

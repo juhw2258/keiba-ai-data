@@ -152,7 +152,7 @@ class JRAClient:
         from urllib.parse import quote
         is_menu = any(token in cname for token in ("dli", "drl"))
         if is_menu:
-            # Use the public JRA homepage host for the official POST menu. The old
+            # Use the public JRA homepage host (www.jra.go.jp) for the official POST menu. The old
             # smartphone host began returning HTTP 403 to GitHub Actions;
             # keep the official POST method and server-issued CNAME flow.
             url = "https://www.jra.go.jp/JRADB/accessD.html"

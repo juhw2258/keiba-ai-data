@@ -265,9 +265,12 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
     odds_coverage = sum(h.get("win_odds") is not None for h in rows) / len(rows)
     ability_coverage = len(active) / len(rows)
     conditions = race.get("conditions", {})
+    hanshin_turf_variant_required = race.get("venue") == "阪神" and conditions.get("surface") == "芝"
+    course_variant_present = bool(conditions.get("course_variant")) or not hanshin_turf_variant_required
     course_fields_present = bool(
         conditions.get("surface") and conditions.get("distance_m")
         and (conditions.get("direction") or conditions.get("course_variant"))
+        and course_variant_present
         and (track_condition.get("course_usage_code") or conditions.get("course_variant"))
         and all(h.get("gate_number") is not None and h.get("carried_weight") is not None for h in rows)
     )

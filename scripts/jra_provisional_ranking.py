@@ -71,28 +71,39 @@ def beaten_lengths_from_winner(row, race):
         ), None)
     if target_index is None:
         return None
-    ordered = sorted(
-        (runner for runner in field if number(runner.get("finish")) is not None),
-        key=lambda runner: number(runner.get("finish")),
-    )
+
+    groups = {}
+    for runner in field:
+        position = number(runner.get("finish"))
+        if position is not None:
+            groups.setdefault(position, []).append(runner)
+    if 1 not in groups or target_pos not in groups:
+        return None
+
+    # JRA skips rank numbers after a dead heat (e.g. 1, 2, 2, 4).
+    # Validate that every skipped placing is explained by a tie, not missing rows.
+    expected_position = 1
+    for position in sorted(groups):
+        if position != expected_position:
+            return None
+        expected_position = position + len(groups[position])
+
     if target_pos == 1:
-        positions_to_sum = [2]
+        if len(groups[1]) > 1:
+            return 0.0
+        later_positions = [p for p in sorted(groups) if p > 1]
+        if not later_positions:
+            return None
+        positions_to_sum = [later_positions[0]]
     else:
-        positions_to_sum = list(range(2, target_pos + 1))
+        positions_to_sum = [p for p in sorted(groups) if 1 < p <= target_pos]
+
     total = 0.0
     for position in positions_to_sum:
-        tied_runners = [
-            runner for runner in ordered
-            if number(runner.get("finish")) == position
-        ]
-        if not tied_runners:
-            return None
+        tied_runners = groups[position]
         # A dead-heat companion may print "(同着)" instead of a second margin.
         # Use the single valid segment for that placing, never add it twice.
-        segments = [
-            gap_lengths(runner.get("result_detail"))
-            for runner in tied_runners
-        ]
+        segments = [gap_lengths(runner.get("result_detail")) for runner in tied_runners]
         valid_segments = [value for value in segments if value is not None]
         if valid_segments:
             total += valid_segments[0]

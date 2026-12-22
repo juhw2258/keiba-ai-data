@@ -1,9 +1,6 @@
 name: JRA 12-stage ranking from saved collection
 
 on:
-  push:
-    paths:
-      - "score-trigger/**"
   workflow_dispatch:
     inputs:
       run_id:

@@ -388,6 +388,8 @@ class ProvisionalRankingTests(unittest.TestCase):
             self.assertEqual(horse["opponent_scored_reference_race_count"],4)
             self.assertEqual(result["official_track_condition_coverage"],1.0)
             self.assertEqual(result["races"][0]["track_condition_status"],"matched_date")
+            self.assertEqual(result["races"][0]["conditions"]["going"],"稍重")
+            self.assertEqual(result["races"][0]["entry_card_conditions"]["going"],"良")
             self.assertEqual(horse["condition_fit_evidence"]["target"]["going"],"稍重")
 
 

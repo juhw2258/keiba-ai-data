@@ -62,6 +62,7 @@ class ManualInputTests(unittest.TestCase):
     def test_runner_number_mismatch_is_rejected(self):
         bad = dict(self.manual)
         bad["runners"] = [{"horse_number": 1, "horse_name": "テストホースA"}]
+        bad["workouts"] = {}
         with self.assertRaisesRegex(ValueError, "馬番が公式データと不一致"):
             merge_source(self.source, bad)
 

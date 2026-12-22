@@ -163,6 +163,48 @@ jobs:
           path: jra_opponent_data.json
           if-no-files-found: warn
           retention-days: 30
+
+      # The following steps are the 12-stage provisional-ability-ranking pipeline only.
+      # No probability, betting-role, or final-prediction workflow is invoked here.
+      - name: Score deduplicated reference-race opponent levels
+        run: >-
+          python scripts/jra_opponent_scoring.py
+          --input jra_opponent_data.json
+          --source jra_week_data.json
+          --output jra_opponent_scored.json
+
+      - name: Build base ability scores from all verified past runs
+        run: >-
+          python scripts/jra_provisional_ranking.py
+          --source jra_week_data.json
+          --opponent-data jra_opponent_data.json
+          --opponents jra_opponent_scored.json
+          --output jra_base_provisional_ranking.json
+
+      - name: Enrich workout partners against base ability scores
+        continue-on-error: true
+        run: >-
+          python scripts/jra_workout_partner_enricher.py
+          --input jra_workout_observations.json
+          --ranking jra_base_provisional_ranking.json
+          --output jra_workout_observations_enriched.json
+
+      - name: Score workout evidence
+        continue-on-error: true
+        run: >-
+          python scripts/jra_workout_scoring.py
+          --input jra_workout_observations_enriched.json
+          --target-date "${{ inputs.date }}"
+          --output jra_workouts.json
+
+      - name: Finalize 12-stage provisional ability ranking
+        run: >-
+          python scripts/jra_provisional_ranking.py
+          --source jra_week_data.json
+          --opponent-data jra_opponent_data.json
+          --opponents jra_opponent_scored.json
+          --workouts jra_workouts.json
+          --output jra_provisional_ranking.json
       - name: Save collected data, rankings and partial progress
         if: always()
         uses: actions/upload-artifact@v4

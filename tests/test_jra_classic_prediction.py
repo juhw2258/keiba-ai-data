@@ -36,7 +36,7 @@ class ClassicPredictionTests(unittest.TestCase):
                  "opponent_level_peak": 74, "running_style": "追込"},
             ],
         }
-        result = classic.build_race(race, 0, {}, {}, {}, {}, {}, "2026-12-20")
+        result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
         self.assertEqual(result["roles"]["expected_value_s"], None)
         self.assertEqual(result["roles"]["hole_s"], None)
         self.assertTrue(all(x["expected_value"] is None for x in result["ranking"]))
@@ -66,10 +66,41 @@ class ClassicPredictionTests(unittest.TestCase):
             ],
         }
         market = {"horses": {"1": {"win_odds": 2.0}, "2": {"win_odds": 9.0}, "3": {"win_odds": 30.0}}}
-        result = classic.build_race(race, 0, market, {}, {}, {}, {}, "2026-12-20")
+        result = classic.build_race(race, 0, market, {}, {}, {}, {}, {}, "2026-12-20")
         self.assertTrue(all(x["expected_value"] is not None for x in result["ranking"]))
         self.assertTrue(all(x["win_probability"] is not None for x in result["ranking"]))
         self.assertLessEqual(len(result["buy_line"]), 5)
+
+    def test_official_track_condition_data_is_attached_only_for_matching_date(self):
+        race = {
+            "date": "2026-12-20", "venue": "中山", "race_number": 9,
+            "conditions": {"surface": "芝", "distance_m": 1800, "direction": "右"},
+            "pace_forecast": {"scenario": "ミドルペース想定"},
+            "opponent_level_coverage": 1.0,
+            "ranking": [
+                {"horse_number": 1, "horse_name": "A", "provisional_score": 90,
+                 "condition_adjusted_score": 90, "past_run_average": 85,
+                 "past_run_peak": 92, "opponent_level_average": 80,
+                 "opponent_level_peak": 90, "gate_number": 1, "carried_weight": 56.0},
+                {"horse_number": 2, "horse_name": "B", "provisional_score": 80,
+                 "condition_adjusted_score": 80, "past_run_average": 78,
+                 "past_run_peak": 82, "opponent_level_average": 70,
+                 "opponent_level_peak": 82, "gate_number": 2, "carried_weight": 56.0},
+                {"horse_number": 3, "horse_name": "C", "provisional_score": 70,
+                 "condition_adjusted_score": 70, "past_run_average": 69,
+                 "past_run_peak": 73, "opponent_level_average": 68,
+                 "opponent_level_peak": 74, "gate_number": 3, "carried_weight": 56.0},
+            ],
+        }
+        conditions = {"venues": {"中山": {
+            "meeting_date": "2026-12-20", "course_usage_code": "A",
+            "cushion_value": 9.7, "turf_condition": "内柵沿いに傷みがあります。",
+            "moisture": {"turf": {"goal": 11.1, "fourth_corner": 13.2}},
+        }}}
+        result = classic.build_race(race, 0, {}, {}, {}, {}, conditions, {}, "2026-12-20")
+        self.assertEqual(result["coverage"]["official_track_conditions"], "matched")
+        self.assertEqual(result["official_track_conditions"]["course_usage_code"], "A")
+        self.assertTrue(result["stage_status"][3]["course_fields_present"])
 
     def test_current_venue_bias_is_not_mislabeled_as_day_verified(self):
         race = {"venue": "阪神", "conditions": {"surface": "ダート"}}

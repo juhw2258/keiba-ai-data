@@ -75,6 +75,20 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         self.assertEqual(set(index), {"past"})
         self.assertEqual(index["past"]["appearances"][0]["target_date"], "2026-12-19")
 
+    def test_latest_history_window_excludes_target_day_before_limiting(self):
+        history = [
+            {"race_summary": "2026年12月20日 中山1R", "race_result_url": "target"},
+            {"race_summary": "2026年12月19日 中山1R", "race_result_url": "run1"},
+            {"race_summary": "2026年12月12日 中山1R", "race_result_url": "run2"},
+            {"race_summary": "2026年12月5日 中山1R", "race_result_url": "run3"},
+            {"race_summary": "2026年11月28日 中山1R", "race_result_url": "run4"},
+        ]
+        selected = latest_history_rows(history, 4, date(2026, 12, 20))
+        self.assertEqual(
+            [row["race_result_url"] for row in selected],
+            ["run1", "run2", "run3", "run4"],
+        )
+
     def test_profile_variants_resolve_to_same_stable_horse_id(self):
         a = "https://app.jra.jp/JRADB/accessU.html?CNAME=sj01ude002022105849/C9"
         b = "https://app.jra.jp/JRADB/accessU.html?CNAME=sj01ude102022105849/B0"

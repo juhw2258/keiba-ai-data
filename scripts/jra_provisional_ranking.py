@@ -459,6 +459,10 @@ def main():
         )
         rows.append({
           "horse_number":h.get("horse_number"),"horse_name":h.get("horse_name"),
+          "gate_number":h.get("gate_number"),"sex":h.get("sex"),"age":h.get("age"),
+          "win_odds":h.get("win_odds"),"popularity":h.get("popularity"),
+          "horse_weight":h.get("horse_weight"),"horse_weight_change":h.get("horse_weight_change"),
+          "jockey":h.get("jockey"),"carried_weight":h.get("carried_weight"),"trainer":h.get("trainer"),
           "ability_status":ability_status,
           "ability_note":("過去走・調教データに基づく能力点" if workout_score is not None else "過去走データに基づく能力点（調教評価は未取得）") if vals else "過去走なし。調教点のみ。" if workout_score is not None else "過去走なし／調教データ未取得のため能力点は保留",
           "past_run_peak":round(peak,1) if peak is not None else None,

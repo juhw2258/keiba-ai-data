@@ -205,7 +205,19 @@ def history_rows_before_target(history: list[dict], target_date: str) -> list[di
         if row_date < target:
             dated_rows.append((row_date, item))
     dated_rows.sort(key=lambda pair: pair[0], reverse=True)
-    return [item for _, item in dated_rows]
+    unique_rows = []
+    seen = set()
+    for row_date, item in dated_rows:
+        result_url = str(item.get("race_result_url") or "").strip()
+        identity = (
+            ("url", result_url) if result_url
+            else ("summary", row_date, re.sub(r"\\s+", " ", str(item.get("race_summary") or "")).strip())
+        )
+        if identity in seen:
+            continue
+        seen.add(identity)
+        unique_rows.append(item)
+    return unique_rows
 
 def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     tables = soup.find_all("table")
@@ -678,6 +690,17 @@ def main() -> None:
             profile = get_profile_client().horse_history(
                 profile_url, limit=max(args.history_limit, 100)
             )
+            profile_name = unicodedata.normalize(
+                "NFKC", re.sub(r"\\s+", " ", str(profile.get("horse_name") or "")).strip()
+            )
+            expected_name = unicodedata.normalize(
+                "NFKC", re.sub(r"\\s+", " ", str(horse_name or "")).strip()
+            )
+            if not profile_name or profile_name != expected_name:
+                raise RuntimeError(
+                    f"JRA馬プロフィール名が出馬表と一致しません: "
+                    f"出馬表={expected_name!r}, プロフィール={profile_name!r}"
+                )
             all_history = profile.get("history", []) or []
             profile["history_checked"] = True
             # Keep the full retrieved window until the target-date cutoff is

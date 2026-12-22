@@ -9,6 +9,21 @@ from jra_client import JRAClient, parse_corner_order, parse_race_metrics
 
 
 class JRARaceMetricsTests(unittest.TestCase):
+    def test_schedule_json_uses_official_accessJ_post(self):
+        with TemporaryDirectory() as cache:
+            client = JRAClient(delay_seconds=0, cache_dir=cache)
+            response = MagicMock()
+            response.json.return_value = {"kaisai_info": []}
+            response.raise_for_status.return_value = None
+            client.session.post = MagicMock(return_value=response)
+            result = client.post_json_cname("accessJ.html", "pw01iwtS3/CD")
+            client.session.post.assert_called_once_with(
+                "https://sp.jra.jp/JRADB/accessJ.html",
+                data={"CNAME": "pw01iwtS3/CD"},
+                timeout=(10, 25),
+            )
+            self.assertEqual(result, {"kaisai_info": []})
+
     def test_meeting_menu_cname_uses_official_post_navigation(self):
         with TemporaryDirectory() as cache:
             client = JRAClient(delay_seconds=0, cache_dir=cache)

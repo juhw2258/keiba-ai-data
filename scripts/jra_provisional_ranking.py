@@ -518,7 +518,7 @@ def main():
         "workout_ranking":workout_ranked,
         "ranking":ranked+
         [x for x in rows if x["rank"] is None]})
-    out={"schema_version":"0.3.0","source":"JRA official race cards/results/horse profiles",
+    out={"schema_version":"0.4.0","source":"JRA official race cards/results/horse profiles",
       "generated_at":src.get("generated_at"),"target_date_cutoff":src.get("requested_date"),"status":"PARTIAL_EVIDENCE",
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
       "ranking_formula":"0.60*past-run average + 0.25*past-run peak + 0.15*most recent past-run score; each run's 15-point opponent-quality/effort dimension combines verified reference-race strength (confidence-adjusted) with within-race final-3F rank; verified condition fit applies 5%, verified workout score applies 10%.",

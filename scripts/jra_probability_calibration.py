@@ -1,12 +1,27 @@
 #!/usr/bin/env python3
-"""Fit a temperature parameter from out-of-sample historical race predictions."""
+"""Fit probability temperature on earlier races and evaluate on a later holdout."""
 from __future__ import annotations
 
 import argparse
 import json
 import math
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
+
+
+def parse_day(value):
+    if not value:
+        return None
+    text = str(value)
+    for fmt in ("%Y-%m-%d", "%Y%m%d"):
+        try:
+            return datetime.strptime(text[:10], fmt).date()
+        except ValueError:
+            pass
+    try:
+        return datetime.fromisoformat(text.replace("Z", "+00:00")).date()
+    except ValueError:
+        return None
 
 
 def softmax(scores, temperature):
@@ -20,6 +35,11 @@ def softmax(scores, temperature):
 def valid_races(data):
     rows = []
     for race in data.get("races", []):
+        race_day = parse_day(race.get("date"))
+        prediction_day = parse_day(race.get("prediction_created_at"))
+        # Only snapshots demonstrably created before the race can enter calibration.
+        if not race_day or not prediction_day or prediction_day >= race_day:
+            continue
         scores = race.get("scores", [])
         winner = race.get("winner_index")
         if not isinstance(scores, list) or len(scores) < 3:
@@ -39,62 +59,85 @@ def valid_races(data):
                 clean_top3.append(index)
         if not clean_top3 or clean_top3[0] != winner:
             clean_top3 = [winner]
-        rows.append((clean, winner, clean_top3))
-    return rows
+        rows.append({
+            "date": race_day,
+            "scores": clean,
+            "winner": winner,
+            "top3": clean_top3,
+        })
+    return sorted(rows, key=lambda x: x["date"])
 
 
 def evaluate(races, temperature):
     logloss = 0.0
     brier = 0.0
-    for scores, winner, top3 in races:
-        probs = softmax(scores, temperature)
+    for race in races:
+        probs = softmax(race["scores"], temperature)
+        winner = race["winner"]
+        top3 = race["top3"]
         brier += sum((p - (1.0 if i == winner else 0.0)) ** 2 for i, p in enumerate(probs))
-        remaining = list(range(len(scores)))
+        remaining = list(range(len(probs)))
         for index in top3:
             denominator = sum(probs[i] for i in remaining)
             logloss -= math.log(max(probs[index] / denominator, 1e-12))
             remaining.remove(index)
     count = len(races)
-    positions = sum(len(row[2]) for row in races)
+    positions = sum(len(row["top3"]) for row in races)
     return logloss / max(1, positions), brier / count
 
 
-def fit(data, minimum_races=100):
+def fit(data, minimum_races=100, validation_fraction=0.2):
     races = valid_races(data)
     if len(races) < minimum_races:
-        raise ValueError(f"確率校正には最低{minimum_races}レース必要です。現在: {len(races)}")
+        raise ValueError(f"確率校正には最低{minimum_races}件の事前予測レースが必要です。現在: {len(races)}")
+    split = int(len(races) * (1.0 - validation_fraction))
+    split = max(1, min(split, len(races) - 1))
+    training, validation = races[:split], races[split:]
+    if len(validation) < 20:
+        raise ValueError(f"時系列検証には最低20レース必要です。現在: {len(validation)}")
     candidates = [0.5 + i * 0.05 for i in range(391)]  # 0.50..20.00
-    scored = [(evaluate(races, t)[0], t) for t in candidates]
+    scored = [(evaluate(training, t)[0], t) for t in candidates]
     _, temperature = min(scored)
-    logloss, brier = evaluate(races, temperature)
+    train_logloss, train_brier = evaluate(training, temperature)
+    validation_logloss, validation_brier = evaluate(validation, temperature)
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "validated": True,
-        "method": "out_of_sample_multiclass_temperature_scaling",
+        "method": "chronological_holdout_temperature_scaling",
         "temperature": round(temperature, 3),
         "race_count": len(races),
-        "log_loss": round(logloss, 5),
-        "brier_score": round(brier, 5),
+        "training_race_count": len(training),
+        "validation_race_count": len(validation),
+        "training_date_range": [training[0]["date"].isoformat(), training[-1]["date"].isoformat()],
+        "validation_date_range": [validation[0]["date"].isoformat(), validation[-1]["date"].isoformat()],
+        "training_log_loss": round(train_logloss, 5),
+        "training_brier_score": round(train_brier, 5),
+        "log_loss": round(validation_logloss, 5),
+        "brier_score": round(validation_brier, 5),
         "source": data.get("source"),
         "created_at": datetime.now(timezone.utc).isoformat(),
         "limitations": [
-            "予測時点より前に作成された出走馬スコアと実際の勝ち馬だけを使用する。",
-            "同じ開催・同じレースを学習と検証の両方に混ぜない。時系列で分離したout-of-sampleデータを使う。",
-            "100レース未満では校正モデルを発行しない。",
+            "レース前に保存された予測だけを使用。予測日がレース当日以降の行は除外。",
+            "日付順の前80%で温度を学習し、後20%を未使用の時系列ホールドアウトとして評価。",
+            "ホールドアウトは学習に使用しない。新しい開催データが蓄積したら定期的に再評価。",
+            "100レース未満、または検証20レース未満では校正モデルを発行しない。",
         ],
     }
 
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--input", default="data/jra_probability_backtest.json")
-    p.add_argument("--output", default="data/jra_probability_calibration.json")
-    args = p.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", default="data/jra_probability_backtest.json")
+    parser.add_argument("--output", default="data/jra_probability_calibration.json")
+    args = parser.parse_args()
     data = json.loads(Path(args.input).read_text(encoding="utf-8"))
     result = fit(data)
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({k: result[k] for k in ("temperature", "race_count", "log_loss", "brier_score")}, ensure_ascii=False))
+    print(json.dumps({k: result[k] for k in (
+        "temperature", "race_count", "training_race_count", "validation_race_count",
+        "log_loss", "brier_score"
+    )}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

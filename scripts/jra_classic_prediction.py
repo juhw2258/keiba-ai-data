@@ -321,12 +321,16 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
     conditions = race.get("conditions", {})
     hanshin_turf_variant_required = race.get("venue") == "阪神" and conditions.get("surface") == "芝"
     course_variant_present = bool(conditions.get("course_variant")) or not hanshin_turf_variant_required or hanshin_turf_variant(race) is not None
+    gate_coverage = sum(h.get("gate_number") is not None for h in rows) / len(rows)
+    carried_weight_coverage = sum(h.get("carried_weight") is not None for h in rows) / len(rows)
+    jockey_coverage = sum(bool(h.get("jockey")) for h in rows) / len(rows)
+    horse_weight_coverage = sum(h.get("horse_weight") is not None for h in rows) / len(rows)
     course_fields_present = bool(
         conditions.get("surface") and conditions.get("distance_m")
         and (conditions.get("direction") or conditions.get("course_variant"))
         and course_variant_present
         and (track_condition.get("course_usage_code") or conditions.get("course_variant"))
-        and all(h.get("gate_number") is not None and h.get("carried_weight") is not None for h in rows)
+        and gate_coverage == 1.0 and carried_weight_coverage == 1.0
     )
     is_newcomer_race = newcomer_only(rows)
     pace_available = race.get("pace_forecast", {}).get("scenario") != "材料不足"
@@ -336,6 +340,8 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         {"stage": 2, "name": "調教評価・調教ランキング", "status": "complete" if workout_coverage == 1 and workout_evidence_coverage >= 0.7 else "partial", "coverage": round(workout_coverage, 3), "evidence_coverage": round(workout_evidence_coverage, 3), "clock_scored_count": workout_clock_count, "provider_grade_only_count": workout_grade_only_count, "unscored_count": workout_unscored_count, "video_coverage": round(workout_video_coverage, 3)},
         {"stage": 3, "name": "展開・ペース", "status": "complete" if pace_available else "not_applicable_newcomers" if is_newcomer_race else "partial", "evidence": race.get("pace_forecast", {})},
         {"stage": 4, "name": "馬場・コース・距離・枠順適性", "status": "complete" if bias_status == "verified_override" and course_fields_present else "partial", "bias_status": bias_status, "hanshin_turf_variant": hanshin_turf_variant(race), "course_fields_present": course_fields_present,
+         "gate_coverage": round(gate_coverage, 3), "carried_weight_coverage": round(carried_weight_coverage, 3),
+         "jockey_coverage": round(jockey_coverage, 3), "horse_weight_coverage": round(horse_weight_coverage, 3),
          "official_track_condition_matched": track_condition_matched,
          "bias_note": bias_note},
         {"stage": 5, "name": "参考レース取得", "status": "not_applicable_newcomers" if is_newcomer_race else "complete" if reference_available else "partial", "opponent_level_coverage": race.get("opponent_level_coverage", 0)},
@@ -399,6 +405,8 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
                      "workout_videos": round(workout_video_coverage, 3),
                      "odds": round(odds_coverage, 3), "opponent_level": race.get("opponent_level_coverage", 0),
                      "official_track_conditions": "matched" if track_condition_matched else "missing_or_stale",
+                     "gate": round(gate_coverage, 3), "carried_weight": round(carried_weight_coverage, 3),
+                     "jockey": round(jockey_coverage, 3), "horse_weight": round(horse_weight_coverage, 3),
                      "day_bias": bias_status},
         "hard_elimination_candidates": [h.get("horse_name") for h in hard_eliminations],
         "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()},
@@ -407,7 +415,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         "limitations": [
             "勝率・3着以内率はPlackett-Luceシミュレーションによる未校正推定値。過去開催のバックテスト校正が必要。",
             "調教点・単勝オッズ・当日馬場バイアスは入力データがない場合は算出・認定しない。",
-            "枠番・斤量・騎手・馬体重は現行JRA出馬表取得項目に未統合。該当適性は判定保留。",
+            "枠番・斤量・騎手・馬体重はJRA出馬表から取得し、取得率を表示する。騎手成績・馬体重推移の独立評価は未実装のため、数値補正は行わない。",
             "期待値S・穴Sは実オッズとモデル確率が揃い、閾値を満たす場合だけ認定する。",
         ],
     }

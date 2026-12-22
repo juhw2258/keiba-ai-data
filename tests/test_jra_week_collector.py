@@ -57,6 +57,26 @@ class JRAWeekCollectorTests(unittest.TestCase):
         self.assertEqual(rows[0]["carried_weight"], 56.0)
         self.assertEqual(rows[0]["trainer"], "調教師A")
 
+    def test_history_rows_without_result_links_are_preserved_for_validation(self):
+        html = """
+        <table>
+          <tr><th>枠</th><th>馬番</th><th>馬名</th></tr>
+          <tr><td>1</td><td>1</td><td class="uma">
+            <a href="https://app.jra.jp/JRADB/accessU.html?CNAME=horse1">履歴テスト馬</a>
+          </td></tr>
+          <tr class="tr_kako"><td>前４走成績</td><td>
+            <ul><li>2026年12月1日 中山 芝2000m 1着</li></ul>
+          </td></tr>
+        </table>
+        """
+        rows = collector.parse_runners(
+            BeautifulSoup(html, "html.parser"),
+            "https://app.jra.jp/JRADB/accessD.html",
+        )
+        self.assertEqual(len(rows[0]["recent_history"]), 1)
+        self.assertIsNone(rows[0]["recent_history"][0]["race_result_url"])
+        self.assertEqual(rows[0]["history_card_count"], 1)
+
     def test_javascript_race_links_are_extracted(self):
         html = """<a href="javascript:doAction('/JRADB/accessD.html','sw01dde0106202605060720261220/AE')"></a>"""
         tag = BeautifulSoup(html, "html.parser").a

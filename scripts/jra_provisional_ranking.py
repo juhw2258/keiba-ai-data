@@ -52,6 +52,16 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
             "verified_coverage_pct": 0.0,
             "minimum_verified_weight": 40,
         }
+    if re.search(r"中止|失格", finish_text):
+        return None, {
+            "finish": None,
+            "scoring_status": "incomplete_run",
+            "not_scored_reason": "中止・失格のため通常の完走成績として100点採点しない",
+            "missing_evidence": ["完走着順"],
+            "verified_weight": 0,
+            "verified_coverage_pct": 0.0,
+            "minimum_verified_weight": 40,
+        }
     pos=number(row.get("finish"))
     field=race.get("runners") or race.get("field",[])
     n=len(field)
@@ -656,7 +666,7 @@ def main():
     all_past_runs = [run for horse in all_horses for run in horse.get("past_runs", [])]
     eligible_past_runs = [
         run for run in all_past_runs
-        if run.get("evidence", {}).get("scoring_status") != "not_started"
+        if run.get("evidence", {}).get("scoring_status") not in ("not_started", "incomplete_run")
     ]
     scored_past_runs = [run for run in eligible_past_runs if run.get("score") is not None]
     reference_rows = list(raw_refs.values())

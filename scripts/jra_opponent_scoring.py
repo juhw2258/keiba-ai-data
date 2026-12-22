@@ -158,6 +158,30 @@ def best_performance(runs: list[dict] | None) -> tuple[float | None, dict | None
         return None, None
     return max(scored, key=lambda x: (x[0], str(x[1].get("date", ""))))
 
+def recent_form_performance(runs: list[dict] | None, limit: int = 4) -> dict:
+    """Use the latest four verified pre-race results; average leads, peak supports."""
+    scored = []
+    for run in (runs or [])[:limit]:
+        points = performance_points(run)
+        if points is not None:
+            scored.append({"points": points, "run": run})
+    if not scored:
+        return {
+            "composite": None, "average": None, "peak": None,
+            "used": 0, "evidence": [],
+        }
+    values = [x["points"] for x in scored]
+    average = sum(values) / len(values)
+    peak = max(values)
+    composite = 0.75 * average + 0.25 * peak
+    return {
+        "composite": round(composite, 1),
+        "average": round(average, 1),
+        "peak": round(peak, 1),
+        "used": len(scored),
+        "evidence": scored,
+    }
+
 def next_start_performance(next_starts: list[dict] | None) -> tuple[float | None, dict | None, str]:
     """Score the immediate next start; use the next-next only if unreadable."""
     runs = sorted((next_starts or []), key=lambda x: str(x.get("date", "")))
@@ -226,15 +250,21 @@ def score_reference_race(race: dict) -> dict:
     field = race.get("field", []) or []
     field_pre_rows = []
     for horse in field:
-        prior_best, prior_run = best_performance(horse.get("prior_races", []))
+        prior_form = recent_form_performance(horse.get("prior_races", []), limit=4)
+        prior_best, prior_run = best_performance(horse.get("prior_races", [])[:4])
         field_pre_rows.append({
             "horse_name": horse.get("horse_name"),
             "finish": finish_position(horse.get("finish")),
             "prior_best_points": prior_best,
             "prior_best_race": prior_run,
-            "prior_race_count": len(horse.get("prior_races", [])),
-            "evidence_status": "found" if prior_best is not None else "insufficient_history",
-            "_value": prior_best,
+            "prior_form_average_points": prior_form["average"],
+            "prior_form_peak_points": prior_form["peak"],
+            "prior_form_composite_points": prior_form["composite"],
+            "prior_form_races_used": prior_form["used"],
+            "prior_form_evidence": prior_form["evidence"],
+            "prior_race_count": min(4, len(horse.get("prior_races", []))),
+            "evidence_status": "found" if prior_form["composite"] is not None else "insufficient_history",
+            "_value": prior_form["composite"],
         })
     tracked_prior_values = [
         (x["_value"], 1.0) for x in field_pre_rows if x["_value"] is not None

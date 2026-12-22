@@ -612,8 +612,10 @@ def aggregate_past_run_scores(runs):
 def history_before_target_date(history, target_date):
     """Keep only date-verified starts strictly earlier than the target race, newest first."""
     target_digits = re.sub(r"\D", "", str(target_date or ""))[:8]
-    if not target_digits:
-        return list(history or [])
+    if len(target_digits) != 8:
+        # Without a verified target date, no historical row can be proven to
+        # predate the prediction. Fail closed to prevent future-data leakage.
+        return []
     eligible = []
     for item in history or []:
         summary = str(item.get("race_summary", "")).replace("\xa0", " ")

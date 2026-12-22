@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Merge user-pasted race-card/workout data into verified JRA historical source.
+
+The pasted card is the target-field authority. Official JRA collection remains
+the source for past starts and reference-race URLs; this adapter refuses to
+silently rank a different or incomplete field.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+
+
+def compact_date(value: str) -> str:
+    digits = re.sub(r"\D", "", str(value or ""))
+    if len(digits) >= 8:
+        return digits[:8]
+    raise ValueError(f"開催日をYYYY-MM-DDで指定してください: {value!r}")
+
+
+def load_json(path: str) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def normalize_manual(data: dict) -> tuple[dict, dict]:
+    date = compact_date(data.get("date"))
+    venue = str(data.get("venue") or "").strip()
+    race_number = int(data.get("race_number") or 0)
+    if not venue or race_number < 1:
+        raise ValueError("venue と race_number は必須です")
+    runners = data.get("runners") or []
+    if not runners:
+        raise ValueError("runners が空です")
+    seen_numbers, seen_names = set(), set()
+    normalized = []
+    for row in runners:
+        number = int(row.get("horse_number") or 0)
+        name = str(row.get("horse_name") or "").strip()
+        if number < 1 or not name:
+            raise ValueError("全出走馬に horse_number と horse_name が必要です")
+        if number in seen_numbers or name in seen_names:
+            raise ValueError(f"馬番または馬名が重複しています: {number} {name}")
+        seen_numbers.add(number)
+        seen_names.add(name)
+        normalized.append({"horse_number": number, "horse_name": name})
+    workouts = {}
+    for key, value in (data.get("workouts") or {}).items():
+        item = dict(value) if isinstance(value, dict) else {"score": value}
+        score = item.get("score")
+        if score is not None:
+            score = float(score)
+            if not 0 <= score <= 100:
+                raise ValueError(f"調教点は0〜100: {key}")
+            item["score"] = score
+        confidence = float(item.get("confidence", 1.0 if score is not None else 0.0))
+        if not 0 <= confidence <= 1:
+            raise ValueError(f"調教信頼度は0〜1: {key}")
+        item["confidence"] = confidence
+        item.setdefault("status", "user_supplied")
+        workouts[str(key)] = item
+    race = {
+        "date": date,
+        "venue": venue,
+        "race_number": race_number,
+        "race_title": str(data.get("race_title") or ""),
+        "conditions": dict(data.get("conditions") or {}),
+        "runners": normalized,
+    }
+    return race, {"horses": workouts, "source": "user_supplied_workout_input"}
+
+
+def merge_source(source: dict, manual: dict) -> tuple[dict, dict]:
+    target, workout_data = normalize_manual(manual)
+    races = source.get("races") or source.get("race", {}).get("races") or []
+    candidates = [
+        r for r in races
+        if compact_date(r.get("date") or source.get("requested_date")) == target["date"]
+        and str(r.get("venue") or "") == target["venue"]
+        and int(r.get("race_number") or 0) == target["race_number"]
+    ]
+    if len(candidates) != 1:
+        raise ValueError(
+            f"公式取得データに対象レースが一意にありません: "
+            f"{target['date']} {target['venue']} {target['race_number']}R"
+        )
+    official = candidates[0]
+    by_number = {int(x.get("horse_number") or 0): x for x in official.get("runners", [])}
+    manual_by_number = {x["horse_number"]: x["horse_name"] for x in target["runners"]}
+    if set(by_number) != set(manual_by_number):
+        missing = sorted(set(manual_by_number) - set(by_number))
+        extra = sorted(set(by_number) - set(manual_by_number))
+        raise ValueError(f"出走馬の馬番が公式データと不一致: 公式にない={missing}, 貼付にない={extra}")
+    mismatches = [
+        (number, manual_name, str(by_number[number].get("horse_name") or ""))
+        for number, manual_name in manual_by_number.items()
+        if manual_name != str(by_number[number].get("horse_name") or "")
+    ]
+    if mismatches:
+        raise ValueError(f"馬番と馬名の組合せが公式データと不一致: {mismatches}")
+    # Preserve official history and race-result URLs; use pasted conditions only
+    # when they are explicitly supplied and never overwrite historical evidence.
+    official["conditions"] = {**(official.get("conditions") or {}), **target["conditions"]}
+    if target["race_title"]:
+        official["manual_race_title"] = target["race_title"]
+    official["manual_input_verified"] = True
+    official["runners"] = sorted(official["runners"], key=lambda x: int(x.get("horse_number") or 0))
+    source["manual_input"] = {
+        "verified": True,
+        "target": {k: target[k] for k in ("date", "venue", "race_number")},
+        "runner_count": len(target["runners"]),
+    }
+    return source, workout_data
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", required=True, help="jra_week_collector.py の公式取得JSON")
+    parser.add_argument("--input", required=True, help="貼り付けた出馬表・調教JSON")
+    parser.add_argument("--output", default="jra_week_data_manual.json")
+    parser.add_argument("--workouts-output", default="jra_manual_workouts.json")
+    args = parser.parse_args()
+    source, manual = load_json(args.source), load_json(args.input)
+    merged, workouts = merge_source(source, manual)
+    Path(args.output).write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
+    Path(args.workouts_output).write_text(json.dumps(workouts, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({
+        "status": "verified",
+        "target": merged["manual_input"]["target"],
+        "runner_count": merged["manual_input"]["runner_count"],
+        "workout_entries": len(workouts["horses"]),
+        "source_history_rows": sum(len(x.get("recent_history", [])) for r in merged.get("races", []) for x in r.get("runners", [])),
+        "output": args.output,
+        "workouts_output": args.workouts_output,
+    }, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

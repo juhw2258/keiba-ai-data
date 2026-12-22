@@ -106,7 +106,7 @@ jobs:
             }
             throw new Error("No completed JRA source artifact was found.");
       - name: Download completed JRA source data
-        if: github.event_name != 'workflow_dispatch' || inputs.manual_input_path == ''
+        if: steps.manual.outputs.path == ''
         uses: actions/download-artifact@v4
         with:
           name: jra-provisional-ranking-${{ steps.source.outputs.run_id }}
@@ -131,7 +131,7 @@ jobs:
           ], check=True)
           PY
       - name: Verify pasted race card and merge supplied workouts
-        if: github.event_name == 'workflow_dispatch' && inputs.manual_input_path != ''
+        if: steps.manual.outputs.path != ''
         run: >-
           python scripts/jra_manual_input.py
           --source jra_week_data.json

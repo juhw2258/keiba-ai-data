@@ -1,11 +1,6 @@
 name: JRA all-race provisional ranking
 
 on:
-  push:
-    paths:
-      - 'scripts/jra_client.py'
-      - 'scripts/jra_week_collector.py'
-      - 'scripts/jra_opponent_tracker.py'
   workflow_dispatch:
     inputs:
       date:

@@ -14,6 +14,8 @@ on:
       - 'scripts/jra_track_condition_collector.py'
       - 'scripts/jra_classic_prediction.py'
       - 'scripts/jra_provisional_ranking.py'
+      - 'scripts/jra_opponent_scoring.py'
+      - 'tests/test_jra_opponent_scoring.py'
       - 'tests/test_jra_classic_prediction.py'
       - 'tests/test_jra_workout_partner_enricher.py'
       - 'scripts/jra_probability_calibration.py'

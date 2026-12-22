@@ -615,6 +615,99 @@ def apply_track_bias_adjustment(base_score, adjustment):
     return round(max(0.0, min(100.0, float(base_score) + delta)), 1)
 
 
+def draw_group(frame, max_frame):
+    """Normalize JRA frame number into inside/middle/outside groups."""
+    frame_number = number(frame)
+    frame_count = number(max_frame)
+    if frame_number is None or frame_count is None or frame_count < 2:
+        return None
+    if frame_number < 1 or frame_number > frame_count:
+        return None
+    ratio = (frame_number - 1) / (frame_count - 1)
+    return "内" if ratio <= 0.25 else "中" if ratio <= 0.65 else "外"
+
+
+def score_draw_fit(reference_races, venue, conditions, target_frame, target_max_frame):
+    """Estimate frame suitability from deduplicated, pre-target JRA race fields."""
+    target_group = draw_group(target_frame, target_max_frame)
+    target_surface = (conditions or {}).get("surface")
+    target_distance = number((conditions or {}).get("distance_m"))
+    if not target_group or not venue or not target_surface or not target_distance:
+        return None, None, {"status": "target_draw_conditions_missing"}
+
+    effects = []
+    total_group_runners = 0
+    used_races = 0
+    race_pattern = re.compile(
+        r"(札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)\\s+.*?\\s+(芝|ダート|ダ)\\s*([\\d,]+)"
+    )
+    for race in reference_races or []:
+        summary = unicodedata.normalize("NFKC", str(race.get("race_summary") or ""))
+        match = race_pattern.search(summary)
+        if not match:
+            continue
+        race_venue, surface_text, distance_text = match.groups()
+        race_surface = "ダート" if surface_text == "ダ" else surface_text
+        race_distance = int(distance_text.replace(",", ""))
+        if race_venue != venue or race_surface != target_surface:
+            continue
+        if abs(race_distance - target_distance) > 200:
+            continue
+
+        field = race.get("field", []) or race.get("runners", [])
+        valid = []
+        for runner in field:
+            finish = number(runner.get("finish"))
+            frame = number(runner.get("frame"))
+            if finish is not None and frame is not None:
+                valid.append((finish, frame))
+        if len(valid) < 8:
+            continue
+        max_frame = max(frame for _, frame in valid)
+        if max_frame < 2:
+            continue
+        field_size = len(valid)
+        performances = [
+            (frame, 100.0 * (1.0 - (finish - 1) / max(1, field_size - 1)))
+            for finish, frame in valid
+        ]
+        overall = sum(value for _, value in performances) / len(performances)
+        by_group = {"内": [], "中": [], "外": []}
+        for frame, value in performances:
+            group = draw_group(frame, max_frame)
+            if group:
+                by_group[group].append(value)
+        values = by_group[target_group]
+        if len(values) < 2:
+            continue
+        effects.append((sum(values) / len(values) - overall, min(len(values), 5)))
+        total_group_runners += len(values)
+        used_races += 1
+
+    if used_races < 3 or total_group_runners < 12:
+        return None, None, {
+            "status": "insufficient_comparable_frame_history",
+            "target_group": target_group,
+            "comparable_races": used_races,
+            "group_runner_count": total_group_runners,
+            "required_races": 3,
+            "required_group_runners": 12,
+        }
+    weight_sum = sum(weight for _, weight in effects)
+    effect = sum(value * weight for value, weight in effects) / weight_sum
+    adjustment = max(-1.5, min(1.5, effect * 0.05))
+    confidence = "高" if used_races >= 8 and total_group_runners >= 30 else "中"
+    return round(max(0.0, min(100.0, 50.0 + effect)), 1), round(adjustment, 2), {
+        "status": "scored",
+        "target_group": target_group,
+        "historical_effect_points": round(effect, 2),
+        "comparable_races": used_races,
+        "group_runner_count": total_group_runners,
+        "confidence": confidence,
+        "source": "JRA公式参考レースの同競馬場・同芝ダート・距離±200mの枠番別着順相対値",
+    }
+
+
 def track_bias_fit(venue, conditions, style, pace_scenario):
     """Apply saved venue bias only where available evidence supports it."""
     surface = (conditions or {}).get("surface")

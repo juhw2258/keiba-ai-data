@@ -189,7 +189,7 @@ def class_experience_score(history, target_race_summary):
         evidence.append({"race": summary, "class_tier": tier, "finish": finish,
                          "score": round(scores[-1], 1)})
     if not scores:
-        return 50.0, {"status": "no_verified_class_result", "evidence": []}
+        return None, {"status": "no_verified_class_result", "evidence": []}
     best, average = max(scores), sum(scores) / len(scores)
     return round(0.70 * best + 0.30 * average, 1), {
         "status": "scored", "evidence": evidence,

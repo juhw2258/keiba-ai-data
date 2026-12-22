@@ -87,10 +87,17 @@ def track_bias_for_race(race, override):
     venue = race.get("venue")
     conditions = race.get("conditions") or {}
     surface = conditions.get("surface")
-    key = f"{race.get('date')}|{venue}|{race.get('race_number')}"
-    supplied = (override.get("races") or {}).get(key, {})
+    raw_date = str(race.get("date") or "")
+    date_key = f"{raw_date[:4]}-{raw_date[4:6]}-{raw_date[6:8]}" if len(raw_date) == 8 and raw_date.isdigit() else raw_date
+    key = f"{raw_date}|{venue}|{race.get('race_number')}"
+    key_iso = f"{date_key}|{venue}|{race.get('race_number')}"
+    supplied = (override.get("races") or {}).get(key) or (override.get("races") or {}).get(key_iso) or {}
     if supplied.get("bias"):
         return supplied["bias"], supplied.get("note", "当日入力バイアス"), "verified_override"
+    surface_key = f"{date_key}|{venue}|{surface}"
+    surface_supplied = (override.get("surface_races") or {}).get(surface_key, {})
+    if surface_supplied.get("bias"):
+        return surface_supplied["bias"], surface_supplied.get("note", "当日・馬場別入力バイアス"), "verified_override"
     base = CURRENT_BIAS.get((venue, surface))
     if base:
         return base, base["note"], "saved_baseline_not_day_verified"

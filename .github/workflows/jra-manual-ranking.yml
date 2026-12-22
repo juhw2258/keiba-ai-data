@@ -80,6 +80,7 @@ jobs:
           --input "$MANUAL_INPUT_PATH"
           --output jra_week_data.json
           --workouts-output jra_manual_workouts.json
+          --observations-output jra_manual_workout_observations.json
       - name: Run scoring regression tests
         run: python -m unittest discover -s tests -v
       - name: Refresh deduplicated past-opponent and reference-race evidence
@@ -97,14 +98,41 @@ jobs:
           --input jra_opponent_data.json
           --source jra_week_data.json
           --output jra_opponent_scored.json
-      - name: Build provisional ability ranking
+      - name: Build base ability ranking for workout partner evaluation
+        if: hashFiles('jra_manual_workout_observations.json') != ''
         run: >-
           python scripts/jra_provisional_ranking.py
           --source jra_week_data.json
           --opponent-data jra_opponent_data.json
           --opponents jra_opponent_scored.json
-          --workouts jra_manual_workouts.json
-          --output jra_provisional_ranking.json
+          --output jra_base_provisional_ranking.json
+      - name: Enrich supplied workout partners from base ability
+        if: hashFiles('jra_manual_workout_observations.json') != ''
+        run: >-
+          python scripts/jra_workout_partner_enricher.py
+          --input jra_manual_workout_observations.json
+          --ranking jra_base_provisional_ranking.json
+          --output jra_manual_workout_observations_enriched.json
+      - name: Score supplied workout observations
+        if: hashFiles('jra_manual_workout_observations_enriched.json') != ''
+        run: >-
+          python scripts/jra_workout_scoring.py
+          --input jra_manual_workout_observations_enriched.json
+          --output jra_workouts.json
+      - name: Build final provisional ability ranking
+        run: |
+          WORKOUT_ARGS=()
+          if [ -f jra_workouts.json ]; then
+            WORKOUT_ARGS+=(--workouts jra_workouts.json)
+          elif [ -f jra_manual_workouts.json ]; then
+            WORKOUT_ARGS+=(--workouts jra_manual_workouts.json)
+          fi
+          python scripts/jra_provisional_ranking.py \
+            --source jra_week_data.json \
+            --opponent-data jra_opponent_data.json \
+            --opponents jra_opponent_scored.json \
+            "${WORKOUT_ARGS[@]}" \
+            --output jra_provisional_ranking.json
       - name: Save one-race ranking and audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -113,6 +141,10 @@ jobs:
           path: |
             jra_week_data.json
             jra_manual_workouts.json
+            jra_manual_workout_observations.json
+            jra_manual_workout_observations_enriched.json
+            jra_base_provisional_ranking.json
+            jra_workouts.json
             jra_opponent_data.json
             jra_opponent_scored.json
             jra_provisional_ranking.json

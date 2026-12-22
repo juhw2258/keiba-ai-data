@@ -38,6 +38,27 @@ class WorkoutScoringTests(unittest.TestCase):
         self.assertEqual(result["status"], "partial_evidence")
         self.assertEqual(result["evidence"][0]["verified_weight"], 0.45)
 
+
+    def test_jra_paste_uses_3f_split_when_2f_is_not_published(self):
+        data = {
+            "format": "jra_paste",
+            "horses": {
+                str(i): {"workouts": [{
+                    "date": "2026-12-24", "training_type": "wood",
+                    "center": "美浦", "course": "W", "direction": "右",
+                    "going": "良", "total_distance_f": 6,
+                    "total_4f_seconds": 51.0 + i * 0.1,
+                    "total_3f_seconds": 37.0 + i * 0.1,
+                    "last_1f_seconds": 12.0 + i * 0.05
+                }]} for i in range(1, 7)
+            }
+        }
+        result = workout.build(data, "2026-12-27")["horses"]
+        self.assertTrue(all(result[str(i)]["score"] is not None for i in range(1, 7)))
+        evidence = result["1"]["evidence"][0]
+        self.assertIn("final_work", evidence["components"])
+        self.assertEqual(evidence["raw_observation"]["total_3f_seconds"], 37.1)
+
     def test_partner_result_adjusts_partner_quality(self):
         fast = workout.partner_score({"partner_level_score": 80, "partner_result": "先着"})
         slow = workout.partner_score({"partner_level_score": 80, "partner_result": "遅れ"})

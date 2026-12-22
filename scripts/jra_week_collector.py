@@ -665,9 +665,10 @@ def main() -> None:
         for runner in race["runners"]:
             profile = profiles.get(runner["horse_profile_url"])
             card_history = runner.get("recent_history", [])
+            runner["race_date"] = race["date"]
             target_day = str(runner.get("race_date") or "")
             def before_target(item):
-                match = re.search(r"(20\\d{2})年(\\d{1,2})月(\\d{1,2})日", str(item.get("race_summary") or ""))
+                match = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日", str(item.get("race_summary") or ""))
                 if not match:
                     return False
                 key = f"{match.group(1)}{int(match.group(2)):02d}{int(match.group(3)):02d}"

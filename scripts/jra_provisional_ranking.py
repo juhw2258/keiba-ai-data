@@ -485,6 +485,7 @@ def main():
           "opponent_scored_reference_race_count":hs.get("scored_reference_race_count",0),
           "workout_score":workout_score,"workout_confidence":workout_confidence,
           "workout_status":workout.get("status") if isinstance(workout,dict) else "not_available",
+          "workout_verified_sessions":workout.get("verified_sessions",0) if isinstance(workout,dict) else 0,
           "workout_provider_rating":workout.get("provider_rating") if isinstance(workout,dict) else None,
           "workout_provider_comment":workout.get("provider_comment") if isinstance(workout,dict) else None,
           "workout_evidence":workout.get("evidence",[]) if isinstance(workout,dict) else [],

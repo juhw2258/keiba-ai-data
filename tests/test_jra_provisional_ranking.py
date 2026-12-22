@@ -950,4 +950,21 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIn("11月7日", eligible[1]["race_summary"])
         self.assertIn("10月1日", eligible[2]["race_summary"])
 
+    def test_verified_zero_jra_history_is_complete_for_transferred_horse(self):
+        horse = {
+            "past_runs": [],
+            "coverage": {"required_past_runs": 0},
+            "history_checked": True,
+            "history_total_starts": 0,
+            "history_source": "official_horse_profile",
+            "history_scope": "JRA_official_only",
+        }
+        self.assertTrue(ranking.history_retrieval_is_complete(
+            horse, "3歳以上1勝クラス", {"class": "3歳以上1勝クラス"}
+        ))
+        horse["history_scope"] = None
+        self.assertFalse(ranking.history_retrieval_is_complete(
+            horse, "3歳以上1勝クラス", {"class": "3歳以上1勝クラス"}
+        ))
+
 if __name__=="__main__": unittest.main()

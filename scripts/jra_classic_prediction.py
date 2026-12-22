@@ -135,6 +135,14 @@ def track_bias_for_race(race, override):
     return None, "当日馬場バイアス未取得", "not_available"
 
 
+def newcomer_only(rows):
+    """True only when no runner has any scored prior-race performance evidence."""
+    return bool(rows) and all(
+        h.get("past_run_average") is None and h.get("past_run_peak") is None
+        for h in rows
+    )
+
+
 def probability_band(p):
     if p is None:
         return "未算出"
@@ -317,24 +325,27 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         and (track_condition.get("course_usage_code") or conditions.get("course_variant"))
         and all(h.get("gate_number") is not None and h.get("carried_weight") is not None for h in rows)
     )
+    is_newcomer_race = newcomer_only(rows)
+    pace_available = race.get("pace_forecast", {}).get("scenario") != "材料不足"
+    reference_available = race.get("opponent_level_coverage", 0) >= 0.8
     stage_rows = [
         {"stage": 1, "name": "暫定能力ランキング", "status": "complete" if ability_coverage == 1 else "partial", "coverage": round(ability_coverage, 3)},
         {"stage": 2, "name": "調教評価・調教ランキング", "status": "complete" if workout_coverage == 1 and workout_evidence_coverage >= 0.7 else "partial", "coverage": round(workout_coverage, 3), "evidence_coverage": round(workout_evidence_coverage, 3)},
-        {"stage": 3, "name": "展開・ペース", "status": "complete" if race.get("pace_forecast", {}).get("scenario") != "材料不足" else "partial", "evidence": race.get("pace_forecast", {})},
+        {"stage": 3, "name": "展開・ペース", "status": "complete" if pace_available else "not_applicable_newcomers" if is_newcomer_race else "partial", "evidence": race.get("pace_forecast", {})},
         {"stage": 4, "name": "馬場・コース・距離・枠順適性", "status": "complete" if bias_status == "verified_override" and course_fields_present else "partial", "bias_status": bias_status, "hanshin_turf_variant": hanshin_turf_variant(race), "course_fields_present": course_fields_present,
          "official_track_condition_matched": track_condition_matched,
          "bias_note": bias_note},
-        {"stage": 5, "name": "参考レース取得", "status": "complete" if race.get("opponent_level_coverage", 0) >= 0.8 else "partial", "opponent_level_coverage": race.get("opponent_level_coverage", 0)},
-        {"stage": 6, "name": "参考レースで能力評価肉付け・修正", "status": "complete" if race.get("opponent_level_coverage", 0) >= 0.8 else "partial"},
+        {"stage": 5, "name": "参考レース取得", "status": "not_applicable_newcomers" if is_newcomer_race else "complete" if reference_available else "partial", "opponent_level_coverage": race.get("opponent_level_coverage", 0)},
+        {"stage": 6, "name": "参考レースで能力評価肉付け・修正", "status": "not_applicable_newcomers" if is_newcomer_race else "complete" if reference_available else "partial"},
         {"stage": 7, "name": "完全消し候補", "status": "complete", "candidates": [h.get("horse_name") for h in hard_eliminations], "rule": "能力下位25%かつピーク能力・対戦水準の裏付けが弱い馬のみ。デビュー馬・証拠不足馬は消さない"},
-        {"stage": 8, "name": "過去対戦レベル分析", "status": "complete" if race.get("opponent_level_coverage", 0) >= 0.8 else "partial"},
+        {"stage": 8, "name": "過去対戦レベル分析", "status": "not_applicable_newcomers" if is_newcomer_race else "complete" if reference_available else "partial"},
         {"stage": 9, "name": "最終能力ランキング", "status": "complete" if ability_coverage == 1 else "partial"},
         {"stage": 10, "name": "勝率・3着以内率", "status": "complete" if active and calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "model_estimate", "calibration_races": calibration.get("race_count", 0), "calibration": "out-of-sample calibrated" if calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "未校正推定値"},
         {"stage": 11, "name": "能力＋条件総合", "status": "complete" if sum(h.get("condition_fit_score") is not None for h in rows) / len(rows) >= 0.8 else "partial"},
         {"stage": 12, "name": "役割選定", "status": "complete" if odds_coverage == 1 and calibrated else "partial_probability_calibration" if odds_coverage == 1 else "partial_market_data_missing", "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()}},
         {"stage": 13, "name": "最終予想", "status": "complete" if odds_coverage == 1 and workout_coverage == 1 and workout_evidence_coverage >= 0.7 and bias_status == "verified_override" and ability_coverage == 1 and calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 and course_fields_present else "partial", "odds_coverage": round(odds_coverage, 3)},
     ]
-    complete = all(x["status"] == "complete" for x in stage_rows)
+    complete = all(x["status"] in ("complete", "not_applicable_newcomers") for x in stage_rows)
     pace_coverage = (race.get("pace_forecast") or {}).get("coverage", 0.0)
     confidence_points = (
         ability_coverage * 0.30
@@ -425,7 +436,7 @@ def main():
     evidence_gaps = []
     for stage in range(1, 14):
         stage_rows = [x for race in races for x in race.get("stage_status", []) if x.get("stage") == stage]
-        incomplete = sum(x.get("status") != "complete" for x in stage_rows)
+        incomplete = sum(x.get("status") not in ("complete", "not_applicable_newcomers") for x in stage_rows)
         if incomplete:
             evidence_gaps.append({
                 "stage": stage,

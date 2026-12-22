@@ -101,6 +101,15 @@ class JRAWeekCollectorTests(unittest.TestCase):
              "2026年 10月 1日 東京 芝1800m"],
         )
 
+    def test_history_rows_before_target_deduplicates_same_result_url(self):
+        rows = [
+            {"race_summary": "2026年12月19日 中山 芝2000m", "race_result_url": "https://jra.jp/race/1"},
+            {"race_summary": "2026年12月19日 中山 芝2000m duplicate", "race_result_url": "https://jra.jp/race/1"},
+            {"race_summary": "2026年12月18日 中山 芝1800m", "race_result_url": "https://jra.jp/race/2"},
+        ]
+        past = collector.history_rows_before_target(rows, "20261220")
+        self.assertEqual(len(past), 2)
+
     def test_actual_history_skips_excluded_and_cancelled_entries(self):
         rows = [
             {"race_summary": "2026年12月1日 中山 芝2000m 1着"},

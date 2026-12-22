@@ -5,6 +5,17 @@ from jra_opponent_tracker import build_reference_index, horse_profile_key, lates
 
 
 class OpponentTrackerDateCutoffTests(unittest.TestCase):
+    def test_followup_result_matching_normalizes_unicode_and_rejects_ambiguous_names(self):
+        from jra_opponent_tracker import match_followup_runner
+        matched = match_followup_runner(
+            [{"horse_name": "ＡＢＣ 　ホース", "finish": "1"}], "ABC ホース"
+        )
+        self.assertEqual(matched["finish"], "1")
+        self.assertIsNone(match_followup_runner(
+            [{"horse_name": "同名"}, {"horse_name": "同名"}], "同名"
+        ))
+
+class OpponentTrackerDateCutoffTests(unittest.TestCase):
     def test_followup_page_fetch_is_limited_to_unreadable_profile_evidence(self):
         self.assertFalse(needs_followup_enrichment({
             "race_summary": "2026年12月5日 阪神 2歳未勝利 芝1200",

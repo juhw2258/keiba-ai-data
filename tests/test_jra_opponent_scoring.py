@@ -136,5 +136,33 @@ class OpponentScoringTests(unittest.TestCase):
         points_at_boundary, _ = scoring.race_content_points(race)
         self.assertEqual(points_at_boundary, 55.0)
 
+
+    def test_field_pre_race_ability_uses_latest_four_average_with_peak_support(self):
+        race = {
+            "race_summary": "1勝クラス",
+            "field": [{
+                "finish": "1",
+                "horse_name": "A",
+                "prior_races": [
+                    {"race_summary": "GⅠ", "result_summary": "1着"},
+                    {"race_summary": "1勝クラス", "result_summary": "10着"},
+                    {"race_summary": "1勝クラス", "result_summary": "9着"},
+                    {"race_summary": "1勝クラス", "result_summary": "8着"},
+                    {"race_summary": "GⅠ", "result_summary": "1着"},
+                ],
+            }],
+            "top3_followup": [],
+        }
+        result = scoring.score_reference_race(race)
+        evidence = result["field_pre_race_evidence"][0]
+        self.assertEqual(evidence["prior_form_races_used"], 4)
+        self.assertEqual(evidence["prior_form_peak_points"], 100.0)
+        self.assertLess(
+            evidence["prior_form_composite_points"],
+            evidence["prior_form_peak_points"],
+        )
+        self.assertEqual(evidence["prior_race_count"], 4)
+
+
 if __name__ == "__main__":
     unittest.main()

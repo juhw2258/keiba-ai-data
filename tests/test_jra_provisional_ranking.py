@@ -293,6 +293,45 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(len(eligible), 1)
         self.assertIn("12月19日", eligible[0]["race_summary"])
 
+    def test_draw_fit_uses_comparable_jra_race_fields(self):
+        references = []
+        frame_by_finish = {
+            1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4,
+            7: 5, 8: 6, 9: 6, 10: 7, 11: 7, 12: 8,
+        }
+        for race_no in range(3):
+            field = []
+            for finish in range(1, 13):
+                field.append({
+                    "finish": str(finish),
+                    "frame": str(frame_by_finish[finish]),
+                })
+            references.append({
+                "race_summary": f"2026年{race_no + 1}月1日 中山 2勝クラス 芝2000 良 12頭",
+                "field": field,
+            })
+        inside_score, inside_adjustment, inside_evidence = ranking.score_draw_fit(
+            references, "中山", {"surface": "芝", "distance_m": 2000}, 1, 8
+        )
+        outside_score, outside_adjustment, _ = ranking.score_draw_fit(
+            references, "中山", {"surface": "芝", "distance_m": 2000}, 8, 8
+        )
+        self.assertEqual(inside_evidence["status"], "scored")
+        self.assertGreater(inside_score, 50)
+        self.assertGreater(inside_adjustment, 0)
+        self.assertLess(outside_score, 50)
+        self.assertLess(outside_adjustment, 0)
+
+    def test_draw_fit_stays_unscored_with_insufficient_history(self):
+        score, adjustment, evidence = ranking.score_draw_fit(
+            [{"race_summary": "2026年1月1日 中山 2勝クラス 芝2000",
+              "field": [{"finish": "1", "frame": "1"}]}],
+            "中山", {"surface": "芝", "distance_m": 2000}, 1, 8
+        )
+        self.assertIsNone(score)
+        self.assertIsNone(adjustment)
+        self.assertEqual(evidence["status"], "insufficient_comparable_frame_history")
+
     def test_known_track_bias_is_applied_to_final_ranking_score(self):
         self.assertEqual(ranking.apply_track_bias_adjustment(60.0, 1.5), 61.5)
         self.assertEqual(ranking.apply_track_bias_adjustment(60.0, -1.0), 59.0)

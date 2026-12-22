@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from jra_opponent_tracker import build_reference_index, horse_profile_key, parse_target_date, reference_target_cutoff
+from jra_opponent_tracker import build_reference_index, horse_profile_key, latest_history_rows, parse_target_date, reference_target_cutoff
 
 
 class OpponentTrackerDateCutoffTests(unittest.TestCase):
@@ -84,6 +84,21 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
     def test_missing_target_date_does_not_allow_future_followups(self):
         self.assertIsNone(reference_target_cutoff({"appearances": []}, None))
         self.assertEqual(parse_target_date("20261227"), date(2026, 12, 27))
+
+
+    def test_latest_history_rows_sorts_newest_first_before_limiting(self):
+        history = [
+            {"race_summary": "2026年11月1日 中山1R", "race_result_url": "old"},
+            {"race_summary": "2026年12月19日 中山1R", "race_result_url": "new"},
+            {"race_summary": "2026年12月5日 中山1R", "race_result_url": "mid"},
+            {"race_summary": "2026年10月1日 中山1R", "race_result_url": "oldest"},
+        ]
+        selected = latest_history_rows(history, 3)
+        self.assertEqual(
+            [x["race_result_url"] for x in selected],
+            ["new", "mid", "old"],
+        )
+
 
 
 if __name__ == "__main__":

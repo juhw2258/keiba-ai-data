@@ -11,6 +11,7 @@ on:
       - 'scripts/jra_manual_input.py'
       - 'scripts/jra_workout_scoring.py'
       - 'scripts/jra_workout_partner_enricher.py'
+      - 'scripts/jra_track_condition_collector.py'
       - 'tests/**'
       - '.github/workflows/jra-ci.yml'
       - '.github/workflows/jra-week-test.yml'

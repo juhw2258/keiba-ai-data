@@ -72,7 +72,7 @@ jobs:
       - name: Track unique reference races and top-three / relevant fourth-fifth follow-ups
         run: >-
           python scripts/jra_opponent_tracker.py
-          --input jra_week_data.json
+          --source jra_week_data.json
           --history-limit 3
           --delay 0.75
           --workers 6

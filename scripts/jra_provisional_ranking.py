@@ -308,6 +308,24 @@ def forecast_pace(rows):
     }
 
 
+def rank_opponent_levels(rows):
+    """Rank opponent-quality averages within each target race, retaining global rank separately."""
+    ranked = sorted(
+        [x for x in rows if x.get("opponent_level_average") is not None],
+        key=lambda x: (
+            x.get("opponent_level_average"),
+            x.get("opponent_level_peak") if x.get("opponent_level_peak") is not None else -1,
+        ),
+        reverse=True,
+    )
+    for index, horse in enumerate(ranked, 1):
+        horse["opponent_level_rank"] = index
+    for horse in rows:
+        if horse.get("opponent_level_average") is None:
+            horse["opponent_level_rank"] = None
+    return ranked
+
+
 def track_bias_fit(venue, conditions, style, pace_scenario):
     """Apply saved venue bias only where available evidence supports it."""
     surface = (conditions or {}).get("surface")
@@ -424,7 +442,8 @@ def main():
           "past_run_average":round(avg,1) if avg is not None else None,
           "recent_score":round(recent,1) if recent is not None else None,
           "trend":round(trend,1) if trend is not None else None,
-          "opponent_level_rank":hs.get("rank"),
+          "opponent_level_rank":None,
+          "opponent_level_global_rank":hs.get("rank"),
           "opponent_level_average":hs.get("opponent_level_average"),
           "opponent_level_peak":hs.get("opponent_level_peak"),
           "opponent_level_coverage":hs.get("opponent_level_coverage"),
@@ -441,6 +460,7 @@ def main():
             "closing_speed_and_opponent_quality":sum("相手レベル・走りの質" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None),
             "trip_trouble":sum("不利条件" not in x.get("evidence",{}).get("missing_evidence",[]) for x in runs if x.get("score") is not None)}
         })
+      opponent_level_ranked=rank_opponent_levels(rows)
       pace_forecast=forecast_pace(rows)
       track_bias_ranked=[]
       for horse in rows:
@@ -485,6 +505,8 @@ def main():
         "track_bias_status":"保存済み会場基準を脚質情報の範囲で部分適用（当日更新・走行レーン未取得）",
         "course_variant_status":"JRA出馬表から内外回りを取得できた場合のみ阪神芝で補正",
         "condition_ranked_count":len(condition_ranked),
+        "opponent_level_ranked_count":len(opponent_level_ranked),
+        "opponent_level_coverage":round(len(opponent_level_ranked)/len(rows),3) if rows else 0.0,
         "track_bias_ranked_count":len(track_bias_ranked),
         "track_bias_coverage":round(sum(1 for x in rows if x.get("track_bias_adjustment") is not None)/len(rows),3) if rows else 0.0,
         "track_bias_ranking":track_bias_ranked,

@@ -686,11 +686,14 @@ def main():
         if item.get("followup_basis") != "no_next_start"
     ]
     followup_verified = sum(
-        item.get("followup_basis") in ("next_start", "next_next_fallback")
+        item.get("followup_basis") in ("next_start", "next_next_fallback", "no_next_start")
+        or item.get("evidence_status") == "no_later_start_in_profile_history"
         for item in opponent_followups
     )
+    # Stage 2 measures retrieval of available history, not whether every
+    # retrieved run could be scored. Scoring coverage belongs to stages 5 and 8.
     history_complete = sum(
-        horse.get("coverage", {}).get("past_runs", 0)
+        len(horse.get("past_runs", []) or [])
         >= horse.get("coverage", {}).get("required_past_runs", 0)
         for horse in all_horses
     )

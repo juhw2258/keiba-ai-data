@@ -31,7 +31,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: jra-all-races-ranking
+  group: jra-all-races-ranking-v2
   cancel-in-progress: false
 jobs:
   collect-and-rank:

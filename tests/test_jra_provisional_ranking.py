@@ -187,14 +187,14 @@ class ProvisionalRankingTests(unittest.TestCase):
                 "走破内容": 20.3, "着差": None, "位置取り": 58.3,
                 "ペース・展開": 50.0,
             },
-            "missing_evidence": ["着差", "不利条件"],
+            "missing_evidence": ["着差", "不利・条件面"],
             "effort_evidence": {"final_3f": 42.1},
             "trouble_evidence": {
                 "status": "official_section_checked_no_specific_adverse_record"
             },
         }}
         self.assertTrue(ranking.past_run_self_analysis_complete(run))
-        run["evidence"]["missing_evidence"] = ["不利条件"]
+        run["evidence"]["missing_evidence"] = ["不利・条件面"]
         self.assertFalse(ranking.past_run_self_analysis_complete(run))
 
     def test_obstacle_run_does_not_require_flat_race_pace_or_final_3f(self):
@@ -219,7 +219,7 @@ class ProvisionalRankingTests(unittest.TestCase):
             "minimum_verified_weight": 40,
             "dimension_raw_scores": {
                 "走破内容": 80, "着差": 75, "位置取り": 70, "ペース・展開": 65,
-                "相手レベル・走りの質": 72, "不利条件": None,
+                "相手レベル・走りの質": 72, "不利・条件面": None,
             },
         }}
         self.assertTrue(ranking.past_run_six_dimension_complete(run))
@@ -269,7 +269,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         }
         _, evidence = ranking.score_past_run(row, race)
         self.assertEqual(evidence["trouble_evidence"]["status"], "official_adverse_event_found")
-        self.assertEqual(evidence["dimension_raw_scores"]["不利条件"], 65.0)
+        self.assertEqual(evidence["dimension_raw_scores"]["不利・条件面"], 65.0)
 
     def test_checked_no_specific_adverse_record_remains_unknown(self):
         race = {
@@ -284,7 +284,7 @@ class ProvisionalRankingTests(unittest.TestCase):
              "result_detail": "1:34.5 (クビ) / 34.0"},
             race,
         )
-        self.assertIsNone(evidence["dimension_raw_scores"]["不利条件"])
+        self.assertIsNone(evidence["dimension_raw_scores"]["不利・条件面"])
         self.assertEqual(
             evidence["trouble_evidence"]["status"],
             "official_section_checked_no_specific_adverse_record",
@@ -304,7 +304,7 @@ class ProvisionalRankingTests(unittest.TestCase):
              "result_detail": "1:34.5 / 34.0"},
             race,
         )
-        self.assertIsNone(evidence["dimension_raw_scores"]["不利条件"])
+        self.assertIsNone(evidence["dimension_raw_scores"]["不利・条件面"])
         self.assertEqual(
             evidence["trouble_evidence"]["status"],
             "official_section_checked_no_specific_adverse_record",
@@ -324,8 +324,8 @@ class ProvisionalRankingTests(unittest.TestCase):
              "result_detail": "1:34.5 (クビ) / 34.0"},
             race,
         )
-        self.assertIsNone(evidence["dimension_raw_scores"]["不利条件"])
-        self.assertIn("不利条件", evidence["missing_evidence"])
+        self.assertIsNone(evidence["dimension_raw_scores"]["不利・条件面"])
+        self.assertIn("不利・条件面", evidence["missing_evidence"])
 
     def test_checked_official_event_section_is_distinct_from_unchecked(self):
         checked = {"score": 80.0, "evidence": {
@@ -678,10 +678,13 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIsNone(ranking.gap_lengths("1:34.5"))
 
     def test_run_score_uses_field_size_and_opponent_level(self):
-        race={"race_summary":"ローズS GⅡ","runners":[
-          {"finish":"1"},{"finish":"2"},{"finish":"3"},{"finish":"4"}]}
-        winner={"finish":"1","result_detail":"1:46.0 (クビ) / 34.0"}
-        fourth={"finish":"4","result_detail":"1:46.5 (１ 1/2) / 34.5"}
+        race={"race_summary":"ローズS GⅡ","race_metrics":{"lap_data_verified":True,"pace_shape":"前傾"},"runners":[
+          {"finish":"1","result_detail":"1:46.0 / 34.0"},
+          {"finish":"2","result_detail":"1:46.1 / 34.1"},
+          {"finish":"3","result_detail":"1:46.3 / 34.3"},
+          {"finish":"4","result_detail":"1:46.5 / 34.5"}]}
+        winner={"finish":"1","result_detail":"1:46.0 / 34.0","corner_positions":{"3":1,"4":1}}
+        fourth={"finish":"4","result_detail":"1:46.5 / 34.5","corner_positions":{"3":4,"4":4}}
         win_score,_=ranking.score_past_run(winner,race,72.0)
         fourth_score,_=ranking.score_past_run(fourth,race,72.0)
         self.assertGreater(win_score,fourth_score)
@@ -779,7 +782,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIsNone(score)
         self.assertIsNone(evidence["dimension_raw_scores"]["位置取り"])
         self.assertIsNone(evidence["dimension_raw_scores"]["不利・条件面"])
-        self.assertEqual(evidence["verified_weight"],30)
+        self.assertEqual(evidence["verified_weight"],20)
 
     def test_opponent_level_adjustment_is_scaled_by_evidence_coverage(self):
         race = {"race_summary":"2026年12月20日 中山 GⅡ", "runners":[
@@ -901,7 +904,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         score,evidence=ranking.score_past_run({"finish":"1","result_detail":"1:34.0"},race,None)
         self.assertTrue(evidence["missing_evidence"])
         self.assertIsNone(score)
-        self.assertEqual(evidence["verified_weight"],25)
+        self.assertEqual(evidence["verified_weight"],20)
         self.assertEqual(evidence["scoring_status"],"insufficient_verified_evidence")
 
 

@@ -257,6 +257,8 @@ def collect(source, delay=0.25, workers=4, timeout=20):
                 "horse_name": name, "horse_number": horse.get("horse_number"),
                 "trainer": horse.get("trainer"), "workouts": [],
             })
+    clock_records = [x for x in results if x.get("total_time_seconds") is not None]
+    grade_records = [x for x in results if x.get("training_type") == "provider_grade"]
     matched_clock_rows = 0
     matched_grade_rows = 0
     for record in results:
@@ -282,15 +284,16 @@ def collect(source, delay=0.25, workers=4, timeout=20):
         "target_race_count": len(races),
         "requested_page_count": len(jobs),
         "parsed_page_count": sum(x.get("status") == "parsed" for x in errors),
-        "public_workout_row_count": sum(x.get("view_type") == "2" and x.get("status") == "parsed" for x in errors),
-        "public_clock_record_count": matched_clock_rows,
-        "public_grade_record_count": matched_grade_rows,
+        "target_runner_count": len(target_horses),
+        "public_workout_row_count": len(clock_records),
+        "public_clock_record_count": len(clock_records),
+        "public_grade_record_count": len(grade_records),
         "matched_clock_horse_count": clock_horse_count,
         "matched_grade_horse_count": grade_horse_count,
         "matched_target_horse_count": sum(bool(x["workouts"] or x.get("provider_rating")) for x in target_horses.values()),
         "matched_workout_row_count": matched_clock_rows + matched_grade_rows,
         "horses": {v["horse_name"]: v for v in target_horses.values()},
-        "cohort_records": [x for x in results if x.get("total_time_seconds") is not None],
+        "cohort_records": clock_records,
         "page_audit": errors,
         "limitations": [
             "ログイン・有料会員制限の回避は行わず、公開ページに表示された行だけを取得。",
@@ -315,7 +318,7 @@ def main():
     output = collect(source, args.delay, args.workers, args.timeout)
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: output[k] for k in (
-        "target_race_count", "requested_page_count", "parsed_page_count",
+        "target_race_count", "target_runner_count", "requested_page_count", "parsed_page_count",
         "public_workout_row_count", "public_clock_record_count", "public_grade_record_count",
         "matched_clock_horse_count", "matched_grade_horse_count", "matched_target_horse_count",
         "matched_workout_row_count"

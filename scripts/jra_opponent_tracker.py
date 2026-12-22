@@ -64,6 +64,43 @@ def parse_target_date(value) -> date | None:
 
 def build_reference_index(runners: list[dict], target_date: date | None) -> dict[str, dict]:
     """Deduplicate only starts strictly before each runner's target race date."""
+    references: dict[str, dict] = {}
+    for runner in runners:
+        runner_target_date = parse_target_date(runner.get("race_date")) or target_date
+        for past in runner.get("recent_history", []):
+            past_date = parse_jra_date(past.get("race_summary", ""))
+            if runner_target_date and past_date and past_date >= runner_target_date:
+                continue
+            url = past.get("race_result_url")
+            if not url:
+                continue
+            item = references.setdefault(url, {
+                "url": url,
+                "appearances": [],
+                "race_summary": past.get("race_summary", ""),
+            })
+            item["appearances"].append({
+                "horse_name": runner.get("horse_name"),
+                "horse_number": runner.get("horse_number"),
+                "target_date": runner_target_date.isoformat() if runner_target_date else None,
+            })
+    return references
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", default="jra_race_data.json")
+    parser.add_argument("--output", default="jra_opponent_data.json")
+    parser.add_argument("--history-limit", type=int, default=3)
+    parser.add_argument("--delay", type=float, default=1.0)
+    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--cache-dir", default=".cache/jra")
+    args = parser.parse_args()
+    started = time.monotonic()
+
+    source = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    target_date = parse_target_date(source.get("requested_date"))
+    runners = source["race"]["runners"]
     references = build_reference_index(runners, target_date)
 
     # Reuse target-runner histories already downloaded by the date collector.

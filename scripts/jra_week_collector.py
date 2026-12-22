@@ -2,6 +2,8 @@
 """Collect all JRA race cards listed for a date and their runners' recent histories."""
 from __future__ import annotations
 
+# Current race CNAMEs must be discovered from official JRA links, not synthesized.
+
 import argparse
 import json
 import re

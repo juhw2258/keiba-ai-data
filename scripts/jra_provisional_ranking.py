@@ -564,10 +564,15 @@ def past_run_self_analysis_complete(run: dict) -> bool:
     raw = evidence.get("dimension_raw_scores") or {}
     is_obstacle = "障害" in str(run.get("race_summary") or "")
     required = (
-        ("走破内容", "着差", "位置取り")
+        ("走破内容", "位置取り")
         if is_obstacle else
-        ("走破内容", "着差", "位置取り", "ペース・展開")
+        ("走破内容", "位置取り", "ペース・展開")
     )
+    # A margin parser may legitimately return unknown when the official result
+    # page does not publish a parseable gap. It is still reviewed if the
+    # scorer explicitly records 着差 in missing_evidence; never fill it in.
+    missing = evidence.get("missing_evidence") or []
+    margin_reviewed = raw.get("着差") is not None or "着差" in missing
     trouble_status = (evidence.get("trouble_evidence") or {}).get("status")
     trouble_checked = trouble_status in {
         "official_adverse_event_found",
@@ -579,6 +584,7 @@ def past_run_self_analysis_complete(run: dict) -> bool:
     return bool(
         run.get("score") is not None
         and all(raw.get(name) is not None for name in required)
+        and margin_reviewed
         and effort_checked
         and trouble_checked
     )

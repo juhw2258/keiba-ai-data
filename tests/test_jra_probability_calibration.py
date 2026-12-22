@@ -33,6 +33,14 @@ class ProbabilityCalibrationTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertEqual([row["date"] for row in rows], [date(2026, 1, 2), date(2026, 1, 5)])
 
+    def test_calibration_requires_at_least_two_race_dates(self):
+        races = [{
+            "date": "2026-02-01", "prediction_created_at": "2026-01-31T08:00:00Z",
+            "scores": [90, 80, 70], "winner_index": 0,
+        } for _ in range(120)]
+        with self.assertRaisesRegex(ValueError, "最低2つの開催日"):
+            calibration.fit({"races": races})
+
     def test_holdout_never_splits_races_from_the_same_day(self):
         races = []
         for day in range(4):

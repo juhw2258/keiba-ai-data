@@ -165,6 +165,27 @@ def parse_race_conditions(soup) -> dict:
     }
 
 
+def history_rows_before_target(history: list[dict], target_date: str) -> list[dict]:
+    """Keep only official horse-history rows strictly before the target date."""
+    target = normalize_date(target_date)
+    if not target:
+        return []
+    rows = []
+    for item in history or []:
+        match = re.search(
+            r"(20\d{2})年(\d{1,2})月(\d{1,2})日",
+            str(item.get("race_summary") or ""),
+        )
+        if not match:
+            continue
+        row_date = (
+            f"{match.group(1)}{int(match.group(2)):02d}{int(match.group(3)):02d}"
+        )
+        if row_date < target:
+            rows.append(item)
+    return rows
+
+
 def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     tables = soup.find_all("table")
     # JRA's responsive page places navigation tables before the entry table.
@@ -667,22 +688,16 @@ def main() -> None:
             card_history = runner.get("recent_history", [])
             runner["race_date"] = race["date"]
             target_day = str(runner.get("race_date") or "")
-            def before_target(item):
-                match = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日", str(item.get("race_summary") or ""))
-                if not match:
-                    return False
-                key = f"{match.group(1)}{int(match.group(2)):02d}{int(match.group(3)):02d}"
-                return bool(target_day and key < target_day)
             if profile and profile.get("history_checked"):
-                past_profile_history = [
-                    item for item in profile.get("history", []) if before_target(item)
-                ]
+                past_profile_history = history_rows_before_target(
+                    profile.get("history", []), target_day
+                )
                 runner["recent_history"] = past_profile_history[:args.history_limit]
                 runner["history_checked"] = True
                 runner["history_total_starts"] = len(past_profile_history)
                 runner["history_source"] = "official_horse_profile"
             else:
-                past_card_history = [item for item in card_history if before_target(item)]
+                past_card_history = history_rows_before_target(card_history, target_day)
                 runner["recent_history"] = past_card_history[:args.history_limit]
                 card_has_four = (
                     runner.get("history_parse_status") == "parsed"

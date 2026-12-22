@@ -146,7 +146,7 @@ jobs:
             --output jra_provisional_ranking.json
       - name: Create immutable pre-race snapshot
         if: success()
-        run: python scripts/jra_prediction_snapshot.py --prediction jra_provisional_ranking.json --ranking jra_provisional_ranking.json --history data/jra_prediction_snapshots.json --output data/jra_prediction_snapshots.json
+        run: python scripts/jra_prediction_snapshot.py --prediction jra_provisional_ranking.json --ranking jra_week_data.json --history data/jra_prediction_snapshots.json --output data/jra_prediction_snapshots.json
       - name: Collect outcomes for previously saved snapshots
         if: success()
         run: python scripts/jra_probability_backtest.py --source jra_week_data.json --prediction data/jra_prediction_snapshots.json --ranking jra_provisional_ranking.json --history data/jra_probability_backtest.json --output data/jra_probability_backtest.json

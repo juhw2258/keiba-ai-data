@@ -83,6 +83,29 @@ def simulated_top3(probabilities, seed, trials=5000):
     return [wins[i] / trials for i in range(n)], [top3[i] / trials for i in range(n)]
 
 
+def hanshin_turf_variant(race):
+    """Infer only Hanshin turf distances uniquely classified by JRA as inner or outer."""
+    conditions = race.get("conditions") or {}
+    explicit = str(conditions.get("course_variant") or "")
+    if explicit:
+        if "内" in explicit:
+            return "inner"
+        if "外" in explicit:
+            return "outer"
+    if race.get("venue") != "阪神" or conditions.get("surface") != "芝":
+        return None
+    distance = as_float(conditions.get("distance_m"))
+    if distance is None:
+        return None
+    distance = int(distance)
+    if distance in {1200, 2000, 2200, 3000}:
+        return "inner"
+    if distance in {1600, 1800, 2400, 2600}:
+        return "outer"
+    # JRA lists 1400m and 3200m for both circuits; do not guess.
+    return None
+
+
 def track_bias_for_race(race, override):
     venue = race.get("venue")
     conditions = race.get("conditions") or {}
@@ -97,7 +120,15 @@ def track_bias_for_race(race, override):
     surface_key = f"{date_key}|{venue}|{surface}"
     surface_supplied = (override.get("surface_races") or {}).get(surface_key, {})
     if surface_supplied.get("bias"):
-        return surface_supplied["bias"], surface_supplied.get("note", "当日・馬場別入力バイアス"), "verified_override"
+        note = surface_supplied.get("note", "当日・馬場別入力バイアス")
+        if venue == "阪神" and surface == "芝":
+            variant = hanshin_turf_variant(race)
+            if variant == "inner":
+                return {"front": 1.0, "closer": -0.5}, note + "／JRA公式距離区分：内回り", "verified_override"
+            if variant == "outer":
+                return {"front": -0.5, "closer": 1.0}, note + "／JRA公式距離区分：外回り", "verified_override"
+            return surface_supplied["bias"], note + "／内外回りを距離から一意に特定できず脚質補正は中立", "verified_override_variant_unresolved"
+        return surface_supplied["bias"], note, "verified_override"
     base = CURRENT_BIAS.get((venue, surface))
     if base:
         return base, base["note"], "saved_baseline_not_day_verified"
@@ -270,7 +301,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
     ability_coverage = len(active) / len(rows)
     conditions = race.get("conditions", {})
     hanshin_turf_variant_required = race.get("venue") == "阪神" and conditions.get("surface") == "芝"
-    course_variant_present = bool(conditions.get("course_variant")) or not hanshin_turf_variant_required
+    course_variant_present = bool(conditions.get("course_variant")) or not hanshin_turf_variant_required or hanshin_turf_variant(race) is not None
     course_fields_present = bool(
         conditions.get("surface") and conditions.get("distance_m")
         and (conditions.get("direction") or conditions.get("course_variant"))
@@ -282,7 +313,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         {"stage": 1, "name": "暫定能力ランキング", "status": "complete" if ability_coverage == 1 else "partial", "coverage": round(ability_coverage, 3)},
         {"stage": 2, "name": "調教評価・調教ランキング", "status": "complete" if workout_coverage == 1 and workout_evidence_coverage >= 0.7 else "partial", "coverage": round(workout_coverage, 3), "evidence_coverage": round(workout_evidence_coverage, 3)},
         {"stage": 3, "name": "展開・ペース", "status": "complete" if race.get("pace_forecast", {}).get("scenario") != "材料不足" else "partial", "evidence": race.get("pace_forecast", {})},
-        {"stage": 4, "name": "馬場・コース・距離・枠順適性", "status": "complete" if bias_status == "verified_override" and course_fields_present else "partial", "bias_status": bias_status, "course_fields_present": course_fields_present,
+        {"stage": 4, "name": "馬場・コース・距離・枠順適性", "status": "complete" if bias_status == "verified_override" and course_fields_present else "partial", "bias_status": bias_status, "hanshin_turf_variant": hanshin_turf_variant(race), "course_fields_present": course_fields_present,
          "official_track_condition_matched": track_condition_matched,
          "bias_note": bias_note},
         {"stage": 5, "name": "参考レース取得", "status": "complete" if race.get("opponent_level_coverage", 0) >= 0.8 else "partial", "opponent_level_coverage": race.get("opponent_level_coverage", 0)},

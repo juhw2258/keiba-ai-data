@@ -713,7 +713,7 @@ def main() -> None:
                 "history_total_starts": None, "history_checked": False,
             }, str(exc)
 
-    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 4))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 6))) as pool:
         profile_rows = list(pool.map(fetch_profile, profile_jobs.items()))
 
     profiles = {}

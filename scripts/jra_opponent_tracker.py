@@ -19,11 +19,20 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from jra_client import JRAClient
+import jra_opponent_scoring as opponent
 
 
 def finish_position(value) -> int | None:
     match = re.search(r"\d+", str(value or ""))
     return int(match.group(0)) if match else None
+
+
+def needs_followup_enrichment(run: dict) -> bool:
+    """Fetch an official result page only when the JRA profile row lacks a scoreable class or placing."""
+    result_text = str(run.get("result_summary", ""))
+    if re.search(r"除外|取消|発走除外|中止|失格|競走中止", result_text):
+        return False
+    return opponent.performance_points(run) is None
 
 
 def parse_jra_date(value: str) -> date | None:
@@ -445,7 +454,7 @@ def main():
         ):
             for run in horse_row.get("next_starts", []):
                 url = run.get("race_result_url")
-                if url:
+                if url and needs_followup_enrichment(run):
                     followup_urls[url] = url
 
     def fetch_followup_result(url):

@@ -45,7 +45,7 @@ class WorkoutScoringTests(unittest.TestCase):
         data = {
             "format": "netkeiba_public", "target_date": "2026-12-20",
             "horses": {
-                "A": {"workouts": [], "provider_rating": "A",
+                "S": {"workouts": [], "provider_rating": "S", "provider_pre_race_only": True,\n                      "provider_flags": {"volume": "○", "one_week_before": "○", "final": "○"},
                       "provider_comment": "気配上々", "provider_name": "公開評価"},
                 "B": {"workouts": [], "provider_rating": "B"},
                 "C": {"workouts": [], "provider_rating": "C"},
@@ -57,6 +57,8 @@ class WorkoutScoringTests(unittest.TestCase):
                          [90.0, 75.0, 60.0, 45.0])
         self.assertTrue(all(result[x]["status"] == "provider_grade_only" for x in result))
         self.assertTrue(all(result[x]["confidence"] == 0.4 for x in result))
+        self.assertTrue(result["S"]["evidence"][0]["provider_pre_race_only"])
+        self.assertEqual(result["S"]["evidence"][0]["provider_flags"]["positive_count"], 3)
 
     def test_partner_weight_is_scaled_by_partner_baseline_confidence(self):
         score, evidence = workout.score_session({

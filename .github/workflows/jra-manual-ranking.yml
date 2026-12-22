@@ -129,8 +129,7 @@ jobs:
           --input jra_opponent_data.json
           --source jra_week_data.json
           --output jra_opponent_scored.json
-      - name: Build base ability ranking for workout partner evaluation
-        if: hashFiles('jra_workout_observations_selected.json') != ''
+      - name: Build reusable base ability ranking before workout finalization
         run: >-
           python scripts/jra_provisional_ranking.py
           --source jra_week_data.json

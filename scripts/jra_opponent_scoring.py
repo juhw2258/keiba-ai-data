@@ -295,13 +295,24 @@ def score_reference_race(race: dict) -> dict:
         "relevant_4_5_later_achievements": RELEVANT_4_5_WEIGHT,
         "race_content": RACE_CONTENT_WEIGHT,
     }
-    available_weight = sum(weights[k] for k, value in raw_components.items() if value is not None)
+    component_coverage = {
+        "race_grade": 1.0 if grade_value is not None else 0.0,
+        "field_pre_race_ability": field_pre_coverage,
+        "top3_later_achievements": top3_count / len(top3) if top3 else 0.0,
+        "relevant_4_5_later_achievements": lower_count / len(lower_rows) if lower_rows else 0.0,
+        "race_content": 1.0 if content_score is not None else 0.0,
+    }
+    effective_weights = {
+        k: weights[k] * component_coverage[k] if raw_components[k] is not None else 0.0
+        for k in raw_components
+    }
+    available_weight = sum(effective_weights.values())
     total = (
-        round(sum(raw_components[k] * weights[k] for k in raw_components if raw_components[k] is not None) / available_weight, 1)
-        if available_weight >= 0.40 else None
+        round(sum(raw_components[k] * effective_weights[k] for k in raw_components if raw_components[k] is not None) / available_weight, 1)
+        if available_weight >= 0.25 else None
     )
     components = {
-        k: (round(value * weights[k] / available_weight, 2) if value is not None and total is not None else None)
+        k: (round(value * effective_weights[k] / available_weight, 2) if value is not None and total is not None else None)
         for k, value in raw_components.items()
     }
     coverage = {
@@ -312,6 +323,11 @@ def score_reference_race(race: dict) -> dict:
         "weighted_component_coverage": round(available_weight, 3),
         "scored": total is not None,
     }
+    confidence = (
+        "証拠不足" if total is None else
+        "高" if available_weight >= 0.70 else
+        "中" if available_weight >= 0.45 else "低"
+    )
     band = (
         "証拠不足" if total is None else
         "最上位" if total >= 85 else "高水準・大" if total >= 72 else

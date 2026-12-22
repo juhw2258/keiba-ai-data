@@ -150,6 +150,13 @@ jobs:
       - name: Collect outcomes for previously saved snapshots
         if: success()
         run: python scripts/jra_probability_backtest.py --source jra_week_data.json --prediction data/jra_prediction_snapshots.json --ranking jra_provisional_ranking.json --history data/jra_probability_backtest.json --output data/jra_probability_backtest.json
+      - name: Fit chronological probability calibration when sample threshold is met
+        if: success()
+        continue-on-error: true
+        run: >-
+          python scripts/jra_probability_calibration.py
+          --input data/jra_probability_backtest.json
+          --output data/jra_probability_calibration.json
       - name: Persist prediction calibration history
         if: success()
         run: |
@@ -178,5 +185,6 @@ jobs:
             jra_provisional_ranking.json
             data/jra_prediction_snapshots.json
             data/jra_probability_backtest.json
+            data/jra_probability_calibration.json
           if-no-files-found: ignore
           retention-days: 30

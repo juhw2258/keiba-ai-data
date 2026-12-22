@@ -276,6 +276,12 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(score, 90.0)
         self.assertEqual(evidence["status"], "scored")
 
+    def test_track_surface_key_maps_jra_turf_and_dirt(self):
+        self.assertEqual(ranking.track_surface_key("芝"), "turf")
+        self.assertEqual(ranking.track_surface_key("ダート"), "dirt")
+        self.assertEqual(ranking.track_surface_key("ダ"), "dirt")
+        self.assertIsNone(ranking.track_surface_key("障害"))
+
     def test_condition_fit_parses_jra_abbreviated_dirt_notation(self):
         history = [{
             "race_summary": "2026年12月5日 中山 2歳未勝利 ダ1800 良 12頭",
@@ -363,7 +369,7 @@ class ProvisionalRankingTests(unittest.TestCase):
               "reference_races":[{"race_url":"https://sp.jra.jp/test","race_strength_score":78.0}]}]}
             track_conditions={"target_date":"2026-12-22","venues":{"中山":{
               "meeting_date":"2026-12-22","matches_target_date":True,
-              "declared_going":{"芝":"稍重"},"course_usage_text":"Aコース"}}}
+              "declared_going":{"turf":"稍重"},"course_usage_text":"Aコース"}}}
             for name,data in [("source.json",source),("tracked.json",tracked),("scored.json",scored),("track.json",track_conditions)]:
                 (root/name).write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
             run=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/"scripts"/"jra_provisional_ranking.py"),

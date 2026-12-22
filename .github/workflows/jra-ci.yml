@@ -11,6 +11,7 @@ on:
       - 'tests/**'
       - '.github/workflows/jra-ci.yml'
       - '.github/workflows/jra-week-test.yml'
+      - '.github/workflows/jra-recalculate-existing.yml'
   workflow_dispatch:
 
 permissions:

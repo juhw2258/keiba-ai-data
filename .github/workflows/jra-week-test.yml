@@ -64,13 +64,17 @@ jobs:
         run: |
           FILTER_ARGS=()
           if [ -z "$JRA_DATE" ]; then
+            # Tue/Wed: verify the most recent Sunday meeting (useful for post-race
+            # validation). Thu onward: target the upcoming Sunday card.
             JST_DOW=$(TZ=Asia/Tokyo date +%u)
             if [ "$JST_DOW" -lt 4 ]; then
-              echo "::error::JRAの今週分出馬表公開前です。木曜16時以降に再実行してください。過去日を指定する場合はdateを入力してください。"
-              exit 1
+              JRA_DATE=$(TZ=Asia/Tokyo date -d "last Sunday" +%F)
+            else
+              JRA_DATE=$(TZ=Asia/Tokyo date -d "next Sunday" +%F)
             fi
+            echo "Default JRA target date: $JRA_DATE"
           fi
-          if [ -n "$JRA_DATE" ]; then FILTER_ARGS+=(--date "$JRA_DATE"); fi
+          FILTER_ARGS+=(--date "$JRA_DATE")
           if [ -n "$JRA_VENUE" ]; then FILTER_ARGS+=(--venue "$JRA_VENUE"); fi
           if [ -n "$JRA_RACE_NUMBER" ]; then FILTER_ARGS+=(--race-number "$JRA_RACE_NUMBER"); fi
           ATTEMPT=1

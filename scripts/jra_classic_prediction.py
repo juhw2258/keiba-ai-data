@@ -23,7 +23,7 @@ CURRENT_BIAS = {
 
 
 def read_json(path):
-    if not path:
+    if not path or not Path(path).is_file():
         return {}
     return json.loads(Path(path).read_text(encoding="utf-8"))
 

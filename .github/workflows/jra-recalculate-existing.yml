@@ -9,6 +9,8 @@ on:
       - 'scripts/jra_classic_prediction.py'
       - 'scripts/jra_workout_scoring.py'
       - 'scripts/jra_workout_video_collector.py'
+      - 'scripts/jra_netkeiba_workout_collector.py'
+      - 'tests/test_jra_netkeiba_workout_collector.py'
       - 'scripts/jra_track_condition_collector.py'
       - 'scripts/jra_probability_calibration.py'
       - 'scripts/jra_probability_backtest.py'
@@ -93,6 +95,13 @@ jobs:
           python scripts/jra_workout_video_collector.py
           --source jra_week_data.json
           --output jra_workout_videos.json
+      - name: Collect publicly visible final workout clocks
+        run: >-
+          python scripts/jra_netkeiba_workout_collector.py
+          --source jra_week_data.json
+          --output jra_workout_observations.json
+          --workers 4
+          --delay 0.35
       - name: Refresh JRA official daily track conditions
         continue-on-error: true
         run: >-
@@ -109,7 +118,13 @@ jobs:
           else
             echo "Not enough out-of-sample races yet; keep probabilities uncalibrated."
           fi
-      - name: Score verified workout observations
+      - name: Score public workout clock observations
+        if: hashFiles('jra_workout_observations.json') != ''
+        run: >-
+          python scripts/jra_workout_scoring.py
+          --input jra_workout_observations.json
+          --output jra_workouts.json
+      - name: Override with explicitly supplied structured workout data
         if: hashFiles('data/jra_workout_observations.json') != ''
         run: >-
           python scripts/jra_workout_scoring.py
@@ -149,6 +164,8 @@ jobs:
           path: |
             jra_week_data.json
             jra_workout_videos.json
+            jra_workout_observations.json
+            jra_workouts.json
             jra_track_conditions.json
             jra_opponent_data.json
             jra_opponent_scored.json

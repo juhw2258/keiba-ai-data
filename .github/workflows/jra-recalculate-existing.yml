@@ -157,12 +157,15 @@ jobs:
       - name: Rebuild provisional ability rankings
         run: |
           WORKOUT_ARGS=()
+          TRACK_ARGS=()
           if [ -f jra_workouts.json ]; then WORKOUT_ARGS+=(--workouts jra_workouts.json); fi
+          if [ -f jra_track_conditions.json ]; then TRACK_ARGS+=(--track-conditions jra_track_conditions.json); fi
           python scripts/jra_provisional_ranking.py \
             --source jra_week_data.json \
             --opponent-data jra_opponent_data.json \
             --opponents jra_opponent_scored.json \
             "${WORKOUT_ARGS[@]}" \
+            "${TRACK_ARGS[@]}" \
             --output jra_provisional_ranking.json
       - name: Save recalculated outputs
         uses: actions/upload-artifact@v4

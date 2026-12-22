@@ -41,6 +41,21 @@ class ProbabilityBacktestTests(unittest.TestCase):
         self.assertEqual(entry["top3_indices"], [1, 0, 2])
         self.assertIsNone(backtest.make_backtest_entry(pred, result, "2026-12-27T08:00:00+00:00"))
 
+    def test_early_same_day_prediction_is_pre_race_but_late_one_is_not(self):
+        pred = {"date": "2026-12-27", "venue": "中山", "race_number": 9,
+                "ranking": [{"horse_number": 1, "horse_name": "A", "final_score": 80},
+                            {"horse_number": 2, "horse_name": "B", "final_score": 70},
+                            {"horse_number": 3, "horse_name": "C", "final_score": 60}]}
+        result = {"runners": [
+            {"finish": "1", "horse_number": 2, "horse_name": "B"},
+            {"finish": "2", "horse_number": 1, "horse_name": "A"},
+            {"finish": "3", "horse_number": 3, "horse_name": "C"},
+        ]}
+        early = backtest.make_backtest_entry(pred, result, "2026-12-26T23:00:00+00:00")  # JST 08:00
+        late = backtest.make_backtest_entry(pred, result, "2026-12-27T00:00:00+00:00")   # JST 09:00
+        self.assertEqual(early["winner_index"], 1)
+        self.assertIsNone(late)
+
     def test_unscored_winner_is_not_imputed(self):
         pred = {"date": "2026-12-27", "venue": "中山", "race_number": 9,
                 "ranking": [{"horse_number": 1, "horse_name": "A", "final_score": 80},

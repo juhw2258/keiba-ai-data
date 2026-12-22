@@ -434,9 +434,11 @@ def followup_is_not_applicable(item: dict) -> bool:
 def past_run_pace_analysis_complete(run: dict) -> bool:
     """A flat completed run needs both verified pace and positional evidence."""
     evidence = run.get("evidence") or {}
+    position = evidence.get("position_evidence") or {}
     return bool(
         evidence.get("pace_evidence")
-        and evidence.get("position_evidence")
+        and position.get("3コーナー") is not None
+        and position.get("4コーナー") is not None
         and "ペース・展開" not in (evidence.get("missing_evidence") or [])
     )
 

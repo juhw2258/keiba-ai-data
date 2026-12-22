@@ -443,7 +443,7 @@ def main():
     src=json.loads(Path(a.source).read_text(encoding="utf-8"))
     raw=json.loads(Path(a.opponent_data).read_text(encoding="utf-8"))
     opp=json.loads(Path(a.opponents).read_text(encoding="utf-8"))
-    track_data=json.loads(Path(a.track_conditions).read_text(encoding="utf-8")) if a.track_conditions else {}
+    track_data=json.loads(Path(a.track_conditions).read_text(encoding="utf-8")) if a.track_conditions and Path(a.track_conditions).exists() else {}
     track_venues=track_data.get("venues", {}) or {}
     raw_refs={(r.get("race_url") or r.get("url")):r for r in raw.get("reference_races",[]) if (r.get("race_url") or r.get("url"))}
     scored_refs={r.get("race_url"):r for r in opp.get("reference_races",[])}

@@ -1,4 +1,7 @@
 name: Re-score existing JRA collection
+concurrency:
+  group: jra-existing-ranking-recalculation
+  cancel-in-progress: true
 
 on:
   push:

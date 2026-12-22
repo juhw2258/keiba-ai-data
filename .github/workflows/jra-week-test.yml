@@ -1,36 +1,6 @@
 name: JRA all-race provisional ranking
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/jra_client.py'
-      - 'scripts/jra_week_collector.py'
-      - 'scripts/jra_opponent_tracker.py'
-      - 'scripts/jra_workout_video_collector.py'
-      - 'scripts/jra_netkeiba_workout_collector.py'
-      - 'scripts/jra_workout_scoring.py'
-      - 'scripts/jra_workout_partner_enricher.py'
-      - 'scripts/jra_track_condition_collector.py'
-      - 'scripts/jra_classic_prediction.py'
-      - 'scripts/jra_provisional_ranking.py'
-      - 'scripts/jra_opponent_scoring.py'
-      - 'tests/test_jra_opponent_scoring.py'
-      - 'tests/test_jra_classic_prediction.py'
-      - 'tests/test_jra_workout_partner_enricher.py'
-      - 'scripts/jra_probability_calibration.py'
-      - 'scripts/jra_probability_backtest.py'
-      - 'scripts/jra_prediction_snapshot.py'
-      - 'scripts/jra_probability_snapshot_results.py'
-      - 'scripts/jra_merge_prediction_history.py'
-      - '.github/workflows/jra-week-test.yml'
-      - 'tests/test_jra_merge_prediction_history.py'
-      - 'tests/test_jra_prediction_snapshot.py'
-      - 'tests/test_jra_probability_snapshot_results.py'
-      - 'tests/test_jra_probability_calibration.py'
-      - 'tests/test_jra_probability_backtest.py'
-      - 'tests/test_jra_netkeiba_workout_collector.py'
-      - 'tests/test_jra_workout_scoring.py'
   schedule:
     - cron: '30 7 * * 4' # Thursday 16:30 JST after JRA card publication
     - cron: '30 23 * * 4' # Friday 08:30 JST refresh

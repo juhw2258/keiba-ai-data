@@ -94,6 +94,12 @@ class ProbabilityBacktestTests(unittest.TestCase):
         self.assertEqual(backtest.make_backtest_entry(row, {"runners": [
             {"finish": "1", "horse_number": 2, "horse_name": "B"}]}, row["prediction_created_at"])["winner_index"], 1)
 
+    def test_snapshot_merge_keeps_existing_history_when_no_new_snapshot_is_eligible(self):
+        existing = {"updated_at": "2026-12-20T00:00:00+00:00", "races": [{"race_key": "2026-12-27|中山|9"}]}
+        merged = snapshotter.merge(existing, {"updated_at": "2026-12-25T00:00:00+00:00", "races": []})
+        self.assertEqual(merged["updated_at"], existing["updated_at"])
+        self.assertEqual(merged["races"], existing["races"])
+
     def test_collect_joins_saved_snapshot_using_its_card_url(self):
         class FakeClient:
             def get_soup(self, url):

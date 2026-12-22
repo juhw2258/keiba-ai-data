@@ -90,9 +90,14 @@ def fit(data, minimum_races=100, validation_fraction=0.2):
     races = valid_races(data)
     if len(races) < minimum_races:
         raise ValueError(f"確率校正には最低{minimum_races}件の事前予測レースが必要です。現在: {len(races)}")
-    split = int(len(races) * (1.0 - validation_fraction))
-    split = max(1, min(split, len(races) - 1))
-    training, validation = races[:split], races[split:]
+    # Split by whole race dates, never placing races from the same day in
+    # both training and holdout sets.
+    unique_dates = sorted({row["date"] for row in races})
+    date_split = int(len(unique_dates) * (1.0 - validation_fraction))
+    date_split = max(1, min(date_split, len(unique_dates) - 1))
+    holdout_start = unique_dates[date_split]
+    training = [row for row in races if row["date"] < holdout_start]
+    validation = [row for row in races if row["date"] >= holdout_start]
     if len(validation) < 20:
         raise ValueError(f"時系列検証には最低20レース必要です。現在: {len(validation)}")
     candidates = [0.5 + i * 0.05 for i in range(391)]  # 0.50..20.00

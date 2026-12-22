@@ -211,6 +211,33 @@ def history_before_target_date(history, target_date):
     return [item for _, item in sorted(eligible, key=lambda pair: pair[0], reverse=True)]
 
 
+def is_two_year_old_new_or_maiden(race):
+    text = " ".join(str(x or "") for x in (
+        race.get("race_title"), race.get("race_label"),
+        (race.get("conditions") or {}).get("age_class"),
+        (race.get("conditions") or {}).get("race_class"),
+    ))
+    return bool(re.search(r"2歳.*(?:新馬|未勝利)|(?:新馬|未勝利).*2歳", text))
+
+
+def combine_ability_score(base, condition_fit, workout, strong_workout=False):
+    """Training is a strong modifier only for 2yo debut/maiden races."""
+    workout_weight = 0.20 if strong_workout else 0.05
+    condition_weight = 0.05 if condition_fit is not None else 0.0
+    if base is None:
+        return (round(workout, 1) if workout is not None else None,
+                workout_weight if workout is not None else 0.0)
+    if workout is None and condition_fit is None:
+        return round(base, 1), 0.0
+    if workout is None:
+        return round(base * (1.0 - condition_weight) + condition_fit * condition_weight, 1), 0.0
+    remaining = 1.0 - workout_weight - condition_weight
+    score = base * remaining + workout * workout_weight
+    if condition_fit is not None:
+        score += condition_fit * condition_weight
+    return round(score, 1), workout_weight
+
+
 def score_condition_fit(history, target_conditions, target_venue):
     if not history or not target_conditions:
         return None, {"status": "not_available"}
@@ -418,17 +445,13 @@ def main():
         fit_score,fit_evidence=score_condition_fit(
           eligible_history,race.get("conditions",{}),race.get("venue")
         )
-        # Keep ability separate from target-condition suitability.
+        # Ability remains primary. Training has stronger influence only for 2yo
+        # debut/maiden races; in other races it is supporting evidence.
         provisional=(0.60*avg+0.25*peak+0.15*recent) if vals else None
-        if provisional is not None:
-          if fit_score is not None and workout_score is not None:
-            provisional=0.85*provisional+0.05*fit_score+0.10*workout_score
-          elif fit_score is not None:
-            provisional=0.95*provisional+0.05*fit_score
-          elif workout_score is not None:
-            provisional=0.90*provisional+0.10*workout_score
-        elif workout_score is not None:
-          provisional=workout_score
+        strong_workout = is_two_year_old_new_or_maiden(race)
+        provisional, workout_weight_applied = combine_ability_score(
+          provisional, fit_score, workout_score, strong_workout
+        )
         ability_status=(
           "SCORED" if vals else "WORKOUT_ONLY" if workout_score is not None
           else "NO_PAST_RUNS" if not eligible_history
@@ -449,7 +472,9 @@ def main():
           "opponent_level_coverage":hs.get("opponent_level_coverage"),
           "opponent_reference_race_count":hs.get("reference_race_count",0),
           "opponent_scored_reference_race_count":hs.get("scored_reference_race_count",0),
-          "workout_score":workout_score,"condition_fit_score":fit_score,"condition_fit_evidence":fit_evidence,
+          "workout_score":workout_score,"workout_weight_applied":workout_weight_applied,
+          "workout_context":"2歳新馬・未勝利（強め）" if strong_workout else "通常レース（補助）",
+          "condition_fit_score":fit_score,"condition_fit_evidence":fit_evidence,
           "provisional_score":round(provisional,1) if provisional is not None else None,
           "past_runs":runs,
           "coverage":{"past_runs":len(vals),"required_past_runs":min(4,len(eligible_history)),
@@ -521,7 +546,7 @@ def main():
     out={"schema_version":"0.4.0","source":"JRA official race cards/results/horse profiles",
       "generated_at":src.get("generated_at"),"target_date_cutoff":src.get("requested_date"),"status":"PARTIAL_EVIDENCE",
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
-      "ranking_formula":"0.60*past-run average + 0.25*past-run peak + 0.15*most recent past-run score; each run's 15-point opponent-quality/effort dimension combines verified reference-race strength (confidence-adjusted) with within-race final-3F rank; verified condition fit applies 5%, verified workout score applies 10%.",
+      "ranking_formula":"0.60*past-run average + 0.25*past-run peak + 0.15*most recent past-run score; each run's 15-point opponent-quality/effort dimension combines verified reference-race strength (confidence-adjusted) with within-race final-3F rank; verified condition fit applies 5%; workout influence is 20% for 2yo debut/maiden races and 5% otherwise.",
       "past_run_scoring_weights":{"performance":25,"margin":15,"position":15,"pace_and_shape":15,"effort":15,"adversity":15,"minimum_verified_weight":40},
       "limitations":["JRA result-page lap splits and 3/4-corner positions are parsed where the official result page exposes them; historical pages without these fields remain explicitly unscored.",
         "Condition-fit uses available surface/distance/venue/going fields; course-variant and target-day track-bias evidence are not fully represented.",

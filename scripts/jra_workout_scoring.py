@@ -49,9 +49,9 @@ def chase_score(record):
 def partner_score(record):
     base = record.get("partner_level_score")
     result = record.get("partner_result")
-    if base is None and result is None:
+    if base is None:
         return None
-    points = float(base) if base is not None else 50.0
+    points = float(base)
     points += {"先着": 8.0, "同入": 3.0, "遅れ": -8.0}.get(result, 0.0)
     return max(0.0, min(100.0, points))
 

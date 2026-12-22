@@ -605,10 +605,94 @@ def main():
         "workout_ranking":workout_ranked,
         "ranking":ranked+
         [x for x in rows if x["rank"] is None]})
+    all_horses = [horse for race in out_races for horse in race.get("ranking", [])]
+    all_past_runs = [run for horse in all_horses for run in horse.get("past_runs", [])]
+    scored_past_runs = [run for run in all_past_runs if run.get("score") is not None]
+    reference_rows = list(raw_refs.values())
+    lap_verified_references = sum(
+        bool((item.get("race_metrics") or {}).get("lap_data_verified"))
+        for item in reference_rows
+    )
+    opponent_reference_rows = opp.get("reference_races", []) or []
+    opponent_scored_references = sum(
+        item.get("strength_score") is not None for item in opponent_reference_rows
+    )
+    opponent_followups = [
+        item for race_row in opponent_reference_rows
+        for item in race_row.get("top3_career_evidence", [])
+    ]
+    followup_verified = sum(
+        item.get("followup_basis") in ("next_start", "next_next_fallback")
+        for item in opponent_followups
+    )
+    history_complete = sum(
+        horse.get("coverage", {}).get("past_runs", 0)
+        >= horse.get("coverage", {}).get("required_past_runs", 0)
+        for horse in all_horses
+    )
+    pace_verified_runs = sum(
+        "ペース・展開" not in (run.get("evidence", {}).get("missing_evidence") or [])
+        for run in scored_past_runs
+    )
+    latest_trend_complete = sum(
+        horse.get("past_run_score_count", 0) < 2
+        or (
+            horse.get("past_run_latest") is not None
+            and horse.get("past_run_trend") is not None
+            and horse.get("past_run_consistency") is not None
+        )
+        for horse in all_horses
+    )
+    condition_scored = sum(horse.get("condition_fit_score") is not None for horse in all_horses)
+    workout_scored = sum(horse.get("workout_score") is not None for horse in all_horses)
+    workout_clock_verified = sum(
+        (horse.get("workout_verified_sessions") or 0) > 0 for horse in all_horses
+    )
+    ranked_count = sum(horse.get("rank") is not None for horse in all_horses)
+    def stage_row(number, name, numerator, denominator, detail, strict=True):
+        coverage = round(numerator / denominator, 3) if denominator else 0.0
+        complete = bool(denominator) and numerator >= denominator and (not strict or coverage == 1.0)
+        return {
+            "stage": number, "name": name,
+            "status": "complete" if complete else "partial",
+            "coverage": coverage, "verified": numerator, "required": denominator,
+            "detail": detail,
+        }
+    stage_audit = [
+        stage_row(1, "資料・出走馬・条件の確定",
+                  len(all_horses) if src.get("status") == "complete" else 0,
+                  len(all_horses), "JRA公式出馬表と出走馬一覧"),
+        stage_row(2, "全馬の過去4走取得", history_complete, len(all_horses),
+                  "対象日より前の取得可能な過去走。新馬など履歴なしは必要数0"),
+        stage_row(3, "参考レースのラップ・ペース分析", lap_verified_references,
+                  len(reference_rows), "公式ラップ検証済みの重複排除済み参考レース"),
+        stage_row(4, "過去走ごとの展開・位置関係分析", pace_verified_runs,
+                  len(scored_past_runs), "公式ラップと通過順が揃った採点済み過去走"),
+        stage_row(5, "各馬の過去走内容評価", len(scored_past_runs),
+                  len(all_past_runs), "採点済み過去走／取得済み過去走"),
+        stage_row(6, "過去対戦相手の次走・次々走調査",
+                  followup_verified, len(opponent_followups),
+                  "1〜3着馬の次走、次走判定不能時の次々走。未確認は未完了"),
+        stage_row(7, "過去対戦レベル100点評価", opponent_scored_references,
+                  len(opponent_reference_rows), "重複排除した参考レースの採点"),
+        stage_row(8, "過去走6項目100点採点", len(scored_past_runs),
+                  len(all_past_runs), "走破内容・着差・位置・展開・相手・不利"),
+        stage_row(9, "最高・平均・最新・推移・安定性集計",
+                  latest_trend_complete, len(all_horses),
+                  "最新値・トレンド・再現性を含む過去走集計"),
+        stage_row(10, "今回条件適性評価", condition_scored, len(all_horses),
+                  "距離・コース・芝ダート・馬場等の取得範囲"),
+        stage_row(11, "調教評価", workout_clock_verified, len(all_horses),
+                  f"調教点あり{workout_scored}頭、時計等の検証済み調教あり{workout_clock_verified}頭"),
+        stage_row(12, "全馬比較・暫定能力ランキング確定",
+                  ranked_count, len(all_horses),
+                  "全出走馬を同一基準で順位化。前段階の未完了は別途残す"),
+    ]
+    all_stages_complete = all(item["status"] == "complete" for item in stage_audit)
     out={"schema_version":"0.4.0","source":"JRA official race cards/results/horse profiles",
       "generated_at":src.get("generated_at"),
       "prediction_created_at":datetime.now(timezone.utc).isoformat(),
-      "target_date_cutoff":src.get("requested_date"),"status":"PARTIAL_EVIDENCE",
+      "target_date_cutoff":src.get("requested_date"),"status":"COMPLETE" if all_stages_complete else "PARTIAL_EVIDENCE",\n      "stage_audit":stage_audit,"completed_stage_count":sum(x["status"]=="complete" for x in stage_audit),"stage_count":12,
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
       "ranking_formula":"Latest four scored past runs: average 75% + peak 25%; each past run is scored out of 100 across six evidence dimensions, including confidence-adjusted reference-race opponent quality and verified within-race closing-speed rank. Condition suitability is output separately and does not alter the ability-only provisional score. Workout influence is 20% for 2yo debut/maiden races and 5% otherwise, reduced by workout evidence confidence.",
       "past_run_scoring_weights":{"performance":25,"margin":15,"position":15,"pace_and_shape":15,"effort":15,"adversity":15,"minimum_verified_weight":40},

@@ -60,6 +60,26 @@ class ManualInputTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "組合せが公式データと不一致"):
             merge_source(self.source, bad)
 
+    def test_workout_component_scores_are_combined_with_evidence_confidence(self):
+        data = {
+            "date": "2026-12-27", "venue": "中山", "race_number": 11,
+            "runners": [{"horse_number": 1, "horse_name": "A"}],
+            "workouts": {"1": {"component_scores": {"chase": 80, "partner": 60}}},
+        }
+        _, workouts = normalize_manual(data)
+        self.assertEqual(workouts["horses"]["1"]["score"], 70.6)
+        self.assertEqual(workouts["horses"]["1"]["confidence"], 0.47)
+
+    def test_insufficient_workout_components_are_not_scored(self):
+        data = {
+            "date": "2026-12-27", "venue": "中山", "race_number": 11,
+            "runners": [{"horse_number": 1, "horse_name": "A"}],
+            "workouts": {"1": {"component_scores": {"final_work": 90}}},
+        }
+        _, workouts = normalize_manual(data)
+        self.assertIsNone(workouts["horses"]["1"]["score"])
+        self.assertEqual(workouts["horses"]["1"]["status"], "insufficient_workout_evidence")
+
     def test_duplicate_numbers_are_rejected(self):
         bad = dict(self.manual)
         bad["runners"] = [

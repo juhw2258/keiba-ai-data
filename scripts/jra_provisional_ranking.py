@@ -981,6 +981,7 @@ def main():
           "history_checked":h.get("history_checked") is True,
           "history_total_starts":h.get("history_total_starts"),
           "history_source":h.get("history_source"),
+          "history_non_start_records":h.get("history_non_start_records",[]),
           "coverage":{"past_runs":sum(1 for run in runs if run.get("status") != "missing_runner_result"),"required_past_runs":min(4,int(h.get("history_total_starts") or 0)) if h.get("history_checked") is True and h.get("history_total_starts") is not None else 4,
             "workout":"provided" if workout_score is not None else "not_available",
             "condition_fit":"scored" if fit_score is not None else "not_scored",
@@ -1044,6 +1045,7 @@ def main():
         if x["provisional_score"] is None:x["rank"]=None
       out_races.append({"date":race.get("date") or src.get("requested_date"),"venue":race.get("venue"),
         "race_number":race.get("race_number"),"race_title":race.get("race_title") or race.get("race_label"),
+        "cname":race.get("cname"),"manual_input_verified":race.get("manual_input_verified") is True,
         "runner_count":len(rows),"ranked_count":len(ranked),"conditions":target_conditions,"entry_card_conditions":race.get("conditions",{}),
         "official_track_condition":venue_condition if official_condition_matched else None,
         "track_condition_status":"matched_date" if official_condition_matched else "missing_or_stale",

@@ -290,6 +290,9 @@ class ProvisionalRankingTests(unittest.TestCase):
                         {"horse_number": 2, "horse_name": "馬B"}],
         }
         self.assertTrue(ranking.target_materials_complete(source, race))
+        verified_flag = race.pop("manual_input_verified")
+        self.assertFalse(ranking.target_materials_complete(source, race))
+        race["manual_input_verified"] = verified_flag
         race["conditions"]["going"] = None
         self.assertFalse(ranking.target_materials_complete(source, race))
         race["conditions"]["going"] = "良"

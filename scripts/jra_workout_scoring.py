@@ -32,7 +32,7 @@ def parse_date(value):
             return datetime.strptime(text[:10], fmt).date()
         except ValueError:
             pass
-    m = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日", text)
+    m = re.search(r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日", text)
     return date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
 
 

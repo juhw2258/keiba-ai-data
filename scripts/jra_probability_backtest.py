@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import unicodedata
 from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin
@@ -37,30 +38,37 @@ def make_backtest_entry(prediction_race, result, prediction_created_at):
     race_day = parse_day(prediction_race.get("date"))
     if not race_day or not is_pre_race_snapshot(prediction_created_at, race_day):
         return None
-    active = [h for h in prediction_race.get("ranking", [])
+    ranking_rows = prediction_race.get("ranking", [])
+    active = [h for h in ranking_rows
               if h.get("provisional_score", h.get("final_score")) is not None]
-    winner = next((h for h in result.get("runners", []) if str(h.get("finish")) == "1"), None)
+    if prediction_race.get("field_runner_count") is not None and prediction_race.get("field_complete") is not True:
+        return None
+    if prediction_race.get("field_runner_count") is not None and len(active) != int(prediction_race["field_runner_count"]):
+        return None
+    def norm(value):
+        return unicodedata.normalize("NFKC", str(value or "")).strip()
+    winner = next((h for h in result.get("runners", []) if norm(h.get("finish")) == "1"), None)
     if not winner:
         return None
     def active_index(result_horse):
         return next((i for i, h in enumerate(active)
                      if str(h.get("horse_number")) == str(result_horse.get("horse_number"))
-                     and h.get("horse_name") == result_horse.get("horse_name")), None)
+                     and norm(h.get("horse_name")) == norm(result_horse.get("horse_name"))), None)
     winner_index = active_index(winner)
     if winner_index is None or len(active) < 3:
         return None
     top3_indices = []
     finishers = sorted(
-        [h for h in result.get("runners", []) if str(h.get("finish", "")).isdigit()
-         and 1 <= int(h.get("finish")) <= 3],
-        key=lambda h: int(h.get("finish")),
+        [h for h in result.get("runners", []) if norm(h.get("finish")).isdigit()
+         and 1 <= int(norm(h.get("finish"))) <= 3],
+        key=lambda h: int(norm(h.get("finish")),
     )
     for finisher in finishers:
         index = active_index(finisher)
         if index is not None and index not in top3_indices:
             top3_indices.append(index)
-    if not top3_indices or top3_indices[0] != winner_index:
-        top3_indices = [winner_index]
+    if len(finishers) < 3 or len(top3_indices) < 3 or top3_indices[0] != winner_index:
+        return None
     return {
         "race_key": f"{race_day.isoformat()}|{prediction_race.get('venue')}|{prediction_race.get('race_number')}",
         "date": race_day.isoformat(),
@@ -73,6 +81,8 @@ def make_backtest_entry(prediction_race, result, prediction_created_at):
         "winner_index": winner_index,
         "top3_indices": top3_indices,
         "winner_horse_name": winner.get("horse_name"),
+        "result_top3_complete": True,
+        "field_complete": True,
         "source": "JRA official race result",
     }
 

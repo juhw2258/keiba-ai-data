@@ -696,7 +696,7 @@ def main():
         if item.get("followup_basis") != "no_next_start"
     ]
     followup_verified = sum(
-        item.get("followup_basis") in ("next_start", "next_next_fallback", "no_next_start")
+        item.get("followup_basis") in ("next_start", "next_next_fallback")
         or item.get("evidence_status") == "no_later_start_in_profile_history"
         for item in opponent_followups
     )

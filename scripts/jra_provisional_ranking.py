@@ -47,6 +47,39 @@ def gap_lengths(detail):
     f=re.search(r"(\d+(?:\.\d+)?)",s)
     return float(f.group(1)) if f else None
 
+def beaten_lengths_from_winner(row, race):
+    """Calculate cumulative distance behind the winner from official per-runner margins."""
+    field = race.get("runners") or race.get("field", [])
+    target_pos = number(row.get("finish"))
+    if target_pos is None or not field:
+        return None
+    target_number = number(row.get("horse_number"))
+    target_name = str(row.get("horse_name") or "")
+    ordered = sorted(
+        (runner for runner in field if number(runner.get("finish")) is not None),
+        key=lambda runner: number(runner.get("finish")),
+    )
+    target_index = next((
+        i for i, runner in enumerate(ordered)
+        if (target_number is not None and number(runner.get("horse_number")) == target_number)
+        or (target_number is None and target_name and runner.get("horse_name") == target_name)
+    ), None)
+    if target_index is None:
+        return None
+    if target_index == 0:
+        # The winner's margin is the second horse's printed margin to the winner.
+        if len(ordered) < 2:
+            return None
+        return gap_lengths(ordered[1].get("result_detail"))
+    total = 0.0
+    for runner in ordered[1:target_index + 1]:
+        segment = gap_lengths(runner.get("result_detail"))
+        if segment is None:
+            return None
+        total += segment
+    return round(total, 3)
+
+
 def score_past_run(row, race, race_level=None, past_summary="", race_level_coverage=1.0):
     """Score a past run only from verified evidence; non-starters are not performances."""
     finish_text = str(row.get("finish") or "")
@@ -78,7 +111,7 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
     field=race.get("runners") or race.get("field",[])
     n=len(field)
     placing=100*(1-(pos-1)/max(1,n-1)) if pos and n else None
-    gap=gap_lengths(row.get("result_detail"))
+    gap=beaten_lengths_from_winner(row,race)
     gap_score=max(0,min(100,90-gap*18)) if gap is not None else None
     tier=opponent.class_tier(race.get("race_summary",""))
     class_score=opponent.CLASS_POINTS[tier] if tier != "UNKNOWN" else None

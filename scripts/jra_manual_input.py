@@ -65,6 +65,41 @@ def normalize_workout(value, horse_key: str) -> dict:
     return item
 
 
+
+def normalize_workout_observations(data: dict, valid_horse_numbers: set[int]) -> dict | None:
+    """Validate source-attributed raw workout sessions for the scoring engine."""
+    raw = data.get("workout_observations")
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError("workout_observations はJSONオブジェクトで指定してください")
+    fmt = raw.get("format")
+    if fmt not in {"jvlink_raw", "netkeiba_public"}:
+        raise ValueError("workout_observations.format は jvlink_raw または netkeiba_public")
+    horses = raw.get("horses") or {}
+    if not isinstance(horses, dict) or not horses:
+        raise ValueError("workout_observations.horses が空です")
+    normalized = {}
+    for key, horse in horses.items():
+        horse_key = str(key)
+        if not horse_key.isdigit() or int(horse_key) not in valid_horse_numbers:
+            raise ValueError(f"調教観測データの馬番が出走馬に存在しません: {horse_key}")
+        sessions = horse.get("workouts") if isinstance(horse, dict) else None
+        if not isinstance(sessions, list) or not sessions:
+            raise ValueError(f"調教観測データにworkoutsがありません: {horse_key}")
+        for session in sessions:
+            if not isinstance(session, dict) or not session.get("date"):
+                raise ValueError(f"調教観測データに日付またはセッションがありません: {horse_key}")
+        normalized[horse_key] = {**horse, "workouts": sessions}
+    return {
+        "schema_version": "1.0.0",
+        "format": fmt,
+        "source": str(raw.get("source") or "user_supplied_source_attributed_workout_observations"),
+        "target_date": compact_date(data.get("date")),
+        "horses": normalized,
+        "cohort_records": raw.get("cohort_records") or [],
+    }
+
 def normalize_manual(data: dict) -> tuple[dict, dict]:
     date = compact_date(data.get("date"))
     venue = str(data.get("venue") or "").strip()
@@ -178,11 +213,19 @@ def main() -> None:
     parser.add_argument("--input", required=True, help="貼り付けた出馬表・調教JSON")
     parser.add_argument("--output", default="jra_week_data_manual.json")
     parser.add_argument("--workouts-output", default="jra_manual_workouts.json")
+    parser.add_argument("--observations-output", default="jra_manual_workout_observations.json")
     args = parser.parse_args()
     source, manual = load_json(args.source), load_json(args.input)
     merged, workouts = merge_source(source, manual)
+    observations = normalize_workout_observations(
+        manual, {int(x["horse_number"]) for x in manual.get("runners", [])}
+    )
     Path(args.output).write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
     Path(args.workouts_output).write_text(json.dumps(workouts, ensure_ascii=False, indent=2), encoding="utf-8")
+    if observations:
+        Path(args.observations_output).write_text(
+            json.dumps(observations, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
     print(json.dumps({
         "status": "verified",
         "target": merged["manual_input"]["target"],

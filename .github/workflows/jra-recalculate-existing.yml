@@ -65,10 +65,8 @@ jobs:
         env:
           MANUAL_INPUT_PATH: ${{ github.event.inputs.manual_input_path }}
         run: |
-          if [ -n "$MANUAL_INPUT_PATH" ]; then
+          if [ -n "$MANUAL_INPUT_PATH" ] && [ -f "$MANUAL_INPUT_PATH" ]; then
             echo "path=$MANUAL_INPUT_PATH" >> "$GITHUB_OUTPUT"
-          elif [ -f data/manual_race_input.json ]; then
-            echo "path=data/manual_race_input.json" >> "$GITHUB_OUTPUT"
           else
             echo "path=" >> "$GITHUB_OUTPUT"
           fi

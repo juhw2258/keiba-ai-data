@@ -482,6 +482,28 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIsNone(missing["latest"])
         self.assertIsNone(missing["trend"])
 
+    def test_weakly_evidenced_peak_is_discounted_in_composite(self):
+        result = ranking.aggregate_past_run_scores([
+            {"score": 70.0, "evidence": {"scoring_status": "scored", "verified_weight": 100}},
+            {"score": 95.0, "evidence": {"scoring_status": "scored", "verified_weight": 40}},
+            {"score": 65.0, "evidence": {"scoring_status": "scored", "verified_weight": 80}},
+        ])
+        self.assertEqual(result["peak"], 95.0)
+        self.assertEqual(result["peak_evidence_confidence"], 0.4)
+        self.assertEqual(result["evidence_coverage"], 73.3)
+        # The raw 95-point peak remains visible, but its 60% unverified share
+        # cannot receive the full peak bonus.
+        self.assertLess(result["composite"], 80.0)
+
+    def test_invalid_evidence_run_is_excluded_from_ability_average(self):
+        result = ranking.aggregate_past_run_scores([
+            {"score": 80.0, "evidence": {"scoring_status": "scored", "verified_weight": 80}},
+            {"score": 100.0, "evidence": {"scoring_status": "insufficient_verified_evidence", "verified_weight": 20}},
+        ])
+        self.assertEqual(result["used"], 1)
+        self.assertEqual(result["average"], 80.0)
+        self.assertEqual(result["composite"], 80.0)
+
     def test_target_history_excludes_target_day_and_all_future_runs(self):
         history = [
             {"race_summary": "2026年12月19日 中山 1勝クラス"},

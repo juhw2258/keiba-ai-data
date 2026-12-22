@@ -285,6 +285,22 @@ class ProvisionalRankingTests(unittest.TestCase):
                 [("中山",1,1),("阪神",2,1)]
             )
 
+    def test_opponent_level_rank_is_local_to_each_race(self):
+        rows = [
+            {"horse_name": "A", "opponent_level_average": 70.0,
+             "opponent_level_peak": 95.0, "opponent_level_global_rank": 120},
+            {"horse_name": "B", "opponent_level_average": 80.0,
+             "opponent_level_peak": 85.0, "opponent_level_global_rank": 340},
+            {"horse_name": "C", "opponent_level_average": None,
+             "opponent_level_peak": None, "opponent_level_global_rank": None},
+        ]
+        ranked = ranking.rank_opponent_levels(rows)
+        self.assertEqual([x["horse_name"] for x in ranked], ["B", "A"])
+        self.assertEqual(rows[1]["opponent_level_rank"], 1)
+        self.assertEqual(rows[0]["opponent_level_rank"], 2)
+        self.assertIsNone(rows[2]["opponent_level_rank"])
+        self.assertEqual(rows[1]["opponent_level_global_rank"], 340)
+
     def test_pipeline_joins_tracked_reference_race_schema(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

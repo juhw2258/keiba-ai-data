@@ -41,11 +41,11 @@ def gap_lengths(detail):
     if s in {"ハナ","アタマ","クビ"}: return {"ハナ":0.05,"アタマ":0.1,"クビ":0.15}[s]
     # JRA prints mixed margins such as "１ 1/2" (one and a half lengths).
     mixed=re.search(r"(\d+)\s+(\d+)\s*/\s*(\d+)",s)
-    if mixed:return (int(mixed.group(1))+int(mixed.group(2))/int(mixed.group(3)))*0.2
+    if mixed:return int(mixed.group(1))+int(mixed.group(2))/int(mixed.group(3))
     f=re.search(r"(\d+)\s*/\s*(\d+)",s)
-    if f:return int(f.group(1))/int(f.group(2))*0.2
+    if f:return int(f.group(1))/int(f.group(2))
     f=re.search(r"(\d+(?:\.\d+)?)",s)
-    return float(f.group(1))*0.2 if f else None
+    return float(f.group(1)) if f else None
 
 def score_past_run(row, race, race_level=None, past_summary="", race_level_coverage=1.0):
     """Score a past run only from verified evidence; non-starters are not performances."""
@@ -299,21 +299,24 @@ def past_run_pace_analysis_complete(run: dict) -> bool:
 
 
 def past_run_self_analysis_complete(run: dict) -> bool:
-    """Stage 5 requires the horse's own run evidence, not opponent quality."""
+    """Stage 5 checks the horse's run; unrecorded trouble remains explicitly unknown."""
     evidence = run.get("evidence") or {}
     raw = evidence.get("dimension_raw_scores") or {}
     required = ("走破内容", "着差", "位置取り", "ペース・展開")
-    trouble_status = (evidence.get("trouble_evidence") or {}).get("status")
-    trouble_checked = trouble_status in {
-        "official_adverse_event_found",
-        "official_adverse_note_found",
-        "official_section_checked_no_specific_adverse_record",
-    }
+    # Stage 5 can be complete as an analysis even when JRA publishes no
+    # incident note. Stage 8 separately remains incomplete until adversity
+    # evidence is actually available; an empty trouble object is not a clean trip.
     return bool(
         run.get("score") is not None
         and all(raw.get(name) is not None for name in required)
         and evidence.get("effort_evidence")
-        and trouble_checked
+        and "不利条件" in (evidence.get("missing_evidence") or [])
+            or (
+                run.get("score") is not None
+                and all(raw.get(name) is not None for name in required)
+                and evidence.get("effort_evidence")
+                and raw.get("不利条件") is not None
+            )
     )
 
 

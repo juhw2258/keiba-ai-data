@@ -163,6 +163,29 @@ class ManualInputTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "出走馬に存在しません"):
             normalize_workout_observations(bad, {1, 2})
 
+
+    def test_jra_pasted_workout_observations_are_accepted(self):
+        data = {
+            "date": "2026-12-27",
+            "workout_observations": {
+                "format": "jra_paste",
+                "source": "user-pasted JRA workout table",
+                "horses": {
+                    "1": {"workouts": [{
+                        "date": "2026-12-24", "training_type": "wood",
+                        "center": "美浦", "course": "W", "direction": "右",
+                        "going": "良", "total_distance_f": 6,
+                        "total_4f_seconds": 52.1, "total_2f_seconds": 24.3,
+                        "last_1f_seconds": 12.1,
+                        "partner_names": ["併せ相手A"], "partner_result": "先着"
+                    }]}
+                }
+            }
+        }
+        result = normalize_workout_observations(data, {1})
+        self.assertEqual(result["format"], "jra_paste")
+        self.assertEqual(result["horses"]["1"]["workouts"][0]["partner_result"], "先着")
+
     def test_raw_workout_observations_reject_unknown_format(self):
         data = {
             "date": "2026-12-27",

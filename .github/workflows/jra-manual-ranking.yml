@@ -155,6 +155,22 @@ jobs:
         continue-on-error: true
         run: |
           rm -f data/jra_probability_calibration.json
+          python - <<'PY'
+          import json
+          from scripts.jra_probability_calibration import valid_races
+          with open("data/jra_probability_backtest.json", encoding="utf-8") as f:
+              rows = valid_races(json.load(f))
+          if len(rows) < 100:
+              print(f"校正保留: 事前予測 {len(rows)}/100 レース。ランキング処理は完了しています。")
+              raise SystemExit(0)
+          dates = sorted({row["date"] for row in rows})
+          split = max(1, min(int(len(dates) * 0.8), len(dates) - 1))
+          holdout_dates = set(dates[split:])
+          holdout_count = sum(row["date"] in holdout_dates for row in rows)
+          if holdout_count < 20:
+              print(f"校正保留: 時系列検証 {holdout_count}/20 レース。ランキング処理は完了しています。")
+              raise SystemExit(0)
+          PY
           python scripts/jra_probability_calibration.py \
             --input data/jra_probability_backtest.json \
             --output data/jra_probability_calibration.json

@@ -46,7 +46,7 @@ def snapshot(prediction: dict, ranking: dict, now: datetime | None = None) -> di
         # Same-day predictions are accepted only before the conservative 08:45 JST cutoff.
         if race_day < today_jst or not is_pre_race_snapshot(created_at, race_day):
             continue
-        active = [h for h in race.get("ranking", []) if h.get("final_score") is not None]
+        active = [h for h in race.get("ranking", []) if h.get("provisional_score", h.get("final_score")) is not None]
         if len(active) < 3:
             continue
         races.append({
@@ -56,7 +56,7 @@ def snapshot(prediction: dict, ranking: dict, now: datetime | None = None) -> di
             "race_number": race.get("race_number"),
             "race_title": race.get("race_title"),
             "prediction_created_at": created_at,
-            "scores": [float(h["final_score"]) for h in active],
+            "scores": [float(h.get("provisional_score", h.get("final_score"))) for h in active],
             "horse_numbers": [h.get("horse_number") for h in active],
             "horse_names": [h.get("horse_name") for h in active],
             "source_card_url": (source_index.get((race_day.strftime("%Y%m%d"), race.get("venue"), str(race.get("race_number")))) or {}).get("url"),

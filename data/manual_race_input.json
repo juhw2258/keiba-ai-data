@@ -238,5 +238,5 @@
   },
   "fixture_note": "最終動作確認：全12工程のCOMPLETE、6ワーカー、JRAキャッシュ、校正サンプル不足時の正常スキップを含む最終版ワークフロー検証。",
   "cname": "sw01dde1006202605060820261220/CF",
-  "_validation_marker": "2026-12-23-latest-code-e2e"
+  "_validation_marker": "2026-12-23-public-workout-e2e"
 }

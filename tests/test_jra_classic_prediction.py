@@ -102,6 +102,32 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertEqual(result["official_track_conditions"]["course_usage_code"], "A")
         self.assertTrue(result["stage_status"][3]["course_fields_present"])
 
+    def test_hanshin_turf_inner_outer_bias_uses_jra_distance_classification(self):
+        override = {"surface_races": {
+            "2026-12-20|阪神|芝": {
+                "bias": {"front": 0.0, "closer": 0.0},
+                "note": "ユーザー確認：内回りイン前／外回り外差し",
+            }
+        }}
+        inner = {"date": "20261220", "venue": "阪神", "race_number": 8,
+                 "conditions": {"surface": "芝", "distance_m": 2000}}
+        outer = {"date": "20261220", "venue": "阪神", "race_number": 11,
+                 "conditions": {"surface": "芝", "distance_m": 1600}}
+        ambiguous = {"date": "20261220", "venue": "阪神", "race_number": 9,
+                     "conditions": {"surface": "芝", "distance_m": 1400}}
+        ib, _, istatus = classic.track_bias_for_race(inner, override)
+        ob, _, ostatus = classic.track_bias_for_race(outer, override)
+        ab, _, astatus = classic.track_bias_for_race(ambiguous, override)
+        self.assertEqual(classic.hanshin_turf_variant(inner), "inner")
+        self.assertEqual(classic.hanshin_turf_variant(outer), "outer")
+        self.assertIsNone(classic.hanshin_turf_variant(ambiguous))
+        self.assertGreater(ib["front"], ib["closer"])
+        self.assertGreater(ob["closer"], ob["front"])
+        self.assertEqual(istatus, "verified_override")
+        self.assertEqual(ostatus, "verified_override")
+        self.assertEqual(astatus, "verified_override_variant_unresolved")
+        self.assertEqual(ab, {"front": 0.0, "closer": 0.0})
+
     def test_current_venue_bias_is_not_mislabeled_as_day_verified(self):
         race = {"venue": "阪神", "conditions": {"surface": "ダート"}}
         bias, note, status = classic.track_bias_for_race(race, {})

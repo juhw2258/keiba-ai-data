@@ -9,6 +9,36 @@ import jra_workout_scoring as workout
 
 
 class WorkoutScoringTests(unittest.TestCase):
+    def test_public_provider_name_keys_are_canonicalized_to_saddlecloth_numbers_for_merge(self):
+        from scripts.jra_workout_merge import merge
+
+        public = {
+            "format": "netkeiba_public",
+            "source": "public_provider_test",
+            "target_date": "2026-12-20",
+            "horses": {
+                "クルビデンス": {
+                    "horse_name": "クルビデンス", "horse_number": "10",
+                    "workouts": [], "provider_rating": "A",
+                    "provider_comment": "好気配",
+                    "provider_name": "公開評価",
+                }
+            },
+        }
+        raw = workout.build(public, "2026-12-20")
+        self.assertIn("10", raw["horses"])
+        self.assertNotIn("クルビデンス", raw["horses"])
+        self.assertEqual(raw["horses"]["10"]["score"], 90.0)
+        fallback = {"horses": {
+            "10": {"score": 68.0, "confidence": 0.55, "evidence": ["手入力短評"]}
+        }}
+        merged = merge(raw, fallback)
+        self.assertEqual(len(merged["horses"]), 1)
+        self.assertEqual(merged["horses"]["10"]["score"], 90.0)
+        self.assertEqual(merged["horses"]["10"]["merge_source"], "verified_raw_observation")
+        self.assertEqual(merged["merge_audit"]["raw_scored"], 1)
+        self.assertEqual(merged["merge_audit"]["manual_fallback_used"], 0)
+
     def test_invalid_or_missing_target_date_fails_closed(self):
         data = {"horses": {"1": {"provider_rating": "S", "workouts": [
             {"date": "2026-12-20", "chase_score": 100, "partner_level_score": 100,

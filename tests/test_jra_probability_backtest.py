@@ -1,0 +1,39 @@
+import sys
+import unittest
+from pathlib import Path
+from bs4 import BeautifulSoup
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import jra_probability_backtest as backtest
+
+
+class ProbabilityBacktestTests(unittest.TestCase):
+    def test_result_link_is_found_by_official_result_label(self):
+        html = '<a href="/JRADB/accessS.html?CNAME=abc">結果</a>'
+        soup = BeautifulSoup(html, "html.parser")
+        self.assertEqual(
+            backtest.extract_result_url(soup, "https://app.jra.jp/JRADB/accessD.html"),
+            "https://app.jra.jp/JRADB/accessS.html?CNAME=abc",
+        )
+
+    def test_only_predictions_created_before_race_are_eligible(self):
+        pred = {"date": "2026-12-27", "venue": "中山", "race_number": 9,
+                "ranking": [{"horse_number": 1, "horse_name": "A", "final_score": 80},
+                            {"horse_number": 2, "horse_name": "B", "final_score": 70},
+                            {"horse_number": 3, "horse_name": "C", "final_score": 60}]}
+        result = {"runners": [{"finish": "1", "horse_number": 2, "horse_name": "B"}]}
+        entry = backtest.make_backtest_entry(pred, result, "2026-12-25T08:00:00+00:00")
+        self.assertEqual(entry["winner_index"], 1)
+        self.assertIsNone(backtest.make_backtest_entry(pred, result, "2026-12-27T08:00:00+00:00"))
+
+    def test_unscored_winner_is_not_imputed(self):
+        pred = {"date": "2026-12-27", "venue": "中山", "race_number": 9,
+                "ranking": [{"horse_number": 1, "horse_name": "A", "final_score": 80},
+                            {"horse_number": 2, "horse_name": "B", "final_score": 70},
+                            {"horse_number": 3, "horse_name": "C", "final_score": 60}]}
+        result = {"runners": [{"finish": "1", "horse_number": 4, "horse_name": "D"}]}
+        self.assertIsNone(backtest.make_backtest_entry(pred, result, "2026-12-25T08:00:00+00:00"))
+
+
+if __name__ == "__main__":
+    unittest.main()

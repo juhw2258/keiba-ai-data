@@ -621,12 +621,18 @@ def main():
     opponent_scored_references = sum(
         item.get("strength_score") is not None for item in opponent_reference_rows
     )
-    opponent_followups = [
+    all_opponent_followups = [
         item for race_row in opponent_reference_rows
         for item in (
             list(race_row.get("top3_career_evidence", []))
             + list(race_row.get("relevant_4_5_career_evidence", []))
         )
+    ]
+    # A horse with no later start before the target-date cutoff has no follow-up
+    # result to inspect; count it as not applicable, not as a failed lookup.
+    opponent_followups = [
+        item for item in all_opponent_followups
+        if item.get("followup_basis") != "no_next_start"
     ]
     followup_verified = sum(
         item.get("followup_basis") in ("next_start", "next_next_fallback")

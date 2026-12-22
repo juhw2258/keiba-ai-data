@@ -45,6 +45,25 @@ try:
 except Exception as e:
     print({"probe":"calendar_links","error":str(e)})
 
+
+post_tests = [
+    ("sp_post_cname","https://sp.jra.jp/JRADB/accessD.html",{"cname":"pw01dli00/F3"}),
+    ("sp_post_CNAME","https://sp.jra.jp/JRADB/accessD.html",{"CNAME":"pw01dli00/F3"}),
+    ("app_post_cname","https://app.jra.jp/JRADB/accessD.html",{"cname":"pw01dli00/F3"}),
+    ("app_post_CNAME","https://app.jra.jp/JRADB/accessD.html",{"CNAME":"pw01dli00/F3"}),
+]
+for name,url,data in post_tests:
+    try:
+        r=s.post(url,data=data,timeout=20)
+        soup=BeautifulSoup(r.text,"html.parser")
+        cnames=sorted(set(re.findall(r"(?:sw|pw)01dd[de][A-Za-z0-9/]+",r.text)))
+        print({"probe":name,"status":r.status_code,"final_url":r.url,
+               "title":soup.title.get_text(" ",strip=True) if soup.title else "",
+               "has_entries":"accessU.html" in r.text,"cnames":cnames[:20],
+               "page_hint":soup.get_text(" ",strip=True)[:220]})
+    except Exception as e:
+        print({"probe":name,"error":str(e)})
+
 for name,url in tests:
     try:
         r=s.get(url,timeout=20)

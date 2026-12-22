@@ -21,6 +21,8 @@ tests = [
     ("app_menu","https://app.jra.jp/JRADB/accessD.html?CNAME=sw01dli00%2F80"),
     ("sp_nakayama","https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde1006202605060120261220%2FDC"),
     ("app_nakayama","https://app.jra.jp/JRADB/accessD.html?CNAME=sw01dde1006202605060120261220%2FDC"),
+    ("app_hanshin","https://app.jra.jp/JRADB/accessD.html?CNAME=sw01dde0109202605060120261220%2FBA"),
+    ("app_chukyo","https://app.jra.jp/JRADB/accessD.html?CNAME=sw01dde1007202604060120261220%2FF5"),
     ("sp_hanshin","https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0109202605060120261220%2FDB"),
     ("sp_chukyo","https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0107202604060120261220%2F16"),
 ]

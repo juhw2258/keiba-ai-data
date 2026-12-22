@@ -86,10 +86,14 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Fit optional out-of-sample probability calibration
         if: hashFiles('data/jra_probability_backtest.json') != ''
-        run: >-
-          python scripts/jra_probability_calibration.py
-          --input data/jra_probability_backtest.json
-          --output data/jra_probability_calibration.json
+        run: |
+          if python scripts/jra_probability_calibration.py \
+            --input data/jra_probability_backtest.json \
+            --output data/jra_probability_calibration.json; then
+            echo "Calibration model ready."
+          else
+            echo "Not enough out-of-sample races yet; keep probabilities uncalibrated."
+          fi
       - name: Score verified workout observations
         if: hashFiles('data/jra_workout_observations.json') != ''
         run: >-

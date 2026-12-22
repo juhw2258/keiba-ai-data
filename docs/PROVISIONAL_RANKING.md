@@ -66,7 +66,7 @@ JRA公式結果ページから取得できる場合は、3・4コーナー通過
 - 開催日・競馬場・R番号・全馬の馬番/馬名をJRA公式出馬表と照合し、全頭一致した1レースだけを後続工程へ渡す。
 - 公式の全馬近4走を取得し、同一参考レースを重複排除して過去対戦相手の次走・次々走を確認する。調教情報は入力された根拠と信頼度を保持する。
 - 成果物 `jra-manual-ranking-<run_id>` に、JRA出馬表・過去対戦追跡・過去対戦レベル・最終暫定能力ランキングを保存する。
-- 日付は `YYYYMMDD` または `YYYY-MM-DD`、競馬場はJRA表記、race_numberは1〜12。workoutsは馬番をキーにし、score/confidence/evidenceを入力する。
+- 日付は `YYYYMMDD` または `YYYY-MM-DD`、競馬場はJRA表記、race_numberは1〜12。通常は開催メニューから対象レースを特定する。正確なJRA公式レースCNAMEが分かる場合は任意の `cname` として渡せば、開催メニューが取得できない場合や過去日検証でも対象レースを直接取得できる。CNAMEの日付・競馬場・R番号は入力値と照合し、一致しない場合は停止する。workoutsは馬番をキーにし、score/confidence/evidenceを入力する。
 - 調教は事前採点済みなら `workouts` に馬番別の `score(0〜100)`・`confidence(0〜1)`・`evidence` を入力する。生時計から採点させる場合は `workout_observations` を使い、`format` は `jvlink_raw` または `netkeiba_public`、`horses` の各馬に `workouts` 配列を付ける。
 - 生時計の主な項目は `date`, `training_type`, `center`, `course`, `direction`, `going`, `total_distance_f`, `total_4f_seconds`, `total_2f_seconds`, `last_1f_seconds`, `chase_gain_lengths`, `partner_names`, `partner_result`。netkeiba形式では `total_time_seconds` と `last_2f_seconds` を使う。
 - 生時計は同日・同調教場・同コース・同馬場・同距離の入力馬群内で比較し、5頭未満の時計群は順位化しない。併せ相手の能力点は先に作った暫定能力ランキングから照合してから調教点へ反映する。

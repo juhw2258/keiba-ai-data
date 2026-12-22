@@ -63,7 +63,7 @@ def parse_target_date(value) -> date | None:
 
 
 def build_reference_index(runners: list[dict], target_date: date | None) -> dict[str, dict]:
-    """Deduplicate only starts strictly before each runner's own target race date."""
+    """Deduplicate only verified past starts before each runner's target race."""
     references = {}
     for runner in runners:
         runner_target_date = parse_target_date(runner.get("race_date")) or target_date

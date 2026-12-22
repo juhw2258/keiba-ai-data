@@ -64,8 +64,13 @@ def parse_workout_page(html, race, source_url):
     records = []
     for table in soup.select("table.Stable_Time.oikiri"):
         current = None
+        def finish_current():
+            if current and current.get("horse_name") and current.get("date") and current.get("total_time_seconds") is not None:
+                records.append(current.copy())
+
         for row in table.select("tbody tr"):
             if "HorseList" in (row.get("class") or []):
+                finish_current()
                 node = row.select_one(".Horse_Info .bamei")
                 name = node.get_text(" ", strip=True) if node else ""
                 current = {
@@ -153,13 +158,20 @@ def collect(source, delay=0.25, workers=4, timeout=20):
         "Referer": "https://race.sp.netkeiba.com/",
     }
 
+    request_lock = threading.Lock()
+    last_request_at = [0.0]
+
     def fetch(item):
         race, url = item
+        with request_lock:
+            wait = delay - (time.monotonic() - last_request_at[0])
+            if wait > 0:
+                time.sleep(wait)
+            last_request_at[0] = time.monotonic()
         response = requests.get(url, headers=session_headers, timeout=timeout)
         response.raise_for_status()
         # Pass bytes to BeautifulSoup so its UTF-8 meta declaration is honored.
         records = parse_workout_page(response.content, race, url)
-        time.sleep(delay)
         return records, {"venue": race.get("venue"), "race_number": race.get("race_number"),
                          "race_id": url.rsplit("=", 1)[-1], "http_status": response.status_code,
                          "public_rows": len(records), "url": url}
@@ -203,6 +215,7 @@ def collect(source, delay=0.25, workers=4, timeout=20):
         "matched_target_horse_count": sum(bool(x["workouts"]) for x in target_horses.values()),
         "matched_workout_row_count": matched,
         "horses": {v["horse_name"]: v for v in target_horses.values()},
+        "cohort_records": results,
         "page_audit": errors,
         "limitations": [
             "ログイン・有料会員制限の回避は行わず、公開ページに表示された行だけを取得。",

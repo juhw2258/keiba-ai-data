@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import unicodedata
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor

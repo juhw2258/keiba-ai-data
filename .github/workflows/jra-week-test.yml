@@ -55,9 +55,9 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Collect selected date and race cards
         env:
-          JRA_DATE: ${{ inputs.date || '2026-12-20' }}
-          JRA_VENUE: ${{ inputs.venue || '中山' }}
-          JRA_RACE_NUMBER: ${{ inputs.race_number || '9' }}
+          JRA_DATE: ${{ inputs.date || '' }}
+          JRA_VENUE: ${{ inputs.venue || '' }}
+          JRA_RACE_NUMBER: ${{ inputs.race_number || '' }}
         run: |
           FILTER_ARGS=()
           if [ -n "$JRA_DATE" ]; then FILTER_ARGS+=(--date "$JRA_DATE"); fi

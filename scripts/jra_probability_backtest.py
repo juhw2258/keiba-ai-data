@@ -42,11 +42,25 @@ def make_backtest_entry(prediction_race, result, prediction_created_at):
     winner = next((h for h in result.get("runners", []) if str(h.get("finish")) == "1"), None)
     if not winner:
         return None
-    winner_index = next((i for i, h in enumerate(active)
-                         if str(h.get("horse_number")) == str(winner.get("horse_number"))
-                         and h.get("horse_name") == winner.get("horse_name")), None)
+    def active_index(result_horse):
+        return next((i for i, h in enumerate(active)
+                     if str(h.get("horse_number")) == str(result_horse.get("horse_number"))
+                     and h.get("horse_name") == result_horse.get("horse_name")), None)
+    winner_index = active_index(winner)
     if winner_index is None or len(active) < 3:
         return None
+    top3_indices = []
+    finishers = sorted(
+        [h for h in result.get("runners", []) if str(h.get("finish", "")).isdigit()
+         and 1 <= int(h.get("finish")) <= 3],
+        key=lambda h: int(h.get("finish")),
+    )
+    for finisher in finishers:
+        index = active_index(finisher)
+        if index is not None and index not in top3_indices:
+            top3_indices.append(index)
+    if not top3_indices or top3_indices[0] != winner_index:
+        top3_indices = [winner_index]
     return {
         "race_key": f"{race_day.isoformat()}|{prediction_race.get('venue')}|{prediction_race.get('race_number')}",
         "date": race_day.isoformat(),
@@ -57,6 +71,7 @@ def make_backtest_entry(prediction_race, result, prediction_created_at):
         "horse_numbers": [h.get("horse_number") for h in active],
         "horse_names": [h.get("horse_name") for h in active],
         "winner_index": winner_index,
+        "top3_indices": top3_indices,
         "winner_horse_name": winner.get("horse_name"),
         "source": "JRA official race result",
     }

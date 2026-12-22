@@ -209,6 +209,12 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
     workout_coverage = sum(h.get("workout_score") is not None for h in rows) / len(rows)
     odds_coverage = sum(h.get("win_odds") is not None for h in rows) / len(rows)
     ability_coverage = len(active) / len(rows)
+    conditions = race.get("conditions", {})
+    course_fields_present = bool(
+        conditions.get("surface") and conditions.get("distance_m")
+        and conditions.get("going") and conditions.get("course_variant")
+        and all(h.get("gate_number") is not None and h.get("weight_carried") is not None for h in rows)
+    )
     stage_rows = [
         {"stage": 1, "name": "暫定能力ランキング", "status": "complete" if ability_coverage == 1 else "partial", "coverage": round(ability_coverage, 3)},
         {"stage": 2, "name": "調教評価・調教ランキング", "status": "complete" if workout_coverage == 1 else "partial_or_missing", "coverage": round(workout_coverage, 3)},
@@ -236,12 +242,6 @@ def build_race(race, race_index, market, workouts, bias_data, source_date):
             buy_line.append(horse.get("horse_name"))
         if len(buy_line) >= 5:
             break
-    conditions = race.get("conditions", {})
-    course_fields_present = bool(
-        conditions.get("surface") and conditions.get("distance_m")
-        and conditions.get("going") and conditions.get("course_variant")
-        and all(h.get("gate_number") is not None and h.get("weight_carried") is not None for h in rows)
-    )
     return {
         "date": race.get("date") or source_date, "venue": race.get("venue"),
         "race_number": race.get("race_number"), "race_title": race.get("race_title"),

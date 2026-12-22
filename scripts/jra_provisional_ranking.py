@@ -639,7 +639,7 @@ def score_draw_fit(reference_races, venue, conditions, target_frame, target_max_
     total_group_runners = 0
     used_races = 0
     race_pattern = re.compile(
-        r"(札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)\\s+.*?\\s+(芝|ダート|ダ)\\s*([\\d,]+)"
+        r"(札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)\s+.*?\s+(芝|ダート|ダ)\s*([\d,]+)"
     )
     for race in reference_races or []:
         summary = unicodedata.normalize("NFKC", str(race.get("race_summary") or ""))

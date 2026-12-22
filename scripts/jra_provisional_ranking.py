@@ -299,15 +299,21 @@ def past_run_pace_analysis_complete(run: dict) -> bool:
 
 
 def past_run_self_analysis_complete(run: dict) -> bool:
-    """Stage 5 checks the horse's own performance; unknown trouble stays explicit."""
+    """Stage 5 requires the horse's own performance and an explicit trip review."""
     evidence = run.get("evidence") or {}
     raw = evidence.get("dimension_raw_scores") or {}
     required = ("走破内容", "着差", "位置取り", "ペース・展開")
+    trouble_status = (evidence.get("trouble_evidence") or {}).get("status")
+    trouble_checked = trouble_status in {
+        "official_adverse_event_found",
+        "official_adverse_note_found",
+        "official_section_checked_no_specific_adverse_record",
+    }
     return bool(
         run.get("score") is not None
         and all(raw.get(name) is not None for name in required)
         and evidence.get("effort_evidence")
-        and "trouble_evidence" in evidence
+        and trouble_checked
     )
 
 

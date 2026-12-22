@@ -419,7 +419,9 @@ def target_materials_complete(source: dict, race: dict) -> bool:
         return False
     if conditions.get("going") not in {"良", "稍重", "重", "不良"}:
         return False
-    runners = race.get("runners") or []
+    # The stage audit is built from ranked output rows, while the source
+    # collector uses runners. Accept either verified representation.
+    runners = race.get("runners") or race.get("ranking") or []
     if not runners:
         return False
     numbers = [number(item.get("horse_number")) for item in runners]

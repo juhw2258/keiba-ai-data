@@ -92,7 +92,9 @@ class ProbabilityBacktestTests(unittest.TestCase):
         self.assertEqual(row["ranking"][0]["provisional_score"], 80.0)
         self.assertEqual(row["source_card_url"], "https://jra.example/card")
         self.assertEqual(backtest.make_backtest_entry(row, {"runners": [
-            {"finish": "1", "horse_number": 2, "horse_name": "B"}]}, row["prediction_created_at"])["winner_index"], 1)
+            {"finish": "1", "horse_number": 2, "horse_name": "B"},
+            {"finish": "2", "horse_number": 1, "horse_name": "A"},
+            {"finish": "3", "horse_number": 3, "horse_name": "C"}]}, row["prediction_created_at"])["winner_index"], 1)
 
     def test_snapshot_merge_keeps_existing_history_when_no_new_snapshot_is_eligible(self):
         existing = {"updated_at": "2026-12-20T00:00:00+00:00", "races": [{"race_key": "2026-12-27|中山|9"}]}

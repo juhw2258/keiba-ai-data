@@ -377,7 +377,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         }))
 
 
-    def test_past_run_ability_composite_uses_average_peak_and_latest(self):
+    def test_past_run_ability_composite_is_average_75_peak_25(self):
         result = ranking.aggregate_past_run_scores([
             {"score": 80}, {"score": 60}, {"score": 70}, {"score": 90},
             {"score": 100},
@@ -385,7 +385,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(result["used"], 4)
         self.assertEqual(result["average"], 75.0)
         self.assertEqual(result["peak"], 90.0)
-        self.assertEqual(result["composite"], 79.5)
+        self.assertEqual(result["composite"], 78.8)
         self.assertEqual(result["latest"], 80.0)
         self.assertEqual(result["trend"], -10.0)
         self.assertAlmostEqual(result["consistency"], 77.6, places=1)

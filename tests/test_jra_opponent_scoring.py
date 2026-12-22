@@ -61,7 +61,7 @@ class OpponentScoringTests(unittest.TestCase):
                 {"finish": "2", "horse_name": "B", "prior_races": []},
                 {"finish": "3", "horse_name": "C", "prior_races": []},
                 {"finish": "4", "horse_name": "D", "prior_races": [],
-                 "subsequent_career_results": [
+                 "next_starts": [
                      {"race_summary": "GⅡ", "result_summary": "1着"}]},
                 {"finish": "5", "horse_name": "E", "prior_races": [],
                  "subsequent_career_results": [
@@ -69,7 +69,7 @@ class OpponentScoringTests(unittest.TestCase):
             ],
             "top3_followup": [
                 {"finish": "1", "horse_name": "A", "next_starts": []},
-                {"finish": "2", "horse_name": "B", "subsequent_career_results": []},
+                {"finish": "2", "horse_name": "B", "next_starts": []},
                 {"finish": "3", "horse_name": "C", "subsequent_career_results": []},
             ],
         }

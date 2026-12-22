@@ -501,7 +501,7 @@ def main():
         except (TypeError,ValueError): workout_confidence=0.0
         target_conditions=dict(race.get("conditions",{}) or {})
         target_date_raw=str(race.get("date") or src.get("requested_date") or "")
-        target_date_digits=re.sub(r"\\D", "", target_date_raw)[:8]
+        target_date_digits="".join(ch for ch in target_date_raw if ch.isdigit())[:8]
         target_date_iso=(
           f"{target_date_digits[:4]}-{target_date_digits[4:6]}-{target_date_digits[6:8]}"
           if len(target_date_digits)==8 else target_date_raw

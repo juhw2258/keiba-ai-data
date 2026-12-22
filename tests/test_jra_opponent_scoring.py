@@ -91,6 +91,13 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertGreater(scoring.performance_points(win), scoring.performance_points(fourth))
 
 
+    def test_official_followup_race_header_supplies_class_for_next_start(self):
+        points = opponent.performance_points({
+            "race_summary": "2026年12月5日(土曜) 5回阪神1日 8R さざんか賞 2歳 1勝クラス コース1200m 芝・右",
+            "result_summary": "5着 1:09.6 / 34.4",
+        })
+        self.assertEqual(points, 34.0)
+
     def test_next_start_is_prioritized_and_next_next_is_fallback_only(self):
         immediate = {
             "date": "2026-10-01",

@@ -53,8 +53,8 @@ class WorkoutScoringTests(unittest.TestCase):
             },
         }
         result = workout.build(data, "2026-12-20")["horses"]
-        self.assertEqual([result[x]["score"] for x in ("A", "B", "C", "D")],
-                         [90.0, 75.0, 60.0, 45.0])
+        self.assertEqual([result[x]["score"] for x in ("S", "A", "B", "C", "D")],
+                         [100.0, 90.0, 75.0, 60.0, 45.0])
         self.assertTrue(all(result[x]["status"] == "provider_grade_only" for x in result))
         self.assertTrue(all(result[x]["confidence"] == 0.4 for x in result))
         self.assertTrue(result["S"]["evidence"][0]["provider_pre_race_only"])

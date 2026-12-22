@@ -52,12 +52,16 @@ def parse_final_3f(value: str) -> float | None:
     return result if 30.0 <= result <= 45.0 else None
 
 
-def parse_race_events(page_text: str) -> dict:
-    """Extract the official JRA '競走中の出来事等' section without inferring silence."""
+def parse_race_events(page_text: str, result_page_valid: bool = False) -> dict:
+    """Extract JRA event notes; distinguish a checked page with no section from unavailable data."""
     text = re.sub(r"\s+", " ", page_text or "").strip()
     marker = "競走中の出来事等"
     if marker not in text:
-        return {"checked": False, "items": []}
+        return {
+            "checked": bool(result_page_valid),
+            "status": "not_published" if result_page_valid else "not_available",
+            "items": [],
+        }
     body = text.split(marker, 1)[1]
     for stop in ("開催選択へ", "開催選択へ戻る", "レース選択へ", "印刷用ページ", "ページトップへ"):
         if stop in body:
@@ -65,13 +69,13 @@ def parse_race_events(page_text: str) -> dict:
     body = re.split(r"\s+1R\s+2R\s+3R(?:\s+4R)?", body, maxsplit=1)[0]
     body = body.replace("[Input]", "").strip()
     if not body:
-        return {"checked": True, "items": []}
+        return {"checked": True, "status": "published_empty", "items": []}
     items = []
     for item in re.split(r"\s*・\s*", body):
         item = re.sub(r"\s+", " ", item).strip(" ・")
         if item and not re.fullmatch(r"(?:[0-9]+R?\s*)+", item):
             items.append(item)
-    return {"checked": True, "items": items}
+    return {"checked": True, "status": "published", "items": items}
 
 
 def parse_race_metrics(page_text: str) -> dict:
@@ -268,7 +272,10 @@ class JRAClient:
 
         page_text = soup.get_text(" ", strip=True)
         metrics = parse_race_metrics(page_text)
-        race_events = parse_race_events(page_text)
+        # The result table was already validated above. If the optional event
+        # section is absent, record that the official page was checked and did
+        # not publish that section; do not infer that the horse had a clean trip.
+        race_events = parse_race_events(page_text, result_page_valid=True)
         runners = []
         for row in table.find_all("tr")[1:]:
             cells = row.find_all(["th", "td"])
@@ -310,6 +317,7 @@ class JRAClient:
             "race_summary": page_text[:1200],
             "race_metrics": metrics,
             "race_events_checked": race_events["checked"],
+            "race_events_status": race_events["status"],
             "race_events": race_events["items"],
             "runners": runners,
             "top3": [x for x in runners if x["finish"] in {"1", "2", "3"}],

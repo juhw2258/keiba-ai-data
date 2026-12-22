@@ -20,9 +20,9 @@ class ProbabilityCalibrationTests(unittest.TestCase):
                  "scores": [90, 80, 70], "winner_index": 0}
             ]})
 
-    def test_same_day_or_post_race_snapshots_are_excluded(self):
+    def test_only_early_same_day_and_prior_day_snapshots_are_eligible(self):
         data = {"races": [
-            {"date": "2026-01-02", "prediction_created_at": "2026-01-02T08:00:00Z",
+            {"date": "2026-01-02", "prediction_created_at": "2026-01-01T23:00:00Z",
              "scores": [90, 80, 70], "winner_index": 0},
             {"date": "2026-01-03", "prediction_created_at": "2026-01-04T08:00:00Z",
              "scores": [90, 80, 70], "winner_index": 0},
@@ -30,8 +30,8 @@ class ProbabilityCalibrationTests(unittest.TestCase):
              "scores": [90, 80, 70], "winner_index": 0},
         ]}
         rows = calibration.valid_races(data)
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["date"], date(2026, 1, 5))
+        self.assertEqual(len(rows), 2)
+        self.assertEqual([row["date"] for row in rows], [date(2026, 1, 2), date(2026, 1, 5)])
 
     def test_fit_uses_chronological_training_and_unseen_holdout(self):
         races = []

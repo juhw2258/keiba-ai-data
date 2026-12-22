@@ -25,7 +25,7 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(scoring.performance_points(fourth), 91.0)
         self.assertGreater(scoring.performance_points(win), scoring.performance_points(fourth))
 
-    def test_later_career_changes_race_score(self):
+    def test_immediate_next_start_changes_race_score(self):
         base = {
             "race_summary": "ローズステークス GⅡ",
             "field": [
@@ -35,14 +35,14 @@ class OpponentScoringTests(unittest.TestCase):
                 {"finish": "4", "horse_name": "D", "prior_races": []},
             ],
             "top3_followup": [
-                {"finish": "1", "horse_name": "A", "subsequent_career_results": [
-                    {"race_summary": "秋華賞 GⅠ", "result_summary": "1着"}]},
-                {"finish": "2", "horse_name": "B", "subsequent_career_results": []},
-                {"finish": "3", "horse_name": "C", "subsequent_career_results": []},
+                {"finish": "1", "horse_name": "A", "next_starts": [
+                    {"date": "2026-10-18", "race_summary": "秋華賞 GⅠ", "result_summary": "1着"}]},
+                {"finish": "2", "horse_name": "B", "next_starts": []},
+                {"finish": "3", "horse_name": "C", "next_starts": []},
             ],
         }
         with_star = scoring.score_reference_race(base)
-        base["top3_followup"][0]["subsequent_career_results"] = []
+        base["top3_followup"][0]["next_starts"] = []
         without_star = scoring.score_reference_race(base)
         self.assertGreater(with_star["strength_score"], without_star["strength_score"])
 

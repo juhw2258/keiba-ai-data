@@ -283,7 +283,13 @@ def main() -> None:
             meeting = meeting_from_cname(meeting_cname)
             if not meeting:
                 continue
-            if target_date and meeting["date"] != target_date:
+            if target_date:
+                if meeting["date"] != target_date:
+                    continue
+            elif meeting["date"] < today_jst.strftime("%Y%m%d"):
+                # Before Thursday's card publication JRA may still show last
+                # weekend. Never silently rank already completed races as the
+                # upcoming weekend when the date filter is omitted.
                 continue
             if args.venue and args.venue not in meeting["label"]:
                 continue

@@ -15,11 +15,11 @@ from pathlib import Path
 
 WEIGHTS = {
     "chase": 0.25,
-    "partner": 0.20,
-    "finish": 0.20,
+    "partner": 0.22,
+    "finish": 0.18,
     "total_time": 0.15,
-    "final_work": 0.10,
-    "condition_fit": 0.10,
+    "final_work": 0.12,
+    "condition_fit": 0.08,
 }
 
 

@@ -67,6 +67,23 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
         self.assertEqual(race["assistant_judgment_status"], "complete")
         self.assertTrue(all(x["status"] == "complete" for x in race["stage_status"]))
 
+    def test_no_jra_past_runs_stays_in_full_field_without_fabricated_score(self):
+        from copy import deepcopy
+        prediction = deepcopy(self.prediction)
+        prediction["races"][0]["ranking"][2]["ability_status"] = "NO_PAST_RUNS"
+        decision = deepcopy(self.decision)
+        decision["stage10"]["integrated_ranking"][2] = {
+            "horse_number": "3", "rank": 3, "score": None,
+            "reason": "JRA中央の過去走なし。能力点は算出せず全頭順位の最下位に残す",
+        }
+        decision["stage11"]["secondary"] = []
+        decision["stage11"]["selection_reasons"]["secondary"] = "該当なし"
+        result = apply_decision(prediction, decision)
+        row = result["races"][0]["stage10"]["integrated_ranking"][2]
+        self.assertEqual(row["horse_number"], "3")
+        self.assertIsNone(row["score"])
+        self.assertEqual(row["rank"], 3)
+
     def test_handoff_decision_template_round_trips_through_finalizer(self):
         race_input = self.prediction["races"][0]
         decision = build_decision_template(race_input, {

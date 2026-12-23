@@ -654,13 +654,9 @@ def build_local_decision(result):
     )
     calibrated = bool(result.get("probability_calibrated", False))
     signals = role_selection(horses, calibrated=calibrated)
-    axis_rows = list(signals.get("axis") or [])
-    for horse in ranked:
-        if len(axis_rows) >= min(4, len(horses)):
-            break
-        if horse not in axis_rows:
-            axis_rows.append(horse)
-    axis_rows = axis_rows[:min(4, len(horses))]
+    # Select axis candidates from the integrated order, not the raw ability
+    # ranking alone. The ability score remains the largest component.
+    axis_rows = ranked[:min(3, len(horses))]
     if len(axis_rows) < 2:
         axis_rows = ranked[:min(2, len(horses))]
     number = lambda h: str(h.get("horse_number"))

@@ -14,7 +14,10 @@ class AssistantHandoffPacketTests(unittest.TestCase):
             "race_shape": "機械暫定", "race_confidence_grade": "B",
             "stage_status": [{"stage": n, "status": "complete"} for n in range(2, 10)],
             "ability_ranking": [{"horse_number": 1, "rank": 1}],
-            "ranking": [{"horse_number": 1, "horse_name": "A", "stage1_score": 90}],
+            "ranking": [
+                {"horse_number": 1, "horse_name": "A", "stage1_score": 90, "stage1_rank": 1},
+                {"horse_number": 2, "horse_name": "B", "stage1_score": 80, "stage1_rank": 2},
+            ],
             "stage10": {"machine_draft_ranking": [{"horse_number": 1, "rank": 1}]},
             "stage11": {"machine_draft_roles": {"axis": ["1"]}},
             "stage12": {"machine_draft_purchase_order": [
@@ -45,6 +48,25 @@ class AssistantHandoffPacketTests(unittest.TestCase):
         self.assertIn("top3_probability >= 0.18", instructions)
         self.assertIn("secondary at most 6", instructions)
         self.assertIn("buy cutoff of at most 6", instructions)
+
+    def test_decision_template_is_full_field_editable_and_keeps_stage1_separate(self):
+        packet = build_packet({"races": [{
+            "date": "20261227", "venue": "中山", "race_number": 9,
+            "ranking": [
+                {"horse_number": 2, "horse_name": "B", "stage1_rank": 2},
+                {"horse_number": 1, "horse_name": "A", "stage1_rank": 1},
+            ],
+        }]})
+        race = packet["races"][0]
+        template = race["decision_template"]
+        self.assertEqual(template["race_key"], "20261227|中山|9")
+        self.assertEqual([x["horse_number"] for x in template["stage10"]["integrated_ranking"]], ["1", "2"])
+        self.assertEqual(template["stage12"]["purchase_order"], ["1", "2"])
+        self.assertEqual(set(template["stage12"]["marks"]), {"1", "2"})
+        self.assertEqual(template["stage12"]["buy_cutoff_after"], 0)
+        self.assertEqual(template["pipeline_timing"]["started_at_utc"], packet["pipeline_timing"]["started_at_utc"])
+        self.assertIsNone(template["pipeline_timing"]["assistant_judgment_completed_at_utc"])
+        self.assertEqual(race["stage1_immutable"]["recalculated"], False)
 
 
 if __name__ == "__main__":

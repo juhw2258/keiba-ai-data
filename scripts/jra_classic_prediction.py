@@ -349,6 +349,9 @@ def finalize_with_assistant_decision(result, decision):
         for x in result["stage_status"][:9]
     ) and all(x["status"] == "complete" for x in result["stage_status"][9:])
     result["complete"] = result["evidence_complete"]
+    result["execution_complete"] = all(
+        x["status"] != "pending_assistant_judgment" for x in result["stage_status"]
+    )
     return result
 
 
@@ -514,7 +517,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         "race_confidence_grade": confidence_grade,
         "race_confidence_score": round(confidence_points, 3),
         "stage_status": stage_rows,
-        "execution_complete": len(stage_rows) == 12,
+        "execution_complete": all(x["status"] != "pending_assistant_judgment" for x in stage_rows),
         "assistant_judgment_required": True,
         "assistant_judgment_status": "pending",
         "race_key": race_key(race),

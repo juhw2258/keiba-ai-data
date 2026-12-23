@@ -840,7 +840,7 @@ def enrich_condition_history(history, raw_reference_races):
             # actually exposes both surface and distance.
             official_summary = str(reference.get("race_summary") or "")
             has_surface = bool(re.search(r"(芝|ダート|ダ)", official_summary))
-            has_distance = bool(re.search(r"[\\d,]{3,5}\\s*(?:メートル|ｍ|m)", official_summary))
+            has_distance = bool(re.search(r"[\d,]{3,5}\s*(?:メートル|ｍ|m)", official_summary))
             if has_surface and has_distance:
                 item["race_summary"] = official_summary
                 item["official_race_title"] = reference.get("race_title", "")

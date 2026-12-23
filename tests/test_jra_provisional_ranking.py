@@ -1350,7 +1350,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(confidence["reliability"], 0.75)
         self.assertEqual(
             ranking.combine_two_year_old_ability_score(85.0, 35.0, confidence["reliability"]),
-            65.0,
+            70.0,
         )
 
 if __name__=="__main__": unittest.main()

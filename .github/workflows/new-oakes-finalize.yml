@@ -74,7 +74,7 @@ jobs:
           name: jra-manual-ranking-${{ steps.machine.outputs.source_run_id }}
           path: /tmp/new-oakes-machine
           run-id: ${{ steps.machine.outputs.source_run_id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ github.token }}
 
       - name: Stage machine prediction for finalization
         if: steps.machine.outputs.source_run_id != ''

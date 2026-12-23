@@ -212,12 +212,21 @@ class NewOakesPipelineTests(unittest.TestCase):
     def test_markdown_has_required_final_section_and_all_horses(self):
         result = self.build()
         report = new_oakes_ai.render_markdown(result)
-        self.assertIn("12 最終印（実際の購入順・機械暫定案／未確定）", report)
+        self.assertIn("10 最終印（ChatGPT判断待ち・暫定一覧）", report)
+        self.assertIn("購入境界：ChatGPT判断待ち", report)
+        self.assertNotIn("|軸|購入|", report)
+        self.assertNotIn("## 12 最終印", report)
         self.assertIn("## 1 レース自信度", report)
         self.assertIn("## 5 単勝評価", report)
         self.assertIn("## 6 能力ランキング", report)
         self.assertIn("## 7 調教ランキング", report)
         self.assertIn("## 13 最終チェック", report)
+        headings = [line for line in report.splitlines() if line.startswith("## ")]
+        expected = ["## 1 レース自信度", "## 2 ペース", "## 3 軸", "## 4 期待値S",
+                    "## 5 単勝評価", "## 6 能力ランキング", "## 7 調教ランキング",
+                    "## 8 ピコ型", "## 9 穴S", "## 10 最終印（ChatGPT判断待ち・暫定一覧）",
+                    "## 11 結論", "## 12 買いライン", "## 13 最終チェック"]
+        self.assertEqual(headings, expected)
         self.assertIn("最終印直前確認：レース自信度", report)
         self.assertIn("紐頭数", report)
         self.assertIn("\n## 2 ペース\n", report)

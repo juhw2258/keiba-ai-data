@@ -37,6 +37,8 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
             "stages_2_to_9": stages_2_9,
             "machine_context_stage10": race.get("stage10", {}),
             "machine_candidate_audit_stage11": (race.get("roles") or {}).get("candidate_audit", {}),
+            "machine_draft_roles_stage11": race.get("roles", {}),
+            "machine_draft_stage12": race.get("stage12", {}),
             "assistant_decision_request": {
                 "required_stages": [10, 11, 12],
                 "instructions": [

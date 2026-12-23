@@ -5158,22 +5158,6 @@
               }
             },
             {
-              "race_summary": "2026年10月10日（土曜） 4回京都3日 発走時刻： 16時10分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス [指定] 定量 コース： 1,400 メートル （ダート・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604031220261010/CC",
-              "finish": 2,
-              "race_strength_score": 49.4,
-              "race_strength_band": "標準",
-              "race_strength_confidence": "中",
-              "race_strength_coverage": 0.617,
-              "race_strength_components": {
-                "race_grade": 12.65,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": 16.95,
-                "relevant_4_5_later_achievements": 9.21,
-                "race_content": 10.54
-              }
-            },
-            {
               "race_summary": "2026年9月20日（日曜） 4回阪神6日 発走時刻： 13時10分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス [指定] 定量 コース： 1,800 メートル （ダート・右）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604060720260920/3B",
               "finish": 5,
@@ -5187,6 +5171,22 @@
                 "top3_later_achievements": 17.48,
                 "relevant_4_5_later_achievements": 9.92,
                 "race_content": 8.92
+              }
+            },
+            {
+              "race_summary": "2026年10月10日（土曜） 4回京都3日 発走時刻： 16時10分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス [指定] 定量 コース： 1,400 メートル （ダート・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604031220261010/CC",
+              "finish": 2,
+              "race_strength_score": 49.4,
+              "race_strength_band": "標準",
+              "race_strength_confidence": "中",
+              "race_strength_coverage": 0.617,
+              "race_strength_components": {
+                "race_grade": 12.65,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": 16.95,
+                "relevant_4_5_later_achievements": 9.21,
+                "race_content": 10.54
               }
             }
           ],
@@ -6416,19 +6416,19 @@
               }
             },
             {
-              "race_summary": "2026年6月27日（土曜） 2回小倉1日 発走時刻： 13時25分 天候 曇 ダート 重 3歳以上1勝クラス 3歳以上 1勝クラス 牝［指定］ 定量 コース： 1,700 メートル （ダート・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602010720260627/E3",
-              "finish": 7,
-              "race_strength_score": 46.8,
+              "race_summary": "2026年10月3日（土曜） 4回京都1日 発走時刻： 11時00分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス 牝［指定］ 定量 コース： 1,400 メートル （ダート・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604010320261003/26",
+              "finish": 11,
+              "race_strength_score": 46.7,
               "race_strength_band": "低め",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 0.8,
+              "race_strength_confidence": "中",
+              "race_strength_coverage": 0.68,
               "race_strength_components": {
-                "race_grade": 9.75,
+                "race_grade": 11.47,
                 "field_pre_race_ability": null,
-                "top3_later_achievements": 18.94,
-                "relevant_4_5_later_achievements": 8.75,
-                "race_content": 9.38
+                "top3_later_achievements": 20.69,
+                "relevant_4_5_later_achievements": 5.02,
+                "race_content": 9.56
               }
             },
             {
@@ -6448,19 +6448,19 @@
               }
             },
             {
-              "race_summary": "2026年10月3日（土曜） 4回京都1日 発走時刻： 11時00分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス 牝［指定］ 定量 コース： 1,400 メートル （ダート・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604010320261003/26",
-              "finish": 11,
-              "race_strength_score": 46.7,
+              "race_summary": "2026年6月27日（土曜） 2回小倉1日 発走時刻： 13時25分 天候 曇 ダート 重 3歳以上1勝クラス 3歳以上 1勝クラス 牝［指定］ 定量 コース： 1,700 メートル （ダート・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602010720260627/E3",
+              "finish": 7,
+              "race_strength_score": 46.8,
               "race_strength_band": "低め",
-              "race_strength_confidence": "中",
-              "race_strength_coverage": 0.68,
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 0.8,
               "race_strength_components": {
-                "race_grade": 11.47,
+                "race_grade": 9.75,
                 "field_pre_race_ability": null,
-                "top3_later_achievements": 20.69,
-                "relevant_4_5_later_achievements": 5.02,
-                "race_content": 9.56
+                "top3_later_achievements": 18.94,
+                "relevant_4_5_later_achievements": 8.75,
+                "race_content": 9.38
               }
             }
           ],
@@ -7668,22 +7668,6 @@
               }
             },
             {
-              "race_summary": "2026年10月12日（月曜） 4回東京5日 発走時刻： 16時15分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス [指定] 定量 コース： 1,300 メートル （ダート・左）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604051220261012/4E",
-              "finish": 6,
-              "race_strength_score": 45.5,
-              "race_strength_band": "低め",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 0.767,
-              "race_strength_components": {
-                "race_grade": 10.17,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": 18.9,
-                "relevant_4_5_later_achievements": 7.96,
-                "race_content": 8.48
-              }
-            },
-            {
               "race_summary": "2026年9月22日（火曜） 4回中山7日 発走時刻： 16時10分 天候 曇 ダート 稍重 3歳以上1勝クラス 3歳以上 1勝クラス 定量 コース： 1,200 メートル （ダート・右）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604071220260922/13",
               "finish": 8,
@@ -7697,6 +7681,22 @@
                 "top3_later_achievements": 16.19,
                 "relevant_4_5_later_achievements": 7.57,
                 "race_content": 8.11
+              }
+            },
+            {
+              "race_summary": "2026年10月12日（月曜） 4回東京5日 発走時刻： 16時15分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス [指定] 定量 コース： 1,300 メートル （ダート・左）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604051220261012/4E",
+              "finish": 6,
+              "race_strength_score": 45.5,
+              "race_strength_band": "低め",
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 0.767,
+              "race_strength_components": {
+                "race_grade": 10.17,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": 18.9,
+                "relevant_4_5_later_achievements": 7.96,
+                "race_content": 8.48
               }
             },
             {
@@ -8256,19 +8256,19 @@
           "opponent_scored_reference_race_count": 4,
           "opponent_reference_races": [
             {
-              "race_summary": "2026年1月17日（土曜） 1回京都6日 発走時刻： 14時50分 天候 晴 芝 良 紅梅ステークス 3歳 オープン （国際）牝（特指） 別定 コース： 1,400 メートル （芝・右 外）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601061020260117/B6",
-              "finish": 2,
-              "race_strength_score": 64.5,
-              "race_strength_band": "高水準・小",
+              "race_summary": "2026年6月20日（土曜） 1回函館3日 発走時刻： 14時10分 天候 晴 芝 良 下北半島特別 3歳以上 1勝クラス （混合）（特指） 定量 コース： 1,200 メートル （芝・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601030920260620/42",
+              "finish": 6,
+              "race_strength_score": 46.4,
+              "race_strength_band": "低め",
               "race_strength_confidence": "高",
-              "race_strength_coverage": 0.8,
+              "race_strength_coverage": 0.733,
               "race_strength_components": {
-                "race_grade": 13.12,
+                "race_grade": 10.64,
                 "field_pre_race_ability": null,
-                "top3_later_achievements": 30.89,
-                "relevant_4_5_later_achievements": 14.25,
-                "race_content": 6.25
+                "top3_later_achievements": 20.0,
+                "relevant_4_5_later_achievements": 6.95,
+                "race_content": 8.86
               }
             },
             {
@@ -8288,22 +8288,6 @@
               }
             },
             {
-              "race_summary": "2026年6月20日（土曜） 1回函館3日 発走時刻： 14時10分 天候 晴 芝 良 下北半島特別 3歳以上 1勝クラス （混合）（特指） 定量 コース： 1,200 メートル （芝・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601030920260620/42",
-              "finish": 6,
-              "race_strength_score": 46.4,
-              "race_strength_band": "低め",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 0.733,
-              "race_strength_components": {
-                "race_grade": 10.64,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": 20.0,
-                "relevant_4_5_later_achievements": 6.95,
-                "race_content": 8.86
-              }
-            },
-            {
               "race_summary": "2026年6月14日（日曜） 1回函館2日 発走時刻： 13時35分 天候 晴 芝 良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,200 メートル （芝・右）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601020820260614/B4",
               "finish": 3,
@@ -8317,6 +8301,22 @@
                 "top3_later_achievements": 18.77,
                 "relevant_4_5_later_achievements": 9.45,
                 "race_content": 9.38
+              }
+            },
+            {
+              "race_summary": "2026年1月17日（土曜） 1回京都6日 発走時刻： 14時50分 天候 晴 芝 良 紅梅ステークス 3歳 オープン （国際）牝（特指） 別定 コース： 1,400 メートル （芝・右 外）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601061020260117/B6",
+              "finish": 2,
+              "race_strength_score": 64.5,
+              "race_strength_band": "高水準・小",
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 0.8,
+              "race_strength_components": {
+                "race_grade": 13.12,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": 30.89,
+                "relevant_4_5_later_achievements": 14.25,
+                "race_content": 6.25
               }
             }
           ],
@@ -8890,6 +8890,22 @@
               }
             },
             {
+              "race_summary": "2026年5月24日（日曜） 3回京都10日 発走時刻： 16時10分 天候 晴 ダート 良 4歳以上1勝クラス 4歳以上 1勝クラス [指定] 定量 コース： 1,400 メートル （ダート・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202603101220260524/EF",
+              "finish": 12,
+              "race_strength_score": 46.8,
+              "race_strength_band": "低め",
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 0.778,
+              "race_strength_components": {
+                "race_grade": 10.03,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": 20.11,
+                "relevant_4_5_later_achievements": 8.25,
+                "race_content": 8.36
+              }
+            },
+            {
               "race_summary": "2026年9月13日（日曜） 4回阪神4日 発走時刻： 13時10分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス [指定] 定量 コース： 1,400 メートル （ダート・右）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604040720260913/32",
               "finish": 6,
@@ -8919,22 +8935,6 @@
                 "top3_later_achievements": 21.52,
                 "relevant_4_5_later_achievements": 10.07,
                 "race_content": 9.38
-              }
-            },
-            {
-              "race_summary": "2026年5月24日（日曜） 3回京都10日 発走時刻： 16時10分 天候 晴 ダート 良 4歳以上1勝クラス 4歳以上 1勝クラス [指定] 定量 コース： 1,400 メートル （ダート・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202603101220260524/EF",
-              "finish": 12,
-              "race_strength_score": 46.8,
-              "race_strength_band": "低め",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 0.778,
-              "race_strength_components": {
-                "race_grade": 10.03,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": 20.11,
-                "relevant_4_5_later_achievements": 8.25,
-                "race_content": 8.36
               }
             }
           ],
@@ -9479,38 +9479,6 @@
           "opponent_scored_reference_race_count": 4,
           "opponent_reference_races": [
             {
-              "race_summary": "2026年11月30日（月曜） 5回東京9日 発走時刻： 13時15分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス [指定] 定量 コース： 1,600 メートル （ダート・左）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605090720261130/37",
-              "finish": 5,
-              "race_strength_score": 53.2,
-              "race_strength_band": "標準上位",
-              "race_strength_confidence": "低",
-              "race_strength_coverage": 0.25,
-              "race_strength_components": {
-                "race_grade": 31.2,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": null,
-                "relevant_4_5_later_achievements": null,
-                "race_content": 22.0
-              }
-            },
-            {
-              "race_summary": "2026年6月20日（土曜） 3回東京5日 発走時刻： 16時30分 天候 雨 ダート 不良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,600 メートル （ダート・左）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202603051220260620/C7",
-              "finish": 12,
-              "race_strength_score": 43.6,
-              "race_strength_band": "低め",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 0.8,
-              "race_strength_components": {
-                "race_grade": 9.75,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": 16.27,
-                "relevant_4_5_later_achievements": 10.65,
-                "race_content": 6.88
-              }
-            },
-            {
               "race_summary": "2026年11月1日（日曜） 4回東京11日 発走時刻： 13時20分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス [指定] 定量 コース： 1,600 メートル （ダート・左）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604110720261101/2D",
               "finish": 6,
@@ -9527,6 +9495,22 @@
               }
             },
             {
+              "race_summary": "2026年11月30日（月曜） 5回東京9日 発走時刻： 13時15分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス [指定] 定量 コース： 1,600 メートル （ダート・左）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605090720261130/37",
+              "finish": 5,
+              "race_strength_score": 53.2,
+              "race_strength_band": "標準上位",
+              "race_strength_confidence": "低",
+              "race_strength_coverage": 0.25,
+              "race_strength_components": {
+                "race_grade": 31.2,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": null,
+                "relevant_4_5_later_achievements": null,
+                "race_content": 22.0
+              }
+            },
+            {
               "race_summary": "2026年10月10日（土曜） 4回東京3日 発走時刻： 13時25分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス 牝［指定］ 定量 コース： 1,600 メートル （ダート・左）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604030720261010/25",
               "finish": 2,
@@ -9540,6 +9524,22 @@
                 "top3_later_achievements": 18.07,
                 "relevant_4_5_later_achievements": 10.57,
                 "race_content": 6.25
+              }
+            },
+            {
+              "race_summary": "2026年6月20日（土曜） 3回東京5日 発走時刻： 16時30分 天候 雨 ダート 不良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,600 メートル （ダート・左）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202603051220260620/C7",
+              "finish": 12,
+              "race_strength_score": 43.6,
+              "race_strength_band": "低め",
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 0.8,
+              "race_strength_components": {
+                "race_grade": 9.75,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": 16.27,
+                "relevant_4_5_later_achievements": 10.65,
+                "race_content": 6.88
               }
             }
           ],
@@ -10084,6 +10084,22 @@
           "opponent_scored_reference_race_count": 4,
           "opponent_reference_races": [
             {
+              "race_summary": "2026年9月27日（日曜） 4回中山9日 発走時刻： 13時25分 天候 曇 芝 稍重 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,600 メートル （芝・右 外）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604090720260927/E1",
+              "finish": 6,
+              "race_strength_score": 48.6,
+              "race_strength_band": "標準",
+              "race_strength_confidence": "中",
+              "race_strength_coverage": 0.65,
+              "race_strength_components": {
+                "race_grade": 12.0,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": 14.65,
+                "relevant_4_5_later_achievements": 10.44,
+                "race_content": 11.54
+              }
+            },
+            {
               "race_summary": "2026年11月8日（日曜） 5回東京2日 発走時刻： 13時20分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,600 メートル （ダート・左）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605020720261108/EC",
               "finish": 7,
@@ -10113,22 +10129,6 @@
                 "top3_later_achievements": 9.47,
                 "relevant_4_5_later_achievements": 13.69,
                 "race_content": 13.24
-              }
-            },
-            {
-              "race_summary": "2026年9月27日（日曜） 4回中山9日 発走時刻： 13時25分 天候 曇 芝 稍重 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,600 メートル （芝・右 外）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604090720260927/E1",
-              "finish": 6,
-              "race_strength_score": 48.6,
-              "race_strength_band": "標準",
-              "race_strength_confidence": "中",
-              "race_strength_coverage": 0.65,
-              "race_strength_components": {
-                "race_grade": 12.0,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": 14.65,
-                "relevant_4_5_later_achievements": 10.44,
-                "race_content": 11.54
               }
             },
             {
@@ -10741,22 +10741,6 @@
               }
             },
             {
-              "race_summary": "2026年10月25日（日曜） 4回京都9日 発走時刻： 12時50分 天候 曇 ダート 不良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,800 メートル （ダート・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604090620261025/0B",
-              "finish": 9,
-              "race_strength_score": 50.9,
-              "race_strength_band": "標準",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 0.8,
-              "race_strength_components": {
-                "race_grade": 9.75,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": 21.26,
-                "relevant_4_5_later_achievements": 10.5,
-                "race_content": 9.38
-              }
-            },
-            {
               "race_summary": "2026年5月30日（土曜） 3回京都11日 発走時刻： 12時55分 天候 晴 ダート 良 4歳以上1勝クラス 4歳以上 1勝クラス [指定] 定量 コース： 1,800 メートル （ダート・右）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202603110620260530/4A",
               "finish": 8,
@@ -10770,6 +10754,22 @@
                 "top3_later_achievements": 16.98,
                 "relevant_4_5_later_achievements": 7.61,
                 "race_content": 7.17
+              }
+            },
+            {
+              "race_summary": "2026年10月25日（日曜） 4回京都9日 発走時刻： 12時50分 天候 曇 ダート 不良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,800 メートル （ダート・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604090620261025/0B",
+              "finish": 9,
+              "race_strength_score": 50.9,
+              "race_strength_band": "標準",
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 0.8,
+              "race_strength_components": {
+                "race_grade": 9.75,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": 21.26,
+                "relevant_4_5_later_achievements": 10.5,
+                "race_content": 9.38
               }
             }
           ],
@@ -11370,22 +11370,6 @@
               }
             },
             {
-              "race_summary": "2026年10月4日（日曜） 4回京都2日 発走時刻： 12時40分 天候 雨 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,800 メートル （ダート・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604020620261004/75",
-              "finish": 10,
-              "race_strength_score": 46.6,
-              "race_strength_band": "低め",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 0.8,
-              "race_strength_components": {
-                "race_grade": 9.75,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": 20.26,
-                "relevant_4_5_later_achievements": 11.6,
-                "race_content": 5.0
-              }
-            },
-            {
               "race_summary": "2026年6月20日（土曜） 3回阪神5日 発走時刻： 13時55分 天候 雨 ダート 稍重 3歳以上1勝クラス 3歳以上 1勝クラス （混合）（特指） 定量 コース： 1,800 メートル （ダート・右）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202603050820260620/DB",
               "finish": 5,
@@ -11399,6 +11383,22 @@
                 "top3_later_achievements": 22.44,
                 "relevant_4_5_later_achievements": 10.57,
                 "race_content": 6.25
+              }
+            },
+            {
+              "race_summary": "2026年10月4日（日曜） 4回京都2日 発走時刻： 12時40分 天候 雨 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,800 メートル （ダート・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604020620261004/75",
+              "finish": 10,
+              "race_strength_score": 46.6,
+              "race_strength_band": "低め",
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 0.8,
+              "race_strength_components": {
+                "race_grade": 9.75,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": 20.26,
+                "relevant_4_5_later_achievements": 11.6,
+                "race_content": 5.0
               }
             },
             {
@@ -12002,22 +12002,6 @@
               }
             },
             {
-              "race_summary": "2026年1月10日（土曜） 1回中山3日 発走時刻： 12時55分 天候 晴 ダート 良 4歳以上1勝クラス 4歳以上 1勝クラス [指定] 定量 コース： 1,800 メートル （ダート・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202601030620260110/8A",
-              "finish": 10,
-              "race_strength_score": 46.6,
-              "race_strength_band": "低め",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 0.8,
-              "race_strength_components": {
-                "race_grade": 9.75,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": 18.11,
-                "relevant_4_5_later_achievements": 10.6,
-                "race_content": 8.12
-              }
-            },
-            {
               "race_summary": "2025年12月27日（土曜） 5回中山7日 発走時刻： 13時50分 天候 曇 ダート 稍重 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,800 メートル （ダート・右）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202505070820251227/95",
               "finish": 5,
@@ -12030,6 +12014,22 @@
                 "field_pre_race_ability": null,
                 "top3_later_achievements": 22.79,
                 "relevant_4_5_later_achievements": 10.95,
+                "race_content": 8.12
+              }
+            },
+            {
+              "race_summary": "2026年1月10日（土曜） 1回中山3日 発走時刻： 12時55分 天候 晴 ダート 良 4歳以上1勝クラス 4歳以上 1勝クラス [指定] 定量 コース： 1,800 メートル （ダート・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202601030620260110/8A",
+              "finish": 10,
+              "race_strength_score": 46.6,
+              "race_strength_band": "低め",
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 0.8,
+              "race_strength_components": {
+                "race_grade": 9.75,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": 18.11,
+                "relevant_4_5_later_achievements": 10.6,
                 "race_content": 8.12
               }
             },
@@ -12597,6 +12597,22 @@
               }
             },
             {
+              "race_summary": "2026年5月3日（日曜） 2回東京4日 発走時刻： 13時10分 天候 晴 ダート 稍重 4歳以上1勝クラス 4歳以上 1勝クラス [指定] 定量 コース： 1,600 メートル （ダート・左）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602040720260503/62",
+              "finish": 8,
+              "race_strength_score": 46.9,
+              "race_strength_band": "低め",
+              "race_strength_confidence": "中",
+              "race_strength_coverage": 0.683,
+              "race_strength_components": {
+                "race_grade": 11.41,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": 16.8,
+                "relevant_4_5_later_achievements": 10.65,
+                "race_content": 8.05
+              }
+            },
+            {
               "race_summary": "2026年5月16日（土曜） 2回東京7日 発走時刻： 13時45分 天候 晴 ダート 良 4歳以上1勝クラス 4歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,600 メートル （ダート・左）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602070820260516/01",
               "finish": 9,
@@ -12626,22 +12642,6 @@
                 "top3_later_achievements": 17.32,
                 "relevant_4_5_later_achievements": 10.82,
                 "race_content": 8.12
-              }
-            },
-            {
-              "race_summary": "2026年5月3日（日曜） 2回東京4日 発走時刻： 13時10分 天候 晴 ダート 稍重 4歳以上1勝クラス 4歳以上 1勝クラス [指定] 定量 コース： 1,600 メートル （ダート・左）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602040720260503/62",
-              "finish": 8,
-              "race_strength_score": 46.9,
-              "race_strength_band": "低め",
-              "race_strength_confidence": "中",
-              "race_strength_coverage": 0.683,
-              "race_strength_components": {
-                "race_grade": 11.41,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": 16.8,
-                "relevant_4_5_later_achievements": 10.65,
-                "race_content": 8.05
               }
             }
           ],
@@ -13176,22 +13176,6 @@
           "opponent_scored_reference_race_count": 4,
           "opponent_reference_races": [
             {
-              "race_summary": "2026年9月6日（日曜） 4回中山2日 発走時刻： 14時01分 天候 雨 ダート 不良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,800 メートル （ダート・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604020820260906/00",
-              "finish": 12,
-              "race_strength_score": 46.7,
-              "race_strength_band": "低め",
-              "race_strength_confidence": "中",
-              "race_strength_coverage": 0.683,
-              "race_strength_components": {
-                "race_grade": 11.41,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": 17.86,
-                "relevant_4_5_later_achievements": 11.59,
-                "race_content": 5.85
-              }
-            },
-            {
               "race_summary": "2026年10月25日（日曜） 4回東京9日 発走時刻： 16時10分 天候 曇 ダート 稍重 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,600 メートル （ダート・左）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604091220261025/AB",
               "finish": 7,
@@ -13208,19 +13192,19 @@
               }
             },
             {
-              "race_summary": "2026年6月7日（日曜） 3回阪神2日 発走時刻： 16時15分 天候 小雨 ダート 稍重 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,800 メートル （ダート・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202603021220260607/0D",
-              "finish": 8,
-              "race_strength_score": 49.0,
-              "race_strength_band": "標準",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 0.8,
+              "race_summary": "2026年9月6日（日曜） 4回中山2日 発走時刻： 14時01分 天候 雨 ダート 不良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,800 メートル （ダート・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604020820260906/00",
+              "finish": 12,
+              "race_strength_score": 46.7,
+              "race_strength_band": "低め",
+              "race_strength_confidence": "中",
+              "race_strength_coverage": 0.683,
               "race_strength_components": {
-                "race_grade": 9.75,
+                "race_grade": 11.41,
                 "field_pre_race_ability": null,
-                "top3_later_achievements": 24.5,
-                "relevant_4_5_later_achievements": 9.8,
-                "race_content": 5.0
+                "top3_later_achievements": 17.86,
+                "relevant_4_5_later_achievements": 11.59,
+                "race_content": 5.85
               }
             },
             {
@@ -13237,6 +13221,22 @@
                 "top3_later_achievements": 16.27,
                 "relevant_4_5_later_achievements": 9.75,
                 "race_content": 6.25
+              }
+            },
+            {
+              "race_summary": "2026年6月7日（日曜） 3回阪神2日 発走時刻： 16時15分 天候 小雨 ダート 稍重 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,800 メートル （ダート・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202603021220260607/0D",
+              "finish": 8,
+              "race_strength_score": 49.0,
+              "race_strength_band": "標準",
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 0.8,
+              "race_strength_components": {
+                "race_grade": 9.75,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": 24.5,
+                "relevant_4_5_later_achievements": 9.8,
+                "race_content": 5.0
               }
             }
           ],
@@ -13772,6 +13772,22 @@
           "opponent_scored_reference_race_count": 4,
           "opponent_reference_races": [
             {
+              "race_summary": "2026年10月18日（日曜） 4回京都7日 発走時刻： 11時25分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,400 メートル （ダート・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604070420261018/98",
+              "finish": 14,
+              "race_strength_score": 48.3,
+              "race_strength_band": "標準",
+              "race_strength_confidence": "中",
+              "race_strength_coverage": 0.608,
+              "race_strength_components": {
+                "race_grade": 12.82,
+                "field_pre_race_ability": null,
+                "top3_later_achievements": 16.88,
+                "relevant_4_5_later_achievements": 9.53,
+                "race_content": 9.04
+              }
+            },
+            {
               "race_summary": "2026年9月27日（日曜） 4回阪神9日 発走時刻： 13時10分 天候 小雨 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,400 メートル （ダート・右）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604090720260927/BF",
               "finish": 10,
@@ -13785,22 +13801,6 @@
                 "top3_later_achievements": 19.12,
                 "relevant_4_5_later_achievements": 9.9,
                 "race_content": 8.12
-              }
-            },
-            {
-              "race_summary": "2025年11月1日（土曜） 3回京都10日 発走時刻： 13時25分 天候 晴 ダート 重 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,400 メートル （ダート・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202503100720251101/60",
-              "finish": 12,
-              "race_strength_score": 47.3,
-              "race_strength_band": "標準",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 0.8,
-              "race_strength_components": {
-                "race_grade": 9.75,
-                "field_pre_race_ability": null,
-                "top3_later_achievements": 20.61,
-                "relevant_4_5_later_achievements": 10.1,
-                "race_content": 6.88
               }
             },
             {
@@ -13820,19 +13820,19 @@
               }
             },
             {
-              "race_summary": "2026年10月18日（日曜） 4回京都7日 発走時刻： 11時25分 天候 晴 ダート 良 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,400 メートル （ダート・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604070420261018/98",
-              "finish": 14,
-              "race_strength_score": 48.3,
+              "race_summary": "2025年11月1日（土曜） 3回京都10日 発走時刻： 13時25分 天候 晴 ダート 重 3歳以上1勝クラス 3歳以上 1勝クラス （混合）［指定］ 定量 コース： 1,400 メートル （ダート・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202503100720251101/60",
+              "finish": 12,
+              "race_strength_score": 47.3,
               "race_strength_band": "標準",
-              "race_strength_confidence": "中",
-              "race_strength_coverage": 0.608,
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 0.8,
               "race_strength_components": {
-                "race_grade": 12.82,
+                "race_grade": 9.75,
                 "field_pre_race_ability": null,
-                "top3_later_achievements": 16.88,
-                "relevant_4_5_later_achievements": 9.53,
-                "race_content": 9.04
+                "top3_later_achievements": 20.61,
+                "relevant_4_5_later_achievements": 10.1,
+                "race_content": 6.88
               }
             }
           ],

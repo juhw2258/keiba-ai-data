@@ -993,6 +993,19 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(ranking.track_surface_key("ダ"), "dirt")
         self.assertIsNone(ranking.track_surface_key("障害"))
 
+    def test_condition_fit_does_not_treat_slightly_heavy_as_heavy(self):
+        history = [{
+            "race_summary": "2026年12月5日 中山 芝1600 稍重 2歳未勝利",
+            "result_summary": "3着",
+        }]
+        score, evidence = ranking.score_condition_fit(
+            history,
+            {"surface": "芝", "distance_m": 1600, "going": "重"},
+            "中山",
+        )
+        self.assertEqual(score, 80.0)
+        self.assertFalse(evidence["run_evidence"][0]["same_going"])
+
     def test_condition_fit_parses_jra_abbreviated_dirt_notation(self):
         history = [{
             "race_summary": "2026年12月5日 中山 2歳未勝利 ダ1800 良 12頭",

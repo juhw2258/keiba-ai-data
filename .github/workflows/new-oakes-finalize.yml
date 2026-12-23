@@ -5,7 +5,6 @@ on:
     branches:
       - systemize/new-oakes-12-stage-output
     paths:
-      - "jra_classic_prediction_final.json"
       - "data/chatgpt_decision.json"
   workflow_dispatch:
     inputs:

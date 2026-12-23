@@ -357,6 +357,14 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     return runners
 
 
+def result_url_from_race_cname(cname: str) -> str | None:
+    """Map a verified JRA race-card CNAME to its matching official result CNAME."""
+    if not re.fullmatch(r"(?:sw|pw)01dde(?:10|01)\\d{2}20\\d{4}\\d{4}20\\d{6}/[A-Za-z0-9]+", cname):
+        return None
+    result_cname = cname.replace("01dde", "01sde", 1)
+    return "https://www.jra.go.jp/JRADB/accessS.html?CNAME=" + quote(result_cname, safe="/")
+
+
 def result_url_from_ended_card(soup: BeautifulSoup, page_url: str) -> str | None:
     """Resolve JRA result links whether exposed as href or doAction onclick."""
     for link in soup.find_all("a"):
@@ -726,8 +734,13 @@ def main() -> None:
             # JRA removes the entry table after race day but retains the official
             # result link. Use that page only to recover the entrant identities;
             # all result-derived performance fields are discarded before scoring.
-            if not runners and "このレースの出馬表の掲載は終了" in page.get_text(" ", strip=True):
+            if not runners:
+                # Historical card CNAMEs can become invalid after the race.
+                # JRA keeps the paired result endpoint under the corresponding
+                # sde CNAME; use it only for entrant identity, never result scores.
                 result_url = result_url_from_ended_card(page, race["url"])
+                if not result_url:
+                    result_url = result_url_from_race_cname(race["cname"])
                 if result_url:
                     official_result = main_client.race_result(result_url)
                     runners = runners_from_official_result_identity(official_result)

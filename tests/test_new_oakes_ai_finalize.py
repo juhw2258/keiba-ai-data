@@ -175,7 +175,7 @@ class FinalizerTests(unittest.TestCase):
             rendered = report.read_text(encoding="utf-8")
         for section in ("## 5 単勝評価", "## 6 能力ランキング", "⑧ 過去対戦レベルランキング",
                         "## 7 調教ランキング", "⑩ 能力と今回条件の総合評価ランキング",
-                        "## 10 最終印（実際の購入順）", "## 13 最終チェック"):
+                        "## 12 最終印（実際の購入順）", "## 13 最終チェック"):
             self.assertIn(section, rendered)
         self.assertLess(rendered.index("3 馬3"), rendered.index("1 馬1"))
         self.assertEqual(rendered.count("────────────"), 1)

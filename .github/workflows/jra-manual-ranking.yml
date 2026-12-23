@@ -440,7 +440,7 @@ jobs:
             git push
           fi
       - name: Publish machine prediction and ChatGPT handoff to branch
-        if: success() && hashFiles('jra_classic_prediction_final.json') != '' && hashFiles('new_oakes_ai_assistant_packet.json') != ''
+        if: success() && github.ref == 'refs/heads/systemize/new-oakes-12-stage-output' && hashFiles('jra_classic_prediction_final.json') != '' && hashFiles('new_oakes_ai_assistant_packet.json') != ''
         run: |
           mkdir -p data
           cp new_oakes_ai_assistant_packet.json data/new_oakes_ai_assistant_packet.json

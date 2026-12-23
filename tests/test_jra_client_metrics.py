@@ -79,6 +79,23 @@ class JRARaceMetricsTests(unittest.TestCase):
         self.assertEqual(result["runners"][0]["corner_positions"]["3"], 6)
         self.assertEqual(result["runners"][0]["corner_positions"]["4"], 6)
 
+    def test_race_result_falls_back_to_official_cname_post(self):
+        html = """
+        <html><head><title>レース結果</title></head><body>
+        <p>ここから本文です</p><h3>3R 2歳未勝利</h3>
+        <table><tr><th>着順</th><th>枠</th><th>馬番</th><th>馬名</th></tr>
+        <tr><td>1</td><td>2</td><td>3</td><td>
+        <a href="https://www.jra.go.jp/JRADB/accessU.html?CNAME=horse">テスト馬</a>
+        1:52.3 / 36.1</td></tr></table></body></html>
+        """
+        client = JRAClient(delay_seconds=0)
+        client.get_soup = lambda _url: BeautifulSoup("<html><title>parameter error</title></html>", "html.parser")
+        client.post_endpoint_soup = lambda *args, **kwargs: BeautifulSoup(html, "html.parser")
+        result = client.race_result(
+            "https://www.jra.go.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/7E"
+        )
+        self.assertEqual(result["runners"][0]["horse_name"], "テスト馬")
+
     def test_horse_history_reads_name_from_bamei_section_not_generic_h1(self):
         html = """
         <html><head><title>競走馬情報</title></head><body>

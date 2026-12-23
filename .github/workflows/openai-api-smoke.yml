@@ -1,0 +1,30 @@
+name: OpenAI API live smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/openai_api_smoke_test.py"
+      - "scripts/openai_assistant_decisions.py"
+      - ".github/workflows/openai-api-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  responses-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6-luna' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify live Responses API authentication and structured output
+        run: python scripts/openai_api_smoke_test.py

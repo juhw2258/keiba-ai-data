@@ -82,8 +82,8 @@
     "source": "not_supplied_in_reconstructed_input",
     "horses": {}
   },
-  "fixture_note": "2026-12-20中京7R全16頭。出馬表・調教欄はユーザー貼付データ。過去走はJRA公式から別途取得し、欠損を補完しない。 JRA POST fallback verification rerun. Retry with validated paired official result candidate. Collector accepts official JRA result heading notation 7レース.",
-  "cname": "sw01dde1007202604060720261220/33",
+  "fixture_note": "2026-12-20中京7R全16頭。出馬表・調教欄はユーザー貼付データ。過去走はJRA公式から別途取得し、欠損を補完しない。 JRA POST fallback verification rerun. Retry with validated paired official result candidate. Collector accepts official JRA result heading notation 7レース. JRA official entry/result URLs independently verified.",
+  "cname": "pw01dde1007202604060720261220/A6",
   "workout_observations": {
     "format": "jra_paste",
     "source": "ユーザー貼付のnetkeiba調教欄（2026-12-20中京7R）",

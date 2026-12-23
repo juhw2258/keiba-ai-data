@@ -49,6 +49,24 @@ class AssistantHandoffPacketTests(unittest.TestCase):
         self.assertIn("secondary at most 6", instructions)
         self.assertIn("buy cutoff of at most 6", instructions)
 
+    def test_stage1_immutable_rows_exclude_all_workout_fields(self):
+        packet = build_packet({"races": [{
+            "date": "20261227", "venue": "中山", "race_number": 9,
+            "runner_count": 1,
+            "ability_ranking": [{"horse_number": 1, "rank": 1, "score": 88.0}],
+            "ranking": [{
+                "horse_number": 1, "horse_name": "A",
+                "stage1_rank": 1, "stage1_score": 88.0,
+                "workout_score": 99.0, "workout_confidence": 1.0,
+                "workout_evidence": [{"status": "scored"}],
+                "workout_weight_applied": 0.0,
+            }],
+        }]})
+        stage1_row = packet["races"][0]["stage1_immutable"]["ranking_rows"][0]
+        self.assertFalse(any(key.startswith("workout_") for key in stage1_row))
+        self.assertEqual(stage1_row["stage1_score"], 88.0)
+        self.assertEqual(packet["races"][0]["stage1_immutable"]["ability_ranking"][0]["score"], 88.0)
+
     def test_handoff_rejects_missing_or_duplicate_system_stage1_ranks(self):
         from new_oakes_ai_assistant_handoff import validate_system_stage1
         with self.assertRaises(ValueError):

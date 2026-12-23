@@ -840,7 +840,8 @@ def main() -> None:
     output = {
         "schema_version": "3.0.0", "framework": "新オークスAI",
         "stage1_policy": "完成済み①を入力として使用。再計算・再採点・変更しない。",
-        "stage_count": 12, "newly_executed_stages": list(range(2, 13)),
+        "stage_count": 12, "newly_executed_stages": list(range(2, 10)),
+        "pending_assistant_stages": [10, 11, 12],
         "decision_engine": "free_local_analysis_plus_chatgpt_handoff",
         "paid_api_used": False, "openai_api_used": False, "race_count": len(races),
         "status": "complete" if races and all(r["complete"] for r in races) else "PARTIAL_EVIDENCE",

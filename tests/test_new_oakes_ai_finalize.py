@@ -200,7 +200,7 @@ class FinalizerTests(unittest.TestCase):
             self.assertIn("12 最終印（実際の購入順）", rendered)
             self.assertIn("能力ランキング", rendered)
             self.assertIn("調教ランキング", rendered)
-            self.assertIn("## 穴S", rendered)
+            self.assertIn("## 9 穴S", rendered)
 
 
 if __name__ == "__main__":

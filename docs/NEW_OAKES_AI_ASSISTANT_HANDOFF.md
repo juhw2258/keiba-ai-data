@@ -18,7 +18,7 @@ GitHub ActionsからChatGPTの会話モデルを呼び出すには外部API連�
 
 ## GitHubへの受け渡しと最終確定
 
-①〜⑨の機械処理が成功すると、Actionsは次の2ファイルを対象ブランチへ自動保存する。
+①〜⑨の処理が成功すると、Actionsは次の2ファイルを対象ブランチへ自動保存する。パケットには工程ごとの証拠状態を保持し、全レースで status=complete が確認できた工程だけを machine_completed_stages に記録する。未取得・部分取得・未実行は完了工程に含めない。
 
 - `jra_classic_prediction_final.json`：①の不変ランキングと②〜⑨の機械分析
 - `data/new_oakes_ai_assistant_packet.json`：ChatGPTが⑩〜⑫を判断するための全頭データ・判断テンプレート

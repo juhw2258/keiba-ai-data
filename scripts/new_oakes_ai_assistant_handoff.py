@@ -20,7 +20,7 @@ def pipeline_timing_from_environment() -> dict[str, Any]:
         "started_at_utc": started_at,
         "machine_handoff_created_at_utc": datetime.now(timezone.utc).isoformat(),
         "assistant_judgment_completed_at_utc": None,
-        "timing_source": "github_actions_job_start_and_chatgpt_completion",
+        "timing_source": os.environ.get(\n            "JRA_PIPELINE_START_SOURCE",\n            "github_actions_job_start_and_chatgpt_completion",\n        ),
     }
 
 

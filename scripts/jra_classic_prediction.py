@@ -278,13 +278,13 @@ def finalize_with_assistant_decision(result, decision):
 
     axis = _horse_number_set(stage12.get("axis"), "stage12.axis", available)
     if not 2 <= len(axis) <= 4:
-        raise ValueError("stage11.axis must contain 2 to 4 horses")
+        raise ValueError("stage12.axis must contain 2 to 4 horses")
     pico = _horse_number_set(stage12.get("pico", []), "stage12.pico", available)
     secondary = _horse_number_set(stage12.get("secondary", []), "stage12.secondary", available)
     if len(pico) > 5:
-        raise ValueError("stage11.pico may contain at most 5 horses")
+        raise ValueError("stage12.pico may contain at most 5 horses")
     if len(secondary) > 6:
-        raise ValueError("stage11.secondary may contain at most 6 horses")
+        raise ValueError("stage12.secondary may contain at most 6 horses")
     role_fields = ("expected_value_s", "win_bet", "hole_s", "one_change_longshot")
     role_values = {}
     for field in role_fields:
@@ -323,7 +323,7 @@ def finalize_with_assistant_decision(result, decision):
 
     order = _horse_number_set(stage13.get("purchase_order"), "stage13.purchase_order", available)
     if set(order) != available or len(order) != len(available):
-        raise ValueError("stage12.purchase_order must rank every runner exactly once")
+        raise ValueError("stage13.purchase_order must rank every runner exactly once")
     cutoff = stage13.get("buy_cutoff_after")
     if not isinstance(cutoff, int) or isinstance(cutoff, bool) or not 0 <= cutoff <= min(6, len(order)):
         raise ValueError("stage13.buy_cutoff_after must be an integer from 0 to min(6, field size)")
@@ -333,7 +333,7 @@ def finalize_with_assistant_decision(result, decision):
     marks = {str(k): v for k, v in raw_marks.items()}
     allowed_marks = {"◎", "○", "▲", "△", "☆", "消", ""}
     if any(value not in allowed_marks for value in marks.values()):
-        raise ValueError("stage12.marks contains an unsupported mark")
+        raise ValueError("stage13.marks contains an unsupported mark")
 
     role_map = {
         "axis": set(axis),
@@ -575,7 +575,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
             "confidence_inputs": {"grade": confidence_grade, "score": round(confidence_points, 3)},
             "all_horses": ranking,
             "advisory_candidate_signals": {k: ([x.get("horse_number") for x in v] if isinstance(v, list) else v.get("horse_number") if isinstance(v, dict) else None) for k, v in candidate_signals.items()},
-            "required_decision_schema": {"stage10": {"integrated_assessment": "string", "race_confidence_grade": "A|B|C|保留", "race_shape": "string"}, "stage11": {"axis": ["horse_number"], "expected_value_s": "horse_number|null", "win_bet": "horse_number|null", "hole_s": "horse_number|null", "one_change_longshot": "horse_number|null", "pico": ["horse_number"], "secondary": ["horse_number"]}, "stage12": {"purchase_order": ["all horse_numbers exactly once"], "buy_cutoff_after": "integer", "marks": {"horse_number": "◎|○|▲|△|☆|消|"}, "conclusion": "string"}}
+            "required_decision_schema": {"stage11": {"integrated_assessment": "string", "race_confidence_grade": "A|B|C|保留", "race_shape": "string"}, "stage12": {"axis": ["horse_number"], "expected_value_s": "horse_number|null", "win_bet": "horse_number|null", "hole_s": "horse_number|null", "one_change_longshot": "horse_number|null", "pico": ["horse_number"], "secondary": ["horse_number"]}, "stage13": {"purchase_order": ["all horse_numbers exactly once"], "buy_cutoff_after": "integer", "marks": {"horse_number": "◎|○|▲|△|☆|消|"}, "conclusion": "string"}}
         },
         "evidence_complete": complete,
         "complete": complete,
@@ -724,7 +724,7 @@ def main():
     p.add_argument("--track-bias", default="")
     p.add_argument("--track-conditions", default="")
     p.add_argument("--calibration", default="")
-    p.add_argument("--assistant-decisions", default="", help="JSON containing explicit assistant stage10-12 decisions")
+    p.add_argument("--assistant-decisions", default="", help="JSON containing explicit manual stage11-13 decisions")
     p.add_argument("--output", default="jra_classic_prediction.json")
     args = p.parse_args()
     ranking = read_json(args.ranking)
@@ -742,19 +742,19 @@ def main():
     if not decision_rows:
         decision_rows = [build_local_decision(race) for race in races]
     if not isinstance(decision_rows, list):
-        raise ValueError("assistant decisions document must contain a races list")
+        raise ValueError("manual decisions document must contain a races list")
     decisions_by_key = {}
     for decision in decision_rows:
         if not isinstance(decision, dict) or not decision.get("race_key"):
-            raise ValueError("each assistant decision must be an object with race_key")
+            raise ValueError("each manual decision must be an object with race_key")
         key = decision["race_key"]
         if key in decisions_by_key:
-            raise ValueError(f"duplicate assistant decision race_key: {key}")
+            raise ValueError(f"duplicate manual decision race_key: {key}")
         decisions_by_key[key] = decision
     known_race_keys = {race.get("race_key") for race in races}
     unknown_decisions = sorted(set(decisions_by_key) - known_race_keys)
     if unknown_decisions:
-        raise ValueError(f"assistant decisions reference unknown races: {unknown_decisions}")
+        raise ValueError(f"manual decisions reference unknown races: {unknown_decisions}")
     if len(known_race_keys) != len(races):
         raise ValueError("input contains duplicate race identities; race_key must be unique")
     for race in races:

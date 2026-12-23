@@ -43,7 +43,7 @@ def validate_smoke_decision(decision: dict) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default=os.environ.get("OPENAI_MODEL", "gpt-6-luna"))
+    parser.add_argument("--model", default="gpt-6-luna")
     args = parser.parse_args()
     if not os.environ.get("OPENAI_API_KEY"):
         raise SystemExit("OPENAI_API_KEY is missing from GitHub Actions Secrets")

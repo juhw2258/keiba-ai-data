@@ -160,6 +160,8 @@ def main():
         "# 新オークスAI 最終予想", "", f"- レース: {race_name or final['race_key']}",
         f"- レース自信度: {s11.get('race_confidence_grade','保留')}",
         f"- ペース: {s11.get('race_shape','未記載')}",
+        f"- 展開根拠: {json.dumps(s2.get('pace_forecast', {}), ensure_ascii=False)}",
+        f"- 馬場・コース根拠: {s3.get('day_bias_note','未取得')} / 当日バイアス状態: {s3.get('day_bias_status','未取得')}",
         "", "## 3 軸", role_text(s11.get("axis")), "",
         "## 4 期待値S", role_text(s11.get("expected_value_s")), "",
         "## 5 単勝評価・勝率・3着以内率・期待値ランキング",
@@ -196,6 +198,33 @@ def main():
             f"{src.get('recent_score',src.get('past_run_latest','未取得'))}|"
             f"{src.get('past_run_consistency','未取得')}|{src.get('trend',src.get('past_run_trend','未取得'))}|"
         )
+    lines += [
+        "", "### ⑩ 能力と今回条件の総合評価ランキング（①とは別順位）",
+        "|総合順位|馬番|馬名|総合点|評価理由|",
+        "|---:|---:|---|---:|---|",
+    ]
+    for row in integrated:
+        no = str(row.get("horse_number"))
+        lines.append(
+            f"|{row.get('rank')}|{no}|{horse_names.get(no,'馬名未取得')}|"
+            f"{row.get('score') if row.get('score') is not None else '未算出'}|{row.get('reason','根拠未記載')}|"
+        )
+    reference_rows = s4.get("per_horse") or []
+    if reference_rows:
+        lines += ["", "### ④ 参考レース再確認（過去走・最高点・平均点・安定性）",
+                  "|馬番|馬名|参考レース数|採点数|最高点|平均点|直近|成長傾向|再確認|不足根拠|",
+                  "|---:|---|---:|---:|---:|---:|---:|---:|---|---|"]
+        for row in reference_rows:
+            missing = "・".join(row.get("missing_evidence") or []) or "なし"
+            lines.append(
+                f"|{row.get('horse_number')}|{row.get('horse_name','馬名未取得')}|"
+                f"{row.get('reference_race_count','-')}|{row.get('scored_run_count','-')}|"
+                f"{row.get('peak') if row.get('peak') is not None else '未取得'}|"
+                f"{row.get('average') if row.get('average') is not None else '未取得'}|"
+                f"{row.get('recent') if row.get('recent') is not None else '未取得'}|"
+                f"{row.get('trend') if row.get('trend') is not None else '未取得'}|"
+                f"{'完了' if row.get('reference_review_complete') else '部分'}|{missing}|"
+            )
     lines += [
         "", "### ⑧ 過去対戦レベルランキング（①への二重加算なし）",
         "|順位|馬番|馬名|対戦レベル点|水準|最高点|根拠状態|",

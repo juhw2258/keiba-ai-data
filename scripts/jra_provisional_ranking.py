@@ -1212,6 +1212,35 @@ def track_bias_fit(venue, conditions, style, pace_scenario):
     return None, "保存済み基準バイアスの対象外"
 
 
+
+def rank_complete_field(rows):
+    """Rank every declared runner; keep missing ability scores null and last."""
+    scored = [row for row in rows if row.get("provisional_score") is not None]
+    scored.sort(
+        key=lambda row: (
+            row["provisional_score"],
+            row.get("past_run_average") or 0,
+            row.get("past_run_peak") or 0,
+        ),
+        reverse=True,
+    )
+    unscored = sorted(
+        [row for row in rows if row.get("provisional_score") is None],
+        key=lambda row: (
+            number(row.get("horse_number"))
+            if number(row.get("horse_number")) is not None else 10**9,
+            str(row.get("horse_name") or ""),
+        ),
+    )
+    ordered = scored + unscored
+    for rank, row in enumerate(ordered, 1):
+        row["rank"] = rank
+        row["ranking_score_status"] = (
+            "scored" if row.get("provisional_score") is not None
+            else "unscored_no_verified_ability_score"
+        )
+    return ordered
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--source",default="jra_week_data.json")
@@ -1591,21 +1620,10 @@ def main():
       )
       for workout_rank,horse in enumerate(workout_ranked,1):
         horse["workout_rank"]=workout_rank
-      scored_rows=[x for x in rows if x["provisional_score"] is not None]
-      scored_rows.sort(key=lambda x:(x["provisional_score"],x["past_run_average"] or 0,x["past_run_peak"] or 0),reverse=True)
-      # Every declared runner receives a system-generated field position.
-      # Horses without a verified ability score are placed after scored horses,
-      # with a null score and an explicit status; no numeric score is invented.
-      unscored_rows=sorted(
-        [x for x in rows if x["provisional_score"] is None],
-        key=lambda x:(number(x.get("horse_number")) if number(x.get("horse_number")) is not None else 10**9,
-                      str(x.get("horse_name") or "")),
-      )
-      complete_field_ranking=scored_rows+unscored_rows
-      for i,x in enumerate(complete_field_ranking,1):
-        x["rank"]=i
-        x["ranking_score_status"]=("scored" if x["provisional_score"] is not None
-                                   else "unscored_no_verified_ability_score")
+      # All field positions come from this system function; null ability scores stay null.
+      complete_field_ranking=rank_complete_field(rows)
+      scored_rows=[x for x in complete_field_ranking if x["provisional_score"] is not None]
+      unscored_rows=[x for x in complete_field_ranking if x["provisional_score"] is None]
       out_races.append({"date":race.get("date") or src.get("requested_date"),"venue":race.get("venue"),
         "race_number":race.get("race_number"),"race_title":race.get("race_title") or race.get("race_label"),
         "cname":race.get("cname"),"manual_input_verified":race.get("manual_input_verified") is True,

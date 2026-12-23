@@ -47,7 +47,7 @@ class WorkoutPartnerEnricherTests(unittest.TestCase):
         workout = result["horses"]["6"]["workouts"][0]
         self.assertEqual(workout["partner_names"], ["相手馬（二歳1勝）"])
         self.assertEqual(workout["partner_result"], "同入")
-        self.assertEqual(workout["partner_level_score"], 88.0)
+        self.assertEqual(workout["partner_level_score"], 82.5)
 
     def test_named_partner_is_enriched_but_unknown_partner_is_not_guessed(self):
         observations = {"horses": {

@@ -1,0 +1,84 @@
+name: Run Oakes AI with API final judgment
+
+on:
+  workflow_dispatch:
+    inputs:
+      ranking_path:
+        description: Path to the provisional ranking JSON in the repository
+        required: true
+        default: jra_provisional_ranking.json
+        type: string
+      market_path:
+        description: Optional market odds JSON path
+        required: false
+        type: string
+      workouts_path:
+        description: Optional workout scores JSON path
+        required: false
+        type: string
+      workout_videos_path:
+        description: Optional workout video data JSON path
+        required: false
+        type: string
+      track_bias_path:
+        description: Optional same-day track bias JSON path
+        required: false
+        type: string
+      track_conditions_path:
+        description: Optional official track conditions JSON path
+        required: false
+        type: string
+      calibration_path:
+        description: Optional probability calibration JSON path
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  predict:
+    runs-on: ubuntu-latest
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      RANKING_PATH: ${{ inputs.ranking_path }}
+      MARKET_PATH: ${{ inputs.market_path }}
+      WORKOUTS_PATH: ${{ inputs.workouts_path }}
+      WORKOUT_VIDEOS_PATH: ${{ inputs.workout_videos_path }}
+      TRACK_BIAS_PATH: ${{ inputs.track_bias_path }}
+      TRACK_CONDITIONS_PATH: ${{ inputs.track_conditions_path }}
+      CALIBRATION_PATH: ${{ inputs.calibration_path }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Validate API configuration
+        shell: bash
+        run: |
+          test -n "$OPENAI_API_KEY" || { echo "Repository Actions secret OPENAI_API_KEY is missing"; exit 1; }
+          test -n "$OPENAI_MODEL" || { echo "Repository Actions variable OPENAI_MODEL is missing"; exit 1; }
+          test -f "$RANKING_PATH" || { echo "Ranking JSON not found: $RANKING_PATH"; exit 1; }
+      - name: Run full prediction and API final judgment
+        shell: bash
+        run: |
+          args=(--ranking "$RANKING_PATH" --assistant-api --output jra_classic_prediction_final.json)
+          [[ -n "$MARKET_PATH" ]] && args+=(--market "$MARKET_PATH")
+          [[ -n "$WORKOUTS_PATH" ]] && args+=(--workouts "$WORKOUTS_PATH")
+          [[ -n "$WORKOUT_VIDEOS_PATH" ]] && args+=(--workout-videos "$WORKOUT_VIDEOS_PATH")
+          [[ -n "$TRACK_BIAS_PATH" ]] && args+=(--track-bias "$TRACK_BIAS_PATH")
+          [[ -n "$TRACK_CONDITIONS_PATH" ]] && args+=(--track-conditions "$TRACK_CONDITIONS_PATH")
+          [[ -n "$CALIBRATION_PATH" ]] && args+=(--calibration "$CALIBRATION_PATH")
+          python scripts/jra_classic_prediction.py "${args[@]}"
+      - name: Upload final prediction
+        uses: actions/upload-artifact@v4
+        with:
+          name: oakes-ai-final-prediction
+          path: jra_classic_prediction_final.json
+          if-no-files-found: error
+          retention-days: 14

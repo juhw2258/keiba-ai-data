@@ -240,14 +240,29 @@ def history_rows_before_target(history: list[dict], target_date: str) -> list[di
 
 def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     tables = soup.find_all("table")
-    # JRA's responsive page places navigation tables before the entry table.
+    # JRA has served both table-based and div/list-based race-card layouts.
+    # Prefer the table with the most official horse-profile links; if the
+    # responsive layout has no table, recover each profile link's nearest row
+    # or list item rather than silently returning an empty field.
+    profile_links = soup.select("a[href*='accessU.html']")
     table = max(tables, key=lambda t: len(t.select("a[href*='accessU.html']")), default=None)
-    if table is None or not table.select("a[href*='accessU.html']"):
+    if table is not None and table.select("a[href*='accessU.html']"):
+        rows = table.find_all("tr")
+    else:
+        rows = []
+        seen_rows = set()
+        for profile_link in profile_links:
+            row = profile_link.find_parent(["tr", "li"])
+            if row is None:
+                row = profile_link.parent
+            if row is not None and id(row) not in seen_rows:
+                rows.append(row)
+                seen_rows.add(id(row))
+    if not rows:
         return []
     runners = []
     seen = set()
     last_gate_number = None
-    rows = table.find_all("tr")
     for index, row in enumerate(rows):
         links = [
             a for a in row.find_all("a")

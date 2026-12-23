@@ -131,7 +131,7 @@ class OpenAIAssistantDecisionTests(unittest.TestCase):
             api.request_decision(self.race, api_key="test-key", model="test-model", opener=opener)
 
 
-    def test_cli_api_mode_finalizes_stages_10_to_12_and_reports_execution_complete(self):
+    def test_cli_local_mode_finalizes_stages_10_to_12_without_api(self):
         race = {
             "date": "2026-12-20", "venue": "中山", "race_number": 9,
             "conditions": {"surface": "芝", "distance_m": 1800},
@@ -159,19 +159,16 @@ class OpenAIAssistantDecisionTests(unittest.TestCase):
             output_path = Path(directory) / "output.json"
             ranking_path.write_text(json.dumps({"races": [race]}), encoding="utf-8")
             argv = ["jra_classic_prediction.py", "--ranking", str(ranking_path),
-                    "--assistant-api", "--output", str(output_path)]
-            with patch.object(sys, "argv", argv), \
-                 patch.dict(os.environ, {"OPENAI_API_KEY": "test-key", "OPENAI_MODEL": "使用するOpenAI APIのモデルID"}), \
-                 patch("openai_assistant_decisions.generate_decisions", return_value=[decision]) as generate:
+                    "--output", str(output_path)]
+            with patch.object(sys, "argv", argv), patch.dict(os.environ, {}, clear=True):
                 classic.main()
-                generate.assert_called_once()
-                self.assertEqual(generate.call_args.kwargs["model"], "gpt-6-luna")
             output = json.loads(output_path.read_text(encoding="utf-8"))
         final_race = output["races"][0]
         self.assertEqual(final_race["assistant_judgment_status"], "complete")
         self.assertTrue(final_race["execution_complete"])
         self.assertEqual([x["status"] for x in final_race["stage_status"][9:]], ["complete", "complete", "complete"])
-        self.assertEqual(final_race["buy_line"], ["A"])
+        self.assertEqual(final_race["assistant_judgment"]["decision_source"], "local_rules")
+        self.assertEqual(final_race["buy_line"], ["A", "B"])
         self.assertEqual(output["execution_status"], "complete")
 
 

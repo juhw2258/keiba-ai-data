@@ -404,7 +404,7 @@ def official_result_matches_target(result: dict, race: dict) -> bool:
         for key in ("race_summary", "race_name", "title")
     )
     year, month, day = int(target_date[:4]), int(target_date[4:6]), int(target_date[6:8])
-    if not re.search(rf"{year}年\\s*{month}月\\s*{day}日", text):
+    if not re.search(rf"{year}年\s*{month}月\s*{day}日", text):
         return False
     if str(race.get("venue") or "") not in text:
         return False

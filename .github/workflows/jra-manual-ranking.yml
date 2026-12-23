@@ -6,7 +6,7 @@ concurrency:
 
 on:
   push:
-    branches: [main]
+    branches: [main, systemize/new-oakes-12-stage-output]
     paths:
       - 'data/manual_race_input.json'
   workflow_dispatch:

@@ -157,9 +157,11 @@ class OpenAIAssistantDecisionTests(unittest.TestCase):
             argv = ["jra_classic_prediction.py", "--ranking", str(ranking_path),
                     "--assistant-api", "--output", str(output_path)]
             with patch.object(sys, "argv", argv), \
-                 patch.dict(os.environ, {"OPENAI_API_KEY": "test-key", "OPENAI_MODEL": "test-model"}), \
-                 patch("openai_assistant_decisions.generate_decisions", return_value=[decision]):
+                 patch.dict(os.environ, {"OPENAI_API_KEY": "test-key", "OPENAI_MODEL": "使用するOpenAI APIのモデルID"}), \
+                 patch("openai_assistant_decisions.generate_decisions", return_value=[decision]) as generate:
                 classic.main()
+                generate.assert_called_once()
+                self.assertEqual(generate.call_args.kwargs["model"], "gpt-6-luna")
             output = json.loads(output_path.read_text(encoding="utf-8"))
         final_race = output["races"][0]
         self.assertEqual(final_race["assistant_judgment_status"], "complete")

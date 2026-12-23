@@ -44,6 +44,7 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
                 "instructions": [
                     "Stage 1 scores and ranks are immutable; never edit or recalculate them.",
                     "Reassess the full field using stages 1-9, not just the machine's draft ranking.",
+                    "Machine role and purchase-order drafts are candidate aids only; independently re-evaluate every runner and do not copy the draft mechanically.",
                     "Stage 10: integrate ability, pace, track/course/distance/draw, opponent level, workout, win and top-3 probabilities.",
                     "Stage 11: select axis, expected-value S, hole S, one-change longshot, pico and secondary horses using existing criteria; no forced selections; overlapping roles are allowed.",
                     "Before selecting secondary horses, explicitly audit peak score, average/stability, and opponent level for omitted candidates. Do not select secondary horses by ability rank alone.",

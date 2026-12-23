@@ -112,6 +112,13 @@ def apply_decision(prediction, decision):
                 or finite(ev.get("market_implied_probability")) is None
                 or finite(ev.get("win_probability")) <= finite(ev.get("market_implied_probability"))):
             raise ValueError("expected_value_s fails the existing positive-edge threshold")
+    win = by_no.get(roles["win_bet"]) if roles["win_bet"] else None
+    if win:
+        if (not calibrated or finite(win.get("win_probability")) is None
+                or finite(win.get("win_probability")) < .08
+                or finite(win.get("expected_value")) is None
+                or finite(win.get("expected_value")) < 1.0):
+            raise ValueError("win_bet fails the existing calibrated win-probability/EV threshold")
     hole = by_no.get(roles["hole_s"]) if roles["hole_s"] else None
     if hole:
         if not calibrated:
@@ -138,6 +145,29 @@ def apply_decision(prediction, decision):
                 or finite(h.get("past_run_peak")) is None or finite(h.get("past_run_peak")) < peak_mean + 4
                 or finite(h.get("opponent_level_peak")) is None or finite(h.get("opponent_level_peak")) < 65):
             raise ValueError(f"pico candidate fails the existing peak/opponent gate: {no}")
+
+    # Existing secondary-candidate gate: at least two of six independent signals.
+    peak_values = [finite(h.get("past_run_peak")) for h in rows if finite(h.get("past_run_peak")) is not None]
+    avg_values = [finite(h.get("past_run_average")) for h in rows if finite(h.get("past_run_average")) is not None]
+    opp_values = [finite(h.get("opponent_level_average")) for h in rows if finite(h.get("opponent_level_average")) is not None]
+    peak_mean = sum(peak_values) / len(peak_values) if peak_values else None
+    avg_mean = sum(avg_values) / len(avg_values) if avg_values else None
+    opp_mean = sum(opp_values) / len(opp_values) if opp_values else None
+    for no in secondary:
+        h = by_no[no]
+        signals = (
+            peak_mean is not None and finite(h.get("past_run_peak")) is not None
+                and finite(h.get("past_run_peak")) >= peak_mean + 2,
+            avg_mean is not None and finite(h.get("past_run_average")) is not None
+                and finite(h.get("past_run_average")) >= avg_mean - 2,
+            opp_mean is not None and finite(h.get("opponent_level_average")) is not None
+                and finite(h.get("opponent_level_average")) >= opp_mean - 3,
+            finite(h.get("top3_probability")) is not None and finite(h.get("top3_probability")) >= .08,
+            finite(h.get("condition_fit_score")) is not None and finite(h.get("condition_fit_score")) >= 75,
+            finite(h.get("pace_fit_score")) is not None and finite(h.get("pace_fit_score")) >= 80,
+        )
+        if sum(signals) < 2:
+            raise ValueError(f"secondary horse fails the existing two-signal gate: {no}")
 
     order = numbers(s12.get("purchase_order"), "stage12.purchase_order", available)
     if len(order) != len(rows) or set(order) != available:

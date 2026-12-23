@@ -223,7 +223,7 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertIn("## 13 最終チェック", report)
         headings = [line for line in report.splitlines() if line.startswith("## ")]
         expected = ["## 1 レース自信度", "## 2 ペース", "## 3 軸", "## 4 期待値S",
-                    "## 5 単勝評価", "## 6 能力ランキング", "## 7 調教ランキング",
+                    "## 5 単勝評価", "## 6 能力ランキング", "## 7 調教ランキング（①能力点に混ぜない）",
                     "## 8 ピコ型", "## 9 穴S", "## 10 最終印（ChatGPT判断待ち・暫定一覧）",
                     "## 11 結論", "## 12 買いライン", "## 13 最終チェック"]
         self.assertEqual(headings, expected)

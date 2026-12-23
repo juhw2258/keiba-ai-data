@@ -846,7 +846,7 @@ def render_markdown(race: dict[str, Any]) -> str:
     purchase_rows = race.get("purchase_order", [])
     divider_added = False
     for index, h in enumerate(purchase_rows):
-        if not divider_added and index > 0 and not h.get("purchase", False):
+        if not divider_added and not h.get("purchase", False):
             lines.append("|---|---|---|---|---|---|")
             divider_added = True
         lines.append(

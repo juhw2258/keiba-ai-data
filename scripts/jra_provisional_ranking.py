@@ -885,7 +885,7 @@ def score_condition_fit(history, target_conditions, target_venue):
         going_match = None
         if target_going:
             going_match_result = re.search(
-                r"(?:芝|ダート|ダ)\s*[:：]?\s*(良|稍重|重|不良)",
+                r"(?<![ぁ-んァ-ヶ一-龠])(稍重|不良|良|重)(?![ぁ-んァ-ヶ一-龠])",
                 summary,
             )
             past_going = going_match_result.group(1) if going_match_result else None

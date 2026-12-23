@@ -487,7 +487,7 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertEqual(final_race["assistant_judgment"]["decision_source"], "local_rules")
         self.assertTrue(final_race["execution_complete"])
         self.assertEqual([x["status"] for x in final_race["stage_status"][9:]],
-                         ["complete", "complete", "complete"])
+                         ["complete", "complete", "complete", "complete"])
         self.assertIsNone(final_race["conclusion"]["expected_value_s"])
         self.assertIsNone(final_race["conclusion"]["hole_s"])
         self.assertLessEqual(len(final_race["buy_line"]), 5)

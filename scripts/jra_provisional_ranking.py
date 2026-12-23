@@ -897,7 +897,7 @@ def score_condition_fit(history, target_conditions, target_venue):
         target_direction = target_conditions.get("direction")
         target_variant = target_conditions.get("course_variant")
         course_match = re.search(
-            r"\((?:芝|ダート|ダ)[・･](右|左)(?:\s*(内|外))?\)",
+            r"[（(](?:芝|ダート|ダ)[・･](右|左)(?:\s*(内|外))?[）)]",
             summary,
         )
         if course_match:

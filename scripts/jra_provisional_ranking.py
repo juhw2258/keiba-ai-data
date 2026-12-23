@@ -1320,10 +1320,10 @@ def main():
           "declared_going":declared_going,
           "race_specific_going":resolved_going,
           "going_conflict":going_conflict,
-          "course_usage_text":venue_condition.get("course_usage_text") if official_condition_matched else None,
-          "turf_condition":venue_condition.get("turf_condition") if official_condition_matched else None,
-          "weather":venue_condition.get("weather") if official_condition_matched else None,
-          "source_url":venue_condition.get("source_url") if official_condition_matched else None,
+          "course_usage_text":venue_condition.get("course_usage_text") if official_condition_date_matched else None,
+          "turf_condition":venue_condition.get("turf_condition") if official_condition_date_matched else None,
+          "weather":venue_condition.get("weather") if official_condition_date_matched else None,
+          "source_url":venue_condition.get("source_url") if official_condition_date_matched else None,
         }
         # 2yo ability is a strict, separate 60/40 allocation:
         # own past-run composite (latest-four average 75% + peak 25%) = 60%;
@@ -1488,7 +1488,7 @@ def main():
         "track_condition_status":("race_condition_conflict" if going_conflict else "matched_date" if official_condition_matched else "missing_or_stale"),
         "pace_forecast":pace_forecast,
         "track_bias_status":"保存済み会場基準を脚質情報の範囲で部分適用（当日更新・走行レーン未取得）",
-        "course_variant_status":"JRA出馬表から内外回りを取得できた場合のみ阪神芝で補正",
+        "course_variant_status":"過去走の右左・内外を公式結果から確認できる範囲で照合。枠別走行レーンは未取得",
         "condition_ranked_count":len(condition_ranked),
         "opponent_level_ranked_count":len(opponent_level_ranked),
         "opponent_level_coverage":round(len(opponent_level_ranked)/len(rows),3) if rows else 0.0,
@@ -1669,7 +1669,7 @@ def main():
       "ranking_formula":"2yo target races: ability score = (latest-four past-run composite × 0.60) + (horse-level past-opponent strength average × 0.40). Past-run composite = evidence-weighted average 75% + peak 25%; each past run is scored independently across eight evidence dimensions, with no opponent-level blending inside the run. If either 60% or 40% component is missing, the official 2yo ability score remains null and is marked incomplete; no neutral score is invented. Workouts, current-condition fit, and track/draw adjustments are kept separate from the 60/40 ability score. Other age groups retain their existing formula. Missing evidence and coverage are reported.",
       "past_run_scoring_weights":{"走破内容":20,"走破タイム":15,"着差":10,"位置取り":10,"ペース・展開":10,"走りの質・余力":10,"不利・条件面":10,"クラス実績":15,"minimum_verified_weight":40},
       "limitations":["JRA result-page lap splits and 3/4-corner positions are parsed where the official result page exposes them; historical pages without these fields remain explicitly unscored.",
-        "Condition-fit uses available surface/distance/venue/going fields; course-variant and target-day track-bias evidence are not fully represented.",
+        "Condition-fit uses official surface/distance/venue/going and explicit direction/course-variant evidence where published; frame-level lane evidence is unavailable.",
         "JRA public source currently supplies no verified workout score in this pipeline; workout_score remains null unless a documented input file is provided.",
         "Officially recorded trouble keywords are detected when present; unrecorded trip loss is not guessed.",
         "Pace forecast uses verified historical corner positions and is reported separately; jockey intent and unverified pace claims are not inferred."],

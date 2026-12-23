@@ -27,6 +27,11 @@ class AssistantHandoffPacketTests(unittest.TestCase):
         self.assertIn("win_bet", race["assistant_decision_request"]["response_schema"]["stage11"])
         self.assertIn("marks", race["assistant_decision_request"]["response_schema"]["stage12"])
         self.assertEqual(race["assistant_decision_request"]["status"], "pending_chatgpt_judgment")
+        instructions = " ".join(race["assistant_decision_request"]["instructions"])
+        self.assertIn("expected_value >= 1.05", instructions)
+        self.assertIn("top3_probability >= 0.18", instructions)
+        self.assertIn("secondary at most 6", instructions)
+        self.assertIn("buy cutoff of at most 6", instructions)
 
 
 if __name__ == "__main__":

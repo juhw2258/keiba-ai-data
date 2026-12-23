@@ -57,6 +57,26 @@ class JRAWeekCollectorTests(unittest.TestCase):
         self.assertEqual(rows[0]["carried_weight"], 56.0)
         self.assertEqual(rows[0]["trainer"], "調教師A")
 
+    def test_race_card_extracts_profile_link_from_doaction(self):
+        html = """
+        <table>
+          <tr><th>枠</th><th>馬番</th><th>馬名</th></tr>
+          <tr><td>1</td><td>1</td><td class="uma">
+            <a href="javascript:void(0)"
+               onclick="doAction('/JRADB/accessU.html','sj01ude010123456789')">JSリンク馬</a>
+          </td></tr>
+        </table>
+        """
+        rows = collector.parse_runners(
+            BeautifulSoup(html, "html.parser"),
+            "https://sp.jra.jp/JRADB/accessD.html?CNAME=card",
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(
+            rows[0]["horse_profile_url"],
+            "https://sp.jra.jp/JRADB/accessU.html?CNAME=sj01ude010123456789",
+        )
+
     def test_ended_card_result_link_supports_doaction(self):
         html = """<a href="#" onclick="doAction('/JRADB/accessS.html','sw01sde1007202604060620261220/7E')">レース結果はこちら</a>"""
         soup = BeautifulSoup(html, "html.parser")
@@ -68,13 +88,11 @@ class JRAWeekCollectorTests(unittest.TestCase):
             "https://www.jra.go.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/7E",
         )
 
-    def test_race_cname_generates_both_official_site_family_result_urls(self):
+    def test_race_cname_does_not_invent_result_url_without_jra_link(self):
         urls = collector.result_urls_from_race_cname(
             "sw01dde1007202604060620261220/7E"
         )
-        self.assertEqual(len(urls), 2)
-        self.assertIn("CNAME=sw01sde1007202604060620261220/EF", urls[0])
-        self.assertIn("CNAME=pw01sde1007202604060620261220/EF", urls[1])
+        self.assertEqual(urls, [])
 
     def test_ended_card_ignores_generic_results_menu_cname(self):
         html = """<a href="#" onclick="doAction('/JRADB/accessS.html','pw01sli00/AF')">レース結果</a>"""
@@ -85,14 +103,11 @@ class JRAWeekCollectorTests(unittest.TestCase):
             )
         )
 
-    def test_race_cname_maps_to_paired_official_result_cname(self):
+    def test_race_cname_has_no_guessed_result_mapping(self):
         url = collector.result_url_from_race_cname(
             "sw01dde1007202604060620261220/7E"
         )
-        self.assertEqual(
-            url,
-            "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/EF",
-        )
+        self.assertIsNone(url)
 
     def test_historical_result_fallback_keeps_identity_only(self):
         rows = collector.runners_from_official_result_identity({
@@ -232,7 +247,7 @@ class JRAWeekCollectorTests(unittest.TestCase):
 
     def test_historical_card_url_uses_jra_app_host(self):
         url = collector.card_url("sw01dde1007202604060620261220/7E")
-        self.assertTrue(url.startswith("https://www.jra.go.jp/JRADB/accessD.html?CNAME="))
+        self.assertTrue(url.startswith("https://sp.jra.jp/JRADB/accessD.html?CNAME="))
         self.assertIn("sw01dde1007202604060620261220/7E", url)
 
     def test_race_meta_decodes_only_real_race_cnames(self):

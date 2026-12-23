@@ -131,9 +131,10 @@ def apply_decision(prediction, decision):
         h = by_no[no]
         peaks = [finite(x.get("past_run_peak")) for x in rows if finite(x.get("past_run_peak")) is not None]
         peak_mean = sum(peaks) / len(peaks) if peaks else None
-        lower_half = {str(x.get("horse_number")) for x in sorted(
-            rows, key=lambda x: finite(x.get("today_integrated_score")) or -1
-        )[len(rows)//2:]}
+        assistant_scores = {x["horse_number"]: x["score"] for x in normalized}
+        lower_half = {x["horse_number"] for x in sorted(
+            normalized, key=lambda x: (x["score"], -x["rank"])
+        )[:len(rows) - len(rows)//2]}
         if (no not in lower_half or peak_mean is None
                 or finite(h.get("past_run_peak")) is None or finite(h.get("past_run_peak")) < peak_mean + 4
                 or finite(h.get("opponent_level_peak")) is None or finite(h.get("opponent_level_peak")) < 65):
@@ -175,6 +176,7 @@ def apply_decision(prediction, decision):
     for h in rows:
         no = str(h["horse_number"])
         h["roles"] = {k: no in values for k, values in role_map.items()}
+        h["assistant_integrated_score"] = next(x["score"] for x in normalized if x["horse_number"] == no)
         h["final_mark"] = marks[no]
     purchase_rows = []
     for i, no in enumerate(order):

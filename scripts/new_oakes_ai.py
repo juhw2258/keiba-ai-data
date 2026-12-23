@@ -252,8 +252,12 @@ def review_reference_runs(rows: list[dict[str, Any]]) -> tuple[list[dict[str, An
                 "dimension_scores": ev.get("dimension_raw_scores"),
                 "missing_evidence": missing,
             })
-        if runs or h.get("ability_status") in ("NO_PAST_RUNS", "WORKOUT_ONLY"):
+        history_complete = provisional.history_retrieval_is_complete(
+            h, str(h.get("race_title") or ""), h.get("conditions") or {}
+        )
+        if history_complete:
             complete_count += 1
+        coverage = h.get("coverage") or {}
         flags = []
         trend = num(h.get("trend", h.get("past_run_trend")))
         if trend is not None and trend >= 8:
@@ -271,6 +275,9 @@ def review_reference_runs(rows: list[dict[str, Any]]) -> tuple[list[dict[str, An
         report.append({
             "horse_number": horse_no(h), "horse_name": h.get("horse_name"),
             "reference_race_count": len(runs), "scored_run_count": len(scored),
+            "history_retrieval_complete": history_complete,
+            "required_past_runs": coverage.get("required_past_runs"),
+            "history_total_starts": h.get("history_total_starts"),
             "peak": h.get("past_run_peak"), "average": h.get("past_run_average"),
             "recent": h.get("recent_score", h.get("past_run_latest")),
             "trend": h.get("trend", h.get("past_run_trend")),

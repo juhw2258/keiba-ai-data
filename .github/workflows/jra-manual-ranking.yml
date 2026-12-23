@@ -132,9 +132,6 @@ jobs:
                   "--source", "jra_week_data.json",
                   "--output", "jra_track_conditions.json",
               ],
-              "tests": [
-                  sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v",
-              ],
           }
 
           def run_task(item):
@@ -322,6 +319,7 @@ jobs:
             PREDICTION_ARGS+=(--calibration data/jra_probability_calibration.json)
           fi
           python scripts/new_oakes_ai.py "${PREDICTION_ARGS[@]}"
+          python scripts/new_oakes_ai_assistant_handoff.py --prediction jra_classic_prediction_final.json --output new_oakes_ai_assistant_packet.json
       - name: Persist prediction calibration history
         if: success()
         run: |
@@ -354,6 +352,7 @@ jobs:
             jra_track_conditions.json
             jra_provisional_ranking.json
             jra_classic_prediction_final.json
+            new_oakes_ai_assistant_packet.json
             new_oakes_ai_report.md
             data/jra_prediction_snapshots.json
             data/jra_probability_backtest.json

@@ -65,6 +65,16 @@ def calculate_pipeline_timing(value):
         raise ValueError("assistant judgment timestamp precedes pipeline start")
     if handoff is not None and completed is not None and completed < handoff:
         raise ValueError("assistant judgment timestamp precedes machine handoff")
+    # A future completion time can make an unfinished judgment look artificially fast.
+    # Allow a small clock-skew margin, but never certify a materially future timestamp.
+    now = datetime.now(timezone.utc)
+    for field, timestamp in (
+        ("pipeline start", started),
+        ("machine handoff", handoff),
+        ("assistant judgment completion", completed),
+    ):
+        if timestamp is not None and (timestamp - now).total_seconds() > 300:
+            raise ValueError(f"{field} timestamp is more than 5 minutes in the future")
     return {
         "started_at_utc": started.isoformat() if started else None,
         "machine_handoff_created_at_utc": handoff.isoformat() if handoff else None,

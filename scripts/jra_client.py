@@ -307,6 +307,15 @@ class JRAClient:
             raise RuntimeError(f"No result rows with JRA horse links found: {url}")
 
         page_text = soup.get_text(" ", strip=True)
+        # Keep scoring metadata inside the actual race body. The site-wide
+        # navigation contains unrelated labels such as "GⅠレース出走馬決定順";
+        # passing the whole page to class_tier falsely promoted maiden/debut
+        # races to G1. Start after JRA's body marker and stop before prize/payout.
+        race_body_text = (
+            page_text.split("ここから本文です", 1)[1]
+            if "ここから本文です" in page_text else page_text
+        )
+        race_summary = re.split(r"\s*本賞金", race_body_text, maxsplit=1)[0].strip()
         metrics = parse_race_metrics(page_text)
         # The result table was already validated above. If the optional event
         # heading is absent, record that no event note was reported on this
@@ -401,7 +410,7 @@ class JRAClient:
             "race_name": race_name,
             # Full official page text contains the date, venue, race name,
             # age category and class; retain it for reference-race scoring.
-            "race_summary": page_text,
+            "race_summary": race_summary,
             "race_metrics": metrics,
             "race_events_checked": race_events["checked"],
             "race_events_status": race_events["status"],

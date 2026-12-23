@@ -243,4 +243,4 @@ python scripts/jra_classic_prediction.py --ranking jra_provisional_ranking.json 
 - 役割の重複は許可する。
 - 不正・不足・馬番不一致の場合はエラーとして反映を拒否する。
 
-工程監査は従来の13行を保持する。実際の判断工程は⑩〜⑫で、13行目は最終出力ゲートである。判断が未入力なら⑩〜⑫・最終出力は `pending_assistant_judgment` として残し、`final_marks` と `buy_line` は空欄にする。
+工程監査は正式12工程とする。⑩〜⑫がアシスタントの判断工程であり、⑫が最終出力を兼ねる。判断が未入力なら⑩〜⑫は `pending_assistant_judgment` として残し、`final_marks` と `buy_line` は空欄にする。

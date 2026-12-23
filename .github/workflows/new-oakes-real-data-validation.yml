@@ -52,7 +52,10 @@ jobs:
           output = json.load(open("new_oakes_real_validation.json", encoding="utf-8"))
           assert output["framework"] == "新オークスAI"
           assert output["stage_count"] == 12
-          assert output["execution_status"] == "complete"
+          # Machine stages 2-9 must execute; stages 10-12 remain pending
+          # until ChatGPT returns its judgment. Never label the handoff final.
+          assert output["newly_executed_stages"] == list(range(2, 10))
+          assert output["execution_status"] == "partial_execution"
           assert len(output["races"]) == len(source["races"])
           for original, result in zip(source["races"], output["races"]):
               src = {str(h["horse_number"]): h for h in original["ranking"]}
@@ -64,9 +67,12 @@ jobs:
                   assert got[number]["stage1_score"] == score, (number, got[number]["stage1_score"], score)
                   assert got[number]["stage1_rank"] == horse.get("rank")
               assert [s["stage"] for s in result["stage_status"]] == list(range(2, 13))
+              stages = {row["stage"]: row for row in result["stage_status"]}
+              assert all(stages[n]["execution_status"] == "complete" for n in range(2, 10))
+              assert all(stages[n]["execution_status"] == "pending_assistant_judgment" for n in (10, 11, 12))
+              assert result["assistant_judgment_status"] == "pending_chatgpt_judgment"
               assert result["stage12"]["all_runners_included"] is True
               assert len(result["purchase_order"]) == len(src)
-              stages = {row["stage"]: row for row in result["stage_status"]}
               assert stages[8]["score_added_again"] is False
               assert stages[9]["score_added_to_ability_again"] is False
           print("Validated real JRA field:", len(source["races"][0]["ranking"]), "runners")

@@ -20,7 +20,7 @@ from bs4 import BeautifulSoup
 
 from jra_client import JRAClient, parse_final_3f
 
-BASE = "https://app.jra.jp/JRADB/accessD.html"
+BASE = "https://www.jra.go.jp/JRADB/accessD.html"
 HOME = "https://www.jra.go.jp/"
 CALENDAR_BASE = "https://jra.jp/keiba/calendar{year}/{year}/{month}/{date}.html"
 TRACK_CODES = {"札幌":"01","函館":"02","福島":"03","新潟":"04","東京":"05","中山":"06","中京":"07","京都":"08","阪神":"09","小倉":"10"}
@@ -199,7 +199,7 @@ def is_jra_official_result_history(item: dict) -> bool:
     parsed = urlparse(url)
     return (
         parsed.scheme == "https"
-        and parsed.hostname == "app.jra.jp"
+        and parsed.hostname in {"app.jra.jp", "www.jra.go.jp"}
         and parsed.path.endswith("/JRADB/accessS.html")
         and "CNAME=" in parsed.query
     )

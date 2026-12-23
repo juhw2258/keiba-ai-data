@@ -833,6 +833,12 @@ def render_markdown(race: dict[str, Any]) -> str:
         if cutoff and h["priority"] == cutoff:
             lines.append("|---|---|---|---|---|---|")
     partial = [f"{s['stage']}:{s['name']}" for s in race["stage_status"] if s["status"] != "complete"]
+    pipeline_timing = race.get("pipeline_timing") or {}
+    full_elapsed = pipeline_timing.get("full_process_elapsed_seconds")
+    full_timing_label = (
+        f"{full_elapsed:.3f}秒（{'120秒以内' if pipeline_timing.get('full_process_within_120_seconds') else '120秒超過'}）"
+        if full_elapsed is not None else "未計測（ChatGPT判断時刻または開始時刻なし）"
+    )
     if assistant_pending:
         conclusion_text = "⑩〜⑫はChatGPT判断待ち。上記の総合順位・購入順は機械暫定案であり、確定予想ではありません。"
         reason_lines = []
@@ -857,6 +863,7 @@ def render_markdown(race: dict[str, Any]) -> str:
         f"- ①再計算：{race['stage1']['recalculated']}",
         f"- 証拠充足：{'complete' if race['evidence_complete'] else 'PARTIAL_EVIDENCE'}",
         f"- 実行：{'complete' if race['execution_complete'] else 'partial'}",
+        f"- JRA取得開始〜ChatGPT最終判断：{full_timing_label}",
         f"- 証拠不足工程：{'、'.join(partial) if partial else 'なし'}",
     ]
     return "\\n".join(lines) + "\\n"

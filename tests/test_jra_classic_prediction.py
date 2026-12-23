@@ -48,7 +48,9 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertFalse(result["complete"])
         self.assertFalse(result["execution_complete"])
         self.assertFalse(result["evidence_complete"])
-        self.assertEqual(result["stage_status"][9]["status"], "pending_assistant_judgment")
+        self.assertEqual(result["stage_status"][9]["name"], "勝率・3着以内率")
+        self.assertEqual(result["stage_status"][9]["status"], "complete")
+        self.assertEqual(result["stage_status"][10]["status"], "pending_assistant_judgment")
         self.assertEqual(result["assistant_judgment_status"], "pending")
         self.assertEqual(result["final_marks"], [])
         self.assertEqual(result["buy_line"], [])
@@ -64,14 +66,14 @@ class ClassicPredictionTests(unittest.TestCase):
                  "opponent_level_average": 80},
                 {"horse_number": 2, "horse_name": "B"},
             ],
-            "stage_status": [{"stage": 10}, {"stage": 11}, {"stage": 12}],
+            "stage_status": [{"stage": 10}, {"stage": 11}, {"stage": 12}, {"stage": 13}],
         }
         decision = {
             "race_key": "2026-12-20|中山|9",
-            "stage10": {"integrated_assessment": "総合", "race_confidence_grade": "B", "race_shape": "平均"},
-            "stage11": {"axis": ["1", "2"], "expected_value_s": "1", "win_bet": None,
+            "stage11": {"integrated_assessment": "総合", "race_confidence_grade": "B", "race_shape": "平均"},
+            "stage12": {"axis": ["1", "2"], "expected_value_s": "1", "win_bet": None,
                         "hole_s": None, "one_change_longshot": None, "pico": [], "secondary": []},
-            "stage12": {"purchase_order": ["1", "2"], "buy_cutoff_after": 1,
+            "stage13": {"purchase_order": ["1", "2"], "buy_cutoff_after": 1,
                         "marks": {"1": "◎", "2": "△"}, "conclusion": "購入"},
         }
         with self.assertRaisesRegex(ValueError, "uncalibrated probabilities"):
@@ -345,10 +347,10 @@ class ClassicPredictionTests(unittest.TestCase):
             ],
         }
         decision = classic.build_local_decision(race)
-        self.assertEqual(decision["stage12"]["purchase_order"][0], "2")
-        self.assertEqual(decision["stage12"]["purchase_order"], ["2", "1"])
-        self.assertIsNone(decision["stage11"]["expected_value_s"])
-        self.assertIsNone(decision["stage11"]["hole_s"])
+        self.assertEqual(decision["stage13"]["purchase_order"][0], "2")
+        self.assertEqual(decision["stage13"]["purchase_order"], ["2", "1"])
+        self.assertIsNone(decision["stage12"]["expected_value_s"])
+        self.assertIsNone(decision["stage12"]["hole_s"])
 
     def test_probability_is_stable_for_same_race_identity(self):
         p = classic.stable_softmax([80, 79, 75])
@@ -379,10 +381,10 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertIsNone(result["roles"]["expected_value_s"])
         decision = {
             "race_key": "2026-12-20|中山|9",
-            "stage10": {"integrated_assessment": "能力上位と展開適性を総合", "race_confidence_grade": "B", "race_shape": "ミドル"},
-            "stage11": {"axis": [1, 2], "expected_value_s": 3, "win_bet": None,
+            "stage11": {"integrated_assessment": "能力上位と展開適性を総合", "race_confidence_grade": "B", "race_shape": "ミドル"},
+            "stage12": {"axis": [1, 2], "expected_value_s": 3, "win_bet": None,
                         "hole_s": 4, "one_change_longshot": None, "pico": [4], "secondary": [3, 4]},
-            "stage12": {"purchase_order": [1, 2, 4, 3], "buy_cutoff_after": 3,
+            "stage13": {"purchase_order": [1, 2, 4, 3], "buy_cutoff_after": 3,
                         "marks": {"1": "◎", "2": "○", "3": "△", "4": "☆"},
                         "conclusion": "軸2頭を中心に3頭まで購入"},
         }
@@ -402,8 +404,8 @@ class ClassicPredictionTests(unittest.TestCase):
         result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
         decision = {
             "race_key": "2026-12-20|中山|9",
-            "stage10": {}, "stage11": {"axis": [1]},
-            "stage12": {"purchase_order": [], "buy_cutoff_after": 0, "marks": {"1": ""}},
+            "stage11": {}, "stage12": {"axis": [1]},
+            "stage13": {"purchase_order": [], "buy_cutoff_after": 0, "marks": {"1": ""}},
         }
         with self.assertRaises(ValueError):
             classic.finalize_with_assistant_decision(result, decision)
@@ -416,9 +418,9 @@ class ClassicPredictionTests(unittest.TestCase):
         result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
         decision = {
             "race_key": "2026-12-20|中山|9",
-            "stage10": {"integrated_assessment": "統合評価", "race_confidence_grade": "C", "race_shape": "平均"},
-            "stage11": {"axis": [1, 2]},
-            "stage12": {"purchase_order": [1, 2], "buy_cutoff_after": 1,
+            "stage11": {"integrated_assessment": "統合評価", "race_confidence_grade": "C", "race_shape": "平均"},
+            "stage12": {"axis": [1, 2]},
+            "stage13": {"purchase_order": [1, 2], "buy_cutoff_after": 1,
                         "marks": {1: "◎", 2: "△"}, "conclusion": "1頭購入"},
         }
         done = classic.finalize_with_assistant_decision(result, decision)
@@ -432,9 +434,9 @@ class ClassicPredictionTests(unittest.TestCase):
         result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
         decision = {
             "race_key": "2026-12-20|中山|9",
-            "stage10": {"integrated_assessment": "統合評価", "race_confidence_grade": "S", "race_shape": "平均"},
-            "stage11": {"axis": [1, 1]},
-            "stage12": {"purchase_order": [1, 2], "buy_cutoff_after": 1,
+            "stage11": {"integrated_assessment": "統合評価", "race_confidence_grade": "S", "race_shape": "平均"},
+            "stage12": {"axis": [1, 1]},
+            "stage13": {"purchase_order": [1, 2], "buy_cutoff_after": 1,
                         "marks": {"1": "◎", "2": "△"}},
         }
         with self.assertRaises(ValueError):
@@ -447,9 +449,9 @@ class ClassicPredictionTests(unittest.TestCase):
         result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
         decision = {
             "race_key": "2026-12-20|東京|9",
-            "stage10": {"integrated_assessment": "統合評価", "race_confidence_grade": "B", "race_shape": "平均"},
-            "stage11": {"axis": [1, 2]},
-            "stage12": {"purchase_order": [1, 2], "buy_cutoff_after": 1,
+            "stage11": {"integrated_assessment": "統合評価", "race_confidence_grade": "B", "race_shape": "平均"},
+            "stage12": {"axis": [1, 2]},
+            "stage13": {"purchase_order": [1, 2], "buy_cutoff_after": 1,
                         "marks": {"1": "◎", "2": "△"}},
         }
         with self.assertRaises(ValueError):

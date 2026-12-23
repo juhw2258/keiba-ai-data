@@ -129,7 +129,14 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
             "stage1_immutable": {
                 **stage1_integrity,
                 "ability_ranking": race.get("ability_ranking", []),
-                "ranking_rows": race.get("ranking", []),
+                # The final prediction object also carries separate Stage 9
+                # workout evidence on runner rows. Never leak those fields into
+                # the immutable Stage 1 payload.
+                "ranking_rows": [
+                    {key: value for key, value in row.items()
+                     if not key.startswith("workout_")}
+                    for row in race.get("ranking", [])
+                ],
             },
             "stages_2_to_9": stages_2_9,
             "machine_context_stage10": race.get("stage10", {}),

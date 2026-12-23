@@ -26,7 +26,8 @@ jobs:
     timeout-minutes: 25
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      # Default to the current low-cost Responses API model; repository variable can override it.
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6-luna' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

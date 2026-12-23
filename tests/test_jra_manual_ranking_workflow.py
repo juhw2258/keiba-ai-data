@@ -96,5 +96,22 @@ class ManualRankingWorkflowTests(unittest.TestCase):
         self.assertIn("os.environ.get(", source)
 
 
+    def test_stage_one_receives_no_workout_file_and_stage_two_keeps_it_separate(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github" / "workflows" / "jra-manual-ranking.yml"
+        ).read_text(encoding="utf-8")
+        final_start = workflow.index("- name: Build final provisional ability ranking")
+        stage_two_start = workflow.index("- name: Run 新オークスAI stages 2-12")
+        stage_one_block = workflow[final_start:stage_two_start]
+        stage_two_block = workflow[stage_two_start:]
+        self.assertNotIn("--workouts", stage_one_block)
+        self.assertNotIn("WORKOUT_ARGS", stage_one_block)
+        self.assertIn("PREDICTION_ARGS+=(--workouts jra_merged_workouts.json)", stage_two_block)
+        self.assertIn("PREDICTION_ARGS+=(--workouts jra_workouts.json)", stage_two_block)
+        self.assertIn("PREDICTION_ARGS+=(--workouts jra_manual_workouts.json)", stage_two_block)
+
+
+
 if __name__ == "__main__":
     unittest.main()

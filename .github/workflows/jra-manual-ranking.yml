@@ -27,7 +27,6 @@ jobs:
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       # Default to the current low-cost Responses API model; repository variable can override it.
-      OPENAI_MODEL: gpt-6-luna
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -222,7 +221,7 @@ jobs:
           fi
       - name: Run 12-stage classic prediction and AI final judgment
         run: |
-          PREDICTION_ARGS=(--ranking jra_provisional_ranking.json --assistant-api --output jra_classic_prediction_final.json)
+          PREDICTION_ARGS=(--ranking jra_provisional_ranking.json --assistant-api --model gpt-6-luna --output jra_classic_prediction_final.json)
           if [ -f jra_merged_workouts.json ]; then
             PREDICTION_ARGS+=(--workouts jra_merged_workouts.json)
           elif [ -f jra_workouts.json ]; then

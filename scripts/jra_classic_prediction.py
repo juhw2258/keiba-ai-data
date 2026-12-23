@@ -219,6 +219,131 @@ def role_selection(rows, calibrated=False):
     }
 
 
+
+def race_key(race):
+    date = str(race.get("date") or "")
+    venue = str(race.get("venue") or "")
+    number = str(race.get("race_number") or "")
+    return f"{date}|{venue}|{number}"
+
+
+def _horse_number_set(values, field, available):
+    if not isinstance(values, list):
+        raise ValueError(f"{field} must be a list of horse numbers")
+    normalized = [str(x) for x in values]
+    if len(normalized) != len(set(normalized)):
+        raise ValueError(f"{field} contains duplicate horse numbers")
+    unknown = sorted(set(normalized) - available)
+    if unknown:
+        raise ValueError(f"{field} contains unknown horse numbers: {unknown}")
+    return normalized
+
+
+def finalize_with_assistant_decision(result, decision):
+    """Apply explicit assistant decisions; never infer final roles or marks here."""
+    if not isinstance(decision, dict):
+        raise ValueError("assistant decision must be an object")
+    expected_key = race_key(result)
+    supplied_key = decision.get("race_key") or "|".join(str(decision.get(k) or "") for k in ("date", "venue", "race_number"))
+    if supplied_key != expected_key:
+        raise ValueError(f"race_key mismatch: expected {expected_key}, got {supplied_key}")
+    horses = result.get("ranking", [])
+    available = {str(h.get("horse_number")) for h in horses}
+    if "" in available or len(available) != len(horses):
+        raise ValueError("horse_number must be present and unique for every runner")
+    stage10 = decision.get("stage10")
+    stage11 = decision.get("stage11")
+    stage12 = decision.get("stage12")
+    if not all(isinstance(x, dict) for x in (stage10, stage11, stage12)):
+        raise ValueError("stage10, stage11 and stage12 objects are required")
+
+    axis = _horse_number_set(stage11.get("axis"), "stage11.axis", available)
+    if not 1 <= len(axis) <= 4:
+        raise ValueError("stage11.axis must contain 1 to 4 horses")
+    pico = _horse_number_set(stage11.get("pico", []), "stage11.pico", available)
+    secondary = _horse_number_set(stage11.get("secondary", []), "stage11.secondary", available)
+    if len(pico) > 5:
+        raise ValueError("stage11.pico may contain at most 5 horses")
+    if len(secondary) > 6:
+        raise ValueError("stage11.secondary may contain at most 6 horses")
+    role_fields = ("expected_value_s", "win_bet", "hole_s", "one_change_longshot")
+    role_values = {}
+    for field in role_fields:
+        value = stage11.get(field)
+        if value is not None:
+            value = str(value)
+            if value not in available:
+                raise ValueError(f"stage11.{field} references unknown horse number {value}")
+        role_values[field] = value
+
+    order = _horse_number_set(stage12.get("purchase_order"), "stage12.purchase_order", available)
+    if set(order) != available or len(order) != len(available):
+        raise ValueError("stage12.purchase_order must rank every runner exactly once")
+    cutoff = stage12.get("buy_cutoff_after")
+    if not isinstance(cutoff, int) or isinstance(cutoff, bool) or not 0 <= cutoff <= len(order):
+        raise ValueError("stage12.buy_cutoff_after must be an integer from 0 to field size")
+    marks = stage12.get("marks")
+    if not isinstance(marks, dict) or {str(k) for k in marks} != available:
+        raise ValueError("stage12.marks must provide one mark for every horse number")
+    allowed_marks = {"◎", "○", "▲", "△", "☆", "消", ""}
+    if any(value not in allowed_marks for value in marks.values()):
+        raise ValueError("stage12.marks contains an unsupported mark")
+
+    role_map = {
+        "axis": set(axis),
+        "expected_value_s": {role_values["expected_value_s"]} if role_values["expected_value_s"] else set(),
+        "win_bet": {role_values["win_bet"]} if role_values["win_bet"] else set(),
+        "hole_s": {role_values["hole_s"]} if role_values["hole_s"] else set(),
+        "one_change_longshot": {role_values["one_change_longshot"]} if role_values["one_change_longshot"] else set(),
+        "pico": set(pico),
+        "secondary": set(secondary),
+    }
+    for h in horses:
+        n = str(h.get("horse_number"))
+        h["roles"] = {name: n in members for name, members in role_map.items()}
+        h["final_mark"] = marks[n]
+    result["assistant_judgment"] = {
+        "status": "complete",
+        "stage10": stage10,
+        "stage11": {**{k: v for k, v in stage11.items() if k not in ("axis", "pico", "secondary")},
+                    "axis": axis, "pico": pico, "secondary": secondary},
+        "stage12": stage12,
+    }
+    for stage_no, name in ((10, "総合評価"), (11, "役割選定"), (12, "最終印・購入判断")):
+        row = next(x for x in result["stage_status"] if x["stage"] == stage_no)
+        row.update({"name": name, "status": "complete", "decision_source": "assistant"})
+    final_stage = next(x for x in result["stage_status"] if x["stage"] == 13)
+    final_stage.update({"status": "complete", "decision_source": "assistant"})
+    result["final_marks"] = [
+        {"horse_name": h.get("horse_name"), "horse_number": h.get("horse_number"),
+         "mark": h["final_mark"], "roles": h["roles"]}
+        for h in sorted(horses, key=lambda h: order.index(str(h.get("horse_number"))))
+    ]
+    result["conclusion"] = {
+        "axis": [next(h["horse_name"] for h in horses if str(h["horse_number"]) == n) for n in axis],
+        **{field: (next((h["horse_name"] for h in horses if str(h["horse_number"]) == value), None)
+                   if value else None) for field, value in role_values.items()},
+        "win_bet_status": "可能" if role_values["win_bet"] else "不可",
+        "summary": stage12.get("conclusion", ""),
+    }
+    result["buy_line"] = [
+        next(h["horse_name"] for h in horses if str(h["horse_number"]) == n)
+        for n in order[:cutoff]
+    ]
+    result["purchase_order"] = [
+        {"priority": i + 1, "horse_number": n,
+         "horse_name": next(h["horse_name"] for h in horses if str(h["horse_number"]) == n),
+         "mark": marks[n], "purchase": i < cutoff}
+        for i, n in enumerate(order)
+    ]
+    result["evidence_complete"] = all(
+        x["status"] in ("complete", "not_applicable_newcomers")
+        for x in result["stage_status"][:9]
+    ) and all(x["status"] == "complete" for x in result["stage_status"][9:])
+    result["complete"] = result["evidence_complete"]
+    return result
+
+
 def build_race(race, race_index, market, workouts, workout_videos, bias_data, track_conditions, calibration, source_date):
     rows = race.get("ranking", [])
     # Include horses with a ranking row even when their ability evidence is missing.
@@ -296,23 +421,10 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
                      reverse=True)
     for rank, h in enumerate(ranking, 1):
         h["classic_rank"] = rank if h.get("final_score") is not None else None
-    roles = role_selection(ranking, calibrated=calibrated)
-    axis_ids = {(h.get("horse_number"), h.get("horse_name")) for h in roles["axis"]}
-    role_map = {
-        "expected_value_s": roles["expected_value_s"],
-        "hole_s": roles["hole_s"],
-        "one_change_longshot": roles["one_change_longshot"],
-    }
+    candidate_signals = role_selection(ranking, calibrated=calibrated)
+    # Candidate signals are advisory only. Stages 10-12 require explicit assistant decisions.
     for h in ranking:
-        identity = (h.get("horse_number"), h.get("horse_name"))
-        h["roles"] = {
-            "axis": identity in axis_ids,
-            "expected_value_s": role_map["expected_value_s"] is h,
-            "hole_s": role_map["hole_s"] is h,
-            "one_change_longshot": role_map["one_change_longshot"] is h,
-            "pico": any(x is h for x in roles["pico"]),
-            "secondary_candidate": any(x is h for x in roles.get("secondary_candidates", [])),
-        }
+        h["roles"] = {k: False for k in ("axis", "expected_value_s", "win_bet", "hole_s", "one_change_longshot", "pico", "secondary")}
     # Elimination is conservative: unknown-history/debut horses are never hard-eliminated.
     hard_eliminations = []
     if len(active) >= 5:
@@ -322,18 +434,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
                 if (h.get("past_run_peak") or 0) < field_avg - 5 and (h.get("opponent_level_peak") or 0) < 65:
                     hard_eliminations.append(h)
     for h in ranking:
-        if h.get("horse_name") in [x.get("horse_name") for x in hard_eliminations]:
-            h["final_mark"] = "消"
-        elif h.get("classic_rank") == 1:
-            h["final_mark"] = "◎"
-        elif h.get("classic_rank") == 2:
-            h["final_mark"] = "○"
-        elif h.get("classic_rank") == 3:
-            h["final_mark"] = "▲"
-        elif h.get("classic_rank") is not None and h["classic_rank"] <= 8:
-            h["final_mark"] = "△"
-        else:
-            h["final_mark"] = ""
+        h["final_mark"] = None
     workout_coverage = sum(h.get("workout_score") is not None for h in rows) / len(rows)
     workout_evidence_coverage = sum(
         float(h.get("workout_confidence") or 0.0) if h.get("workout_score") is not None else 0.0
@@ -380,10 +481,10 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
          "direct_head_to_head_horses": direct_h2h_horses,
          "direct_head_to_head_comparisons": direct_h2h_comparisons},
         {"stage": 9, "name": "最終能力ランキング", "status": "complete" if ability_coverage == 1 else "partial"},
-        {"stage": 10, "name": "勝率・3着以内率", "status": "complete" if active and calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "model_estimate", "calibration_races": calibration.get("race_count", 0), "calibration": "out-of-sample calibrated" if calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "未校正推定値"},
-        {"stage": 11, "name": "能力＋条件総合", "status": "complete" if sum(h.get("condition_fit_score") is not None for h in rows) / len(rows) >= 0.8 else "partial"},
-        {"stage": 12, "name": "役割選定", "status": "complete" if odds_coverage == 1 and calibrated else "partial_probability_calibration" if odds_coverage == 1 else "partial_market_data_missing", "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()}},
-        {"stage": 13, "name": "最終予想", "status": "complete" if odds_coverage == 1 and workout_coverage == 1 and workout_evidence_coverage >= 0.7 and bias_status == "verified_override" and ability_coverage == 1 and calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 and course_fields_present else "partial", "odds_coverage": round(odds_coverage, 3)},
+        {"stage": 10, "name": "総合評価（assistant judgment required）", "status": "pending_assistant_judgment", "probability_model": "calibrated" if calibrated else "uncalibrated_estimate", "calibration_races": calibration.get("race_count", 0)},
+        {"stage": 11, "name": "役割選定（assistant judgment required）", "status": "pending_assistant_judgment"},
+        {"stage": 12, "name": "最終印・購入判断（assistant judgment required）", "status": "pending_assistant_judgment"},
+        {"stage": 13, "name": "最終出力", "status": "pending_assistant_judgment", "odds_coverage": round(odds_coverage, 3)},
     ]
     complete = all(x["status"] in ("complete", "not_applicable_newcomers") for x in stage_rows)
     pace_coverage = (race.get("pace_forecast") or {}).get("coverage", 0.0)
@@ -396,18 +497,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         + (1.0 if bias_status == "verified_override" else 0.0) * 0.10
     )
     confidence_grade = "A" if confidence_points >= 0.85 else "B" if confidence_points >= 0.70 else "C" if confidence_points >= 0.50 else "保留"
-    buy_candidates = roles["axis"] + [x for x in
-        [roles["expected_value_s"], roles["hole_s"], roles["one_change_longshot"]] if x]
-    buy_candidates += roles.get("secondary_candidates", [])
     buy_line = []
-    seen_horses = set()
-    for horse in buy_candidates:
-        identity = (horse.get("horse_number"), horse.get("horse_name"))
-        if identity not in seen_horses:
-            seen_horses.add(identity)
-            buy_line.append(horse.get("horse_name"))
-        if len(buy_line) >= 5:
-            break
     return {
         "date": race.get("date") or source_date, "venue": race.get("venue"),
         "race_number": race.get("race_number"), "race_title": race.get("race_title"),
@@ -417,20 +507,13 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         "race_confidence_grade": confidence_grade,
         "race_confidence_score": round(confidence_points, 3),
         "stage_status": stage_rows,
-        "execution_complete": len(stage_rows) == 13,
+        "execution_complete": len(stage_rows) == 13,\n        "assistant_judgment_required": True,\n        "assistant_judgment_status": "pending",\n        "race_key": race_key(race),\n        "assistant_handoff": {\n            "race_identity": {"date": race.get("date") or source_date, "venue": race.get("venue"), "race_number": race.get("race_number")},\n            "race_conditions": race.get("conditions", {}),\n            "race_shape": (race.get("pace_forecast") or {}).get("scenario", "材料不足"),\n            "pace_forecast": race.get("pace_forecast"),\n            "official_track_conditions": track_condition,\n            "track_bias": {"status": bias_status, "note": bias_note, "adjustment": bias},\n            "confidence_inputs": {"grade": confidence_grade, "score": round(confidence_points, 3)},\n            "all_horses": ranking,\n            "advisory_candidate_signals": {k: ([x.get("horse_number") for x in v] if isinstance(v, list) else v.get("horse_number") if isinstance(v, dict) else None) for k, v in candidate_signals.items()},\n            "required_decision_schema": {"stage10": {"integrated_assessment": "string", "race_confidence_grade": "A|B|C|保留", "race_shape": "string"}, "stage11": {"axis": ["horse_number"], "expected_value_s": "horse_number|null", "win_bet": "horse_number|null", "hole_s": "horse_number|null", "one_change_longshot": "horse_number|null", "pico": ["horse_number"], "secondary": ["horse_number"]}, "stage12": {"purchase_order": ["all horse_numbers exactly once"], "buy_cutoff_after": "integer", "marks": {"horse_number": "◎|○|▲|△|☆|消|"}, "conclusion": "string"}}\n        },
         "evidence_complete": complete,
         "complete": complete,
-        "final_marks": [{"horse_name": h.get("horse_name"), "horse_number": h.get("horse_number"),
-                         "mark": h.get("final_mark"), "roles": h.get("roles", {})} for h in ranking],
+        "final_marks": [],
         "conclusion": {
-            "axis": [h.get("horse_name") for h in roles["axis"]],
-            "expected_value_s": roles["expected_value_s"].get("horse_name") if roles["expected_value_s"] else None,
-            "expected_value_candidate": roles["expected_value_candidate"].get("horse_name") if roles["expected_value_candidate"] else None,
-            "win_bet": "可能" if roles["win_bet"] else "不可／校正済み確率または条件未達",
-            "hole_s": roles["hole_s"].get("horse_name") if roles["hole_s"] else None,
-            "hole_candidate": roles["hole_candidate"].get("horse_name") if roles["hole_candidate"] else None,
-            "one_change_longshot": roles["one_change_longshot"].get("horse_name") if roles["one_change_longshot"] else None,
-            "betting_status": "market_evidence_available" if odds_coverage == 1 else "odds_missing_or_partial",
+            "axis": [], "expected_value_s": None, "win_bet": "未判断", "hole_s": None,
+            "one_change_longshot": None, "betting_status": "assistant_judgment_pending",
         },
         "coverage": {"ability": round(ability_coverage, 3), "workout_scores": round(workout_coverage, 3),
                      "workout_evidence": round(workout_evidence_coverage, 3),
@@ -443,7 +526,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
                      "direct_head_to_head_comparisons": direct_h2h_comparisons,
                      "day_bias": bias_status},
         "hard_elimination_candidates": [h.get("horse_name") for h in hard_eliminations],
-        "roles": {k: (v.get("horse_name") if isinstance(v, dict) else [x.get("horse_name") for x in v] if isinstance(v, list) else None) for k, v in roles.items()},
+        "roles": None,\n        "candidate_signals": {k: ([x.get("horse_name") for x in v] if isinstance(v, list) else v.get("horse_name") if isinstance(v, dict) else None) for k, v in candidate_signals.items()},
         "ranking": ranking,
         "buy_line": buy_line,
         "limitations": [
@@ -464,7 +547,7 @@ def main():
     p.add_argument("--track-bias", default="")
     p.add_argument("--track-conditions", default="")
     p.add_argument("--calibration", default="")
-    p.add_argument("--output", default="jra_classic_prediction.json")
+    p.add_argument("--assistant-decisions", default="", help="JSON containing explicit assistant stage10-12 decisions")\n    p.add_argument("--output", default="jra_classic_prediction.json")
     args = p.parse_args()
     ranking = read_json(args.ranking)
     market = read_json(args.market)
@@ -472,10 +555,7 @@ def main():
     workout_videos = read_json(args.workout_videos)
     bias = read_json(args.track_bias)
     track_conditions = read_json(args.track_conditions)
-    calibration = read_json(args.calibration)
-    races = [build_race(r, i, market, workouts, workout_videos, bias, track_conditions, calibration, ranking.get("target_date_cutoff"))
-             for i, r in enumerate(ranking.get("races", []))]
-    races = [r for r in races if r]
+    calibration = read_json(args.calibration)\n    decisions_doc = read_json(args.assistant_decisions)\n    decisions_by_key = {d.get("race_key"): d for d in decisions_doc.get("races", []) if d.get("race_key")}\n    races = [build_race(r, i, market, workouts, workout_videos, bias, track_conditions, calibration, ranking.get("target_date_cutoff"))\n             for i, r in enumerate(ranking.get("races", []))]\n    races = [r for r in races if r]\n    for race in races:\n        decision = decisions_by_key.get(race.get("race_key"))\n        if decision:\n            finalize_with_assistant_decision(race, decision)\n            race["assistant_judgment_status"] = "complete"
     complete_count = sum(r["complete"] for r in races)
     execution_count = sum(r.get("execution_complete", False) for r in races)
     evidence_gaps = []
@@ -496,13 +576,13 @@ def main():
         "execution_status": "complete" if races and execution_count == len(races) else "partial_execution",
         "race_count": len(races), "fully_completed_races": complete_count,
         "execution_completed_races": execution_count, "evidence_gaps": evidence_gaps,
-        "stage_count": 13, "races": races,
+        "stage_count": 13, "decision_stages": [10, 11, 12], "races": races,
         "probability_method": "Plackett-Luce Monte Carlo 5,000 trials; temperature=" + str(calibration.get("temperature")) if calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "Plackett-Luce Monte Carlo 5,000 trials; uncalibrated estimate",
     }
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"status": output["status"], "execution_status": output["execution_status"],
                       "races": len(races), "execution_completed_races": execution_count,
-                      "fully_completed_races": complete_count, "evidence_gaps": evidence_gaps,
+                      "fully_completed_races": complete_count, "evidence_gaps": evidence_gaps,\n                      "assistant_judgment_pending_races": sum(r.get("assistant_judgment_status") != "complete" for r in races),
                       "output": args.output},
                      ensure_ascii=False))
 

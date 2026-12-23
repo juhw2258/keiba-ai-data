@@ -802,12 +802,6 @@ def is_two_year_old_new_or_maiden(race):
     return bool(re.search(r"新馬|未勝利", text))
 
 
-def combine_two_year_old_ability_score(past_run_score, opponent_level_score):
-    """Strict 2yo ability split: own past-run ability 60%, opponent level 40%."""
-    if past_run_score is None or opponent_level_score is None:
-        return None
-    return round(0.60 * float(past_run_score) + 0.40 * float(opponent_level_score), 1)
-
 def opponent_evidence_confidence(horse_strength, career_starts=None):
     """Convert opponent-evidence completeness into the agreed 0.25/0.50/0.75/1.00 reliability.
 
@@ -1289,8 +1283,17 @@ def main():
           strong_workout=is_two_year_old_new_or_maiden(race)
           two_year_old_target=is_two_year_old_race(race)
           if two_year_old_target:
+            cached_confidence = horse.get("opponent_evidence_confidence")
+            if not isinstance(cached_confidence, dict):
+              cached_confidence = opponent_evidence_confidence({
+                "reference_race_count": horse.get("opponent_reference_race_count", 0),
+                "scored_reference_race_count": horse.get("opponent_scored_reference_race_count", 0),
+                "opponent_level_coverage": horse.get("opponent_level_coverage", 0.0),
+                "reference_races": horse.get("opponent_reference_races", []),
+              }, horse.get("history_total_starts"))
+            reliability = cached_confidence["reliability"]
             provisional=combine_two_year_old_ability_score(
-              horse.get("past_run_composite"),horse.get("opponent_level_average")
+              horse.get("past_run_composite"),horse.get("opponent_level_average"),reliability
             )
             workout_weight_applied=0.0
           else:
@@ -1320,7 +1323,7 @@ def main():
               ("SCORED" if horse.get("past_run_score_count",0) else "NO_PAST_RUNS" if horse.get("ability_status")=="WORKOUT_ONLY" else horse.get("ability_status"))
             ),
             "ability_note":(
-              "2歳戦：過去走60%＋過去対戦レベル40%。両方の根拠が揃った場合のみ能力点を算出。調教・条件適性は能力点に混入させない"
+              "2歳戦：過去走と過去対戦レベルの基本配分60:40を維持し、対戦根拠の信頼度に応じて対戦側ウェイトを補正。調教・条件適性は能力点に混入させない"
               if two_year_old_target else
               ("過去走評価＋条件適性補助。調教点は能力順位に不使用" if horse.get("past_run_score_count",0) else "過去走の能力材料不足。調教点のみでは能力順位を作らない")
             ),
@@ -1487,6 +1490,8 @@ def main():
           "opponent_level_coverage":hs.get("opponent_level_coverage"),
           "opponent_reference_race_count":hs.get("reference_race_count",0),
           "opponent_scored_reference_race_count":hs.get("scored_reference_race_count",0),
+          "opponent_reference_races":hs.get("reference_races",[]),
+          "opponent_evidence_confidence":opponent_confidence,
           "workout_score":workout_score,"workout_confidence":workout_confidence,
           "workout_status":workout.get("status") if isinstance(workout,dict) else "not_available",
           "workout_verified_sessions":workout.get("verified_sessions",0) if isinstance(workout,dict) else 0,

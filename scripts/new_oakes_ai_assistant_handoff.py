@@ -20,6 +20,7 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
         stages_2_9 = [stage for stage in stages if 2 <= int(stage.get("stage", 0)) <= 9]
         races.append({
             "race": {
+                "race_key": "|".join(str(race.get(k) or "") for k in ("date", "venue", "race_number")),
                 "date": race.get("date"),
                 "venue": race.get("venue"),
                 "race_number": race.get("race_number"),
@@ -49,6 +50,7 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
                     "Do not invent missing evidence. Mark the relevant stage partial when evidence is insufficient.",
                 ],
                 "response_schema": {
+                    "race_key": "date|venue|race_number (must exactly match the packet race)",
                     "stage10": {
                         "integrated_ranking": [
                             {"horse_number": "string", "rank": 1, "score": 0.0, "reason": "string"}

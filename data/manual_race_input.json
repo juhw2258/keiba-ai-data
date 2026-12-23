@@ -1,80 +1,81 @@
 {
-  "date": "20261220",
-  "venue": "中京",
-  "race_number": 8,
-  "race_title": "3歳以上1勝クラス",
+  "date": "2026-12-20",
+  "venue": "中山",
+  "race_number": 7,
+  "race_title": "2歳未勝利",
+  "cname": "pw01dde1006202605060720261220/8D",
   "conditions": {
     "distance_m": 1600,
     "surface": "芝",
-    "direction": "左",
-    "class": "3歳以上1勝クラス"
+    "direction": "右外",
+    "class": "2歳未勝利"
   },
   "runners": [
     {
-      "horse_number": 1,
-      "horse_name": "ティピティーナ"
+      "horse_name": "テンダネス",
+      "horse_number": 1
     },
     {
-      "horse_number": 2,
-      "horse_name": "ブルースカイブルー"
+      "horse_name": "ローズエクエス",
+      "horse_number": 2
     },
     {
-      "horse_number": 3,
-      "horse_name": "レッドパラジウム"
+      "horse_name": "ベルウッドスーパー",
+      "horse_number": 3
     },
     {
-      "horse_number": 4,
-      "horse_name": "ザバルガド"
+      "horse_name": "プリンシパルギフト",
+      "horse_number": 4
     },
     {
-      "horse_number": 5,
-      "horse_name": "ゴールドブレス"
+      "horse_name": "ウィルステート",
+      "horse_number": 5
     },
     {
-      "horse_number": 6,
-      "horse_name": "アイアムアヒーロー"
+      "horse_name": "スカイミラー",
+      "horse_number": 6
     },
     {
-      "horse_number": 7,
-      "horse_name": "ミッションルース"
+      "horse_name": "ファイナルラッキー",
+      "horse_number": 7
     },
     {
-      "horse_number": 8,
-      "horse_name": "ショウナンマリーナ"
+      "horse_name": "ディアナノヴァ",
+      "horse_number": 8
     },
     {
-      "horse_number": 9,
-      "horse_name": "ギルトエッジ"
+      "horse_name": "アニーリング",
+      "horse_number": 9
     },
     {
-      "horse_number": 10,
-      "horse_name": "ウィズマスタング"
+      "horse_name": "ソウカイウォーリア",
+      "horse_number": 10
     },
     {
-      "horse_number": 11,
-      "horse_name": "アドマイヤウルトラ"
+      "horse_name": "アンベールフォート",
+      "horse_number": 11
     },
     {
-      "horse_number": 12,
-      "horse_name": "モルニケ"
+      "horse_name": "コスモベスケーデン",
+      "horse_number": 12
     },
     {
-      "horse_number": 13,
-      "horse_name": "ベルフラム"
+      "horse_name": "リアライズプリマ",
+      "horse_number": 13
     },
     {
-      "horse_number": 14,
-      "horse_name": "ダーコ"
+      "horse_name": "トモジャシャカ",
+      "horse_number": 14
     },
     {
-      "horse_number": 15,
-      "horse_name": "プチプランス"
+      "horse_name": "ゴーゴーアキラ",
+      "horse_number": 15
     },
     {
-      "horse_number": 16,
-      "horse_name": "ゴッドアイ"
+      "horse_name": "エコロテラ",
+      "horse_number": 16
     }
   ],
   "workouts": {},
-  "fixture_note": "2026-12-23 scoring revision validation: 2026-12-20 中京8R・芝1600m・16頭。新しい能力採点で再計算。対象レースの結果情報は予測入力に使用しない。"
+  "fixture_note": "Historical pre-race reconstruction for 2026-12-20 Nakayama 7R. Use only information available before the target race; exclude target-race result and all later outcomes from scoring. User-pasted workout table did not match these runners, so do not ingest it."
 }

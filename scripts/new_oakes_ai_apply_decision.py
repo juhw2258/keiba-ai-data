@@ -122,7 +122,13 @@ def apply_decision(prediction, decision):
         reason = item.get("reason")
         if no not in available or no in seen:
             raise ValueError(f"stage10 has missing, duplicate or unknown horse: {no}")
-        if score is None or not 0 <= score <= 100:
+        if score is None:
+            # A verified JRA profile with zero central starts (e.g. only local
+            # history) remains in the full-field order, but must not receive a
+            # fabricated numeric ability score. It is placed last explicitly.
+            if by_no[no].get("ability_status") != "NO_PAST_RUNS" or rank != len(rows):
+                raise ValueError(f"stage10 score must be 0-100 unless verified NO_PAST_RUNS: {no}")
+        elif not 0 <= score <= 100:
             raise ValueError(f"stage10 score must be 0-100: {no}")
         if not isinstance(rank, int) or isinstance(rank, bool) or rank < 1:
             raise ValueError(f"stage10 rank must be a positive integer: {no}")

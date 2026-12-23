@@ -611,7 +611,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
 
 
 def build_local_decision(result):
-    """Build conservative stages 10-12 with deterministic rules only; no external API."""
+    """Build conservative stages 11-13 with deterministic rules only; no external API."""
     horses = result.get("ranking", [])
     if not horses:
         raise ValueError("local decision requires at least one runner")

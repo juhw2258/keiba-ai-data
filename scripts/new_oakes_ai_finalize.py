@@ -157,7 +157,7 @@ def main():
               "- 調教評価: Stage1から分離してStage9に独立表示",
               "- Stage10〜12: 全頭照合・購入順・購入上限を検証済み",
               "- 有料API: 不使用"]
-    Path(a.report).write_text("\\n".join(lines)+"\\n",encoding="utf-8")
+    Path(a.report).write_text("\n".join(lines)+"\n",encoding="utf-8")
     print(json.dumps({"status":"finalized","race_key":final["race_key"],
                       "runner_count":len(s12["purchase_order"]),
                       "buy_count":s12["buy_cutoff_after"],

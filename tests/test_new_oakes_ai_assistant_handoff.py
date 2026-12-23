@@ -55,10 +55,11 @@ class AssistantHandoffPacketTests(unittest.TestCase):
         self.assertIn("⑨", visible[6])
         self.assertIn("候補漏れ監査", instructions)
         self.assertIn("13項目を指定順にすべて表示", instructions)
-        self.assertIn("全頭総合評価順位どおり", instructions)
+        self.assertIn("実際の購入優先順", instructions)
         self.assertIn("レース自信度と紐頭数", instructions)
         self.assertIn("馬番・馬名", instructions)
         self.assertEqual(race["decision_template"]["stage12"]["purchase_order"], ["1", "2"])
+        self.assertIn("購入対象外はその後ろに", instructions)
 
     def test_stage1_immutable_rows_exclude_all_workout_fields(self):
         packet = build_packet({"races": [{

@@ -164,7 +164,7 @@ class NewOakesPipelineTests(unittest.TestCase):
     def test_markdown_has_required_final_section_and_all_horses(self):
         result = self.build()
         report = new_oakes_ai.render_markdown(result)
-        self.assertIn("12 最終印（実際の購入順）", report)
+        self.assertIn("12 最終印（実際の購入順・機械暫定案／未確定）", report)
         self.assertIn("テストホースA", report)
         self.assertIn("テストホースB", report)
         self.assertIn("テストホースC", report)

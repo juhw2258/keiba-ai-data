@@ -891,11 +891,30 @@ def score_condition_fit(history, target_conditions, target_venue):
             past_going = going_match_result.group(1) if going_match_result else None
             going_match = past_going == target_going
             points += 10 if going_match else 0
+        direction_match = None
+        variant_match = None
+        same_course_configuration = None
+        target_direction = target_conditions.get("direction")
+        target_variant = target_conditions.get("course_variant")
+        course_match = re.search(
+            r"\((?:芝|ダート|ダ)[・･](右|左)(?:\s*(内|外))?\)",
+            summary,
+        )
+        if course_match:
+            past_direction, past_variant = course_match.groups()
+            direction_match = past_direction == target_direction if target_direction else None
+            variant_match = past_variant == target_variant if target_variant and past_variant else None
+            if direction_match is not None and variant_match is not None:
+                same_course_configuration = direction_match and variant_match
+                points += 10 if same_course_configuration else 0
         scores.append(points)
         evidence.append({
             "surface":past_surface,"distance_m":past_distance,
             "distance_gap_m":distance_gap,"same_venue":venue_match,
             "same_going":going_match if target_going else None,
+            "direction_match":direction_match,
+            "course_variant_match":variant_match,
+            "same_course_configuration":same_course_configuration,
             "match_score":points,
         })
     if not scores:

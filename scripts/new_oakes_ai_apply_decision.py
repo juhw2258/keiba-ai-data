@@ -394,7 +394,8 @@ def main():
     args = parser.parse_args()
     prediction = json.loads(Path(args.prediction).read_text(encoding="utf-8"))
     decision = json.loads(Path(args.decision).read_text(encoding="utf-8"))
-    result = apply_decision(prediction, decision)
+    result = apply_decisions(prediction, decision) if isinstance(decision, list) else apply_decision(prediction, decision)
+    stamp_final_artifact_timing(result)
     Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     from new_oakes_ai import render_markdown
     report = "\n\n".join(render_markdown(race) for race in result.get("races", []))

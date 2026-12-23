@@ -309,7 +309,8 @@ def main():
         reference_results.append({
             **row["reference"],
             "race_date": row["race_date"].isoformat() if row["race_date"] else None,
-            "race_title": result.get("title", ""),
+            "race_title": result.get("race_name") or result.get("title", ""),
+            "race_summary": result.get("race_summary") or reference.get("race_summary", ""),
             "race_metrics": result.get("race_metrics", {}),
             "race_events_checked": result.get("race_events_checked", False),
             "race_events_status": result.get("race_events_status", "not_available"),
@@ -516,7 +517,8 @@ def main():
             })
         tracked.append({
             "race_url": reference["url"],
-            "race_summary": reference["race_summary"],
+            "race_summary": reference.get("race_summary") or reference["race_summary"],
+            "race_title": reference.get("race_title", ""),
             "race_date": reference["race_date"],
             "target_date_cutoff": reference_cutoff.isoformat() if reference_cutoff else None,
             "race_metrics": reference.get("race_metrics", {}),

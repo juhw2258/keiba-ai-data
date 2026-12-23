@@ -88,6 +88,25 @@ class JRAWeekCollectorTests(unittest.TestCase):
             "https://www.jra.go.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/7E",
         )
 
+    def test_result_cname_decodes_official_date_venue_and_race(self):
+        meta = collector.race_meta_from_result_cname(
+            "pw01sde1007202604060720261220/62"
+        )
+        self.assertEqual(meta["date"], "20261220")
+        self.assertEqual(meta["venue"], "中京")
+        self.assertEqual(meta["race_number"], 7)
+
+    def test_official_result_identity_uses_exact_server_issued_result_cname(self):
+        result = {
+            "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604060720261220/62",
+            "race_summary": "JRA result body",
+            "runners": [{"horse_number": 1}],
+        }
+        target = {"date": "20261220", "venue": "中京", "race_number": 7}
+        self.assertTrue(collector.official_result_matches_target(result, target))
+        wrong = {**result, "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604060820261220/38"}
+        self.assertFalse(collector.official_result_matches_target(wrong, target))
+
     def test_official_result_identity_requires_exact_date_venue_and_race_number(self):
         result = {
             "race_summary": "2026年12月20日（日曜）4回中京6日 7レース 3歳以上1勝クラス",

@@ -8,6 +8,7 @@ on:
       - 'scripts/jra_week_collector.py'
       - '.github/workflows/jra-live-card-smoke.yml'
   schedule:
+    - cron: '30 7 * * 4'
     - cron: '30 8 * * 4'
     - cron: '30 13 * * 4'
     - cron: '30 0 * * 5'

@@ -168,13 +168,28 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
         self.assertEqual(timing["machine_elapsed_seconds"], 30.0)
         self.assertEqual(timing["full_process_elapsed_seconds"], 110.0)
         self.assertTrue(timing["full_process_within_120_seconds"])
+        self.assertTrue(timing["full_process_within_156_seconds"])
         self.assertEqual(timing["full_process_timing_status"], "measured")
+
+    def test_156_seconds_is_accepted_even_when_120_second_target_is_missed(self):
+        self.decision["pipeline_timing"] = {
+            "started_at_utc": "2026-12-23T18:00:00+00:00",
+            "machine_handoff_created_at_utc": "2026-12-23T18:00:45+00:00",
+            "assistant_judgment_completed_at_utc": "2026-12-23T18:02:36+00:00",
+            "timing_source": "test",
+        }
+        result = apply_decision(self.prediction, self.decision)
+        timing = result["races"][0]["pipeline_timing"]
+        self.assertEqual(timing["full_process_elapsed_seconds"], 156.0)
+        self.assertFalse(timing["full_process_within_120_seconds"])
+        self.assertTrue(timing["full_process_within_156_seconds"])
 
     def test_missing_full_process_timestamps_remain_unmeasured(self):
         result = apply_decision(self.prediction, self.decision)
         timing = result["races"][0]["pipeline_timing"]
         self.assertIsNone(timing["full_process_elapsed_seconds"])
         self.assertIsNone(timing["full_process_within_120_seconds"])
+        self.assertIsNone(timing["full_process_within_156_seconds"])
         self.assertEqual(timing["full_process_timing_status"], "not_measured_missing_timestamps")
 
     def test_rejects_completion_timestamp_before_machine_handoff(self):

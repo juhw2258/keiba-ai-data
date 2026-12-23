@@ -293,6 +293,8 @@ class NewOakesPipelineTests(unittest.TestCase):
         workflow = (Path(__file__).resolve().parents[1]
                     / ".github" / "workflows" / "jra-manual-ranking.yml").read_text(encoding="utf-8")
         self.assertIn('"machine_handoff_within_120_seconds"', workflow)
+        self.assertIn('packet_timing = packet.get("pipeline_timing") or {}', workflow)
+        self.assertIn('"machine_elapsed_seconds": machine_elapsed', workflow)
         self.assertIn('"full_process_within_120_seconds": None', workflow)
         self.assertIn('"full_process_timing_status": "not_measured_chatgpt_judgment_excluded"', workflow)
         self.assertNotIn('"within_120_seconds": bool(packet_created', workflow)

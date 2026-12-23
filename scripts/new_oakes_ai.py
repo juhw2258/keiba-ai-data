@@ -70,6 +70,8 @@ def merge_inputs(rows: list[dict[str, Any]], race: dict[str, Any],
                  data: dict[str, Any]) -> None:
     for h in rows:
         odds = external_row(data.get("market") or {}, h)
+        if isinstance(odds, (int, float)):
+            odds = {"win_odds": odds}
         if h.get("win_odds") is None:
             h["win_odds"] = num(odds.get("win_odds", odds.get("単勝オッズ")))
         workout = external_row(data.get("workouts") or {}, h)

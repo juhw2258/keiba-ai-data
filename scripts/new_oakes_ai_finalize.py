@@ -251,7 +251,7 @@ def main():
         "## 9 穴S", role_text(s11.get("hole_s")), "",
         f"- レース自信度: {s11.get('race_confidence_grade','保留')}",
         f"- 紐{len(s11.get('secondary') or [])}頭", "",
-        "## 10 最終印（実際の購入順）", "",
+        "## 12 最終印（実際の購入順）", "",
     ]
     for i, no in enumerate(s12["purchase_order"], 1):
         tags = [tag for tag, horses in role_tags.items() if no in horses]

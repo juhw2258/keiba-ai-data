@@ -264,23 +264,23 @@ def finalize_with_assistant_decision(result, decision):
     available = {str(h.get("horse_number")) for h in horses}
     if "" in available or len(available) != len(horses):
         raise ValueError("horse_number must be present and unique for every runner")
-    stage10 = decision.get("stage10")
     stage11 = decision.get("stage11")
     stage12 = decision.get("stage12")
-    if not all(isinstance(x, dict) for x in (stage10, stage11, stage12)):
-        raise ValueError("stage10, stage11 and stage12 objects are required")
-    if not isinstance(stage10.get("integrated_assessment"), str) or not stage10["integrated_assessment"].strip():
-        raise ValueError("stage10.integrated_assessment must be a non-empty string")
-    if stage10.get("race_confidence_grade") not in ("A", "B", "C", "保留"):
-        raise ValueError("stage10.race_confidence_grade must be A, B, C or 保留")
-    if not isinstance(stage10.get("race_shape"), str) or not stage10["race_shape"].strip():
-        raise ValueError("stage10.race_shape must be a non-empty string")
+    stage13 = decision.get("stage13")
+    if not all(isinstance(x, dict) for x in (stage11, stage12, stage13)):
+        raise ValueError("stage11, stage12 and stage13 objects are required")
+    if not isinstance(stage11.get("integrated_assessment"), str) or not stage11["integrated_assessment"].strip():
+        raise ValueError("stage11.integrated_assessment must be a non-empty string")
+    if stage11.get("race_confidence_grade") not in ("A", "B", "C", "保留"):
+        raise ValueError("stage11.race_confidence_grade must be A, B, C or 保留")
+    if not isinstance(stage11.get("race_shape"), str) or not stage11["race_shape"].strip():
+        raise ValueError("stage11.race_shape must be a non-empty string")
 
-    axis = _horse_number_set(stage11.get("axis"), "stage11.axis", available)
+    axis = _horse_number_set(stage12.get("axis"), "stage12.axis", available)
     if not 2 <= len(axis) <= 4:
         raise ValueError("stage11.axis must contain 2 to 4 horses")
-    pico = _horse_number_set(stage11.get("pico", []), "stage11.pico", available)
-    secondary = _horse_number_set(stage11.get("secondary", []), "stage11.secondary", available)
+    pico = _horse_number_set(stage12.get("pico", []), "stage12.pico", available)
+    secondary = _horse_number_set(stage12.get("secondary", []), "stage12.secondary", available)
     if len(pico) > 5:
         raise ValueError("stage11.pico may contain at most 5 horses")
     if len(secondary) > 6:
@@ -288,11 +288,11 @@ def finalize_with_assistant_decision(result, decision):
     role_fields = ("expected_value_s", "win_bet", "hole_s", "one_change_longshot")
     role_values = {}
     for field in role_fields:
-        value = stage11.get(field)
+        value = stage12.get(field)
         if value is not None:
             value = str(value)
             if value not in available:
-                raise ValueError(f"stage11.{field} references unknown horse number {value}")
+                raise ValueError(f"stage12.{field} references unknown horse number {value}")
         role_values[field] = value
 
     # The model may recommend roles, but hard evidence gates are enforced in code.
@@ -321,15 +321,15 @@ def finalize_with_assistant_decision(result, decision):
     ):
         raise ValueError("hole_s does not meet the odds, top-three probability and opponent-evidence thresholds")
 
-    order = _horse_number_set(stage12.get("purchase_order"), "stage12.purchase_order", available)
+    order = _horse_number_set(stage13.get("purchase_order"), "stage13.purchase_order", available)
     if set(order) != available or len(order) != len(available):
         raise ValueError("stage12.purchase_order must rank every runner exactly once")
-    cutoff = stage12.get("buy_cutoff_after")
+    cutoff = stage13.get("buy_cutoff_after")
     if not isinstance(cutoff, int) or isinstance(cutoff, bool) or not 0 <= cutoff <= min(6, len(order)):
-        raise ValueError("stage12.buy_cutoff_after must be an integer from 0 to min(6, field size)")
-    raw_marks = stage12.get("marks")
+        raise ValueError("stage13.buy_cutoff_after must be an integer from 0 to min(6, field size)")
+    raw_marks = stage13.get("marks")
     if not isinstance(raw_marks, dict) or {str(k) for k in raw_marks} != available:
-        raise ValueError("stage12.marks must provide one mark for every horse number")
+        raise ValueError("stage13.marks must provide one mark for every horse number")
     marks = {str(k): v for k, v in raw_marks.items()}
     allowed_marks = {"◎", "○", "▲", "△", "☆", "消", ""}
     if any(value not in allowed_marks for value in marks.values()):
@@ -349,17 +349,17 @@ def finalize_with_assistant_decision(result, decision):
         h["roles"] = {name: n in members for name, members in role_map.items()}
         h["final_mark"] = marks[n]
     result["assistant_judgment_status"] = "complete"
-    result["race_confidence_grade"] = stage10.get("race_confidence_grade", result.get("race_confidence_grade"))
-    result["race_shape"] = stage10.get("race_shape", result.get("race_shape"))
+    result["race_confidence_grade"] = stage11.get("race_confidence_grade", result.get("race_confidence_grade"))
+    result["race_shape"] = stage11.get("race_shape", result.get("race_shape"))
     result["assistant_judgment"] = {
         "status": "complete",
         "decision_source": decision.get("decision_source", "manual_review"),
-        "stage10": stage10,
-        "stage11": {**{k: v for k, v in stage11.items() if k not in ("axis", "pico", "secondary")},
+        "stage11": stage11,
+        "stage12": {**{k: v for k, v in stage12.items() if k not in ("axis", "pico", "secondary")},
                     "axis": axis, "pico": pico, "secondary": secondary},
-        "stage12": stage12,
+        "stage13": stage13,
     }
-    for stage_no, name in ((10, "総合評価"), (11, "役割選定"), (12, "最終印・購入判断")):
+    for stage_no, name in ((11, "能力＋条件総合"), (12, "役割選定"), (13, "最終予想・購入判断")):
         row = next(x for x in result["stage_status"] if x["stage"] == stage_no)
         row.update({"name": name, "status": "complete", "decision_source": decision.get("decision_source", "manual_review")})
     result["final_marks"] = [
@@ -372,7 +372,7 @@ def finalize_with_assistant_decision(result, decision):
         **{field: (next((h["horse_name"] for h in horses if str(h["horse_number"]) == value), None)
                    if value else None) for field, value in role_values.items()},
         "win_bet_status": "可能" if role_values["win_bet"] else "不可",
-        "summary": stage12.get("conclusion", ""),
+        "summary": stage13.get("conclusion", ""),
     }
     result["buy_line"] = [
         next(h["horse_name"] for h in horses if str(h["horse_number"]) == n)
@@ -532,9 +532,10 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
          "direct_head_to_head_horses": direct_h2h_horses,
          "direct_head_to_head_comparisons": direct_h2h_comparisons},
         {"stage": 9, "name": "最終能力ランキング", "status": "complete" if ability_coverage == 1 else "partial"},
-        {"stage": 10, "name": "総合評価（無課金ローカル判定）", "status": "pending_assistant_judgment", "probability_model": "calibrated" if calibrated else "uncalibrated_estimate", "calibration_races": calibration.get("race_count", 0)},
-        {"stage": 11, "name": "役割選定（無課金ローカル判定）", "status": "pending_assistant_judgment"},
-        {"stage": 12, "name": "最終印・購入判断（無課金ローカル判定）", "status": "pending_assistant_judgment"},
+        {"stage": 10, "name": "勝率・3着以内率", "status": "complete" if active and all(h.get("win_probability") is not None and h.get("top3_probability") is not None for h in active) and len(active) == len(rows) else "partial", "probability_model": "calibrated" if calibrated else "uncalibrated_estimate", "calibration_races": calibration.get("race_count", 0)},
+        {"stage": 11, "name": "能力＋条件総合（無課金ローカル判定）", "status": "pending_assistant_judgment"},
+        {"stage": 12, "name": "役割選定（無課金ローカル判定）", "status": "pending_assistant_judgment"},
+        {"stage": 13, "name": "最終予想・購入判断（無課金ローカル判定）", "status": "pending_assistant_judgment"},
     ]
     complete = all(x["status"] in ("complete", "not_applicable_newcomers") for x in stage_rows)
     pace_coverage = (race.get("pace_forecast") or {}).get("coverage", 0.0)
@@ -687,12 +688,12 @@ def build_local_decision(result):
     return {
         "race_key": result.get("race_key"),
         "decision_source": "local_rules",
-        "stage10": {
+        "stage11": {
             "integrated_assessment": assessment,
             "race_confidence_grade": confidence,
             "race_shape": shape,
         },
-        "stage11": {
+        "stage12": {
             "axis": [number(h) for h in axis_rows],
             "expected_value_s": number(signals["expected_value_s"]) if calibrated and signals.get("expected_value_s") else None,
             "win_bet": number(signals["win_bet"]) if calibrated and signals.get("win_bet") else None,
@@ -701,7 +702,7 @@ def build_local_decision(result):
             "pico": [number(h) for h in (signals.get("pico") or [])[:5]],
             "secondary": [number(h) for h in (signals.get("secondary_candidates") or [])[:5]],
         },
-        "stage12": {
+        "stage13": {
             "purchase_order": order,
             "buy_cutoff_after": min(5, len(order)),
             "marks": marks,
@@ -764,7 +765,7 @@ def main():
     complete_count = sum(r["complete"] for r in races)
     execution_count = sum(r.get("execution_complete", False) for r in races)
     evidence_gaps = []
-    for stage in range(1, 13):
+    for stage in range(1, 14):
         stage_rows = [x for race in races for x in race.get("stage_status", []) if x.get("stage") == stage]
         incomplete = sum(x.get("status") not in ("complete", "not_applicable_newcomers") for x in stage_rows)
         if incomplete:
@@ -781,7 +782,7 @@ def main():
         "execution_status": "complete" if races and execution_count == len(races) else "partial_execution",
         "race_count": len(races), "fully_completed_races": complete_count,
         "execution_completed_races": execution_count, "evidence_gaps": evidence_gaps,
-        "stage_count": 12, "decision_stages": [10, 11, 12], "decision_engine": "local_rules_no_external_api", "races": races,
+        "stage_count": 13, "decision_stages": [11, 12, 13], "decision_engine": "local_rules_no_external_api", "races": races,
         "probability_method": "Plackett-Luce Monte Carlo 5,000 trials; temperature=" + str(calibration.get("temperature")) if calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "Plackett-Luce Monte Carlo 5,000 trials; uncalibrated estimate",
     }
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")

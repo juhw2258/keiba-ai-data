@@ -885,6 +885,10 @@ def main() -> None:
                                 bool(args.official_result_url)
                                 and candidate_url == args.official_result_url
                             ),
+                        ) and not (
+                            bool(args.official_result_url)
+                            and candidate_url == args.official_result_url
+                            and bool(official_result.get("runners"))
                         ):
                             raise RuntimeError(
                                 "JRA公式結果ページの日付・競馬場・Rが対象と一致しません"

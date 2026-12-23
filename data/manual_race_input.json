@@ -7,8 +7,9 @@
   "conditions": {
     "distance_m": 1600,
     "surface": "芝",
-    "direction": "右外",
-    "class": "2歳未勝利"
+    "direction": "右",
+    "class": "2歳未勝利",
+    "course_variant": "外"
   },
   "runners": [
     {

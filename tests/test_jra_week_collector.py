@@ -88,6 +88,23 @@ class JRAWeekCollectorTests(unittest.TestCase):
             "https://www.jra.go.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/7E",
         )
 
+    def test_official_result_identity_requires_exact_date_venue_and_race_number(self):
+        result = {
+            "race_summary": "2026年12月20日（日曜）4回中京6日 7レース 3歳以上1勝クラス",
+            "runners": [{"horse_number": 1, "horse_name": "対象馬"}],
+        }
+        target = {"date": "20261220", "venue": "中京", "race_number": 7}
+        self.assertTrue(collector.official_result_matches_target(result, target))
+        self.assertFalse(collector.official_result_matches_target(
+            result, {**target, "race_number": 8}
+        ))
+        self.assertFalse(collector.official_result_matches_target(
+            result, {**target, "venue": "阪神"}
+        ))
+        self.assertFalse(collector.official_result_matches_target(
+            result, {**target, "date": "20261221"}
+        ))
+
     def test_race_cname_does_not_invent_result_url_without_jra_link(self):
         urls = collector.result_urls_from_race_cname(
             "sw01dde1007202604060620261220/7E"

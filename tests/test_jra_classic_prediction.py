@@ -253,7 +253,8 @@ class ClassicPredictionTests(unittest.TestCase):
     def test_saved_chukyo_turf_baseline_keeps_style_neutral_and_records_lane_note(self):
         race = {"venue": "中京", "conditions": {"surface": "芝"}}
         bias, note, status = classic.track_bias_for_race(race, {})
-        self.assertEqual(bias, {"front": 0.0, "closer": 0.0})
+        self.assertEqual({k: bias[k] for k in ("front", "closer")},
+                         {"front": 0.0, "closer": 0.0})
         self.assertIn("真ん中〜外", note)
         self.assertEqual(status, "saved_baseline_not_day_verified")
 

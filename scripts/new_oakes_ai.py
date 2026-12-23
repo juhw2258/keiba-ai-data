@@ -629,6 +629,20 @@ def fmt_percent(value: Any) -> str:
     return f"{value:.1%}" if value is not None else "-"
 
 
+def evidence_summary(items: Any) -> str:
+    if not isinstance(items, list) or not items:
+        return "根拠未取得"
+    labels = []
+    for item in items:
+        if isinstance(item, dict):
+            label = item.get("provider_rating") or item.get("status") or item.get("provider_comment")
+            if label:
+                labels.append(str(label))
+        elif item:
+            labels.append(str(item))
+    return "・".join(labels) if labels else "根拠未取得"
+
+
 def render_markdown(race: dict[str, Any]) -> str:
     opponent_by_no = {x["horse_number"]: x for x in race["opponent_level_ranking"]}
     workout_by_no = {x["horse_number"]: x for x in race["workout_ranking"]}
@@ -680,7 +694,7 @@ def render_markdown(race: dict[str, Any]) -> str:
             f"|{item['rank'] or '-'}|{item['horse_number']}|{item['horse_name']}|"
             f"{item['score'] if item['score'] is not None else '-'}|"
             f"{item.get('confidence') if item.get('confidence') is not None else '-'}|"
-            f"{'・'.join(item.get('evidence') or []) or '根拠未取得'}|"
+            f"{evidence_summary(item.get('evidence'))}|"
         )
     lines += [
         "", "## ピコ型", "・".join(race["roles"]["pico"]) or "該当なし",

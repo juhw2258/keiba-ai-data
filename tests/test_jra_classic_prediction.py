@@ -327,6 +327,29 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertLessEqual(len(roles["axis"]), 3)
         self.assertLessEqual(len(roles["pico"]), 5)
 
+    def test_local_purchase_priority_uses_conditions_peak_and_independent_workout(self):
+        race = {
+            "race_key": "2026-12-20|中山|9",
+            "race_confidence_grade": "B",
+            "race_shape": "ミドルペース",
+            "probability_calibrated": False,
+            "ranking": [
+                {"horse_number": 1, "horse_name": "AbilityTop", "final_score": 90,
+                 "condition_adjusted_score": 90, "past_run_average": 89,
+                 "past_run_peak": 90, "top3_probability": 0.10,
+                 "workout_score": 50, "win_probability": 0.2},
+                {"horse_number": 2, "horse_name": "ConditionFit", "final_score": 88,
+                 "condition_adjusted_score": 88, "past_run_average": 86,
+                 "past_run_peak": 95, "top3_probability": 0.70,
+                 "workout_score": 100, "win_probability": 0.2},
+            ],
+        }
+        decision = classic.build_local_decision(race)
+        self.assertEqual(decision["stage12"]["purchase_order"][0], "2")
+        self.assertEqual(decision["stage12"]["purchase_order"], ["2", "1"])
+        self.assertIsNone(decision["stage11"]["expected_value_s"])
+        self.assertIsNone(decision["stage11"]["hole_s"])
+
     def test_probability_is_stable_for_same_race_identity(self):
         p = classic.stable_softmax([80, 79, 75])
         self.assertEqual(classic.simulated_top3(p, 20261220), classic.simulated_top3(p, 20261220))

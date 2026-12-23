@@ -99,8 +99,19 @@ def request_decision(race, api_key=None, model=None, opener=urlopen):
         model = os.environ.get("OPENAI_MODEL")
     if not api_key:
         raise RuntimeError("OPENAI_API_KEY is required for --assistant-api")
+    try:
+        api_key.encode("ascii")
+    except UnicodeEncodeError as exc:
+        raise RuntimeError(
+            "OPENAI_API_KEY must contain the actual OpenAI API token only; "
+            "replace the GitHub Secret value (do not enter a description or Japanese placeholder)."
+        ) from exc
     if not model:
         raise RuntimeError("OPENAI_MODEL is required for --assistant-api")
+    try:
+        model.encode("ascii")
+    except UnicodeEncodeError as exc:
+        raise RuntimeError("OPENAI_MODEL must be an ASCII model ID such as gpt-6-luna") from exc
 
     handoff = race.get("assistant_handoff") or {}
     payload = {

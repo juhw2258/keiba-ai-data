@@ -214,7 +214,7 @@ jobs:
           else
             echo "校正サンプル不足のため今回はスキップ。ランキングは完成済みです。"
           fi
-      - name: Run 12-stage classic prediction and AI final judgment
+      - name: Run 12-stage classic prediction and local no-API final decision
         run: |
           PREDICTION_ARGS=(--ranking jra_provisional_ranking.json --output jra_classic_prediction_final.json)
           if [ -f jra_merged_workouts.json ]; then

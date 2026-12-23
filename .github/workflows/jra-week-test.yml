@@ -90,6 +90,10 @@ jobs:
             if python scripts/jra_week_collector.py --history-limit 8 --delay 1 --workers 4 --cache-dir .cache/jra --output jra_week_data.json "${FILTER_ARGS[@]}"; then
               if python -c 'import json,sys; d=json.load(open("jra_week_data.json")); sys.exit(0 if d.get("status")=="complete" and d.get("race_count",0)>0 else 1)'; then
                 echo "ready=true" >> "$GITHUB_OUTPUT"
+                {
+                  echo "## JRAライブランキング：出馬表取得成功（READY）"
+                  echo "- 対象開催の出馬表を取得しました。後続の過去走・対戦水準・調教・新オークスAI工程へ進みます。"
+                } >> "$GITHUB_STEP_SUMMARY"
                 exit 0
               fi
             fi
@@ -117,6 +121,11 @@ jobs:
           PY
           then
             echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## JRAライブランキング：公開待ち（DEFERRED）"
+              echo "- JRA公式の対象開催出馬表が未公開のため、今回の実行では①〜⑨の採点とChatGPT引き継ぎを実行していません。"
+              echo "- 取得データ：開催0、レース0、出走馬0。次の定期確認で再取得します。"
+            } >> "$GITHUB_STEP_SUMMARY"
             echo "::notice::JRA公式の対象開催出馬表はまだ公開されていません。今回は未実行として保留し、次の定期確認で再取得します。"
             exit 0
           fi

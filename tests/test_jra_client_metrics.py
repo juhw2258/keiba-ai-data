@@ -69,6 +69,24 @@ class JRARaceMetricsTests(unittest.TestCase):
                 "https://sp.jra.jp/JRADB/accessD.html",
             )
 
+    def test_race_card_retries_when_first_host_returns_generic_shell(self):
+        with TemporaryDirectory() as cache:
+            client = JRAClient(delay_seconds=0, cache_dir=cache)
+            empty = MagicMock()
+            empty.text = "<html><head><title>出馬表</title></head><body>メニュー</body></html>"
+            empty.raise_for_status.return_value = None
+            valid = MagicMock()
+            valid.text = """<html><head><title>出馬表</title></head><body>
+              <a href="/JRADB/accessU.html?CNAME=horse">テスト馬</a>
+            </body></html>"""
+            valid.raise_for_status.return_value = None
+            client.session.get = MagicMock(side_effect=[empty, valid])
+            page = client.post_cname("sw01dde1006202605080120261227/BB")
+            self.assertIn("テスト馬", page.get_text())
+            self.assertEqual(client.session.get.call_count, 2)
+            self.assertIn("sp.jra.jp", client.session.get.call_args_list[0].args[0])
+            self.assertIn("www.jra.go.jp", client.session.get.call_args_list[1].args[0])
+
     def test_race_card_falls_back_to_www_host_after_sp_403(self):
         with TemporaryDirectory() as cache:
             client = JRAClient(delay_seconds=0, cache_dir=cache)

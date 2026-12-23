@@ -383,9 +383,15 @@ def result_url_from_ended_card(soup: BeautifulSoup, page_url: str) -> str | None
         if match:
             from urllib.parse import quote
             endpoint, cname = match.groups()
-            return urljoin(page_url, endpoint) + "?CNAME=" + quote(unquote(cname), safe="/")
+            cname = unquote(cname)
+            paired_card_cname = cname.replace("01sde", "01dde", 1)
+            if cname.startswith(("sw01sde", "pw01sde")) and race_meta_from_cname(paired_card_cname):
+                return urljoin(page_url, endpoint) + "?CNAME=" + quote(cname, safe="/")
         if "accessS.html" in href:
-            return urljoin(page_url, href)
+            query_cname = parse_qs(urlparse(href).query).get("CNAME", [None])[0]
+            paired_card_cname = unquote(query_cname or "").replace("01sde", "01dde", 1)
+            if query_cname and query_cname.startswith(("sw01sde", "pw01sde")) and race_meta_from_cname(paired_card_cname):
+                return urljoin(page_url, href)
     return None
 
 

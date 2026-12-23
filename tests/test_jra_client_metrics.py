@@ -170,6 +170,26 @@ class JRARaceMetricsTests(unittest.TestCase):
         self.assertEqual(result["runners"][0]["corner_positions"]["3"], 6)
         self.assertEqual(result["runners"][0]["corner_positions"]["4"], 6)
 
+    def test_race_result_extracts_race_number_from_image_alt(self):
+        html = """
+        <html><head><title>レース結果</title></head><body>
+        <p>ここから本文です</p>
+        <h2>2026年12月20日 4回中京6日</h2>
+        <img alt="7レース" src="/dummy.gif"/>
+        <h3>3歳以上1勝クラス</h3>
+        <table><tr><th>着順</th><th>枠</th><th>馬番</th><th>馬名</th></tr>
+        <tr><td>1</td><td>3</td><td>6</td><td>
+        <a href="https://www.jra.go.jp/JRADB/accessU.html?CNAME=horse">テスト馬</a>
+        1:25.1 / 36.6</td></tr></table>
+        </body></html>
+        """
+        client = JRAClient(delay_seconds=0)
+        client.get_soup = lambda _url: BeautifulSoup(html, "html.parser")
+        result = client.race_result(
+            "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604060720261220/62"
+        )
+        self.assertEqual(result["race_number"], 7)
+
     def test_race_result_falls_back_to_official_cname_post(self):
         html = """
         <html><head><title>レース結果</title></head><body>

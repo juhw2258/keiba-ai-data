@@ -369,7 +369,7 @@ def result_url_from_ended_card(soup: BeautifulSoup, page_url: str) -> str | None
         if label and not any(token in label for token in ("結果", "こちら")):
             continue
         match = re.search(
-            r"doAction\\(\\s*['\"]([^'\"]*accessS\\.html)['\"]\\s*,\\s*['\"]([^'\"]+)['\"]",
+            r"doAction\(\s*['\"]([^'\"]*accessS\.html)['\"]\s*,\s*['\"]([^'\"]+)['\"]",
             combined,
         )
         if match:

@@ -282,6 +282,32 @@ def finalize_with_assistant_decision(result, decision):
                 raise ValueError(f"stage11.{field} references unknown horse number {value}")
         role_values[field] = value
 
+    # The model may recommend roles, but hard evidence gates are enforced in code.
+    # Uncalibrated Monte Carlo probabilities must never certify EV-S or Hole-S.
+    if not result.get("probability_calibrated", False):
+        blocked = [field for field in ("expected_value_s", "hole_s") if role_values[field]]
+        if blocked:
+            raise ValueError(
+                "uncalibrated probabilities cannot certify roles: " + ", ".join(blocked)
+            )
+    by_number = {str(h.get("horse_number")): h for h in horses}
+    ev_horse = by_number.get(role_values["expected_value_s"]) if role_values["expected_value_s"] else None
+    if ev_horse and (
+        ev_horse.get("expected_value") is None
+        or ev_horse.get("expected_value", 0) < 1.05
+        or ev_horse.get("win_probability") is None
+        or ev_horse.get("market_implied_probability") is None
+        or ev_horse.get("win_probability", 0) <= ev_horse.get("market_implied_probability", 1)
+    ):
+        raise ValueError("expected_value_s does not meet the verified positive-edge threshold")
+    hole_horse = by_number.get(role_values["hole_s"]) if role_values["hole_s"] else None
+    if hole_horse and (
+        hole_horse.get("win_odds") is None or hole_horse.get("win_odds", 0) < 8
+        or hole_horse.get("top3_probability") is None or hole_horse.get("top3_probability", 0) < 0.18
+        or hole_horse.get("opponent_level_average") is None
+    ):
+        raise ValueError("hole_s does not meet the odds, top-three probability and opponent-evidence thresholds")
+
     order = _horse_number_set(stage12.get("purchase_order"), "stage12.purchase_order", available)
     if set(order) != available or len(order) != len(available):
         raise ValueError("stage12.purchase_order must rank every runner exactly once")
@@ -516,6 +542,8 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         "race_shape": (race.get("pace_forecast") or {}).get("scenario", "材料不足"),
         "race_confidence_grade": confidence_grade,
         "race_confidence_score": round(confidence_points, 3),
+        "probability_calibrated": calibrated,
+        "probability_calibration_race_count": calibration.get("race_count", 0) if calibrated else 0,
         "stage_status": stage_rows,
         "execution_complete": all(x["status"] != "pending_assistant_judgment" for x in stage_rows),
         "assistant_judgment_required": True,

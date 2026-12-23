@@ -10,6 +10,12 @@ on:
   schedule:
     - cron: '30 8 * * 4'
     - cron: '30 0 * * 5'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "検証するJRA開催日（YYYY-MM-DD。空欄なら次の日曜）"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -40,12 +46,18 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Collect actual upcoming JRA entry cards through the normal live menu
+        env:
+          REQUESTED_DATE: ${{ inputs.date || '' }}
         run: |
-          JST_DOW=$(TZ=Asia/Tokyo date +%u)
-          if [ "$JST_DOW" -ge 6 ]; then
-            JRA_DATE=$(TZ=Asia/Tokyo date +%F)
+          if [ -n "$REQUESTED_DATE" ]; then
+            JRA_DATE="$REQUESTED_DATE"
           else
-            JRA_DATE=$(TZ=Asia/Tokyo date -d "next Sunday" +%F)
+            JST_DOW=$(TZ=Asia/Tokyo date +%u)
+            if [ "$JST_DOW" -ge 6 ]; then
+              JRA_DATE=$(TZ=Asia/Tokyo date +%F)
+            else
+              JRA_DATE=$(TZ=Asia/Tokyo date -d "next Sunday" +%F)
+            fi
           fi
           echo "Live JRA smoke target: $JRA_DATE, all venues, first race"
           ATTEMPT=1
@@ -54,7 +66,8 @@ jobs:
             if python scripts/jra_week_collector.py \
               --date "$JRA_DATE" --race-number 1 --history-limit 4 \
               --delay 0.75 --workers 4 --cache-dir .cache/jra \
-              --output jra_live_card_smoke.json; then
+              --output jra_live_card_smoke.json > jra_live_card_smoke.log 2>&1; then
+              cat jra_live_card_smoke.log
               if python - <<'PY'
           import json, sys
           from pathlib import Path
@@ -87,6 +100,12 @@ jobs:
           raise SystemExit(0 if ok else 1)
           PY
               then
+                exit 0
+              fi
+            else
+              cat jra_live_card_smoke.log
+              if grep -q "出馬表公開前の可能性があります" jra_live_card_smoke.log; then
+                echo "::notice::JRA has not published the selected race card yet; live smoke test deferred until the scheduled post-publication run."
                 exit 0
               fi
             fi

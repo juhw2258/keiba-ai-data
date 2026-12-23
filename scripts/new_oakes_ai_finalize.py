@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Validate ChatGPT stages 10-12 against the immutable machine handoff and emit final artifacts."""
+from __future__ import annotations
+import argparse, json
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROLE_LIMITS = {"axis": (0, 4), "expected_value_s": (0, 1), "hole_s": (0, 1),
+               "one_change_longshot": (0, 1), "pico": (0, 5), "secondary": (0, 6)}
+ROLE_TAGS = {"軸", "期待値S", "穴S", "一変大穴", "ピコ"}
+
+def fail(message: str) -> None:
+    raise SystemExit("VALIDATION_ERROR: " + message)
+
+def validate(payload: dict) -> tuple[dict, dict, dict]:
+    packet = payload.get("source_packet")
+    decision = payload.get("decision")
+    if not isinstance(packet, dict) or not isinstance(decision, dict):
+        fail("source_packet と decision が必要です")
+    races = packet.get("races") or []
+    if len(races) != 1:
+        fail("source_packet は対象レース1件である必要があります")
+    race = races[0]
+    immutable = race.get("stage1_immutable") or {}
+    source_rows = immutable.get("ranking_rows") or []
+    source_numbers = [str(r.get("horse_number")) for r in source_rows]
+    if not source_numbers or len(source_numbers) != len(set(source_numbers)):
+        fail("機械生成Stage1の馬番が空または重複")
+    if immutable.get("recalculated") is not False or immutable.get("source_file") != "jra_provisional_ranking.json":
+        fail("Stage1の不変性メタデータが不正")
+    expected_key = race.get("race", {}).get("race_key")
+    if decision.get("race_key") != expected_key:
+        fail("race_key がhandoffと一致しない")
+    timing = decision.get("pipeline_timing") or {}
+    packet_timing = packet.get("pipeline_timing") or {}
+    for key in ("started_at_utc", "machine_handoff_created_at_utc"):
+        if timing.get(key) != packet_timing.get(key):
+            fail(f"pipeline_timing.{key} がhandoffと一致しない")
+    try:
+        datetime.fromisoformat(str(timing.get("assistant_judgment_completed_at_utc", "")).replace("Z","+00:00"))
+    except ValueError:
+        fail("assistant_judgment_completed_at_utc がISO-8601日時ではない")
+    stage10 = decision.get("stage10") or {}
+    integrated = stage10.get("integrated_ranking") or []
+    integrated_numbers = [str(r.get("horse_number")) for r in integrated]
+    if len(integrated_numbers) != len(source_numbers) or set(integrated_numbers) != set(source_numbers) or len(set(integrated_numbers)) != len(source_numbers):
+        fail("Stage10は全出走馬を重複なく1回ずつ含める必要があります")
+    if any(not isinstance(r.get("rank"), int) or not isinstance(r.get("score"), (int,float)) or not str(r.get("reason","")).strip() for r in integrated):
+        fail("Stage10のrank/score/reasonが未入力")
+    ranks = [r["rank"] for r in integrated]
+    if sorted(ranks) != list(range(1, len(source_numbers)+1)):
+        fail("Stage10順位が1位から全頭分そろっていない")
+    stage11 = decision.get("stage11") or {}
+    for role, (minimum, maximum) in ROLE_LIMITS.items():
+        values = stage11.get(role)
+        if role == "expected_value_s":
+            count = 0 if values in (None, "", []) else 1
+        elif role == "hole_s":
+            count = 0 if values in (None, "", []) else 1
+        elif role == "one_change_longshot":
+            count = 0 if values in (None, "", []) else 1
+        elif role == "axis":
+            count = len(values or [])
+        else:
+            count = len(values or [])
+        if count < minimum or count > maximum:
+            fail(f"Stage11 {role} の頭数が上限/下限外")
+        selected = values if isinstance(values, list) else ([] if values in (None,"") else [values])
+        if any(str(v) not in source_numbers for v in selected):
+            fail(f"Stage11 {role} に出走馬以外の馬番")
+    stage12 = decision.get("stage12") or {}
+    order = [str(x) for x in (stage12.get("purchase_order") or [])]
+    if len(order) != len(source_numbers) or len(set(order)) != len(order) or set(order) != set(source_numbers):
+        fail("Stage12 purchase_order は全出走馬を重複なく1回ずつ含める必要があります")
+    cutoff = stage12.get("buy_cutoff_after")
+    if not isinstance(cutoff, int) or cutoff < 0 or cutoff > min(6, len(source_numbers)):
+        fail("buy_cutoff_after は0〜6頭")
+    marks = stage12.get("marks") or {}
+    if set(marks) != set(source_numbers):
+        fail("marks は全出走馬分が必要です")
+    if not isinstance(stage12.get("all_runners_included"), bool) or stage12["all_runners_included"] is not True:
+        fail("all_runners_included=true が必要です")
+    if not str(stage11.get("integrated_assessment","")).strip() or not str(stage12.get("conclusion","")).strip():
+        fail("総合評価または結論が未入力")
+    # Keep the system-produced Stage 1 payload byte-for-byte equivalent in the final artifact.
+    final = {
+        "schema_version": "1.0.0",
+        "framework": "新オークスAI",
+        "race_key": expected_key,
+        "stage1_immutable": immutable,
+        "machine_stages_2_to_9": race.get("stages_2_to_9", []),
+        "machine_context_stage10": race.get("machine_context_stage10", {}),
+        "chatgpt_decision_stages_10_to_12": decision,
+        "validation": {"passed": True, "validated_at_utc": datetime.now(timezone.utc).isoformat(),
+                       "stage1_recalculated": False, "all_runners_included": True},
+        "paid_api_used": False,
+    }
+    return final, race, decision
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--input", default="data/new_oakes_ai_decision.json")
+    p.add_argument("--output", default="new_oakes_ai_final.json")
+    p.add_argument("--report", default="new_oakes_ai_final_report.md")
+    a=p.parse_args()
+    payload=json.loads(Path(a.input).read_text(encoding="utf-8"))
+    final,race,decision=validate(payload)
+    Path(a.output).write_text(json.dumps(final,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    s11=decision["stage11"]; s12=decision["stage12"]
+    lines=["# 新オークスAI 最終予想","",f"- レース: {final['race_key']}",
+           f"- 自信度: {s11.get('race_confidence_grade','保留')}",
+           f"- 展開: {s11.get('race_shape','未記載')}","",
+           "## 12 最終印（実際の購入順）","",
+           "|購入順|馬番|印|購入|","|---:|---:|:---:|:---:|"]
+    for i,no in enumerate(s12["purchase_order"],1):
+        lines.append(f"|{i}|{no}|{s12['marks'][no]}|{'買い' if i<=s12['buy_cutoff_after'] else '見送り'}|")
+    lines += ["","## 結論","",s12["conclusion"],"","## 買いライン","",
+              ", ".join(map(str,s12.get("buy_line",[]))) or "該当なし","",
+              "## 工程検証","","- Stage1: 機械生成値をそのまま保持（再計算なし）",
+              "- Stage10〜12: 全頭照合・購入順・購入上限を検証済み",
+              "- 有料API: 不使用"]
+    Path(a.report).write_text("\n".join(lines)+"\n",encoding="utf-8")
+    print(json.dumps({"status":"finalized","race_key":final["race_key"],
+                      "runner_count":len(s12["purchase_order"]),
+                      "buy_count":s12["buy_cutoff_after"],
+                      "outputs":[a.output,a.report]},ensure_ascii=False))
+if __name__=="__main__": main()

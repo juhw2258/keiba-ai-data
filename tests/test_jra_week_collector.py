@@ -65,7 +65,16 @@ class JRAWeekCollectorTests(unittest.TestCase):
         )
         self.assertEqual(
             url,
-            "https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/7E",
+            "https://www.jra.go.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/7E",
+        )
+
+    def test_race_cname_maps_to_paired_official_result_cname(self):
+        url = collector.result_url_from_race_cname(
+            "sw01dde1007202604060620261220/7E"
+        )
+        self.assertEqual(
+            url,
+            "https://www.jra.go.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/7E",
         )
 
     def test_historical_result_fallback_keeps_identity_only(self):
@@ -199,7 +208,7 @@ class JRAWeekCollectorTests(unittest.TestCase):
 
     def test_historical_card_url_uses_jra_app_host(self):
         url = collector.card_url("sw01dde1007202604060620261220/7E")
-        self.assertTrue(url.startswith("https://app.jra.jp/JRADB/accessD.html?CNAME="))
+        self.assertTrue(url.startswith("https://www.jra.go.jp/JRADB/accessD.html?CNAME="))
         self.assertIn("sw01dde1007202604060620261220/7E", url)
 
     def test_race_meta_decodes_only_real_race_cnames(self):

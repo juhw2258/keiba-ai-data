@@ -426,10 +426,11 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
             h["win_bet_assessment"] = "可能" if pwin >= .08 and pwin * odds >= 1 else "不可"
             h["win_bet_reason"] = "校正済み勝率と実オッズの期待値比較"
 
-    ev_order = sorted(rows, key=lambda h: (
-        num(h.get("expected_value")) if num(h.get("expected_value")) is not None else -1,
-        num(h.get("win_probability")) if num(h.get("win_probability")) is not None else -1
-    ), reverse=True)
+    ev_scored = [h for h in rows if num(h.get("expected_value")) is not None]
+    ev_missing = [h for h in rows if num(h.get("expected_value")) is None]
+    ev_scored.sort(key=lambda h: (num(h.get("expected_value")), num(h.get("win_probability")) or 0), reverse=True)
+    ev_order = ev_scored + sorted(ev_missing, key=lambda h: num(h.get("stage1_rank")) or 999)
+    ev_rank = {horse_no(h): i + 1 for i, h in enumerate(ev_scored)}
     opponent_order = evidence_ranking(rows, "opponent_level_average",
                                       ("opponent_level_peak", "direct_head_to_head_score"))
     workout_order = evidence_ranking(rows, "workout_score", ("workout_confidence",))
@@ -525,9 +526,12 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
                                     "top3_probability": h.get("top3_probability")} for h in rows])
     stage6 = status(6, all(num(h.get("expected_value")) is not None for h in rows),
                     odds_coverage=round(odds_count / n, 3),
-                    ranking=[{"rank": i + 1, "horse_number": horse_no(h), "horse_name": h.get("horse_name"),
-                              "odds": h.get("win_odds"), "win_probability": h.get("win_probability"),
-                              "expected_value": h.get("expected_value")} for i, h in enumerate(ev_order)])
+                    ranking=[{"rank": ev_rank.get(horse_no(h)), "horse_number": horse_no(h),
+                              "horse_name": h.get("horse_name"), "odds": h.get("win_odds"),
+                              "win_probability": h.get("win_probability"),
+                              "expected_value": h.get("expected_value"),
+                              "status": "calculated" if horse_no(h) in ev_rank else "odds_missing"}
+                             for h in ev_order])
     stage7 = status(7, odds_count == n and calibrated,
                     assessments=[{"horse_number": horse_no(h), "horse_name": h.get("horse_name"),
                                   "assessment": h.get("win_bet_assessment"),
@@ -655,10 +659,10 @@ def render_markdown(race: dict[str, Any]) -> str:
     for item in ev_stage["ranking"]:
         horse = next(x for x in race["ranking"] if horse_no(x) == str(item["horse_number"]))
         lines.append(
-            f"|{item['rank']}|{item['horse_number']}|{item['horse_name']}|"
+            f"|{item['rank'] or '-'}|{item['horse_number']}|{item['horse_name']}|"
             f"{item['odds'] if item['odds'] is not None else '-'}|"
-            f"{(horse.get('win_probability') or 0):.1%}|"
-            f"{(horse.get('top3_probability') or 0):.1%}|"
+            f"{(f'{horse.get('win_probability'):.1%}' if horse.get('win_probability') is not None else '-') }|"
+            f"{(f'{horse.get('top3_probability'):.1%}' if horse.get('top3_probability') is not None else '-') }|"
             f"{item['expected_value'] if item['expected_value'] is not None else '-'}|"
             f"{horse.get('win_bet_assessment', '不可')}|"
         )

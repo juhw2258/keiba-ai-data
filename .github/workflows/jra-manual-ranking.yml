@@ -151,9 +151,14 @@ jobs:
           import json
           from pathlib import Path
 
-          # When the pasted input already contains workout evidence for every
-          # runner, avoid a redundant public-workout crawl. Missing runners still
-          # trigger the public fallback; no workout score is fabricated.
+          # Raw observations for every runner do NOT mean the workout ranking
+          # is complete: incomparable clocks may still produce no score.
+          # Skip the public fallback only when every runner already has an
+          # explicit, numeric user-supplied score. Raw sessions are merged with
+          # public rows/grades so they can supplement one another.
+          import sys
+          sys.path.insert(0, "scripts")
+          from jra_workout_observation_merge import manual_scores_cover_field
           source = json.loads(Path("jra_week_data.json").read_text(encoding="utf-8"))
           runners = (source.get("race") or {}).get("runners") or []
           runner_numbers = {str(int(h["horse_number"])) for h in runners
@@ -161,19 +166,7 @@ jobs:
           manual = json.loads(Path("jra_manual_workouts.json").read_text(encoding="utf-8"))
           manual_horses = {str(int(k)): v for k, v in (manual.get("horses") or {}).items()
                            if str(k).isdigit()}
-          observations_path = Path("jra_manual_workout_observations.json")
-          observations = (json.loads(observations_path.read_text(encoding="utf-8"))
-                          if observations_path.exists() else {})
-          observation_horses = {str(int(k)): v for k, v in (observations.get("horses") or {}).items()
-                                if str(k).isdigit()}
-          covered = set()
-          for number in runner_numbers:
-              score_row = manual_horses.get(number) or {}
-              has_score = score_row.get("score") is not None
-              has_observation = bool((observation_horses.get(number) or {}).get("workouts"))
-              if has_score or has_observation:
-                  covered.add(number)
-          manual_workout_complete = bool(runner_numbers) and covered == runner_numbers
+          manual_workout_complete = manual_scores_cover_field(runner_numbers, manual_horses)
 
           tasks = {
               "track": [

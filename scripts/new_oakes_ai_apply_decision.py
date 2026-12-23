@@ -320,13 +320,18 @@ def main():
     parser.add_argument("--prediction", default="jra_classic_prediction_final.json")
     parser.add_argument("--decision", required=True, help="ChatGPT返却JSON")
     parser.add_argument("--output", default="jra_classic_prediction_finalized.json")
+    parser.add_argument("--report", default="new_oakes_ai_report_final.md")
     args = parser.parse_args()
     prediction = json.loads(Path(args.prediction).read_text(encoding="utf-8"))
     decision = json.loads(Path(args.decision).read_text(encoding="utf-8"))
     result = apply_decision(prediction, decision)
     Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    from new_oakes_ai import render_markdown
+    report = "\\n\\n".join(render_markdown(race) for race in result.get("races", []))
+    Path(args.report).write_text(report + ("\\n" if report else ""), encoding="utf-8")
     print(json.dumps({"status": result["status"], "execution_status": result["execution_status"],
-                      "race_key": decision.get("race_key"), "output": args.output}, ensure_ascii=False))
+                      "race_key": decision.get("race_key"), "output": args.output,
+                      "report": args.report}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

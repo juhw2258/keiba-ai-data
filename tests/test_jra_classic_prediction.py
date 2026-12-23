@@ -240,6 +240,23 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertEqual(status, "saved_baseline_not_day_verified")
         self.assertEqual(bias["front"], 0.0)
 
+    def test_saved_hanshin_turf_baseline_respects_inner_and_outer_courses(self):
+        inner = {"venue": "阪神", "conditions": {"surface": "芝", "distance_m": 2000}}
+        outer = {"venue": "阪神", "conditions": {"surface": "芝", "distance_m": 1600}}
+        inner_bias, _, inner_status = classic.track_bias_for_race(inner, {})
+        outer_bias, _, outer_status = classic.track_bias_for_race(outer, {})
+        self.assertGreater(inner_bias["front"], inner_bias["closer"])
+        self.assertGreater(outer_bias["closer"], outer_bias["front"])
+        self.assertEqual(inner_status, "saved_baseline_not_day_verified")
+        self.assertEqual(outer_status, "saved_baseline_not_day_verified")
+
+    def test_saved_chukyo_turf_baseline_keeps_style_neutral_and_records_lane_note(self):
+        race = {"venue": "中京", "conditions": {"surface": "芝"}}
+        bias, note, status = classic.track_bias_for_race(race, {})
+        self.assertEqual(bias, {"front": 0.0, "closer": 0.0})
+        self.assertIn("真ん中〜外", note)
+        self.assertEqual(status, "saved_baseline_not_day_verified")
+
     def test_date_and_surface_specific_bias_is_verified(self):
         race = {"date": "20261220", "venue": "中山",
                 "conditions": {"surface": "芝"}}

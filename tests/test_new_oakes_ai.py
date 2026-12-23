@@ -97,6 +97,21 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertEqual(stage8["ranking"][-1]["evidence_status"], "not_available")
         self.assertEqual(stage9["ranking"][-1]["evidence_status"], "not_available")
 
+    def test_verified_newcomer_with_zero_jra_starts_is_not_marked_missing(self):
+        self.race["race_title"] = "2歳新馬"
+        for horse in self.race["ranking"]:
+            horse["past_runs"] = []
+            horse["ability_status"] = "WORKOUT_ONLY"
+            horse["history_checked"] = True
+            horse["history_total_starts"] = 0
+            horse["history_source"] = "official_horse_profile"
+            horse["history_scope"] = "JRA_official_only"
+            horse["coverage"] = {"required_past_runs": 0}
+        result = self.build()
+        stage4 = next(x for x in result["stage_status"] if x["stage"] == 4)
+        self.assertEqual(stage4["status"], "complete")
+        self.assertTrue(all(x["history_retrieval_complete"] for x in stage4["per_horse"]))
+
     def test_reference_review_requires_verified_full_history_coverage(self):
         for horse in self.race["ranking"]:
             horse["history_checked"] = True

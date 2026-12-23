@@ -26,7 +26,11 @@
 - ピコ：総合順位が下位半分、過去走最高点が全頭平均より4点以上高く、過去対戦レベル最高点65以上。
 - 紐：過去走最高点・平均点・対戦レベル・3着以内率・今回条件適性・展開適性の6項目中2項目以上を満たす。能力順位だけで選ばない。
 - 購入順は全馬を重複なく並べ、購入境界線は最大6頭。紐を含む役割候補の漏れを全頭点検する。
-6. 次のコマンドで全馬・全工程・役割・購入順を検証して最終化する。
+6. `jra_classic_prediction_final.json` と `data/chatgpt_decision.json` を対象ブランチに配置してコミットする。
+7. GitHubのActionsから **Finalize ChatGPT 新オークスAI decision** を選び、2つのファイルパスを指定して実行する。
+8. 完了後、Actions Artifactの `new-oakes-finalized-*` から最終JSONと完成版Markdownを取得する。全馬・全工程・役割・購入順・購入境界線を検証し、不整合があれば処理を失敗させる。
+
+同じ処理はローカル実行も可能：
 
 ```bash
 python scripts/new_oakes_ai_apply_decision.py \

@@ -107,6 +107,34 @@ class OpponentScoringTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(scoring.class_tier(name), tier)
 
+    def test_official_debut_race_page_metadata_and_times_are_enough_to_score_reference_race(self):
+        # Regression: profile history supplied only a date, while the official
+        # result page had the debut class and all top-three times. Those fields
+        # must survive collection so a 2yo opponent score is not dropped.
+        race = {
+            "race_summary": (
+                "2026年11月29日 東京6レース メイクデビュー東京 "
+                "2歳 新馬 コース1600メートル 芝・左"
+            ),
+            "field": [
+                {"finish": "1", "horse_name": "A", "result_detail": "1:34.7 () / 33.9"},
+                {"finish": "2", "horse_name": "B", "result_detail": "1:35.3 (３ 1/2) / 34.1"},
+                {"finish": "3", "horse_name": "C", "result_detail": "1:36.0 (４) / 35.0"},
+                {"finish": "4", "horse_name": "D", "result_detail": "1:36.2 (１ 1/2) / 34.4"},
+            ],
+            "top3_followup": [
+                {"finish": "1", "horse_name": "A", "next_starts": []},
+                {"finish": "2", "horse_name": "B", "next_starts": []},
+                {"finish": "3", "horse_name": "C", "next_starts": []},
+            ],
+        }
+        scored = scoring.score_reference_race(race)
+        self.assertEqual(scored["grade_tier"], "DEBUT")
+        self.assertEqual(scored["component_raw_scores"]["race_grade"], 42.0)
+        self.assertEqual(scored["component_raw_scores"]["race_content"], 40.0)
+        self.assertIsNotNone(scored["strength_score"])
+        self.assertEqual(scored["evidence_coverage"]["weighted_component_coverage"], 0.25)
+
     def test_later_g1_win_is_major_evidence(self):
         win = {"race_summary": "秋華賞 GⅠ", "result_summary": "1着"}
         fourth = {"race_summary": "秋華賞 GⅠ", "result_summary": "4着"}

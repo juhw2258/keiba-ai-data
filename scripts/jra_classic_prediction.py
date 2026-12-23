@@ -560,7 +560,8 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         "probability_calibration_race_count": calibration.get("race_count", 0) if calibrated else 0,
         "stage_status": stage_rows,
         "execution_complete": all(x["status"] != "pending_assistant_judgment" for x in stage_rows),
-        "assistant_judgment_required": True,
+        "assistant_judgment_required": False,
+        "decision_engine": "local_rules_no_external_api",
         "assistant_judgment_status": "pending",
         "race_key": race_key(race),
         "assistant_handoff": {
@@ -752,7 +753,7 @@ def main():
         "execution_status": "complete" if races and execution_count == len(races) else "partial_execution",
         "race_count": len(races), "fully_completed_races": complete_count,
         "execution_completed_races": execution_count, "evidence_gaps": evidence_gaps,
-        "stage_count": 12, "decision_stages": [10, 11, 12], "races": races,
+        "stage_count": 12, "decision_stages": [10, 11, 12], "decision_engine": "local_rules_no_external_api", "races": races,
         "probability_method": "Plackett-Luce Monte Carlo 5,000 trials; temperature=" + str(calibration.get("temperature")) if calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "Plackett-Luce Monte Carlo 5,000 trials; uncalibrated estimate",
     }
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")

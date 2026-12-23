@@ -341,16 +341,28 @@ class JRAClient:
                 if time_index is not None else None
             )
             race_time = time_match.group(1) if time_match else None
-            margin = (
-                cell_texts[time_index + 1]
-                if time_index is not None and time_index + 1 < len(cell_texts)
-                else ""
-            )
+            margin = ""
+            if time_index is not None:
+                inline_margin = re.search(
+                    r"\d+:\d{2}\.\d+\s*\(([^)]+)\)", cell_texts[time_index]
+                )
+                if inline_margin:
+                    margin = inline_margin.group(1)
+                elif time_index + 1 < len(cell_texts):
+                    margin = cell_texts[time_index + 1]
             final_3f = None
-            for value in cell_texts[time_index + 2:] if time_index is not None else cell_texts:
+            # Support both JRA's split-column responsive table and cached/
+            # legacy layouts where time and final 3F share the horse cell.
+            for value in cell_texts[time_index:] if time_index is not None else cell_texts:
+                parsed_3f = parse_final_3f(value)
                 match_3f = re.fullmatch(r"\s*(\d{2}\.\d)\s*", value)
-                if match_3f and 30.0 <= float(match_3f.group(1)) <= 45.0:
-                    final_3f = float(match_3f.group(1))
+                candidate_3f = (
+                    parsed_3f if parsed_3f is not None
+                    else float(match_3f.group(1)) if match_3f else None
+                )
+                if candidate_3f is not None and 30.0 <= candidate_3f <= 45.0:
+                    final_3f = candidate_3f
+                    break
             result_detail = (
                 f"{race_time} ({margin}) / {final_3f}"
                 if race_time and final_3f is not None and margin

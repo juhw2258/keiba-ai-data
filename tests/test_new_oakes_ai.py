@@ -117,6 +117,24 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertEqual(new_oakes_ai.opponent_grade(47), "標準")
         self.assertEqual(new_oakes_ai.opponent_grade(46), "低め")
 
+    def test_2yo_condition_fit_is_used_but_low_confidence_workout_is_not(self):
+        self.race["race_title"] = "2歳未勝利"
+        self.data["bias"] = {}
+        self.race["ranking"][0]["workout_score"] = 100
+        self.race["ranking"][0]["workout_confidence"] = 0.4
+        result = self.build()
+        horse = next(h for h in result["ranking"] if str(h["horse_number"]) == "1")
+        self.assertEqual(horse["probability_basis_score"], 90.25)
+        self.assertEqual(horse["today_adjustment"], 2.25)
+        self.assertIn("根拠信頼度が低く総合補正には不使用", " ".join(horse["today_fit_reasons"]))
+
+    def test_non_2yo_condition_corrections_are_not_added_twice(self):
+        result = self.build()
+        horse = next(h for h in result["ranking"] if str(h["horse_number"]) == "1")
+        # Stage 1 already contains condition/draw/opponent corrections in normal races.
+        self.assertEqual(horse["today_adjustment"], 0.5)
+        self.assertTrue(any("能力点に反映済み" in x for x in horse["today_fit_reasons"]))
+
     def test_duplicate_runner_numbers_fail_closed(self):
         self.race["ranking"][2]["horse_number"] = 2
         with self.assertRaises(ValueError):

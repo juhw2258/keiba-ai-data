@@ -289,7 +289,7 @@ class JRAClient:
                     age = time.time() - float(cached["fetched_at"])
                     if age <= ttl_seconds and cached.get("html"):
                         html = cached["html"]
-                        has_expected_links = bool(re.search(r"access[US]\\.html", html))
+                        has_expected_links = bool(re.search(r"access[US]\.html", html))
                         has_meetings = bool(re.search(r"(?:sw|pw)01drl[A-Za-z0-9/]+", html))
                         if (is_menu and has_meetings) or (not is_menu and has_expected_links):
                             self.cache_hits += 1
@@ -346,7 +346,7 @@ class JRAClient:
                     # A historical or current race page must expose a horse
                     # profile/result link; a generic JRA navigation shell is
                     # never accepted or cached as a successful card.
-                    valid = bool(re.search(r"access[US]\\.html", html))
+                    valid = bool(re.search(r"access[US]\.html", html))
 
                 if not valid:
                     if first_valid_soup is None:

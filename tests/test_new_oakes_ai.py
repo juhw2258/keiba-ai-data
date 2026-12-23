@@ -61,8 +61,13 @@ class NewOakesPipelineTests(unittest.TestCase):
         order = [str(x["horse_number"]) for x in result["purchase_order"]]
         self.assertEqual(set(order), {"1", "2", "3"})
         self.assertEqual(len(order), 3)
-        self.assertTrue(result["stage12"]["all_runners_included"])
-        self.assertEqual(result["stage12"]["buy_cutoff_after"], 3)
+        self.assertTrue(result["stage12"]["all_runners_available"])
+        self.assertEqual(result["stage12"]["machine_draft_buy_cutoff_after"], 3)
+        self.assertEqual(result["assistant_judgment_status"], "pending_chatgpt_judgment")
+        self.assertTrue(all(
+            stage["execution_status"] == "pending_assistant_judgment"
+            for stage in result["stage_status"] if stage["stage"] in (10, 11, 12)
+        ))
 
     def test_opponent_and_workout_reports_are_not_double_counted(self):
         result = self.build()

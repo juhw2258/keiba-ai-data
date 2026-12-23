@@ -26,10 +26,23 @@ def validate(payload: dict) -> tuple[dict, dict, dict]:
     source_numbers = [str(r.get("horse_number")) for r in source_rows]
     if not source_numbers or len(source_numbers) != len(set(source_numbers)):
         fail("機械生成Stage1の馬番が空または重複")
-    if immutable.get("recalculated") is not False or immutable.get("source_file") != "jra_provisional_ranking.json":
-        fail("Stage1の不変性メタデータが不正")
+    if immutable.get("system_generated") is not True or immutable.get("recalculated") is not False or immutable.get("source_file") != "jra_provisional_ranking.json":
+        fail("Stage1はjra_provisional_ranking.jsonのシステム生成結果である必要があります")
+    if immutable.get("field_ranked_count") != len(source_rows):
+        fail("Stage1のシステム生成全頭数メタデータが一致しません")
     if any(any(str(key).startswith("workout_") for key in row) for row in source_rows):
         fail("Stage1 ranking_rows に調教項目が混入しています")
+    source_by_no = {str(row.get("horse_number")): row for row in source_rows}
+    ability_rows = immutable.get("ability_ranking") or []
+    ability_numbers = [str(row.get("horse_number")) for row in ability_rows]
+    if len(ability_rows) != len(source_rows) or set(ability_numbers) != set(source_numbers) or len(set(ability_numbers)) != len(source_numbers):
+        fail("①能力ランキングはシステム生成の全出走馬を一度ずつ含める必要があります")
+    for row in ability_rows:
+        source = source_by_no[str(row.get("horse_number"))]
+        if row.get("rank") != source.get("stage1_rank") or row.get("score") != source.get("stage1_score"):
+            fail("①能力ランキングの順位・能力点がシステム生成結果と一致しません")
+    if sorted(row.get("rank") for row in ability_rows) != list(range(1, len(source_rows) + 1)):
+        fail("①能力ランキングのシステム生成順位が不完全です")
     expected_key = race.get("race", {}).get("race_key")
     if decision.get("race_key") != expected_key:
         fail("race_key がhandoffと一致しない")
@@ -165,8 +178,10 @@ def main():
     race_name = " ".join(str(race_meta.get(k) or "") for k in ("date", "venue", "race_number", "race_title")).strip()
     lines = [
         "# 新オークスAI 最終予想", "", f"- レース: {race_name or final['race_key']}",
-        f"- レース自信度: {s11.get('race_confidence_grade','保留')}",
-        f"- ペース: {s11.get('race_shape','未記載')}",
+        "", "## 1 レース自信度",
+        f"- {s11.get('race_confidence_grade','保留')}",
+        "", "## 2 ペース",
+        f"- 判定: {s11.get('race_shape','未記載')}",
         f"- 展開根拠: {json.dumps(s2.get('pace_forecast', {}), ensure_ascii=False)}",
         f"- 馬場・コース根拠: {s3.get('day_bias_note','未取得')} / 当日バイアス状態: {s3.get('day_bias_status','未取得')}",
         "", "## 3 軸", role_text(s11.get("axis")), "",

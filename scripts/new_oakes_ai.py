@@ -86,6 +86,14 @@ def merge_inputs(rows: list[dict[str, Any]], race: dict[str, Any],
         video = ((data.get("workout_videos") or {}).get("horses") or {}).get(video_key, {})
         h["workout_video_available"] = bool(video.get("video_available"))
         odds_value = num(h.get("win_odds"))
+        h["win_odds"] = odds_value
+        h["workout_score"] = num(h.get("workout_score"))
+        h["workout_confidence"] = num(h.get("workout_confidence"))
+        for numeric_key in ("past_run_peak", "past_run_average", "recent_score", "trend",
+                            "past_run_consistency", "opponent_level_average", "opponent_level_peak",
+                            "pace_fit_score", "condition_fit_score", "draw_fit_score"):
+            if numeric_key in h:
+                h[numeric_key] = num(h.get(numeric_key))
         h["market_implied_probability"] = round(1 / odds_value, 6) if odds_value and odds_value > 0 else None
 
 
@@ -195,15 +203,18 @@ def integrate_today(rows: list[dict[str, Any]], race: dict[str, Any]) -> list[di
             continue
         delta, reasons = 0.0, []
         fit, draw = num(h.get("condition_fit_score")), num(h.get("draw_fit_score"))
-        pace, opp, workout = num(h.get("pace_fit_score")), num(h.get("opponent_level_average")), num(h.get("workout_score"))
-        if fit is not None:
-            if fit >= 85: delta += 1.5; reasons.append("今回条件適性が高い")
-            elif fit >= 75: delta += .75; reasons.append("今回条件適性が良好")
-            elif fit < 55: delta -= 1.5; reasons.append("今回条件適性に不安")
-            elif fit < 65: delta -= .75; reasons.append("今回条件適性はやや不安")
-        if draw is not None:
-            if draw >= 80: delta += .75; reasons.append("枠・位置取り適性が良好")
-            elif draw < 50: delta -= .75; reasons.append("枠・位置取りに不安")
+        pace, workout = num(h.get("pace_fit_score")), num(h.get("workout_score"))
+        # Non-2yo stage-1 scores already include condition-fit/draw corrections.
+        # Only 2yo scores keep these dimensions separate, so only those races
+        # may use them again in today's contextual assessment.
+        if young and fit is not None:
+            if fit >= 85: delta += 1.5; reasons.append("今回条件適性が高い（能力点とは独立）")
+            elif fit >= 75: delta += .75; reasons.append("今回条件適性が良好（能力点とは独立）")
+            elif fit < 55: delta -= 1.5; reasons.append("今回条件適性に不安（能力点とは独立）")
+            elif fit < 65: delta -= .75; reasons.append("今回条件適性はやや不安（能力点とは独立）")
+        if young and draw is not None:
+            if draw >= 80: delta += .75; reasons.append("枠・位置取り適性が良好（能力点とは独立）")
+            elif draw < 50: delta -= .75; reasons.append("枠・位置取りに不安（能力点とは独立）")
         if pace is not None:
             if pace >= 85: delta += .75; reasons.append("想定ペースとの相性が高い")
             elif pace <= 55: delta -= .75; reasons.append("想定ペースとの相性が低い")
@@ -211,10 +222,8 @@ def integrate_today(rows: list[dict[str, Any]], race: dict[str, Any]) -> list[di
         if bias_signal is not None:
             if bias_signal >= 1: delta += .5; reasons.append("確認済み当日バイアスに合う")
             elif bias_signal <= -.5: delta -= .5; reasons.append("確認済み当日バイアスに合わない")
-        if opp is not None:
-            if opp >= 85: delta += .75; reasons.append("過去対戦水準が高い")
-            elif opp >= 80: delta += .5; reasons.append("過去対戦水準が良好")
-            elif opp < 60: delta -= .5; reasons.append("過去対戦水準の裏付けが弱い")
+        # Opponent quality is already reflected in the stage-1 past-run scoring
+        # (and is explicitly 40% of the 2yo ability score); do not add it twice.
         if workout is not None:
             if young:
                 if workout >= 90: delta += 1.25; reasons.append("2歳新馬・未勝利で調教内容が強い")
@@ -229,7 +238,8 @@ def integrate_today(rows: list[dict[str, Any]], race: dict[str, Any]) -> list[di
     return sorted(
         [h for h in rows if h.get("today_integrated_score") is not None],
         key=lambda h: (h["today_integrated_score"], h.get("stage1_score") or -1,
-                       h.get("win_probability") or 0, h.get("past_run_average") or -1),
+                       h.get("win_probability") or 0,
+                       num(h.get("past_run_average")) if num(h.get("past_run_average")) is not None else -1),
         reverse=True,
     ) + [h for h in rows if h.get("today_integrated_score") is None]
 

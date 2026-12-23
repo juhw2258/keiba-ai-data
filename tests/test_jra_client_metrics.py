@@ -32,7 +32,9 @@ class JRARaceMetricsTests(unittest.TestCase):
         with TemporaryDirectory() as cache:
             client = JRAClient(delay_seconds=0, cache_dir=cache)
             response = MagicMock()
-            response.text = "<html><body>JRA selector</body></html>"
+            response.text = """<html><body>
+              <a onclick="doAction('/JRADB/accessD.html','sw01drl10062026050820261227/4B')">開催</a>
+            </body></html>"""
             response.raise_for_status.return_value = None
             client.session.post = MagicMock(return_value=response)
             page = client.post_cname("sw01dli00/80")
@@ -42,6 +44,52 @@ class JRARaceMetricsTests(unittest.TestCase):
                 timeout=(10, 25),
             )
             self.assertIn("JRA selector", page.get_text())
+
+    def test_meeting_menu_falls_back_to_sp_host_after_www_403(self):
+        with TemporaryDirectory() as cache:
+            client = JRAClient(delay_seconds=0, cache_dir=cache)
+            response = MagicMock()
+            response.text = """<html><body>
+              <a onclick="doAction('/JRADB/accessD.html','sw01drl10062026050820261227/4B')">開催</a>
+            </body></html>"""
+            response.raise_for_status.return_value = None
+            client.session.post = MagicMock(side_effect=[
+                requests.HTTPError("403 Forbidden"),
+                response,
+            ])
+            page = client.post_cname("sw01dli00/80")
+            self.assertIn("開催", page.get_text())
+            self.assertEqual(client.session.post.call_count, 2)
+            self.assertEqual(
+                client.session.post.call_args_list[0].args[0],
+                "https://www.jra.go.jp/JRADB/accessD.html",
+            )
+            self.assertEqual(
+                client.session.post.call_args_list[1].args[0],
+                "https://sp.jra.jp/JRADB/accessD.html",
+            )
+
+    def test_race_card_falls_back_to_www_host_after_sp_403(self):
+        with TemporaryDirectory() as cache:
+            client = JRAClient(delay_seconds=0, cache_dir=cache)
+            response = MagicMock()
+            response.text = "<html><body><h1>出馬表</h1></body></html>"
+            response.raise_for_status.return_value = None
+            client.session.get = MagicMock(side_effect=[
+                requests.HTTPError("403 Forbidden"),
+                response,
+            ])
+            page = client.post_cname("sw01dde1006202605080120261227/BB")
+            self.assertIn("出馬表", page.get_text())
+            self.assertEqual(client.session.get.call_count, 2)
+            self.assertEqual(
+                client.session.get.call_args_list[0].args[0],
+                "https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde1006202605080120261227/BB",
+            )
+            self.assertEqual(
+                client.session.get.call_args_list[1].args[0],
+                "https://www.jra.go.jp/JRADB/accessD.html?CNAME=sw01dde1006202605080120261227/BB",
+            )
 
     def test_official_result_rows_parse_final_3f_and_corner_metrics(self):
         html = """

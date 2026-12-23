@@ -276,6 +276,7 @@ class JRAClient:
         ttl_seconds = 120 if "dli" in cname else 3600 if "drl" in cname else 21600
         attempted = []
         first_valid_soup = None
+        host_errors = False
 
         for host in hosts:
             base_url = f"https://{host}/JRADB/accessD.html"
@@ -329,6 +330,7 @@ class JRAClient:
                     response.raise_for_status()
                     self.network_requests += 1
                 except requests.RequestException as exc:
+                    host_errors = True
                     attempted.append(
                         f"{host} {field_name or 'GET'}: {type(exc).__name__}: {exc}"
                     )
@@ -345,6 +347,7 @@ class JRAClient:
                 soup = BeautifulSoup(html, "html.parser")
                 title = soup.title.get_text(" ", strip=True) if soup.title else ""
                 if "パラメータエラー" in title or "parameter error" in title.lower():
+                    host_errors = True
                     attempted.append(f"{host}: JRA parameter-error page")
                     continue
 
@@ -355,6 +358,7 @@ class JRAClient:
                     if not has_meetings:
                         if first_valid_soup is None:
                             first_valid_soup = soup
+                        attempted.append(f"{host}: no meeting CNAME in menu response")
                         continue
                 else:
                     # A 200 response can still be the generic JRA menu shell.
@@ -378,7 +382,7 @@ class JRAClient:
                     pass
                 return soup
 
-        if first_valid_soup is not None:
+        if first_valid_soup is not None and not host_errors:
             return first_valid_soup
         raise RuntimeError(
             f"JRA official CNAME navigation failed: cname={cname}; attempted={attempted}"

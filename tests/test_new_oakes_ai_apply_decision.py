@@ -43,7 +43,7 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
                 "hole_s": None, "one_change_longshot": None, "pico": [], "secondary": ["3"],
                 "selection_reasons": {
                     "axis": "勝ち切り能力", "expected_value_s": "該当なし",
-                    "hole_s": "該当なし", "one_change_longshot": "該当なし",
+                    "win_bet": "該当なし", "hole_s": "該当なし", "one_change_longshot": "該当なし",
                     "pico": "該当なし", "secondary": "展開と3着以内率",
                 },
             },

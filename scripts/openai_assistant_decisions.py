@@ -93,8 +93,10 @@ def _extract_output_text(response):
 
 
 def request_decision(race, api_key=None, model=None, opener=urlopen):
-    api_key = api_key or os.environ.get("OPENAI_API_KEY")
-    model = model or os.environ.get("OPENAI_MODEL")
+    if api_key is None:
+        api_key = os.environ.get("OPENAI_API_KEY")
+    if model is None:
+        model = os.environ.get("OPENAI_MODEL")
     if not api_key:
         raise RuntimeError("OPENAI_API_KEY is required for --assistant-api")
     if not model:

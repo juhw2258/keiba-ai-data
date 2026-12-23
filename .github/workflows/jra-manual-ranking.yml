@@ -120,19 +120,55 @@ jobs:
           from concurrent.futures import ThreadPoolExecutor
           import subprocess, sys
 
+          import json
+          from pathlib import Path
+
+          # When the pasted input already contains workout evidence for every
+          # runner, avoid a redundant public-workout crawl. Missing runners still
+          # trigger the public fallback; no workout score is fabricated.
+          source = json.loads(Path("jra_week_data.json").read_text(encoding="utf-8"))
+          runners = (source.get("race") or {}).get("runners") or []
+          runner_numbers = {str(int(h["horse_number"])) for h in runners
+                            if h.get("horse_number") is not None}
+          manual = json.loads(Path("jra_manual_workouts.json").read_text(encoding="utf-8"))
+          manual_horses = manual.get("horses") or {}
+          observations_path = Path("jra_manual_workout_observations.json")
+          observations = (json.loads(observations_path.read_text(encoding="utf-8"))
+                          if observations_path.exists() else {})
+          observation_horses = observations.get("horses") or {}
+          covered = set()
+          for number in runner_numbers:
+              score_row = manual_horses.get(number) or {}
+              has_score = score_row.get("score") is not None
+              has_observation = bool((observation_horses.get(number) or {}).get("workouts"))
+              if has_score or has_observation:
+                  covered.add(number)
+          manual_workout_complete = bool(runner_numbers) and covered == runner_numbers
+
           tasks = {
-              "workout": [
-                  sys.executable, "scripts/jra_netkeiba_workout_collector.py",
-                  "--source", "jra_week_data.json",
-                  "--output", "jra_public_workout_observations.json",
-                  "--delay", "0.25", "--workers", "4",
-              ],
               "track": [
                   sys.executable, "scripts/jra_track_condition_collector.py",
                   "--source", "jra_week_data.json",
                   "--output", "jra_track_conditions.json",
               ],
           }
+          if manual_workout_complete:
+              Path("jra_public_workout_observations.json").write_text(
+                  json.dumps({"schema_version": "1.1.0", "format": "netkeiba_public",
+                              "source": "skipped: complete user-supplied workout coverage",
+                              "horses": {}, "cohort_records": []},
+                             ensure_ascii=False, indent=2),
+                  encoding="utf-8")
+              print(json.dumps({"workout_public_fallback": "skipped",
+                                "manual_coverage": len(covered),
+                                "runner_count": len(runner_numbers)}, ensure_ascii=False))
+          else:
+              tasks["workout"] = [
+                  sys.executable, "scripts/jra_netkeiba_workout_collector.py",
+                  "--source", "jra_week_data.json",
+                  "--output", "jra_public_workout_observations.json",
+                  "--delay", "0.25", "--workers", "4",
+              ]
 
           def run_task(item):
               name, command = item

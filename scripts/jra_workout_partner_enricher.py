@@ -56,11 +56,31 @@ def enrich(observations, ranking):
     unmatched_records = 0
     for horse in (output.get("horses") or {}).values():
         for workout in horse.get("workouts", []):
-            names = workout.get("partner_names") or ([workout.get("partner_name")] if workout.get("partner_name") else [])
+            # JRA/manual paste rows use "partner" and "partner_note";
+            # public-provider rows use partner_name(s). Normalize both.
+            raw_names = workout.get("partner_names") or workout.get("partner_name") or workout.get("partner")
+            if isinstance(raw_names, str):
+                names = [raw_names] if raw_names.strip() else []
+            else:
+                names = list(raw_names or [])
+            if names:
+                workout["partner_names"] = names
+                workout.setdefault("partner_name", names[0])
+            note = str(workout.get("partner_note") or "")
+            if workout.get("partner_result") is None:
+                if "同入" in note:
+                    workout["partner_result"] = "同入"
+                elif "遅れ" in note:
+                    workout["partner_result"] = "遅れ"
+                elif "先着" in note:
+                    workout["partner_result"] = "先着"
             matches = []
             seen = set()
             for partner in names:
-                key = normalize_name(partner)
+                # Strip appended class labels such as （二歳1勝） for name lookup,
+                # but retain the original partner text as source evidence.
+                lookup_name = re.sub(r"[（(][^）)]*[）)]$", "", str(partner)).strip()
+                key = normalize_name(lookup_name)
                 if key and key not in seen and key in index:
                     seen.add(key)
                     matches.append({"horse_name": partner, **index[key]})

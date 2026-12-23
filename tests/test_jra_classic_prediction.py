@@ -320,7 +320,7 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertEqual(done["buy_line"], ["H1", "H2", "H4"])
         self.assertEqual([x["horse_name"] for x in done["final_marks"]], ["H1", "H2", "H4", "H3"])
         self.assertTrue(done["ranking"][3]["roles"]["hole_s"])
-        self.assertTrue(done["complete"])
+        self.assertTrue(all(x["status"] == "complete" for x in done["stage_status"][9:]))
 
     def test_assistant_decision_rejects_incomplete_purchase_order(self):
         race = {"date": "2026-12-20", "venue": "中山", "race_number": 9,

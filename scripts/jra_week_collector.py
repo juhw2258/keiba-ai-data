@@ -120,6 +120,38 @@ def race_seed_meetings_from_schedule(schedule: dict, target_date: str | None = N
     }
 
 
+def race_cards_from_schedule(
+    schedule: dict,
+    target_date: str | None = None,
+    venue_filter: str | None = None,
+    race_number: int | None = None,
+) -> dict[str, dict]:
+    """Extract every exact server-issued JRA race-card CNAME from official schedule JSON."""
+    cards = {}
+    for meeting_info in schedule.get("kaisai_info", []) or []:
+        for race in meeting_info.get("race", []) or []:
+            cname = race.get("para_sp")
+            meta = race_meta_from_cname(cname) if cname else None
+            if not meta:
+                continue
+            if target_date and meta["date"] != target_date:
+                continue
+            if venue_filter and venue_filter not in meta["venue"]:
+                continue
+            if race_number is not None and meta["race_number"] != race_number:
+                continue
+            cards[cname] = {
+                "cname": cname,
+                "date": meta["date"],
+                "venue": meta["venue"],
+                "race_label": f"{meta['race_number']}R",
+                "race_number": meta["race_number"],
+                "url": card_url(cname),
+                "schedule_source": "JRA_official_accessJ_para_sp",
+            }
+    return cards
+
+
 def race_number_from_cname(cname: str) -> int | None:
     # JRA's per-race selector cards use dde; ddd is the separate detailed-card view.
     if not cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd")):
@@ -663,6 +695,36 @@ def main() -> None:
             errors.append({
                 "kind": "meeting_page", "cname": meeting_cname,
                 "venue": meeting["label"], "error": str(exc),
+            })
+
+    # Independently merge exact race-card CNAMEs from JRA's official schedule
+    # JSON. This protects normal live collection when the HTML menu markup or
+    # its selector shell changes; no CNAME suffix is ever synthesized.
+    if not args.cname:
+        schedule_date = target_date
+        if not schedule_date:
+            days_to_sunday = (6 - today_jst.weekday()) if today_jst.weekday() < 5 else 0
+            schedule_date = (today_jst + timedelta(days=days_to_sunday)).strftime("%Y%m%d")
+        try:
+            official_schedule = main_client.post_json_cname("accessJ.html", "pw01iwtS3/CD")
+            schedule_cards = race_cards_from_schedule(
+                official_schedule,
+                target_date=schedule_date,
+                venue_filter=args.venue,
+                race_number=args.race_number,
+            )
+            for cname, card in schedule_cards.items():
+                races[cname] = card
+            selector_debug.append({
+                "source": "JRA_official_accessJ_schedule_json",
+                "target_date": schedule_date,
+                "race_cards_found": len(schedule_cards),
+            })
+        except Exception as exc:
+            errors.append({
+                "kind": "official_schedule_json",
+                "error": str(exc),
+                "requested_date": schedule_date,
             })
 
     # A venue's initial selector CNAME can be a menu shell rather than the

@@ -330,6 +330,7 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertIn("actions/upload-artifact@v4", workflow)
         self.assertIn("permissions:", workflow)
         self.assertIn("  contents: read", workflow)
+        self.assertIn("  actions: read", workflow)
         self.assertNotIn("secrets.", workflow)
         self.assertNotIn("openai", workflow.lower())
 

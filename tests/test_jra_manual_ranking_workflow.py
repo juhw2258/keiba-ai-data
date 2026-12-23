@@ -46,5 +46,16 @@ class ManualRankingWorkflowTests(unittest.TestCase):
         self.assertIn("--base-ranking jra_base_provisional_ranking.json", workflow)
 
 
+    def test_manual_workflow_is_free_only_and_has_no_openai_api_dependency(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "jra-manual-ranking.yml").read_text(encoding="utf-8")
+        requirements = (root / "requirements.txt").read_text(encoding="utf-8").lower()
+        self.assertNotIn("OPENAI_API_KEY", workflow)
+        self.assertNotIn("openai", workflow.lower())
+        self.assertNotIn("openai", requirements)
+        self.assertFalse((root / "scripts" / "openai_assistant_decisions.py").exists())
+        self.assertFalse((root / "scripts" / "openai_api_smoke_test.py").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

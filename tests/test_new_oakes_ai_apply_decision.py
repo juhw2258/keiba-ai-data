@@ -139,6 +139,15 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
         self.assertIsNone(timing["full_process_within_120_seconds"])
         self.assertEqual(timing["full_process_timing_status"], "not_measured_missing_timestamps")
 
+    def test_rejects_completion_timestamp_before_machine_handoff(self):
+        self.decision["pipeline_timing"] = {
+            "started_at_utc": "2026-12-23T18:00:00+00:00",
+            "machine_handoff_created_at_utc": "2026-12-23T18:00:45+00:00",
+            "assistant_judgment_completed_at_utc": "2026-12-23T18:00:30+00:00",
+        }
+        with self.assertRaisesRegex(ValueError, "assistant judgment timestamp precedes machine handoff"):
+            apply_decision(self.prediction, self.decision)
+
     def test_rejects_malformed_pipeline_timing(self):
         self.decision["pipeline_timing"] = ["not", "an", "object"]
         with self.assertRaisesRegex(ValueError, "pipeline_timing must be an object"):

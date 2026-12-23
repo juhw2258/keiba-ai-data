@@ -357,12 +357,25 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     return runners
 
 
-def result_url_from_race_cname(cname: str) -> str | None:
-    """Map a verified JRA race-card CNAME to its matching official result CNAME."""
+def result_urls_from_race_cname(cname: str) -> list[str]:
+    """Build both official JRA site-family result CNAME variants for a verified card."""
     if race_meta_from_cname(cname) is None:
-        return None
+        return []
     result_cname = cname.replace("01dde", "01sde", 1)
-    return "https://www.jra.go.jp/JRADB/accessS.html?CNAME=" + quote(result_cname, safe="/")
+    candidates = [result_cname]
+    if result_cname.startswith("sw"):
+        candidates.append("pw" + result_cname[2:])
+    elif result_cname.startswith("pw"):
+        candidates.append("sw" + result_cname[2:])
+    return [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=" + quote(value, safe="/")
+        for value in candidates
+    ]
+
+
+def result_url_from_race_cname(cname: str) -> str | None:
+    urls = result_urls_from_race_cname(cname)
+    return urls[0] if urls else None
 
 
 def result_url_from_ended_card(soup: BeautifulSoup, page_url: str) -> str | None:
@@ -745,11 +758,23 @@ def main() -> None:
                 # JRA keeps the paired result endpoint under the corresponding
                 # sde CNAME; use it only for entrant identity, never result scores.
                 result_url = result_url_from_ended_card(page, race["url"])
-                if not result_url:
-                    result_url = result_url_from_race_cname(race["cname"])
-                if result_url:
-                    official_result = main_client.race_result(result_url)
-                    runners = runners_from_official_result_identity(official_result)
+                result_urls = [result_url] if result_url else result_urls_from_race_cname(race["cname"])
+                result_errors = []
+                for candidate_url in result_urls:
+                    try:
+                        official_result = main_client.race_result(candidate_url)
+                        runners = runners_from_official_result_identity(official_result)
+                        if runners:
+                            result_url = candidate_url
+                            break
+                    except Exception as result_error:
+                        result_errors.append(f"{candidate_url}: {result_error}")
+                if not runners and result_errors:
+                    errors.append({
+                        "kind": "historical_result_identity",
+                        "cname": race["cname"],
+                        "errors": result_errors,
+                    })
             target_day = race["date"]
             for runner in runners:
                 history = runner.get("recent_history", [])

@@ -45,6 +45,36 @@ class ManualInputTests(unittest.TestCase):
         self.assertEqual(workouts["horses"]["1"]["score"], 88.0)
         self.assertEqual(workouts["horses"]["2"]["confidence"], 0.6)
 
+    def test_pasted_gate_numbers_are_preserved_for_draw_fit(self):
+        manual = dict(self.manual)
+        manual["runners"] = [
+            {"horse_number": 1, "horse_name": "テストホースA", "gate_number": 3},
+            {"horse_number": 2, "horse_name": "テストホースB", "frame_number": 7},
+        ]
+        normalized, _ = normalize_manual(manual)
+        self.assertEqual([x["gate_number"] for x in normalized["runners"]], [3, 7])
+        merged, _ = merge_source(self.source, manual)
+        self.assertEqual(
+            [x["gate_number"] for x in merged["races"][0]["runners"]], [3, 7]
+        )
+
+    def test_pasted_gate_number_conflict_with_official_is_rejected(self):
+        manual = dict(self.manual)
+        manual["runners"] = [
+            {"horse_number": 1, "horse_name": "テストホースA", "gate_number": 3},
+            {"horse_number": 2, "horse_name": "テストホースB", "gate_number": 7},
+        ]
+        source = dict(self.source)
+        source["races"] = [{
+            **self.source["races"][0],
+            "runners": [
+                {"horse_number": 1, "horse_name": "テストホースA", "gate_number": 4},
+                {"horse_number": 2, "horse_name": "テストホースB"},
+            ],
+        }]
+        with self.assertRaisesRegex(ValueError, "枠番がJRA公式データと不一致"):
+            merge_source(source, manual)
+
     def test_only_the_verified_target_race_is_passed_downstream(self):
         other = {
             "date": "20261227", "venue": "阪神", "race_number": 1,

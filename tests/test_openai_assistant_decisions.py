@@ -87,6 +87,7 @@ class OpenAIAssistantDecisionTests(unittest.TestCase):
         self.assertEqual(captured["url"], "https://api.openai.com/v1/responses")
         self.assertEqual(captured["body"]["model"], "test-model")
         self.assertEqual(captured["body"]["store"], False)
+        self.assertEqual(captured["body"]["reasoning"]["effort"], "high")
         self.assertEqual(captured["body"]["text"]["format"]["type"], "json_schema")
         self.assertEqual(result["stage12"]["marks"], {"1": "◎", "2": "△"})
 

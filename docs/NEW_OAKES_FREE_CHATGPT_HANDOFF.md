@@ -17,7 +17,7 @@
 5. ChatGPTはテンプレートの `race_key` と2つの開始・引継ぎ時刻を保持し、全馬の総合順位・理由・役割・購入順・印を判断して埋める。空欄や仮順位を残さず、判断完了直前の実時刻を `assistant_judgment_completed_at_utc` に記録する。複数レースの場合は対象レースの判断JSONを分けて返す。
 6. 返されたJSONを `data/chatgpt_decision.json` として保存する。
 7. `jra_classic_prediction_final.json` と `data/chatgpt_decision.json` を対象ブランチに配置してコミットする。
-8. GitHubのActionsから **Finalize ChatGPT 新オークスAI decision** を選び、2つのファイルパスを指定して実行する。
+8. 2つのJSONを同じコミットで対象ブランチにpushすると、**Finalize ChatGPT 新オークスAI decision** が自動起動する。開発ブランチ上でも動くpushトリガーを設定済み。デフォルトブランチにワークフローがない状態ではworkflow_dispatchに依存しない。
 9. 完了後、Actions Artifactの `new-oakes-finalized-*` から最終JSONと完成版Markdownを取得する。全馬・全工程・役割・購入順・購入境界線を検証し、不整合があれば処理を失敗させる。
 
 ### decision_template の使い方

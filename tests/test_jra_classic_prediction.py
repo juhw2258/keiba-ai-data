@@ -315,7 +315,7 @@ class ClassicPredictionTests(unittest.TestCase):
                         "conclusion": "軸2頭を中心に3頭まで購入"},
         }
         done = classic.finalize_with_assistant_decision(result, decision)
-        self.assertEqual(done["assistant_judgment_status"], "pending")
+        self.assertEqual(done["assistant_judgment_status"], "complete")
         self.assertEqual(done["assistant_judgment"]["status"], "complete")
         self.assertEqual(done["buy_line"], ["H1", "H2", "H4"])
         self.assertEqual([x["horse_name"] for x in done["final_marks"]], ["H1", "H2", "H4", "H3"])

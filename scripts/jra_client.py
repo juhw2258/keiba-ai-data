@@ -63,10 +63,10 @@ def extract_race_body_text(page_text: str) -> str:
     else:
         # Current JRA pages use a skip-link label, not the older body marker.
         # Global navigation has month/day links; the race body has a full date.
-        match = re.search(r"20\\d{2}年\\s*\\d{1,2}月\\s*\\d{1,2}日", text)
+        match = re.search(r"20\d{2}年\s*\d{1,2}月\s*\d{1,2}日", text)
         if match:
             text = text[match.start():]
-    return re.split(r"\\s*(?:本賞金|払戻金)", text, maxsplit=1)[0].strip()
+    return re.split(r"\s*(?:本賞金|払戻金)", text, maxsplit=1)[0].strip()
 
 
 def parse_corner_order(value: str) -> dict[str, int]:

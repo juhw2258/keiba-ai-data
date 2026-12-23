@@ -993,6 +993,25 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(ranking.track_surface_key("ダ"), "dirt")
         self.assertIsNone(ranking.track_surface_key("障害"))
 
+    def test_condition_fit_rewards_matching_direction_and_outer_course(self):
+        history = [{
+            "race_summary": (
+                "2026年9月20日 中山 芝1600 重 "
+                "2歳新馬 コース：1,600メートル（芝・右 外）"
+            ),
+            "result_summary": "3着",
+        }]
+        score, evidence = ranking.score_condition_fit(
+            history,
+            {
+                "surface": "芝", "distance_m": 1600, "going": "重",
+                "direction": "右", "course_variant": "外",
+            },
+            "中山",
+        )
+        self.assertEqual(score, 100.0)
+        self.assertTrue(evidence["run_evidence"][0]["same_course_configuration"])
+
     def test_condition_fit_does_not_treat_slightly_heavy_as_heavy(self):
         history = [{
             "race_summary": "2026年12月5日 中山 芝1600 稍重 2歳未勝利",

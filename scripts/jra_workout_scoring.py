@@ -146,21 +146,38 @@ def normalize_cohort_data(data):
     # can contain a small public-provider cohort plus a larger user-supplied
     # JRA-paste cohort; treating any external cohort as exhaustive would drop
     # the manual sessions and silently prevent valid same-condition scoring.
-    def cohort_identity(record):
+    def horse_identity(record):
+        return str(record.get("horse_id") or record.get("horse_number") or record.get("horse_name") or "")
+    def session_identity(record):
         return tuple(str(record.get(key) or "") for key in (
-            "horse_number", "horse_id", "horse_name", "date", "training_type",
-            "center", "course", "direction", "going", "total_distance_f",
-            "total_4f_seconds", "total_time_seconds", "total_3f_seconds",
-            "total_2f_seconds", "last_2f_seconds", "last_1f_seconds",
+            "date", "training_type", "center", "course", "direction", "going",
+            "total_distance_f", "total_4f_seconds", "total_time_seconds",
+            "total_3f_seconds", "total_2f_seconds", "last_2f_seconds",
+            "last_1f_seconds",
         ))
-    seen_cohort_records = {cohort_identity(row) for row in cohort_records}
+    seen_cohort_records = {
+        (horse_identity(row), session_identity(row))
+        for row in cohort_records if horse_identity(row)
+    }
+    # Some external cohort fixtures omit horse IDs/numbers. Consume one such
+    # matching record when the same session is also present under a runner.
+    identityless_counts = {}
+    for row in cohort_records:
+        if not horse_identity(row):
+            signature = session_identity(row)
+            identityless_counts[signature] = identityless_counts.get(signature, 0) + 1
     for horse_number, horse in (data.get("horses") or {}).items():
         for workout in horse.get("workouts", []):
             record = {**workout, "horse_number": horse_number}
-            identity = cohort_identity(record)
-            if identity not in seen_cohort_records:
-                cohort_records.append(record)
-                seen_cohort_records.add(identity)
+            identity = (horse_identity(record), session_identity(record))
+            if identity in seen_cohort_records:
+                continue
+            signature = session_identity(record)
+            if identityless_counts.get(signature, 0) > 0:
+                identityless_counts[signature] -= 1
+                continue
+            cohort_records.append(record)
+            seen_cohort_records.add(identity)
     for record in cohort_records:
         key = (
             record.get("date"), record.get("training_type"),

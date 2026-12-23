@@ -251,6 +251,7 @@ def integrate_today(rows: list[dict[str, Any]], race: dict[str, Any]) -> list[di
         delta, reasons = 0.0, []
         fit, draw = num(h.get("condition_fit_score")), num(h.get("draw_fit_score"))
         pace, workout = num(h.get("pace_fit_score")), num(h.get("workout_score"))
+        opp = num(h.get("opponent_level_average"))
         # Non-2yo stage-1 scores already include condition-fit/draw corrections.
         # Only 2yo scores keep these dimensions separate, so only those races
         # may use them again in today's contextual assessment.

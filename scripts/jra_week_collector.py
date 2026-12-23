@@ -359,7 +359,7 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
 
 def result_url_from_race_cname(cname: str) -> str | None:
     """Map a verified JRA race-card CNAME to its matching official result CNAME."""
-    if not re.fullmatch(r"(?:sw|pw)01dde(?:10|01)\d{2}20\d{2}\d{2}\d{2}20\d{6}/[A-Za-z0-9]+", cname):
+    if race_meta_from_cname(cname) is None:
         return None
     result_cname = cname.replace("01dde", "01sde", 1)
     return "https://www.jra.go.jp/JRADB/accessS.html?CNAME=" + quote(result_cname, safe="/")

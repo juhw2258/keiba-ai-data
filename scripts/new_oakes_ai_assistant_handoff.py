@@ -72,6 +72,7 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
                         "selection_reasons": {
                             "axis": "string",
                             "expected_value_s": "string or 該当なしの理由",
+                            "win_bet": "string or 該当なしの理由",
                             "hole_s": "string or 該当なしの理由",
                             "one_change_longshot": "string or 該当なしの理由",
                             "pico": "string or 該当なしの理由",

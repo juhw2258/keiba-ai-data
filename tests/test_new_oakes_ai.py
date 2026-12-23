@@ -299,6 +299,7 @@ class NewOakesPipelineTests(unittest.TestCase):
         workflow = (Path(__file__).resolve().parents[1]
                     / ".github" / "workflows" / "new-oakes-finalize.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn('default: "jra_classic_prediction_final.json"', workflow)
         self.assertIn("python scripts/new_oakes_ai_apply_decision.py", workflow)
         self.assertIn("--report /tmp/new-oakes-final/new_oakes_ai_report_final.md", workflow)
         self.assertIn("actions/upload-artifact@v4", workflow)

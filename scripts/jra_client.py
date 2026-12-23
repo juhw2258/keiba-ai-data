@@ -309,6 +309,44 @@ class JRAClient:
             pass
         return data
 
+    def post_endpoint_soup(self, endpoint: str, cname: str, host: str,
+                           field_name: str = "cname") -> BeautifulSoup:
+        """Submit a server-issued JRA CNAME through its official form endpoint."""
+        if endpoint not in {"accessS.html"} or host not in ALLOWED_HOSTS:
+            raise ValueError(f"Unsupported JRA form endpoint: {endpoint}")
+        if not re.fullmatch(r"[A-Za-z0-9/]+", cname):
+            raise ValueError(f"Invalid JRA CNAME: {cname}")
+        url = f"https://{host}/JRADB/{endpoint}"
+        cache_key = url + f"?POST_{field_name}=" + cname
+        cache_path = self._cache_path(cache_key)
+        if cache_path.exists():
+            try:
+                cached = json.loads(cache_path.read_text(encoding="utf-8"))
+                if time.time() - float(cached["fetched_at"]) <= 30 * 24 * 60 * 60 and cached.get("html"):
+                    self.cache_hits += 1
+                    return BeautifulSoup(cached["html"], "html.parser")
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+        with self._lock:
+            elapsed = time.monotonic() - self._last_request
+            if self._last_request and elapsed < self.delay_seconds:
+                time.sleep(self.delay_seconds - elapsed)
+            response = self.session.post(
+                url, data={field_name: cname}, timeout=(10, self.timeout)
+            )
+            self._last_request = time.monotonic()
+        response.raise_for_status()
+        response.encoding = "shift_jis"
+        html = response.text
+        self.network_requests += 1
+        try:
+            cache_path.write_text(json.dumps({
+                "fetched_at": time.time(), "html": html,
+            }, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
+        return BeautifulSoup(html, "html.parser")
+
     def race_result(self, url: str) -> dict:
         # JRA's official result pages are intermittently served differently by
         # www/app/sp hosts. Try the equivalent official hosts before declaring
@@ -321,6 +359,7 @@ class JRAClient:
         soup = None
         table = None
         attempted = []
+        cname = parse_qs(parsed.query).get("CNAME", [None])[0]
         for host in hosts:
             candidate_url = parsed._replace(netloc=host).geturl()
             attempted.append(candidate_url)
@@ -334,6 +373,28 @@ class JRAClient:
             if candidate_table is not None and candidate_table.select("a[href*='accessU.html']"):
                 url, soup, table = candidate_url, candidate_soup, candidate_table
                 break
+            # JRA's doAction links may require form POST rather than query GET.
+            if cname:
+                for field_name in ("cname", "CNAME"):
+                    attempted.append(f"POST https://{host}/JRADB/accessS.html [{field_name}]")
+                    try:
+                        posted = self.post_endpoint_soup("accessS.html", cname, host, field_name)
+                    except requests.RequestException:
+                        continue
+                    posted_tables = posted.find_all("table")
+                    posted_table = max(
+                        posted_tables,
+                        key=lambda t: len(t.select("a[href*='accessU.html']")),
+                        default=None,
+                    )
+                    if posted_table is not None and posted_table.select("a[href*='accessU.html']"):
+                        url, soup, table = (
+                            f"https://{host}/JRADB/accessS.html?CNAME={cname}",
+                            posted, posted_table,
+                        )
+                        break
+                if table is not None:
+                    break
         if table is None or soup is None:
             raise RuntimeError(
                 f"No result rows with JRA horse links found; attempted={attempted}; "

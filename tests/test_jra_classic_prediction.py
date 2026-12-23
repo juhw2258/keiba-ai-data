@@ -253,6 +253,20 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertEqual(certified["expected_value_s"]["horse_name"], "B")
         self.assertEqual(certified["hole_s"]["horse_name"], "B")
 
+    def test_past_run_peak_is_used_to_retain_secondary_candidate_without_changing_ability_score(self):
+        rows = [
+            {"horse_number": i, "horse_name": str(i), "final_score": 100-i,
+             "past_run_average": 80-i, "past_run_peak": 82-i,
+             "field_ability_average": 90, "opponent_level_peak": 80,
+             "win_probability": 0.2, "top3_probability": 0.10}
+            for i in range(1, 7)
+        ]
+        rows[-1]["past_run_peak"] = 99
+        rows[-1]["top3_probability"] = 0.01
+        roles = classic.role_selection(rows)
+        self.assertIn(rows[-1], roles["secondary_candidates"])
+        self.assertEqual(rows[-1]["final_score"], 94)
+
     def test_axis_and_buy_line_are_deduplicated_and_limited(self):
         rows = [
             {"horse_number": i, "horse_name": str(i), "final_score": 100-i,

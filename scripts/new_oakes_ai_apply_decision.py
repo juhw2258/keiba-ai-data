@@ -106,13 +106,32 @@ def apply_decision(prediction, decision):
         raise ValueError(f"race_key must identify exactly one race: {race_key}")
     race = matches[0]
     pipeline_timing = calculate_pipeline_timing(decision.get("pipeline_timing"))
-    if race.get("stage1", {}).get("recalculated") is not False:
+    stage1 = race.get("stage1") or {}
+    if stage1.get("recalculated") is not False:
         raise ValueError("stage 1 must remain immutable")
+    if stage1.get("source") != "jra_provisional_ranking.json":
+        raise ValueError("stage 1 must originate from jra_provisional_ranking.json")
     rows = race.get("ranking") or []
     by_no = {str(h.get("horse_number")): h for h in rows}
     available = set(by_no)
     if not available or "" in available or len(by_no) != len(rows):
         raise ValueError("ranking must contain every runner exactly once")
+    if stage1.get("runner_count") != len(rows):
+        raise ValueError("stage 1 runner_count must match the complete field")
+    source_ranks = [h.get("stage1_rank") for h in rows]
+    if any(not isinstance(rank, int) or isinstance(rank, bool) for rank in source_ranks) or sorted(source_ranks) != list(range(1, len(rows) + 1)):
+        raise ValueError("stage 1 system-generated ranks must cover the complete field exactly once")
+    for horse in rows:
+        if "final_score" in horse and horse.get("final_score") != horse.get("stage1_score"):
+            raise ValueError(f"stage 1 score was modified for horse {horse.get('horse_number')}")
+    ability_rows = race.get("ability_ranking") or []
+    ability_by_no = {str(h.get("horse_number")): h for h in ability_rows}
+    if len(ability_rows) != len(rows) or set(ability_by_no) != available:
+        raise ValueError("ability_ranking must preserve every system-generated stage 1 runner")
+    for no, horse in by_no.items():
+        ability = ability_by_no[no]
+        if ability.get("rank") != horse.get("stage1_rank") or ability.get("score") != horse.get("stage1_score"):
+            raise ValueError(f"ability_ranking changed system-generated stage 1 data for horse {no}")
     s10, s11, s12 = (decision.get(k) for k in ("stage10", "stage11", "stage12"))
     if not all(isinstance(x, dict) for x in (s10, s11, s12)):
         raise ValueError("stage10, stage11 and stage12 objects are required")

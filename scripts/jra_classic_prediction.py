@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the 13-stage Oakes AI Classic race decision package.
+"""Build the 12-stage Oakes AI Classic race decision package.
 
 This layer never fabricates workout scores, odds, same-day track bias or missing
 history. It emits provisional probabilities and explicit stage gates.
@@ -288,9 +288,10 @@ def finalize_with_assistant_decision(result, decision):
     cutoff = stage12.get("buy_cutoff_after")
     if not isinstance(cutoff, int) or isinstance(cutoff, bool) or not 0 <= cutoff <= min(6, len(order)):
         raise ValueError("stage12.buy_cutoff_after must be an integer from 0 to min(6, field size)")
-    marks = stage12.get("marks")
-    if not isinstance(marks, dict) or {str(k) for k in marks} != available:
+    raw_marks = stage12.get("marks")
+    if not isinstance(raw_marks, dict) or {str(k) for k in raw_marks} != available:
         raise ValueError("stage12.marks must provide one mark for every horse number")
+    marks = {str(k): v for k, v in raw_marks.items()}
     allowed_marks = {"◎", "○", "▲", "△", "☆", "消", ""}
     if any(value not in allowed_marks for value in marks.values()):
         raise ValueError("stage12.marks contains an unsupported mark")
@@ -556,6 +557,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
             "調教点・単勝オッズ・当日馬場バイアスは入力データがない場合は算出・認定しない。",
             "枠番・斤量・騎手・馬体重はJRA出馬表から取得し、取得率を表示する。騎手成績・馬体重推移の独立評価は未実装のため、数値補正は行わない。",
             "期待値S・穴Sは実オッズとモデル確率が揃い、閾値を満たす場合だけ認定する。",
+            "最終判断はassistant_decisionsで明示された内容のみ反映し、候補シグナルから自動確定しない。",
         ],
     }
 
@@ -580,10 +582,26 @@ def main():
     track_conditions = read_json(args.track_conditions)
     calibration = read_json(args.calibration)
     decisions_doc = read_json(args.assistant_decisions)
-    decisions_by_key = {d.get("race_key"): d for d in decisions_doc.get("races", []) if d.get("race_key")}
+    decision_rows = decisions_doc.get("races", [])
+    if not isinstance(decision_rows, list):
+        raise ValueError("assistant decisions document must contain a races list")
+    decisions_by_key = {}
+    for decision in decision_rows:
+        if not isinstance(decision, dict) or not decision.get("race_key"):
+            raise ValueError("each assistant decision must be an object with race_key")
+        key = decision["race_key"]
+        if key in decisions_by_key:
+            raise ValueError(f"duplicate assistant decision race_key: {key}")
+        decisions_by_key[key] = decision
     races = [build_race(r, i, market, workouts, workout_videos, bias, track_conditions, calibration, ranking.get("target_date_cutoff"))
              for i, r in enumerate(ranking.get("races", []))]
     races = [r for r in races if r]
+    known_race_keys = {race.get("race_key") for race in races}
+    unknown_decisions = sorted(set(decisions_by_key) - known_race_keys)
+    if unknown_decisions:
+        raise ValueError(f"assistant decisions reference unknown races: {unknown_decisions}")
+    if len(known_race_keys) != len(races):
+        raise ValueError("input contains duplicate race identities; race_key must be unique")
     for race in races:
         decision = decisions_by_key.get(race.get("race_key"))
         if decision:

@@ -172,3 +172,75 @@ GitHub Actions → "JRA all-race provisional ranking" → Run workflow。
 - 過去日付の再検証では、JRA公式出馬表の正確な `cname` を入力に含める。開催メニューは過去日付を掲載しないことがあり、メニュー経由だけに依存しない。
 - 通常の現行開催レースでは日付・競馬場・Rを入力し、公式メニュー取得を使える。公式CNAMEが手元にある場合は併記すると再現性が高い。
 - 「COMPLETE」は入力されたレースで12工程の必要データ充足を確認した意味であり、全競馬場・全条件での精度保証ではない。複数条件の継続検証と、調教生時計の外部照合は引き続き行う。
+
+
+## 新オークスAI：最終判断をアシスタントに引き渡す方式（2026-12-23）
+
+最終判断の自動決め打ちを廃止し、次の分担で実行する。
+
+- 分析エンジン：①〜⑨の資料取得・採点・能力順位・調教順位・展開・条件・確率等を算出する。
+- アシスタント：⑩総合評価、⑪役割選定、⑫最終印・全頭購入優先順位・購入境界線を決める。
+- 分析エンジン：アシスタントの明示的な判断データを検証して最終成果物に反映する。判断が未入力なら最終印・購入順を作らず、未完了のまま出力する。
+
+従来の確率・EV・ピーク値等から作る候補リストは `candidate_signals` / `assistant_handoff.advisory_candidate_signals` として参考表示するだけで、軸・期待値S・穴S・ピコ・一変大穴・紐・最終印・買いラインを自動確定しない。能力順位の上から機械的に印を付ける処理も行わない。
+
+### 実行と受け渡し
+
+通常の分析実行：
+
+```bash
+python scripts/jra_classic_prediction.py --ranking jra_provisional_ranking.json --output jra_classic_prediction.json
+```
+
+この実行では各レースに `assistant_judgment_status=pending` と `assistant_handoff` が出力される。全頭の分析情報、確率、調教情報、過去走最高点・平均点、対戦水準、展開・馬場情報、候補シグナルを確認してアシスタントが判断する。
+
+アシスタント判断を `assistant_decisions.json` に記録し、次の形式で再実行する。
+
+```json
+{
+  "races": [{
+    "race_key": "2026-12-20|中山|9",
+    "stage10": {
+      "integrated_assessment": "能力・展開・馬場・状態を統合した判断理由",
+      "race_confidence_grade": "B",
+      "race_shape": "ミドルペース想定"
+    },
+    "stage11": {
+      "axis": [1, 2],
+      "expected_value_s": 3,
+      "win_bet": null,
+      "hole_s": 5,
+      "one_change_longshot": 8,
+      "pico": [10],
+      "secondary": [3, 5, 8, 10]
+    },
+    "stage12": {
+      "purchase_order": [1, 2, 5, 3, 8, 10, 4, 6, 7, 9],
+      "buy_cutoff_after": 5,
+      "marks": {
+        "1": "◎", "2": "○", "3": "▲", "4": "",
+        "5": "△", "6": "", "7": "", "8": "☆",
+        "9": "", "10": "△"
+      },
+      "conclusion": "軸2頭を中心に購入境界線まで"
+    }
+  }]
+}
+```
+
+```bash
+python scripts/jra_classic_prediction.py --ranking jra_provisional_ranking.json --assistant-decisions assistant_decisions.json --output jra_classic_prediction_final.json
+```
+
+検証条件：
+- race_keyが開催日・競馬場・Rと一致すること。
+- 馬番が全頭で一意であること。
+- 軸候補は1〜4頭、ピコは最大5頭、紐候補は最大6頭。
+- EV S・単勝評価・穴S・一変大穴は各1頭または該当なし。
+- 購入優先順位は全出走馬を重複なく一度ずつ含むこと。
+- 購入境界線は0〜全頭数の範囲であること。
+- 最終印は全頭分を指定すること。
+- 役割の重複は許可する。
+- 不正・不足・馬番不一致の場合はエラーとして反映を拒否する。
+
+工程監査は従来の13行を保持する。実際の判断工程は⑩〜⑫で、13行目は最終出力ゲートである。判断が未入力なら⑩〜⑫・最終出力は `pending_assistant_judgment` として残し、`final_marks` と `buy_line` は空欄にする。

@@ -61,7 +61,7 @@ class JRAWeekCollectorTests(unittest.TestCase):
         html = """<a href="#" onclick="doAction('/JRADB/accessS.html','sw01sde1007202604060620261220/7E')">レース結果はこちら</a>"""
         soup = BeautifulSoup(html, "html.parser")
         url = collector.result_url_from_ended_card(
-            soup, "https://app.jra.jp/JRADB/accessD.html?CNAME=card"
+            soup, "https://www.jra.go.jp/JRADB/accessD.html?CNAME=card"
         )
         self.assertEqual(
             url,

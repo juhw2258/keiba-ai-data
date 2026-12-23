@@ -227,6 +227,9 @@ jobs:
           if [ -f jra_track_conditions.json ]; then
             PREDICTION_ARGS+=(--track-conditions jra_track_conditions.json)
           fi
+          if [ -f data/jra_track_bias.json ]; then
+            PREDICTION_ARGS+=(--track-bias data/jra_track_bias.json)
+          fi
           if [ -f data/jra_probability_calibration.json ]; then
             PREDICTION_ARGS+=(--calibration data/jra_probability_calibration.json)
           fi

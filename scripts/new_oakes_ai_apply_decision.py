@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Apply ChatGPT's free handoff decision to stages 10-12 with strict validation."""
+from __future__ import annotations
+import argparse
+import json
+import math
+from pathlib import Path
+
+
+def key_for(race):
+    return "|".join(str(race.get(k) or "") for k in ("date", "venue", "race_number"))
+
+
+def numbers(values, field, available):
+    if not isinstance(values, list):
+        raise ValueError(f"{field} must be a list")
+    out = [str(x) for x in values]
+    if len(out) != len(set(out)):
+        raise ValueError(f"{field} contains duplicates")
+    unknown = sorted(set(out) - available)
+    if unknown:
+        raise ValueError(f"{field} contains unknown horse numbers: {unknown}")
+    return out
+
+
+def finite(value):
+    try:
+        number = float(value)
+        return number if math.isfinite(number) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def apply_decision(prediction, decision):
+    if not isinstance(decision, dict):
+        raise ValueError("decision must be an object")
+    races = prediction.get("races") or []
+    race_key = str(decision.get("race_key") or "")
+    matches = [r for r in races if key_for(r) == race_key]
+    if len(matches) != 1:
+        raise ValueError(f"race_key must identify exactly one race: {race_key}")
+    race = matches[0]
+    if race.get("stage1", {}).get("recalculated") is not False:
+        raise ValueError("stage 1 must remain immutable")
+    rows = race.get("ranking") or []
+    by_no = {str(h.get("horse_number")): h for h in rows}
+    available = set(by_no)
+    if not available or "" in available or len(by_no) != len(rows):
+        raise ValueError("ranking must contain every runner exactly once")
+    s10, s11, s12 = (decision.get(k) for k in ("stage10", "stage11", "stage12"))
+    if not all(isinstance(x, dict) for x in (s10, s11, s12)):
+        raise ValueError("stage10, stage11 and stage12 objects are required")
+
+    integrated = s10.get("integrated_ranking")
+    if not isinstance(integrated, list) or len(integrated) != len(rows):
+        raise ValueError("stage10.integrated_ranking must include every runner")
+    seen, normalized = set(), []
+    for item in integrated:
+        no = str(item.get("horse_number") or "")
+        score = finite(item.get("score"))
+        rank = item.get("rank")
+        reason = item.get("reason")
+        if no not in available or no in seen:
+            raise ValueError(f"stage10 has missing, duplicate or unknown horse: {no}")
+        if score is None or not 0 <= score <= 100:
+            raise ValueError(f"stage10 score must be 0-100: {no}")
+        if not isinstance(rank, int) or isinstance(rank, bool) or rank < 1:
+            raise ValueError(f"stage10 rank must be a positive integer: {no}")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError(f"stage10 reason is required: {no}")
+        seen.add(no)
+        normalized.append({**item, "horse_number": no, "score": round(score, 2)})
+    if seen != available or {x["rank"] for x in normalized} != set(range(1, len(rows) + 1)):
+        raise ValueError("stage10 must rank every runner exactly once from 1..N")
+    normalized.sort(key=lambda x: x["rank"])
+
+    if not isinstance(s11.get("integrated_assessment"), str) or not s11["integrated_assessment"].strip():
+        raise ValueError("stage11.integrated_assessment is required")
+    if s11.get("race_confidence_grade") not in ("A", "B", "C", "保留"):
+        raise ValueError("race_confidence_grade must be A/B/C/保留")
+    if not isinstance(s11.get("race_shape"), str) or not s11["race_shape"].strip():
+        raise ValueError("stage11.race_shape is required")
+    axis = numbers(s11.get("axis"), "stage11.axis", available)
+    pico = numbers(s11.get("pico", []), "stage11.pico", available)
+    secondary = numbers(s11.get("secondary", []), "stage11.secondary", available)
+    if not 2 <= len(axis) <= 4:
+        raise ValueError("axis must contain 2-4 horses")
+    if len(pico) > 5 or len(secondary) > 6:
+        raise ValueError("pico max 5; secondary max 6")
+    roles = {}
+    for field in ("expected_value_s", "win_bet", "hole_s", "one_change_longshot"):
+        value = s11.get(field)
+        if value is not None:
+            value = str(value)
+            if value not in available:
+                raise ValueError(f"{field} references unknown horse: {value}")
+        roles[field] = value
+    reasons = s11.get("selection_reasons")
+    if not isinstance(reasons, dict):
+        raise ValueError("stage11.selection_reasons is required")
+    for field in ("axis", "expected_value_s", "hole_s", "one_change_longshot", "pico", "secondary"):
+        if not isinstance(reasons.get(field), str) or not reasons[field].strip():
+            raise ValueError(f"selection reason required: {field}")
+
+    calibrated = bool(race.get("probability_calibrated"))
+    ev = by_no.get(roles["expected_value_s"]) if roles["expected_value_s"] else None
+    if ev:
+        if not calibrated:
+            raise ValueError("uncalibrated probabilities cannot certify expected_value_s")
+        if (finite(ev.get("expected_value")) is None or finite(ev.get("expected_value")) < 1.05
+                or finite(ev.get("win_probability")) is None
+                or finite(ev.get("market_implied_probability")) is None
+                or finite(ev.get("win_probability")) <= finite(ev.get("market_implied_probability"))):
+            raise ValueError("expected_value_s fails the existing positive-edge threshold")
+    hole = by_no.get(roles["hole_s"]) if roles["hole_s"] else None
+    if hole:
+        if not calibrated:
+            raise ValueError("uncalibrated probabilities cannot certify hole_s")
+        if (finite(hole.get("win_odds")) is None or finite(hole.get("win_odds")) < 8
+                or finite(hole.get("top3_probability")) is None or finite(hole.get("top3_probability")) < .18
+                or finite(hole.get("opponent_level_average")) is None
+                or finite(hole.get("opponent_level_average")) < 70):
+            raise ValueError("hole_s fails the existing odds/top3/opponent thresholds")
+    change = by_no.get(roles["one_change_longshot"]) if roles["one_change_longshot"] else None
+    if change and (finite(change.get("trend")) is None or finite(change.get("trend")) < 8
+                   or finite(change.get("workout_score")) is None or finite(change.get("workout_score")) < 90
+                   or finite(change.get("workout_confidence")) is None or finite(change.get("workout_confidence")) < .7
+                   or finite(change.get("win_odds")) is None or finite(change.get("win_odds")) < 10):
+        raise ValueError("one_change_longshot fails the existing trend/workout/odds thresholds")
+    for no in pico:
+        h = by_no[no]
+        peaks = [finite(x.get("past_run_peak")) for x in rows if finite(x.get("past_run_peak")) is not None]
+        peak_mean = sum(peaks) / len(peaks) if peaks else None
+        lower_half = {str(x.get("horse_number")) for x in sorted(
+            rows, key=lambda x: finite(x.get("today_integrated_score")) or -1
+        )[len(rows)//2:]}
+        if (no not in lower_half or peak_mean is None
+                or finite(h.get("past_run_peak")) is None or finite(h.get("past_run_peak")) < peak_mean + 4
+                or finite(h.get("opponent_level_peak")) is None or finite(h.get("opponent_level_peak")) < 65):
+            raise ValueError(f"pico candidate fails the existing peak/opponent gate: {no}")
+
+    order = numbers(s12.get("purchase_order"), "stage12.purchase_order", available)
+    if len(order) != len(rows) or set(order) != available:
+        raise ValueError("purchase_order must include every runner exactly once")
+    cutoff = s12.get("buy_cutoff_after")
+    if not isinstance(cutoff, int) or isinstance(cutoff, bool) or not 0 <= cutoff <= min(6, len(rows)):
+        raise ValueError("buy_cutoff_after must be 0..min(6, field size)")
+    buy_line = numbers(s12.get("buy_line"), "stage12.buy_line", available)
+    if buy_line != order[:cutoff]:
+        raise ValueError("buy_line must exactly match the purchase-order prefix")
+    if s12.get("all_runners_included") is not True:
+        raise ValueError("all_runners_included must be true")
+    marks = s12.get("marks")
+    if not isinstance(marks, dict) or {str(k) for k in marks} != available:
+        raise ValueError("marks must include every runner exactly once")
+    marks = {str(k): v for k, v in marks.items()}
+    allowed_marks = {"◎", "○", "▲", "△", "☆", "消", ""}
+    if any(v not in allowed_marks for v in marks.values()):
+        raise ValueError("unsupported mark in stage12.marks")
+    if not isinstance(s12.get("conclusion"), str) or not s12["conclusion"].strip():
+        raise ValueError("stage12.conclusion is required")
+
+    role_map = {
+        "axis": set(axis),
+        "expected_value_s": {roles["expected_value_s"]} if roles["expected_value_s"] else set(),
+        "hole_s": {roles["hole_s"]} if roles["hole_s"] else set(),
+        "one_change_longshot": {roles["one_change_longshot"]} if roles["one_change_longshot"] else set(),
+        "pico": set(pico),
+        "secondary": set(secondary),
+    }
+    role_tags = {
+        "axis": "軸", "expected_value_s": "期待値S", "hole_s": "穴S",
+        "one_change_longshot": "一変大穴", "pico": "ピコ",
+    }
+    for h in rows:
+        no = str(h["horse_number"])
+        h["roles"] = {k: no in values for k, values in role_map.items()}
+        h["final_mark"] = marks[no]
+    purchase_rows = []
+    for i, no in enumerate(order):
+        tags = [tag for key, tag in role_tags.items() if no in role_map[key]]
+        purchase_rows.append({
+            "priority": i + 1, "horse_number": no, "horse_name": by_no[no].get("horse_name"),
+            "mark": marks[no], "purchase": i < cutoff, "role_tags": tags,
+            "roles": by_no[no]["roles"], "integrated_score": next(x["score"] for x in normalized if x["horse_number"] == no),
+        })
+    race["stage10"] = {"stage": 10, "name": "能力と今回条件の総合評価", "status": "complete",
+                      "decision_source": "ChatGPT_free_judgment", "integrated_ranking": normalized,
+                      "integrated_assessment": s11["integrated_assessment"]}
+    race["stage11"] = {"stage": 11, "name": "役割選定", "status": "complete",
+                      "decision_source": "ChatGPT_free_judgment", **s11,
+                      "axis": axis, "pico": pico, "secondary": secondary, **roles}
+    race["stage12"] = {"stage": 12, "name": "最終予想", "status": "complete",
+                      "decision_source": "ChatGPT_free_judgment", **s12,
+                      "purchase_order": purchase_rows, "buy_line": buy_line}
+    for stage in race.get("stage_status", []):
+        if stage.get("stage") in (10, 11, 12):
+            stage.update({"status": "complete", "execution_status": "complete",
+                          "decision_source": "ChatGPT_free_judgment"})
+    race["integrated_ranking"] = normalized
+    race["roles"] = {
+        "axis": [by_no[n].get("horse_name") for n in axis],
+        "expected_value_s": by_no[roles["expected_value_s"]].get("horse_name") if roles["expected_value_s"] else None,
+        "hole_s": by_no[roles["hole_s"]].get("horse_name") if roles["hole_s"] else None,
+        "one_change_longshot": by_no[roles["one_change_longshot"]].get("horse_name") if roles["one_change_longshot"] else None,
+        "pico": [by_no[n].get("horse_name") for n in pico],
+        "secondary": [by_no[n].get("horse_name") for n in secondary],
+    }
+    race["purchase_order"] = purchase_rows
+    race["final_marks"] = [{"horse_number": no, "horse_name": by_no[no].get("horse_name"),
+                            "mark": marks[no], "roles": by_no[no]["roles"]} for no in order]
+    race["buy_line"] = [by_no[n].get("horse_name") for n in buy_line]
+    race["race_shape"] = s11["race_shape"]
+    race["race_confidence_grade"] = s11["race_confidence_grade"]
+    race["conclusion"] = {
+        "axis": [by_no[n].get("horse_name") for n in axis],
+        "expected_value_s": by_no[roles["expected_value_s"]].get("horse_name") if roles["expected_value_s"] else None,
+        "win_bet_status": "可能" if roles["win_bet"] else "不可",
+        "hole_s": by_no[roles["hole_s"]].get("horse_name") if roles["hole_s"] else None,
+        "one_change_longshot": by_no[roles["one_change_longshot"]].get("horse_name") if roles["one_change_longshot"] else None,
+        "summary": s12["conclusion"],
+    }
+    race["assistant_judgment_status"] = "complete"
+    race["evidence_complete"] = all(x.get("status") == "complete" for x in race.get("stage_status", []))
+    race["complete"] = race["evidence_complete"]
+    race["execution_complete"] = race["evidence_complete"]
+    prediction["status"] = "complete" if prediction.get("races") and all(r.get("complete") for r in prediction["races"]) else "PARTIAL_EVIDENCE"
+    prediction["execution_status"] = "complete" if prediction.get("races") and all(r.get("execution_complete") for r in prediction["races"]) else "partial_execution"
+    prediction["decision_engine"] = "free_local_analysis_plus_chatgpt_handoff"
+    prediction["paid_api_used"] = False
+    prediction["openai_api_used"] = False
+    return prediction
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--prediction", default="jra_classic_prediction_final.json")
+    parser.add_argument("--decision", required=True, help="ChatGPT返却JSON")
+    parser.add_argument("--output", default="jra_classic_prediction_finalized.json")
+    args = parser.parse_args()
+    prediction = json.loads(Path(args.prediction).read_text(encoding="utf-8"))
+    decision = json.loads(Path(args.decision).read_text(encoding="utf-8"))
+    result = apply_decision(prediction, decision)
+    Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({"status": result["status"], "execution_status": result["execution_status"],
+                      "race_key": decision.get("race_key"), "output": args.output}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

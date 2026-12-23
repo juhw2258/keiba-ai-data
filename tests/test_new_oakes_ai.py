@@ -286,6 +286,7 @@ class NewOakesPipelineTests(unittest.TestCase):
         report = new_oakes_ai.render_markdown(race)
         self.assertIn("ChatGPT_free_judgment", str(race["stage10"]["decision_source"]))
         self.assertIn("単勝評価：校正条件未達のため不可", report)
+        self.assertIn("GitHub機械処理・引継ぎ：30.000秒", report)
         self.assertIn("JRA取得開始〜ChatGPT最終判断：110.000秒（120秒以内）", report)
         self.assertIn("テストホースC", report)
 

@@ -632,6 +632,10 @@ def build_local_decision(result):
         str(h.get("horse_number")): (len(workout_rows) - i) / len(workout_rows) * 100
         for i, h in enumerate(workout_rows)
     }
+    race_title = str(result.get("race_title") or "")
+    young_debut_or_maiden = "2歳" in race_title and (
+        "新馬" in race_title or "未勝利" in race_title
+    )
     def purchase_priority(h):
         ability = number_or(h.get("final_score"), -1)
         top3 = number_or(h.get("top3_probability"), 0.0) * 100
@@ -639,9 +643,16 @@ def build_local_decision(result):
         workout = workout_rank.get(str(h.get("horse_number")))
         workout_term = workout if workout is not None else 0.0
         condition = number_or(h.get("condition_adjusted_score"), ability)
+        if young_debut_or_maiden:
+            # Workout evidence is stronger for 2yo debut/maiden role selection,
+            # but it never changes the underlying ability ranking.
+            weights = (0.60, 0.10, 0.08, 0.07, 0.15)
+        else:
+            weights = (0.65, 0.15, 0.10, 0.07, 0.03)
         return (
-            0.65 * ability + 0.15 * condition + 0.10 * top3
-            + 0.07 * peak + 0.03 * workout_term
+            weights[0] * ability + weights[1] * condition
+            + weights[2] * top3 + weights[3] * peak
+            + weights[4] * workout_term
         )
     ranked = sorted(
         horses,

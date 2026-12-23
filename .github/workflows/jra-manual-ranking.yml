@@ -46,6 +46,8 @@ jobs:
             jra-pages-${{ runner.os }}-
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+      - name: Verify OpenAI API credentials, model and structured output
+        run: python scripts/openai_api_smoke_test.py
       - name: Resolve manual input
         id: manual
         env:
@@ -219,7 +221,6 @@ jobs:
             echo "校正サンプル不足のため今回はスキップ。ランキングは完成済みです。"
           fi
       - name: Run 12-stage classic prediction and AI final judgment
-        if: ${{ env.OPENAI_API_KEY != '' && env.OPENAI_MODEL != '' }}
         run: |
           PREDICTION_ARGS=(--ranking jra_provisional_ranking.json --assistant-api --output jra_classic_prediction_final.json)
           if [ -f jra_merged_workouts.json ]; then
@@ -236,10 +237,6 @@ jobs:
             PREDICTION_ARGS+=(--calibration data/jra_probability_calibration.json)
           fi
           python scripts/jra_classic_prediction.py "${PREDICTION_ARGS[@]}"
-      - name: Report skipped AI final judgment when API credentials are not configured
-        if: ${{ env.OPENAI_API_KEY == '' || env.OPENAI_MODEL == '' }}
-        run: |
-          echo "::warning::AI final judgment was not run. Add Actions secret OPENAI_API_KEY and Actions variable OPENAI_MODEL to enable stages 10-12."
       - name: Persist prediction calibration history
         if: success()
         run: |

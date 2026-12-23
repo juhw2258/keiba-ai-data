@@ -47,9 +47,11 @@ python scripts/new_oakes_ai_apply_decision.py \
 
 2分は目標であり、実レースで120秒以内の成功を確認するまでは達成扱いにしない。手入力レースを実行すると、GitHub Actionsジョブ開始から①〜⑨とChatGPT引き継ぎパケット生成までを計測し、成果物 `jra_pipeline_timing.json` と Actions の Job Summary に記録する。計測には checkout・Python setup・依存関係インストールも含み、成果物アップロードと校正履歴のGit保存は含まない。
 
-- `machine_handoff_within_120_seconds=true` は、引き継ぎパケットが生成され、GitHub Actions開始から①〜⑨とパケット生成までが120秒以内だった場合のみ。
-- この計測はChatGPTによる⑩〜⑫の判断時間を含まない。したがって、`full_process_within_120_seconds` は未計測であり、全工程2分達成とは扱わない。
+- 引き継ぎパケットにはGitHub Actions開始時刻 `started_at_utc` とパケット生成時刻 `machine_handoff_created_at_utc` を記録する。
+- `machine_handoff_within_120_seconds` は、JRA取得・①〜⑨・パケット生成までの実測が120秒以内だった場合のみtrue。
+- ChatGPTは⑩〜⑫の判断を完了した直後のUTC時刻を `assistant_judgment_completed_at_utc` に記録し、開始・引き継ぎ時刻とともに返す。
+- 最終化スクリプトはJRA取得開始からChatGPT判断完了までの `full_process_elapsed_seconds` を計算し、120秒以内なら `full_process_within_120_seconds=true` とする。必要な時刻が欠ける場合はfalseではなく未計測とする。
 - JRA取得失敗やパケット未生成は、短時間で終了しても達成に数えない。
 - 120秒を超えた場合は警告と実測値を残す。工程・全頭・近4走・参考レース・過去対戦レベルを削って短縮しない。
-- 全工程2分の実測には、JRAデータ取得開始からChatGPTの⑩〜⑫最終判断完了までを同一レースで計測する必要がある。現状はその計測手段・実績がなく、未達成ではなく未検証として扱う。
-- 実測は対象レース、JRA応答、初回/再利用キャッシュ、出走頭数で変動する。複数の実レースで再現性を確認する。
+- この仕組みは全工程を計測できるようにした段階であり、実レースでの120秒達成はまだ未検証。複数の実レースで再現性を確認する。
+- 実測は対象レース、JRA応答、初回/再利用キャッシュ、出走頭数で変動する。

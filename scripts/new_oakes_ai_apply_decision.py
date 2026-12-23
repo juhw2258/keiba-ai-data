@@ -47,7 +47,10 @@ def parse_utc_timestamp(value, field):
 
 
 def calculate_pipeline_timing(value):
-    value = value if isinstance(value, dict) else {}
+    if value is None:
+        value = {}
+    elif not isinstance(value, dict):
+        raise ValueError("pipeline_timing must be an object")
     started_raw = value.get("started_at_utc")
     handoff_raw = value.get("machine_handoff_created_at_utc")
     completed_raw = value.get("assistant_judgment_completed_at_utc")

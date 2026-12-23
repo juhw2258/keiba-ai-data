@@ -125,7 +125,7 @@ class JRAWeekCollectorTests(unittest.TestCase):
 
     def test_official_result_candidate_must_match_exact_target_identity(self):
         result = {
-            "race_summary": "2026年12月20日(日曜) 4回中京6日 7R 3歳以上1勝クラス",
+            "race_summary": "レース結果2026年12月20日(日曜) 4回中京6日 7レース 3歳以上1勝クラス",
             "runners": [{"horse_number": 1}],
         }
         target = {"date": "20261220", "venue": "中京", "race_number": 7}

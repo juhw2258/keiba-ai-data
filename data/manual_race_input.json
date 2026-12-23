@@ -25,7 +25,7 @@
       "horse_number": 3
     },
     {
-      "horse_name": "マルチマサハヤモーブ",
+      "horse_name": "マサハヤモーブ",
       "horse_number": 4
     },
     {
@@ -53,7 +53,7 @@
       "horse_number": 10
     },
     {
-      "horse_name": "マルチエクヴァータル",
+      "horse_name": "エクヴァータル",
       "horse_number": 11
     },
     {
@@ -488,5 +488,5 @@
       }
     }
   },
-  "fixture_note": "ユーザー指定の結果非参照・事前予想再現。対象レースのofficial_result_urlは意図的に設定しない。"
+  "fixture_note": "ユーザー指定の結果非参照・事前予想再現。JRA公式の馬名照合に合わせ、4番・11番の表示接頭語「マルチ」を除いた公式馬名で登録。対象レースのofficial_result_urlは設定しない。"
 }

@@ -332,6 +332,12 @@ class JRAClient:
                     attempted.append(
                         f"{host} {field_name or 'GET'}: {type(exc).__name__}: {exc}"
                     )
+                    # Authentication/rate/IP denial is host-level; changing
+                    # the form-field case cannot repair it, so try the next
+                    # official JRA host immediately.
+                    message = str(exc).lower()
+                    if "403" in message or "forbidden" in message or "401" in message:
+                        break
                     continue
 
                 response.encoding = "shift_jis"

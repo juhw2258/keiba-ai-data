@@ -799,7 +799,7 @@ def render_markdown(race: dict[str, Any]) -> str:
             f"|{h['priority']}|{h['mark']}|{h['horse_number']}|{h['horse_name']}|"
             f"{'・'.join(h['role_tags']) or '-'}|{'購入' if h['purchase'] else '非購入'}|"
         )
-        if h["priority"] == race["stage12"].get("machine_draft_buy_cutoff_after"):
+        if h["priority"] == race["stage12"].get("buy_cutoff_after", race["stage12"].get("machine_draft_buy_cutoff_after")):
             lines.append("|---|---|---|---|---|---|")
     partial = [f"{s['stage']}:{s['name']}" for s in race["stage_status"] if s["status"] != "complete"]
     lines += [

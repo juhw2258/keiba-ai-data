@@ -443,13 +443,13 @@ def official_result_matches_target(result: dict, race: dict, allow_identity_only
         for key in ("race_summary", "race_name", "title")
     )
     year, month, day = int(target_date[:4]), int(target_date[4:6]), int(target_date[6:8])
-    if not re.search(rf"{year}年\\s*{month}月\\s*{day}日", text):
+    if not re.search(rf"{year}年\s*{month}月\s*{day}日", text):
         return False
     if str(race.get("venue") or "") not in text:
         return False
     observed_number = result.get("race_number")
     if observed_number is None:
-        match = re.search(rf"(?<![0-9]){number}(?:R|レース)(?![0-9])", text)
+        match = re.search(rf"(?<![0-9]){number}\s*(?:R|レース)(?![0-9])", text)
         observed_number = number if match else None
     if number < 1 or (observed_number != number and not allow_identity_only):
         return False

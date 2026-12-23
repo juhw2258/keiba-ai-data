@@ -1,6 +1,12 @@
 name: Finalize ChatGPT 新オークスAI decision
 
 on:
+  push:
+    branches:
+      - systemize/new-oakes-12-stage-output
+    paths:
+      - "jra_classic_prediction_final.json"
+      - "data/chatgpt_decision.json"
   workflow_dispatch:
     inputs:
       prediction_path:
@@ -37,8 +43,8 @@ jobs:
 
       - name: Validate input paths
         env:
-          PREDICTION_PATH: ${{ inputs.prediction_path }}
-          DECISION_PATH: ${{ inputs.decision_path }}
+          PREDICTION_PATH: ${{ github.event.inputs.prediction_path || 'jra_classic_prediction_final.json' }}
+          DECISION_PATH: ${{ github.event.inputs.decision_path || 'data/chatgpt_decision.json' }}
         run: |
           python - <<'PY'
           import os
@@ -58,8 +64,8 @@ jobs:
 
       - name: Validate ChatGPT decision and create final JSON and Markdown
         env:
-          PREDICTION_PATH: ${{ inputs.prediction_path }}
-          DECISION_PATH: ${{ inputs.decision_path }}
+          PREDICTION_PATH: ${{ github.event.inputs.prediction_path || 'jra_classic_prediction_final.json' }}
+          DECISION_PATH: ${{ github.event.inputs.decision_path || 'data/chatgpt_decision.json' }}
         run: |
           mkdir -p /tmp/new-oakes-final
           python scripts/new_oakes_ai_apply_decision.py \

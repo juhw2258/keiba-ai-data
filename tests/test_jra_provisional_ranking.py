@@ -1344,6 +1344,34 @@ class ProvisionalRankingTests(unittest.TestCase):
                     score,
                 )
 
+    def test_multi_start_partial_coverage_requires_verified_components(self):
+        horse_strength = {
+            "reference_race_count": 4,
+            "scored_reference_race_count": 3,
+            "opponent_level_coverage": 0.75,
+            "reference_races": [
+                {"race_strength_score": 60.0, "race_strength_confidence": "高", "race_strength_coverage": 0.2},
+                {"race_strength_score": 65.0, "race_strength_confidence": "高", "race_strength_coverage": 0.2},
+                {"race_strength_score": 70.0, "race_strength_confidence": "高", "race_strength_coverage": 0.2},
+            ],
+        }
+        confidence = ranking.opponent_evidence_confidence(horse_strength, 4)
+        self.assertEqual(confidence["reliability"], 0.50)
+
+    def test_multi_start_partial_coverage_with_verified_components_is_075(self):
+        horse_strength = {
+            "reference_race_count": 4,
+            "scored_reference_race_count": 3,
+            "opponent_level_coverage": 0.75,
+            "reference_races": [
+                {"race_strength_score": 60.0, "race_strength_confidence": "高", "race_strength_coverage": 0.7},
+                {"race_strength_score": 65.0, "race_strength_confidence": "高", "race_strength_coverage": 0.8},
+                {"race_strength_score": 70.0, "race_strength_confidence": "高", "race_strength_coverage": 0.9},
+            ],
+        }
+        confidence = ranking.opponent_evidence_confidence(horse_strength, 4)
+        self.assertEqual(confidence["reliability"], 0.75)
+
     def test_low_opponent_score_is_not_itself_treated_as_missing_evidence(self):
         horse_strength = {
             "reference_race_count": 1,

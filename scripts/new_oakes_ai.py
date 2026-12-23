@@ -74,6 +74,8 @@ def merge_inputs(rows: list[dict[str, Any]], race: dict[str, Any],
             odds = {"win_odds": odds}
         if h.get("win_odds") is None:
             h["win_odds"] = num(odds.get("win_odds", odds.get("単勝オッズ")))
+        if h.get("gate_number") is None:
+            h["gate_number"] = num(odds.get("gate_number"))
         workout = external_row(data.get("workouts") or {}, h)
         if isinstance(workout, (int, float)):
             workout = {"score": workout}
@@ -138,8 +140,8 @@ def build_probability_basis(rows: list[dict[str, Any]], race: dict[str, Any]) ->
         if pace is not None:
             if pace >= 85: delta += .75
             elif pace <= 55: delta -= .75
+        fit, draw = num(h.get("condition_fit_score")), num(h.get("draw_fit_score"))
         if young:
-            fit, draw = num(h.get("condition_fit_score")), num(h.get("draw_fit_score"))
             if fit is not None:
                 if fit >= 85: delta += 1.5
                 elif fit >= 75: delta += .75
@@ -148,6 +150,9 @@ def build_probability_basis(rows: list[dict[str, Any]], race: dict[str, Any]) ->
             if draw is not None:
                 if draw >= 80: delta += .75
                 elif draw < 50: delta -= .75
+        elif h.get("draw_fit_source") and draw is not None:
+            if draw >= 85: delta += .25
+            elif draw <= 60: delta -= .25
         bias = num(h.get("verified_day_bias_signal"))
         if bias is not None:
             if bias >= 1: delta += .5
@@ -161,9 +166,31 @@ def condition_stage(rows: list[dict[str, Any]], race: dict[str, Any],
     conditions = race.get("conditions") or {}
     has_conditions = bool(conditions.get("surface") and conditions.get("distance_m")
                           and (conditions.get("direction") or conditions.get("course_variant")))
+    variant = str(conditions.get("course_variant") or "")
+    inside_front = variant == "内" and ("イン前" in str(note or "") or "内回り" in str(note or ""))
+    outside_closer = variant == "外" and "外差し" in str(note or "")
     for h in rows:
         for key in ("condition_fit_score", "draw_fit_score", "track_bias_adjustment"):
             h[key] = num(h.get(key))
+        gate = num(h.get("gate_number"))
+        if h.get("draw_fit_score") is None and gate is not None and 1 <= gate <= 8:
+            style = str(h.get("running_style") or "")
+            if inside_front:
+                score = {1: 92, 2: 90, 3: 88, 4: 85, 5: 78, 6: 72, 7: 65, 8: 60}[int(gate)]
+                if style in ("逃げ", "先行") and gate <= 4:
+                    score += 3
+                elif style in ("差し", "追込") and gate <= 2:
+                    score -= 3
+            elif outside_closer:
+                score = {1: 60, 2: 64, 3: 68, 4: 72, 5: 78, 6: 84, 7: 88, 8: 90}[int(gate)]
+                if style in ("差し", "追込") and gate >= 6:
+                    score += 3
+                elif style in ("逃げ", "先行") and gate >= 7:
+                    score -= 3
+            else:
+                score = 75
+            h["draw_fit_score"] = round(max(50, min(95, score)), 1)
+            h["draw_fit_source"] = "user gate number + verified course-specific track bias"
         style = h.get("running_style")
         h["verified_day_bias_signal"] = (
             classic.style_adjustment(style, bias)
@@ -307,6 +334,9 @@ def integrate_today(rows: list[dict[str, Any]], race: dict[str, Any]) -> list[di
         if young and draw is not None:
             if draw >= 80: delta += .75; reasons.append("枠・位置取り適性が良好（能力点とは独立）")
             elif draw < 50: delta -= .75; reasons.append("枠・位置取りに不安（能力点とは独立）")
+        elif not young and h.get("draw_fit_source") and draw is not None:
+            if draw >= 85: delta += .5; reasons.append("当日馬場バイアスに合う枠")
+            elif draw <= 60: delta -= .5; reasons.append("当日馬場バイアスに合わない枠")
         if pace is not None:
             if pace >= 85: delta += .75; reasons.append("想定ペースとの相性が高い")
             elif pace <= 55: delta -= .75; reasons.append("想定ペースとの相性が低い")

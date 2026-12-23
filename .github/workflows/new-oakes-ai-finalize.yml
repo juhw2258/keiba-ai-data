@@ -1,0 +1,36 @@
+name: Finalize 新オークスAI ChatGPT decision
+
+on:
+  push:
+    branches: [systemize/new-oakes-12-stage-output]
+    paths:
+      - 'data/new_oakes_ai_decision.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate stages 10-12 and preserve immutable Stage 1
+        run: |
+          python scripts/new_oakes_ai_finalize.py \
+            --input data/new_oakes_ai_decision.json \
+            --output new_oakes_ai_final.json \
+            --report new_oakes_ai_final_report.md
+      - name: Upload validated final prediction
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-oakes-ai-final-${{ github.run_id }}
+          path: |
+            new_oakes_ai_final.json
+            new_oakes_ai_final_report.md
+          if-no-files-found: error
+          retention-days: 30

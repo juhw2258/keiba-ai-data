@@ -49,6 +49,39 @@ class AssistantHandoffPacketTests(unittest.TestCase):
         self.assertIn("secondary at most 6", instructions)
         self.assertIn("buy cutoff of at most 6", instructions)
 
+    def test_handoff_rejects_missing_or_duplicate_system_stage1_ranks(self):
+        from new_oakes_ai_assistant_handoff import validate_system_stage1
+        with self.assertRaises(ValueError):
+            validate_system_stage1({
+                "runner_count": 2,
+                "ranking": [
+                    {"horse_number": 1, "stage1_rank": 1},
+                    {"horse_number": 2, "stage1_rank": None},
+                ],
+            })
+        with self.assertRaises(ValueError):
+            validate_system_stage1({
+                "runner_count": 2,
+                "ranking": [
+                    {"horse_number": 1, "stage1_rank": 1},
+                    {"horse_number": 1, "stage1_rank": 2},
+                ],
+            })
+
+    def test_handoff_marks_complete_system_ranking_as_immutable(self):
+        from new_oakes_ai_assistant_handoff import validate_system_stage1
+        result = validate_system_stage1({
+            "runner_count": 2,
+            "ranking": [
+                {"horse_number": 1, "stage1_rank": 1, "stage1_score": 85.0},
+                {"horse_number": 2, "stage1_rank": 2, "stage1_score": None},
+            ],
+        })
+        self.assertTrue(result["system_generated"])
+        self.assertFalse(result["recalculated"])
+        self.assertEqual(result["field_ranked_count"], 2)
+        self.assertEqual(result["unscored_count"], 1)
+
     def test_decision_template_is_full_field_editable_and_keeps_stage1_separate(self):
         packet = build_packet({"races": [{
             "date": "20261227", "venue": "中山", "race_number": 9,

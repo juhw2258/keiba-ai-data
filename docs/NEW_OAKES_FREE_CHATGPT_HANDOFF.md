@@ -66,6 +66,7 @@ python scripts/new_oakes_ai_apply_decision.py \
 - `machine_handoff_within_120_seconds` は、JRA取得・①〜⑨・パケット生成までの実測が120秒以内だった場合のみtrue。
 - ChatGPTは⑩〜⑫の判断を完了した直後のUTC時刻を `assistant_judgment_completed_at_utc` に記録し、開始・引継ぎ時刻とともに返す。
 - 最終化スクリプトはJRA取得開始からChatGPT判断完了までの `full_process_elapsed_seconds` を計算し、120秒以内なら `full_process_within_120_seconds=true` とする。必要な時刻が欠ける場合はfalseではなく未計測とする。
+- 時刻の順序逆転（完了時刻が引継ぎ時刻より前）と、実行時点から5分を超える未来時刻は拒否する。これにより、未完了判断や未来時刻を使った不正な短縮計測を防ぐ。
 - JRA取得失敗やパケット未生成は、短時間で終了しても達成に数えない。
 - 120秒を超えた場合は警告と実測値を残す。工程・全頭・近4走・参考レース・過去対戦レベルを削って短縮しない。
 - この仕組みは全工程を計測できるようにした段階であり、実レースでの120秒達成はまだ未検証。複数の実レースで再現性を確認する。

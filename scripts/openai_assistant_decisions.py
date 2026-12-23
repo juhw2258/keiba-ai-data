@@ -118,6 +118,7 @@ def request_decision(race, api_key=None, model=None, opener=urlopen):
     request_body = {
         "model": model,
         "store": False,
+        "reasoning": {"effort": "high"},
         "input": [
             {"role": "system", "content": [{"type": "input_text", "text": SYSTEM_PROMPT}]},
             {"role": "user", "content": [{"type": "input_text", "text": json.dumps(payload, ensure_ascii=False)}]},

@@ -115,6 +115,14 @@ class JRAWeekCollectorTests(unittest.TestCase):
             collector.paired_result_candidate_from_card_cname("sw01drl10072026040620261220/7E")
         )
 
+    def test_explicit_official_result_url_is_a_jra_access_s_url(self):
+        from urllib.parse import urlparse, parse_qs
+        url = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604060720261220/62"
+        parsed = urlparse(url)
+        self.assertEqual(parsed.hostname, "www.jra.go.jp")
+        self.assertEqual(parsed.path, "/JRADB/accessS.html")
+        self.assertEqual(parse_qs(parsed.query)["CNAME"][0], "pw01sde1007202604060720261220/62")
+
     def test_official_result_candidate_must_match_exact_target_identity(self):
         result = {
             "race_summary": "2026年12月20日(日曜) 4回中京6日 7R 3歳以上1勝クラス",

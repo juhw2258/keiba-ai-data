@@ -157,21 +157,49 @@ jobs:
           if failures:
               raise SystemExit(f"必須タスク失敗: {failures}")
           PY
-      - name: Merge manual raw observations with public per-runner fallback
-        run: >-
-          python scripts/jra_workout_observation_merge.py
-          --manual jra_manual_workout_observations.json
-          --public jra_public_workout_observations.json
-          --output jra_workout_observations_selected.json
-      - name: Refresh deduplicated past-opponent and reference-race evidence
-        run: >-
-          python scripts/jra_opponent_tracker.py
-          --source jra_week_data.json
-          --history-limit 4
-          --delay 0.75
-          --workers 6
-          --cache-dir .cache/jra
-          --output jra_opponent_data.json
+      - name: Merge workouts and refresh opponent evidence concurrently
+        run: |
+          python - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          import subprocess, sys
+
+          tasks = {
+              "workout_merge": [
+                  sys.executable, "scripts/jra_workout_observation_merge.py",
+                  "--manual", "jra_manual_workout_observations.json",
+                  "--public", "jra_public_workout_observations.json",
+                  "--output", "jra_workout_observations_selected.json",
+              ],
+              "opponent_tracking": [
+                  sys.executable, "scripts/jra_opponent_tracker.py",
+                  "--source", "jra_week_data.json",
+                  "--history-limit", "4",
+                  "--delay", "0.75",
+                  "--workers", "6",
+                  "--cache-dir", ".cache/jra",
+                  "--output", "jra_opponent_data.json",
+              ],
+          }
+
+          def run_task(item):
+              name, command = item
+              result = subprocess.run(command, text=True, capture_output=True)
+              return name, result
+
+          with ThreadPoolExecutor(max_workers=2) as pool:
+              results = list(pool.map(run_task, tasks.items()))
+
+          failures = []
+          for name, result in results:
+              print(f"===== {name} =====")
+              print(result.stdout)
+              if result.stderr:
+                  print(result.stderr, file=sys.stderr)
+              if result.returncode:
+                  failures.append((name, result.returncode))
+          if failures:
+              raise SystemExit(f"並列準備タスク失敗: {failures}")
+          PY
       - name: Score opponent and reference-race levels
         run: >-
           python scripts/jra_opponent_scoring.py

@@ -542,7 +542,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
                      "direct_head_to_head_comparisons": direct_h2h_comparisons,
                      "day_bias": bias_status},
         "hard_elimination_candidates": [h.get("horse_name") for h in hard_eliminations],
-        "roles": None,
+        "roles": {"axis": [], "expected_value_s": None, "win_bet": None, "hole_s": None, "one_change_longshot": None, "pico": [], "secondary": []},
         "candidate_signals": {k: ([x.get("horse_name") for x in v] if isinstance(v, list) else v.get("horse_name") if isinstance(v, dict) else None) for k, v in candidate_signals.items()},
         "ranking": ranking,
         "buy_line": buy_line,

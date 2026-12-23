@@ -96,6 +96,9 @@ class JRAWeekCollectorTests(unittest.TestCase):
         target = {"date": "20261220", "venue": "中京", "race_number": 7}
         self.assertTrue(collector.official_result_matches_target(result, target))
         self.assertFalse(collector.official_result_matches_target(
+            {**result, "race_number": 6}, target
+        ))
+        self.assertFalse(collector.official_result_matches_target(
             result, {**target, "race_number": 8}
         ))
         self.assertFalse(collector.official_result_matches_target(

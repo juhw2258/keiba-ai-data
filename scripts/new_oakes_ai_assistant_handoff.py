@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Export evidence for ChatGPT's judgment in stages 10-12 without paid APIs.
+
+Stages 1-9 remain machine-produced. This file creates a transparent handoff
+packet; it does not pretend that deterministic local heuristics are ChatGPT's
+individual race judgment.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+
+def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
+    races = []
+    for race in prediction.get("races", []):
+        stages = race.get("stage_status", [])
+        stages_2_9 = [stage for stage in stages if 2 <= int(stage.get("stage", 0)) <= 9]
+        races.append({
+            "race": {
+                "date": race.get("date"),
+                "venue": race.get("venue"),
+                "race_number": race.get("race_number"),
+                "race_title": race.get("race_title"),
+                "conditions": race.get("conditions", {}),
+                "race_shape": race.get("race_shape"),
+                "race_confidence_grade": race.get("race_confidence_grade"),
+            },
+            "stage1_immutable": {
+                "recalculated": False,
+                "ability_ranking": race.get("ability_ranking", []),
+                "ranking_rows": race.get("ranking", []),
+            },
+            "stages_2_to_9": stages_2_9,
+            "machine_context_stage10": race.get("stage10", {}),
+            "machine_candidate_audit_stage11": (race.get("roles") or {}).get("candidate_audit", {}),
+            "assistant_decision_request": {
+                "required_stages": [10, 11, 12],
+                "instructions": [
+                    "Stage 1 scores and ranks are immutable; never edit or recalculate them.",
+                    "Reassess the full field using stages 1-9, not just the machine's draft ranking.",
+                    "Stage 10: integrate ability, pace, track/course/distance/draw, opponent level, workout, win and top-3 probabilities.",
+                    "Stage 11: select axis, expected-value S, hole S, one-change longshot, pico and secondary horses using existing criteria; no forced selections; overlapping roles are allowed.",
+                    "Before selecting secondary horses, explicitly audit peak score, average/stability, and opponent level for omitted candidates.",
+                    "Stage 12: return every runner exactly once in actual purchase-priority order, with a single buy cutoff. Keep all non-buyers below the cutoff.",
+                    "Use only these role tags on horse names: 軸, 期待値S, 穴S, 一変大穴, ピコ. Secondary is not a displayed role tag.",
+                    "Do not invent missing evidence. Mark the relevant stage partial when evidence is insufficient.",
+                ],
+                "response_schema": {
+                    "stage10": {
+                        "integrated_ranking": [
+                            {"horse_number": "string", "rank": 1, "score": 0.0, "reason": "string"}
+                        ]
+                    },
+                    "stage11": {
+                        "axis": ["horse_number"],
+                        "expected_value_s": None,
+                        "hole_s": None,
+                        "one_change_longshot": None,
+                        "pico": [],
+                        "secondary": [],
+                        "selection_reasons": {
+                            "axis": "string",
+                            "expected_value_s": "string or 該当なしの理由",
+                            "hole_s": "string or 該当なしの理由",
+                            "one_change_longshot": "string or 該当なしの理由",
+                            "pico": "string or 該当なしの理由",
+                            "secondary": "string",
+                        },
+                    },
+                    "stage12": {
+                        "purchase_order": [
+                            {"horse_number": "string", "role_tags": [], "purchase": True}
+                        ],
+                        "buy_cutoff_after": 5,
+                        "conclusion": "string",
+                        "buy_line": ["horse_number"],
+                        "all_runners_included": True,
+                    },
+                },
+                "status": "pending_chatgpt_judgment",
+            },
+        })
+    return {
+        "schema_version": "1.0.0",
+        "framework": "新オークスAI",
+        "paid_api_used": False,
+        "stage1_policy": "immutable_input_only",
+        "machine_completed_stages": list(range(2, 10)),
+        "chatgpt_judgment_stages": [10, 11, 12],
+        "race_count": len(races),
+        "races": races,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--prediction", default="jra_classic_prediction_final.json")
+    parser.add_argument("--output", default="new_oakes_ai_assistant_packet.json")
+    args = parser.parse_args()
+    prediction = json.loads(Path(args.prediction).read_text(encoding="utf-8"))
+    packet = build_packet(prediction)
+    Path(args.output).write_text(
+        json.dumps(packet, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(json.dumps({
+        "status": "handoff_packet_created",
+        "race_count": packet["race_count"],
+        "machine_completed_stages": packet["machine_completed_stages"],
+        "chatgpt_judgment_stages": packet["chatgpt_judgment_stages"],
+        "output": args.output,
+    }, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

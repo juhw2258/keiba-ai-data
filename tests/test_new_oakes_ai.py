@@ -136,6 +136,19 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertEqual(horse["today_adjustment"], 0.5)
         self.assertTrue(any("能力点に反映済み" in x for x in horse["today_fit_reasons"]))
 
+    def test_confirmed_inner_front_bias_scores_gate_fit_from_manual_gate_numbers(self):
+        self.race["conditions"]["course_variant"] = "内"
+        self.data["market"]["horses"]["1"]["gate_number"] = 1
+        self.data["market"]["horses"]["2"]["gate_number"] = 8
+        self.data["market"]["horses"]["3"]["gate_number"] = 4
+        self.data["bias"]["races"]["20261227|中山|9"]["note"] = "当日観測：内回りはイン前有利"
+        result = self.build()
+        by_number = {str(h["horse_number"]): h for h in result["ranking"]}
+        self.assertEqual(by_number["1"]["draw_fit_score"], 95)
+        self.assertEqual(by_number["2"]["draw_fit_score"], 60)
+        self.assertEqual(by_number["3"]["draw_fit_score"], 85)
+        self.assertIn("verified course-specific track bias", by_number["1"]["draw_fit_source"])
+
     def test_duplicate_runner_numbers_fail_closed(self):
         self.race["ranking"][2]["horse_number"] = 2
         with self.assertRaises(ValueError):

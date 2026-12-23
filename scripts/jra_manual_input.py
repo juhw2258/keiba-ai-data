@@ -121,9 +121,16 @@ def normalize_manual(data: dict) -> tuple[dict, dict]:
             raise ValueError("全出走馬に horse_number と horse_name が必要です")
         if number in seen_numbers or name in seen_names:
             raise ValueError(f"馬番または馬名が重複しています: {number} {name}")
+        gate_raw = row.get("gate_number", row.get("frame_number"))
+        gate_number = None if gate_raw in (None, "") else int(gate_raw)
+        if gate_number is not None and not 1 <= gate_number <= 8:
+            raise ValueError(f"gate_number は1〜8で指定してください: {number}/{gate_number}")
         seen_numbers.add(number)
         seen_names.add(name)
-        normalized.append({"horse_number": number, "horse_name": name})
+        normalized_row = {"horse_number": number, "horse_name": name}
+        if gate_number is not None:
+            normalized_row["gate_number"] = gate_number
+        normalized.append(normalized_row)
     workouts = {}
     for key, value in (data.get("workouts") or {}).items():
         horse_key = str(key)
@@ -197,6 +204,22 @@ def merge_source(source: dict, manual: dict) -> tuple[dict, dict]:
     ]
     if mismatches:
         raise ValueError(f"馬番と馬名の組合せが公式データと不一致: {mismatches}")
+    # JRA's responsive race-card parser may omit frame numbers. Preserve a
+    # user-pasted frame number only when the official row has no value; if
+    # both sources provide one, reject a conflict instead of guessing.
+    manual_gates = {
+        row["horse_number"]: row.get("gate_number")
+        for row in target["runners"] if row.get("gate_number") is not None
+    }
+    for number, gate_number in manual_gates.items():
+        official_gate = by_number[number].get("gate_number")
+        if official_gate not in (None, "") and int(official_gate) != gate_number:
+            raise ValueError(
+                f"枠番がJRA公式データと不一致: 馬番{number} "
+                f"公式={official_gate} 貼付={gate_number}"
+            )
+        if official_gate in (None, ""):
+            by_number[number]["gate_number"] = gate_number
     # Official JRA target conditions are authoritative. User input may fill
     # fields absent from the official page, but may never silently overwrite
     # a verified surface/distance/going/course condition.

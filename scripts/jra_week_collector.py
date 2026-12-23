@@ -394,6 +394,26 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     return runners
 
 
+def official_result_matches_target(result: dict, race: dict) -> bool:
+    """Accept an official JRA result page only when date, venue and race number match."""
+    target_date = normalize_date(str(race.get("date") or ""))
+    if not target_date:
+        return False
+    text = " ".join(
+        str(result.get(key) or "")
+        for key in ("race_summary", "race_name", "title")
+    )
+    year, month, day = int(target_date[:4]), int(target_date[4:6]), int(target_date[6:8])
+    if not re.search(rf"{year}年\\s*{month}月\\s*{day}日", text):
+        return False
+    if str(race.get("venue") or "") not in text:
+        return False
+    number = int(race.get("race_number") or 0)
+    if number < 1 or not re.search(rf"(?<![0-9]){number}(?:R|レース)(?![0-9])", text):
+        return False
+    return bool(result.get("runners"))
+
+
 def result_urls_from_race_cname(cname: str) -> list[str]:
     """Never synthesize a result CNAME; JRA must supply the actual result link."""
     return []

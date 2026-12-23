@@ -14,7 +14,7 @@
 2. GitHub Actions の `Build one pasted JRA provisional ranking` を実行する。
 3. 成果物 `new_oakes_ai_assistant_packet.json` を取得する。
 4. JSONをChatGPTに添付し、「添付パケットの全頭・全根拠を確認し、①は変更せず⑩〜⑫を判断。各レースの `decision_template` を埋めた完成JSONだけを返す」と依頼する。
-5. ChatGPTはテンプレートの `race_key` と2つの開始・引継ぎ時刻を保持し、全馬の総合順位・理由・役割・購入順・印を判断して埋める。空欄や仮順位を残さず、判断完了直前の実時刻を `assistant_judgment_completed_at_utc` に記録する。複数レースの場合は対象レースの判断JSONを分けて返す。
+5. ChatGPTはテンプレートの `race_key` と2つの開始・引継ぎ時刻を保持し、全馬の総合順位・理由・役割・購入順・印を判断して埋める。空欄や仮順位を残さず、判断完了直前の実時刻を `assistant_judgment_completed_at_utc` に記録する。複数レースの場合は各レースの判断オブジェクトを1つのJSON配列にまとめて返す。
 6. 返されたJSONを `data/chatgpt_decision.json` として保存する。
 7. `jra_classic_prediction_final.json` と `data/chatgpt_decision.json` を対象ブランチに配置してコミットする。
 8. 2つのJSONを同じコミットで対象ブランチにpushすると、**Finalize ChatGPT 新オークスAI decision** が自動起動する。開発ブランチ上でも動くpushトリガーを設定済み。デフォルトブランチにワークフローがない状態ではworkflow_dispatchに依存しない。

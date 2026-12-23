@@ -82,7 +82,7 @@
     "source": "not_supplied_in_reconstructed_input",
     "horses": {}
   },
-  "fixture_note": "2026-12-20中京7Rの全16頭。ユーザー貼付のnetkeiba調教欄をworkout_observationsへ転記。時計は記載値のみ。過去走はJRA公式から別途取得し、欠損を補完しない。",
+  "fixture_note": "2026-12-20中京7R全16頭。出馬表・調教欄はユーザー貼付データ。過去走はJRA公式から別途取得し、欠損を補完しない。",
   "cname": "sw01dde1007202604060720261220/33",
   "workout_observations": {
     "format": "jra_paste",
@@ -90,6 +90,19 @@
     "horses": {
       "1": {
         "workouts": [
+          {
+            "date": "2026-12-02",
+            "training_type": "hill",
+            "center": "栗",
+            "course": "坂路",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 55.2,
+            "total_3f_seconds": 39.9,
+            "total_2f_seconds": 25.8,
+            "last_1f_seconds": 12.9,
+            "work_style": "馬なり余力"
+          },
           {
             "date": "2026-12-16",
             "training_type": "hill",
@@ -100,12 +113,26 @@
             "total_4f_seconds": 56,
             "total_3f_seconds": 40.4,
             "total_2f_seconds": 26.3,
-            "last_1f_seconds": 13.3
+            "last_1f_seconds": 13.3,
+            "work_style": "馬なり余力"
           }
         ]
       },
       "2": {
         "workouts": [
+          {
+            "date": "2026-11-26",
+            "training_type": "hill",
+            "center": "美",
+            "course": "坂路",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 55.4,
+            "total_3f_seconds": 40.4,
+            "total_2f_seconds": 26.1,
+            "last_1f_seconds": 12.7,
+            "work_style": "馬なり余力"
+          },
           {
             "date": "2026-12-10",
             "training_type": "hill",
@@ -116,7 +143,8 @@
             "total_4f_seconds": 59.1,
             "total_3f_seconds": 43.8,
             "total_2f_seconds": 28.9,
-            "last_1f_seconds": 14.5
+            "last_1f_seconds": 14.5,
+            "work_style": "馬なり余力"
           },
           {
             "date": "2026-12-13",
@@ -128,7 +156,8 @@
             "total_4f_seconds": 58.9,
             "total_3f_seconds": 43.5,
             "total_2f_seconds": 29.2,
-            "last_1f_seconds": 14.7
+            "last_1f_seconds": 14.7,
+            "work_style": "馬なり余力"
           },
           {
             "date": "2026-12-16",
@@ -140,12 +169,31 @@
             "total_4f_seconds": 55.3,
             "total_3f_seconds": 40.9,
             "total_2f_seconds": 26.6,
-            "last_1f_seconds": 13.1
+            "last_1f_seconds": 13.1,
+            "work_style": "馬なり余力"
           }
         ]
       },
       "3": {
         "workouts": [
+          {
+            "date": "2026-07-15",
+            "training_type": "wood",
+            "center": "函館",
+            "course": "W",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 71.4,
+            "total_3f_seconds": 55.1,
+            "total_2f_seconds": 39.4,
+            "last_1f_seconds": 13,
+            "work_style": "馬なり余力",
+            "split_5f_seconds": 71.4,
+            "split_4f_seconds": 55.1,
+            "split_3f_seconds": 39.4,
+            "split_2f_seconds": 13,
+            "course_lane": "3"
+          },
           {
             "date": "2026-12-04",
             "training_type": "hill",
@@ -156,7 +204,8 @@
             "total_4f_seconds": 54.3,
             "total_3f_seconds": 39.8,
             "total_2f_seconds": 26,
-            "last_1f_seconds": 12.6
+            "last_1f_seconds": 12.6,
+            "work_style": "馬なり余力"
           },
           {
             "date": "2026-12-09",
@@ -168,7 +217,10 @@
             "total_4f_seconds": 54.4,
             "total_3f_seconds": 39.6,
             "total_2f_seconds": 25.6,
-            "last_1f_seconds": 13
+            "last_1f_seconds": 13,
+            "work_style": "馬なり余力",
+            "partner": "キミヘノメロディー（二歳未勝）",
+            "partner_note": "0.1秒先行0.2秒遅れ"
           },
           {
             "date": "2026-12-16",
@@ -180,12 +232,26 @@
             "total_4f_seconds": 53.3,
             "total_3f_seconds": 39.3,
             "total_2f_seconds": 26,
-            "last_1f_seconds": 12.8
+            "last_1f_seconds": 12.8,
+            "work_style": "馬なり余力"
           }
         ]
       },
       "4": {
         "workouts": [
+          {
+            "date": "2026-10-15",
+            "training_type": "hill",
+            "center": "栗",
+            "course": "坂路",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 53.4,
+            "total_3f_seconds": 39.4,
+            "total_2f_seconds": 25.8,
+            "last_1f_seconds": 13,
+            "work_style": "一杯に追う"
+          },
           {
             "date": "2026-12-12",
             "training_type": "hill",
@@ -196,7 +262,8 @@
             "total_4f_seconds": 54.3,
             "total_3f_seconds": 40.4,
             "total_2f_seconds": 27.4,
-            "last_1f_seconds": 14.4
+            "last_1f_seconds": 14.4,
+            "work_style": "一杯に追う"
           },
           {
             "date": "2026-12-17",
@@ -208,12 +275,26 @@
             "total_4f_seconds": 55.9,
             "total_3f_seconds": 41,
             "total_2f_seconds": 27.1,
-            "last_1f_seconds": 13.9
+            "last_1f_seconds": 13.9,
+            "work_style": "一杯に追う"
           }
         ]
       },
       "5": {
         "workouts": [
+          {
+            "date": "2026-12-02",
+            "training_type": "hill",
+            "center": "栗",
+            "course": "坂路",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 56.1,
+            "total_3f_seconds": 40.2,
+            "total_2f_seconds": 26.3,
+            "last_1f_seconds": 13.2,
+            "work_style": "馬なり余力"
+          },
           {
             "date": "2026-12-16",
             "training_type": "hill",
@@ -224,12 +305,28 @@
             "total_4f_seconds": 57.4,
             "total_3f_seconds": 41.8,
             "total_2f_seconds": 27.3,
-            "last_1f_seconds": 13.8
+            "last_1f_seconds": 13.8,
+            "work_style": "馬なり余力",
+            "pool_note": "12/8 栗プール4周、12/11 栗プール2周"
           }
         ]
       },
       "6": {
         "workouts": [
+          {
+            "date": "2026-11-04",
+            "training_type": "wood",
+            "center": "美",
+            "course": "W",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 69.2,
+            "total_3f_seconds": 53.7,
+            "total_2f_seconds": 37.9,
+            "last_1f_seconds": 11.9,
+            "work_style": "馬なり余力",
+            "course_lane": "6"
+          },
           {
             "date": "2026-12-09",
             "training_type": "wood",
@@ -240,7 +337,24 @@
             "total_4f_seconds": 68.5,
             "total_3f_seconds": 53.3,
             "total_2f_seconds": 38.4,
-            "last_1f_seconds": 11.6
+            "last_1f_seconds": 11.6,
+            "work_style": "強めに追う",
+            "course_lane": "7",
+            "partner": "アレックスケー（二歳1勝）",
+            "partner_note": "外0.2秒先行同入"
+          },
+          {
+            "date": "2026-12-13",
+            "training_type": "hill",
+            "center": "美",
+            "course": "坂路",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 59.8,
+            "total_3f_seconds": 44.8,
+            "total_2f_seconds": 29.8,
+            "last_1f_seconds": 14.7,
+            "work_style": "馬なり余力"
           },
           {
             "date": "2026-12-16",
@@ -252,12 +366,30 @@
             "total_4f_seconds": 68.3,
             "total_3f_seconds": 52.4,
             "total_2f_seconds": 36.9,
-            "last_1f_seconds": 11.6
+            "last_1f_seconds": 11.6,
+            "work_style": "強めに追う",
+            "course_lane": "7",
+            "partner": "ウィステリアリヴァ（古馬3勝）",
+            "partner_note": "馬なりの外0.4秒先行同入"
           }
         ]
       },
       "7": {
         "workouts": [
+          {
+            "date": "2026-10-21",
+            "training_type": "wood",
+            "center": "美",
+            "course": "W",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 83.1,
+            "total_3f_seconds": 68,
+            "total_2f_seconds": 53.9,
+            "last_1f_seconds": 12.1,
+            "work_style": "G前仕掛け",
+            "course_lane": "4"
+          },
           {
             "date": "2026-12-06",
             "training_type": "wood",
@@ -265,10 +397,12 @@
             "course": "W",
             "direction": "不明",
             "going": "良",
-            "total_4f_seconds": 72,
-            "total_3f_seconds": 56.5,
-            "total_2f_seconds": 41.3,
-            "last_1f_seconds": 12.8
+            "total_4f_seconds": 88.1,
+            "total_3f_seconds": 72,
+            "total_2f_seconds": 56.5,
+            "last_1f_seconds": 12.8,
+            "work_style": "馬なり余力",
+            "course_lane": "3"
           },
           {
             "date": "2026-12-11",
@@ -280,7 +414,9 @@
             "total_4f_seconds": 70.2,
             "total_3f_seconds": 55.3,
             "total_2f_seconds": 41.2,
-            "last_1f_seconds": 12.9
+            "last_1f_seconds": 12.9,
+            "work_style": "馬なり余力",
+            "course_lane": "6"
           },
           {
             "date": "2026-12-16",
@@ -292,7 +428,9 @@
             "total_4f_seconds": 68,
             "total_3f_seconds": 53.2,
             "total_2f_seconds": 39.3,
-            "last_1f_seconds": 11.9
+            "last_1f_seconds": 11.9,
+            "work_style": "馬なり余力",
+            "course_lane": "8"
           }
         ]
       },
@@ -307,7 +445,9 @@
             "going": "重",
             "total_3f_seconds": 54.5,
             "total_2f_seconds": 39.3,
-            "last_1f_seconds": 13.2
+            "last_1f_seconds": 13.2,
+            "work_style": "馬なり余力",
+            "course_lane": "5"
           },
           {
             "date": "2026-12-11",
@@ -316,10 +456,13 @@
             "course": "CW",
             "direction": "不明",
             "going": "重",
-            "total_4f_seconds": 67.6,
-            "total_3f_seconds": 52.9,
-            "total_2f_seconds": 38.3,
-            "last_1f_seconds": 11.9
+            "total_4f_seconds": 99.8,
+            "total_3f_seconds": 67.6,
+            "total_2f_seconds": 52.9,
+            "last_1f_seconds": 11.9,
+            "work_style": "一杯に追う",
+            "course_lane": "8",
+            "seven_furlong_seconds": 99.8
           },
           {
             "date": "2026-12-16",
@@ -328,15 +471,30 @@
             "course": "B",
             "direction": "不明",
             "going": "稍重",
-            "total_4f_seconds": 65,
-            "total_3f_seconds": 50.2,
-            "total_2f_seconds": 37.2,
-            "last_1f_seconds": 11.8
+            "total_4f_seconds": 80.5,
+            "total_3f_seconds": 65,
+            "total_2f_seconds": 50.2,
+            "last_1f_seconds": 11.8,
+            "work_style": "強めに追う",
+            "course_lane": "8"
           }
         ]
       },
       "9": {
         "workouts": [
+          {
+            "date": "2026-06-10",
+            "training_type": "hill",
+            "center": "美",
+            "course": "坂路",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 53.5,
+            "total_3f_seconds": 39.4,
+            "total_2f_seconds": 25.9,
+            "last_1f_seconds": 12.5,
+            "work_style": "強めに追う"
+          },
           {
             "date": "2026-12-09",
             "training_type": "wood",
@@ -347,7 +505,11 @@
             "total_4f_seconds": 70.3,
             "total_3f_seconds": 54.3,
             "total_2f_seconds": 39.2,
-            "last_1f_seconds": 12
+            "last_1f_seconds": 12,
+            "work_style": "馬なり余力",
+            "course_lane": "9",
+            "partner": "マイネルカエルラ（二歳未勝）",
+            "partner_note": "外0.3秒先行0.2秒遅れ"
           },
           {
             "date": "2026-12-13",
@@ -359,7 +521,10 @@
             "total_4f_seconds": 55.4,
             "total_3f_seconds": 40,
             "total_2f_seconds": 26.2,
-            "last_1f_seconds": 13.1
+            "last_1f_seconds": 13.1,
+            "work_style": "馬なり余力",
+            "partner": "クリュソス（新馬）",
+            "partner_note": "0.3秒追走同入"
           },
           {
             "date": "2026-12-16",
@@ -371,12 +536,29 @@
             "total_4f_seconds": 71.5,
             "total_3f_seconds": 55.4,
             "total_2f_seconds": 39.6,
-            "last_1f_seconds": 11.8
+            "last_1f_seconds": 11.8,
+            "work_style": "馬なり余力",
+            "course_lane": "4",
+            "partner": "ジャンブルビー（新馬）",
+            "partner_note": "外0.6秒先行同入"
           }
         ]
       },
       "10": {
         "workouts": [
+          {
+            "date": "2026-11-26",
+            "training_type": "hill",
+            "center": "栗",
+            "course": "坂路",
+            "direction": "不明",
+            "going": "稍重",
+            "total_4f_seconds": 55.1,
+            "total_3f_seconds": 39.6,
+            "total_2f_seconds": 25.9,
+            "last_1f_seconds": 12.5,
+            "work_style": "馬なり余力"
+          },
           {
             "date": "2026-12-11",
             "training_type": "hill",
@@ -387,7 +569,8 @@
             "total_4f_seconds": 55.3,
             "total_3f_seconds": 39.6,
             "total_2f_seconds": 25.8,
-            "last_1f_seconds": 12.8
+            "last_1f_seconds": 12.8,
+            "work_style": "馬なり余力"
           },
           {
             "date": "2026-12-16",
@@ -399,12 +582,26 @@
             "total_4f_seconds": 55.7,
             "total_3f_seconds": 40.6,
             "total_2f_seconds": 26.7,
-            "last_1f_seconds": 13.1
+            "last_1f_seconds": 13.1,
+            "work_style": "馬なり余力"
           }
         ]
       },
       "11": {
         "workouts": [
+          {
+            "date": "2026-10-07",
+            "training_type": "hill",
+            "center": "栗",
+            "course": "坂路",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 54.8,
+            "total_3f_seconds": 39.4,
+            "total_2f_seconds": 25.5,
+            "last_1f_seconds": 12.7,
+            "work_style": "強めに追う"
+          },
           {
             "date": "2026-12-09",
             "training_type": "wood",
@@ -412,10 +609,25 @@
             "course": "CW",
             "direction": "不明",
             "going": "重",
-            "total_4f_seconds": 66.9,
-            "total_3f_seconds": 52.2,
-            "total_2f_seconds": 37.2,
-            "last_1f_seconds": 11.8
+            "total_4f_seconds": 83.4,
+            "total_3f_seconds": 66.9,
+            "total_2f_seconds": 52.2,
+            "last_1f_seconds": 11.8,
+            "work_style": "強めに追う",
+            "course_lane": "6"
+          },
+          {
+            "date": "2026-12-13",
+            "training_type": "hill",
+            "center": "栗",
+            "course": "坂路",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 58.4,
+            "total_3f_seconds": 41.9,
+            "total_2f_seconds": 27.1,
+            "last_1f_seconds": 13.6,
+            "work_style": "馬なり余力"
           },
           {
             "date": "2026-12-16",
@@ -427,12 +639,28 @@
             "total_4f_seconds": 66.4,
             "total_3f_seconds": 51.1,
             "total_2f_seconds": 36.7,
-            "last_1f_seconds": 12
+            "last_1f_seconds": 12,
+            "work_style": "一杯に追う",
+            "course_lane": "6"
           }
         ]
       },
       "12": {
         "workouts": [
+          {
+            "date": "2026-11-26",
+            "training_type": "wood",
+            "center": "美",
+            "course": "W",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 85.2,
+            "total_3f_seconds": 68.4,
+            "total_2f_seconds": 53.3,
+            "last_1f_seconds": 12.1,
+            "work_style": "強めに追う",
+            "course_lane": "5"
+          },
           {
             "date": "2026-12-11",
             "training_type": "wood",
@@ -440,10 +668,14 @@
             "course": "W",
             "direction": "不明",
             "going": "稍重",
-            "total_4f_seconds": 68.7,
-            "total_3f_seconds": 53.9,
-            "total_2f_seconds": 39.1,
-            "last_1f_seconds": 11.8
+            "total_4f_seconds": 85.2,
+            "total_3f_seconds": 68.7,
+            "total_2f_seconds": 53.9,
+            "last_1f_seconds": 11.8,
+            "work_style": "馬なり余力",
+            "course_lane": "7",
+            "partner": "ノルトハウゼン（二歳未勝）",
+            "partner_note": "外0.5秒先行0.1秒遅れ"
           },
           {
             "date": "2026-12-16",
@@ -455,12 +687,26 @@
             "total_4f_seconds": 54.1,
             "total_3f_seconds": 39.1,
             "total_2f_seconds": 25,
-            "last_1f_seconds": 12.1
+            "last_1f_seconds": 12.1,
+            "work_style": "G前仕掛け"
           }
         ]
       },
       "13": {
         "workouts": [
+          {
+            "date": "2026-11-26",
+            "training_type": "hill",
+            "center": "栗",
+            "course": "坂路",
+            "direction": "不明",
+            "going": "稍重",
+            "total_4f_seconds": 54.9,
+            "total_3f_seconds": 39.1,
+            "total_2f_seconds": 25.4,
+            "last_1f_seconds": 12.6,
+            "work_style": "馬なり余力"
+          },
           {
             "date": "2026-12-16",
             "training_type": "hill",
@@ -471,12 +717,28 @@
             "total_4f_seconds": 56.3,
             "total_3f_seconds": 41.8,
             "total_2f_seconds": 27.2,
-            "last_1f_seconds": 13.3
+            "last_1f_seconds": 13.3,
+            "work_style": "馬なり余力",
+            "partner": "マーゴットアテナ（新馬）",
+            "partner_note": "1.1秒追走同入"
           }
         ]
       },
       "14": {
         "workouts": [
+          {
+            "date": "2026-12-02",
+            "training_type": "hill",
+            "center": "栗",
+            "course": "坂路",
+            "direction": "不明",
+            "going": "良",
+            "total_4f_seconds": 53.8,
+            "total_3f_seconds": 39.4,
+            "total_2f_seconds": 25.2,
+            "last_1f_seconds": 12.6,
+            "work_style": "馬なり余力"
+          },
           {
             "date": "2026-12-16",
             "training_type": "hill",
@@ -487,7 +749,8 @@
             "total_4f_seconds": 56.4,
             "total_3f_seconds": 40.9,
             "total_2f_seconds": 25.7,
-            "last_1f_seconds": 12.8
+            "last_1f_seconds": 12.8,
+            "work_style": "馬なり余力"
           }
         ]
       },
@@ -500,10 +763,12 @@
             "course": "W",
             "direction": "不明",
             "going": "良",
-            "total_4f_seconds": 67.4,
-            "total_3f_seconds": 52.7,
-            "total_2f_seconds": 38.8,
-            "last_1f_seconds": 12.4
+            "total_4f_seconds": 83.2,
+            "total_3f_seconds": 67.4,
+            "total_2f_seconds": 52.7,
+            "last_1f_seconds": 12.4,
+            "work_style": "馬なり余力",
+            "course_lane": "9"
           },
           {
             "date": "2026-12-10",
@@ -515,7 +780,9 @@
             "total_4f_seconds": 70.8,
             "total_3f_seconds": 54.4,
             "total_2f_seconds": 39.6,
-            "last_1f_seconds": 12.3
+            "last_1f_seconds": 12.3,
+            "work_style": "馬なり余力",
+            "course_lane": "3"
           },
           {
             "date": "2026-12-16",
@@ -524,10 +791,12 @@
             "course": "W",
             "direction": "不明",
             "going": "稍重",
-            "total_4f_seconds": 65.7,
-            "total_3f_seconds": 51.5,
-            "total_2f_seconds": 38.5,
-            "last_1f_seconds": 13
+            "total_4f_seconds": 81.6,
+            "total_3f_seconds": 65.7,
+            "total_2f_seconds": 51.5,
+            "last_1f_seconds": 13,
+            "work_style": "馬なり余力",
+            "course_lane": "2"
           }
         ]
       },
@@ -543,10 +812,13 @@
             "total_4f_seconds": 67.7,
             "total_3f_seconds": 52.6,
             "total_2f_seconds": 38.3,
-            "last_1f_seconds": 12.2
+            "last_1f_seconds": 12.2,
+            "work_style": "馬なり余力",
+            "course_lane": "6"
           }
         ]
       }
-    }
+    },
+    "notes": "短評・追い方・併せ馬情報はユーザー貼付原文に基づく。連闘中間軽め、プール周回も原文記載を保持。時計は記載値のみ。"
   }
 }

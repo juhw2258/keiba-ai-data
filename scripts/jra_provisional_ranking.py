@@ -197,7 +197,7 @@ def class_experience_score(history, target_race_summary):
     }
 
 
-def score_past_run(row, race, race_level=None, past_summary="", race_level_coverage=1.0, horse_history=None, target_race_summary=""):
+def score_past_run(row, race, race_level=None, past_summary="", race_level_coverage=1.0, horse_history=None, target_race_summary="", separate_opponent_level=False):
     """Score a past run only from verified evidence; non-starters are not performances."""
     finish_text = str(row.get("finish") or "")
     normalized_finish = unicodedata.normalize("NFKC", finish_text).strip()
@@ -444,9 +444,12 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
         sum(weight*value for weight,value,_ in dimensions.values() if value is not None)/available_weight
         if available_weight else None
     )
-    opponent_weight=opponent_weight_for_race(race.get("race_summary",""))
+    # For a 2yo target race, opponent quality is a separate horse-level 40% component.
+    # Do not blend it into each individual past run: doing so double-counts and
+    # makes the agreed 60/40 target-race allocation impossible to audit.
+    opponent_weight=0.0 if separate_opponent_level else opponent_weight_for_race(race.get("race_summary",""))
     integrated_score=own_score
-    if own_score is not None and trusted_race_level is not None:
+    if not separate_opponent_level and own_score is not None and trusted_race_level is not None:
         integrated_score=own_score*(1.0-opponent_weight)+trusted_race_level*opponent_weight
     score=max(0,min(100,integrated_score)) if integrated_score is not None and available_weight>=40 else None
     missing=[name for name,(_,value,_) in dimensions.items() if value is None]
@@ -454,6 +457,7 @@ def score_past_run(row, race, race_level=None, past_summary="", race_level_cover
       "finish":pos,"field_size":n,"gap_lengths":gap,"race_level":race_level,
       "own_performance_score":round(own_score,1) if own_score is not None else None,
       "opponent_level_weight":opponent_weight,
+      "opponent_level_separate_component":bool(separate_opponent_level),
       "integrated_score":round(integrated_score,1) if integrated_score is not None else None,
       "dimension_points":{
           k:(round(w*v/available_weight,2) if v is not None and available_weight else None)
@@ -770,17 +774,35 @@ def history_before_target_date(history, target_date):
     return unique
 
 
-def is_two_year_old_new_or_maiden(race):
-    # JRA pages and pasted cards may mix ASCII/full-width digits and spacing.
-    # Normalize before deciding whether workouts may carry the stronger 2yo weight.
-    # This deliberately accepts both JRA's ASCII and full-width numeral rendering.
+def is_two_year_old_race(race):
+    """Detect every 2yo target category, not only debut/maiden."""
     text = unicodedata.normalize("NFKC", " ".join(str(x or "") for x in (
         race.get("race_title"), race.get("race_label"),
         (race.get("conditions") or {}).get("age_class"),
         (race.get("conditions") or {}).get("race_class"),
+        (race.get("conditions") or {}).get("class"),
     )))
     text = re.sub(r"\\s+", "", text)
-    return bool(re.search(r"2歳.*(?:新馬|未勝利)|(?:新馬|未勝利).*2歳", text))
+    return "2歳" in text
+
+
+def is_two_year_old_new_or_maiden(race):
+    """Workout-context detector; separate from the all-2yo ability formula."""
+    if not is_two_year_old_race(race):
+        return False
+    text = unicodedata.normalize("NFKC", " ".join(str(x or "") for x in (
+        race.get("race_title"), race.get("race_label"),
+        (race.get("conditions") or {}).get("race_class"),
+        (race.get("conditions") or {}).get("class"),
+    )))
+    return bool(re.search(r"新馬|未勝利", text))
+
+
+def combine_two_year_old_ability_score(past_run_score, opponent_level_score):
+    """Strict 2yo ability split: own past-run ability 60%, opponent level 40%."""
+    if past_run_score is None or opponent_level_score is None:
+        return None
+    return round(0.60 * float(past_run_score) + 0.40 * float(opponent_level_score), 1)
 
 
 def combine_ability_score(base, condition_fit, workout, strong_workout=False, workout_confidence=1.0):
@@ -1170,6 +1192,7 @@ def main():
             row,rawrace,race_score,past.get("race_summary",""),
             race_level_coverage=race_level_coverage,
             horse_history=eligible_history,
+            separate_opponent_level=is_two_year_old_race(race),
             target_race_summary=" ".join(str(x or "") for x in (
               race.get("race_title"), race.get("race_label"),
               (race.get("conditions") or {}).get("age_class"),
@@ -1225,18 +1248,32 @@ def main():
           "weather":venue_condition.get("weather") if official_condition_matched else None,
           "source_url":venue_condition.get("source_url") if official_condition_matched else None,
         }
-        # Past-run ability remains primary. Current-condition fit is a small
-        # 5% modifier. Workout scores are reported separately and never alter ability.
-        provisional=past_composite
+        # 2yo ability is a strict, separate 60/40 allocation:
+        # own past-run composite (latest-four average 75% + peak 25%) = 60%;
+        # the horse's scored opponent-level average = 40%.
+        # No condition-fit or workout points are mixed into this ability score.
+        two_year_old_target = is_two_year_old_race(race)
+        opponent_score_used = hs.get("opponent_level_average")
+        if two_year_old_target:
+          provisional = combine_two_year_old_ability_score(past_composite, opponent_score_used)
+          ability_status = (
+            "SCORED_60_40" if provisional is not None else
+            "INCOMPLETE_60_40_OPPONENT" if past_composite is not None and opponent_score_used is None else
+            "INCOMPLETE_60_40_PAST_RUN" if opponent_score_used is not None and past_composite is None else
+            "INCOMPLETE_60_40_BOTH"
+          )
+        else:
+          provisional=past_composite
+          provisional, _ = combine_ability_score(
+            provisional, fit_score, workout_score, False, workout_confidence
+          )
+          ability_status=(
+            "SCORED" if vals else "WORKOUT_ONLY" if workout_score is not None
+            else "NO_PAST_RUNS" if not eligible_history
+            else "MISSING_RESULT_EVIDENCE"
+          )
         strong_workout = is_two_year_old_new_or_maiden(race)
-        provisional, workout_weight_applied = combine_ability_score(
-          provisional, fit_score, workout_score, strong_workout, workout_confidence
-        )
-        ability_status=(
-          "SCORED" if vals else "WORKOUT_ONLY" if workout_score is not None
-          else "NO_PAST_RUNS" if not eligible_history
-          else "MISSING_RESULT_EVIDENCE"
-        )
+        workout_weight_applied = 0.0
         rows.append({
           "horse_number":h.get("horse_number"),"horse_name":h.get("horse_name"),
           "gate_number":h.get("gate_number"),"sex":h.get("sex"),"age":h.get("age"),
@@ -1244,7 +1281,16 @@ def main():
           "horse_weight":h.get("horse_weight"),"horse_weight_change":h.get("horse_weight_change"),
           "jockey":h.get("jockey"),"carried_weight":h.get("carried_weight"),"trainer":h.get("trainer"),
           "ability_status":ability_status,
-          "ability_note":"過去走評価＋過去対戦レベル統合（調教点は能力順位に不使用）" if vals else "過去走の能力材料不足。調教点のみでは能力順位を作らない",
+          "ability_note":("2歳戦：過去走60%＋過去対戦レベル40%。両方の根拠が揃った場合のみ能力点を算出。調教・条件適性は能力点に混入させない" if two_year_old_target else "過去走評価を基礎に条件適性を補助。調教点は能力順位に不使用") if vals else "過去走の能力材料不足。調教点のみでは能力順位を作らない",
+          "ability_formula":"past_run_60_opponent_level_40" if two_year_old_target else "past_run_composite",
+          "ability_score_components":{
+            "past_run_composite":past_composite,
+            "past_run_weight":0.60 if two_year_old_target else 1.0,
+            "opponent_level_average":opponent_score_used if two_year_old_target else None,
+            "opponent_level_weight":0.40 if two_year_old_target else 0.0,
+            "calculated_score":provisional,
+            "complete":provisional is not None
+          },
           "past_run_peak":round(peak,1) if peak is not None else None,
           "past_run_average":round(avg,1) if avg is not None else None,
           "past_run_composite":past_composite,
@@ -1543,8 +1589,8 @@ def main():
       "stage_audit":stage_audit,"completed_stage_count":sum(x["status"]=="complete" for x in stage_audit),"stage_count":12,
       "official_track_condition_coverage":round(track_condition_coverage,3),
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
-      "ranking_formula":"Base ability = latest four scored past runs: average 75% + peak 25%; each past run is scored out of 100 across six evidence dimensions, including confidence-adjusted reference-race opponent quality and verified within-race closing-speed rank. Available current-condition suitability contributes 5%. A comparable-history draw adjustment and saved venue/style bias are small additive corrections and are shown separately. Workout influence is 20% for 2yo debut/maiden races and 5% otherwise, both reduced by evidence confidence; provider-grade-only workout evidence uses confidence 0.4. Missing evidence is never invented and all coverage is reported.",
-      "past_run_scoring_weights":{"performance":25,"margin":15,"position":15,"pace_and_shape":15,"effort":15,"adversity":15,"minimum_verified_weight":40},
+      "ranking_formula":"2yo target races: ability score = (latest-four past-run composite × 0.60) + (horse-level past-opponent strength average × 0.40). Past-run composite = evidence-weighted average 75% + peak 25%; each past run is scored independently across eight evidence dimensions, with no opponent-level blending inside the run. If either 60% or 40% component is missing, the official 2yo ability score remains null and is marked incomplete; no neutral score is invented. Workouts, current-condition fit, and track/draw adjustments are kept separate from the 60/40 ability score. Other age groups retain their existing formula. Missing evidence and coverage are reported.",
+      "past_run_scoring_weights":{"走破内容":20,"走破タイム":15,"着差":10,"位置取り":10,"ペース・展開":10,"走りの質・余力":10,"不利・条件面":10,"クラス実績":15,"minimum_verified_weight":40},
       "limitations":["JRA result-page lap splits and 3/4-corner positions are parsed where the official result page exposes them; historical pages without these fields remain explicitly unscored.",
         "Condition-fit uses available surface/distance/venue/going fields; course-variant and target-day track-bias evidence are not fully represented.",
         "JRA public source currently supplies no verified workout score in this pipeline; workout_score remains null unless a documented input file is provided.",

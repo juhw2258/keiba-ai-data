@@ -96,12 +96,20 @@ class JRARaceMetricsTests(unittest.TestCase):
               <a href="/JRADB/accessU.html?CNAME=horse">テスト馬</a>
             </body></html>"""
             valid.raise_for_status.return_value = None
-            client.session.get = MagicMock(side_effect=[empty, valid])
+            client.session.get = MagicMock(return_value=empty)
+            client.session.post = MagicMock(side_effect=[empty, valid])
             page = client.post_cname("sw01dde1006202605080120261227/BB")
             self.assertIn("テスト馬", page.get_text())
-            self.assertEqual(client.session.get.call_count, 2)
-            self.assertIn("sp.jra.jp", client.session.get.call_args_list[0].args[0])
-            self.assertIn("www.jra.go.jp", client.session.get.call_args_list[1].args[0])
+            self.assertEqual(client.session.get.call_count, 1)
+            self.assertEqual(client.session.post.call_count, 2)
+            self.assertEqual(client.session.get.call_args_list[0].args[0],
+                             "https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde1006202605080120261227/BB")
+            self.assertEqual(client.session.post.call_args_list[0].args[0],
+                             "https://sp.jra.jp/JRADB/accessD.html")
+            self.assertEqual(client.session.post.call_args_list[0].kwargs["data"],
+                             {"cname": "sw01dde1006202605080120261227/BB"})
+            self.assertEqual(client.session.post.call_args_list[1].args[0],
+                             "https://sp.jra.jp/JRADB/accessD.html")
 
     def test_race_card_falls_back_to_www_host_after_sp_403(self):
         with TemporaryDirectory() as cache:

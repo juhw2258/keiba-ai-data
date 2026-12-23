@@ -97,6 +97,27 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertEqual(stage8["ranking"][-1]["evidence_status"], "not_available")
         self.assertEqual(stage9["ranking"][-1]["evidence_status"], "not_available")
 
+    def test_reference_review_requires_verified_full_history_coverage(self):
+        for horse in self.race["ranking"]:
+            horse["history_checked"] = True
+            horse["history_total_starts"] = 2
+            horse["history_source"] = "official_horse_profile"
+            horse["history_scope"] = "JRA_official_only"
+            horse["coverage"] = {"required_past_runs": 2}
+            horse["past_runs"][0]["race_url"] = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=test"
+        partial = self.build()
+        stage4 = next(x for x in partial["stage_status"] if x["stage"] == 4)
+        self.assertEqual(stage4["status"], "partial")
+        self.assertFalse(stage4["per_horse"][0]["history_retrieval_complete"])
+
+        for horse in self.race["ranking"]:
+            horse["history_total_starts"] = 1
+            horse["coverage"]["required_past_runs"] = 1
+        complete = self.build()
+        stage4 = next(x for x in complete["stage_status"] if x["stage"] == 4)
+        self.assertEqual(stage4["status"], "complete")
+        self.assertTrue(all(x["history_retrieval_complete"] for x in stage4["per_horse"]))
+
     def test_reference_race_review_exposes_lap_pace_and_missing_evidence(self):
         self.race["ranking"][0]["past_runs"][0]["evidence"].update({
             "finish": 2, "field_size": 12, "gap_lengths": 0.2,

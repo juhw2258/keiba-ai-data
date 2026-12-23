@@ -1335,6 +1335,20 @@ class ProvisionalRankingTests(unittest.TestCase):
             70.0,
         )
 
+    def test_two_year_old_confidence_weights_match_all_four_tiers(self):
+        expected = {
+            0.25: 76.0,
+            0.50: 74.0,
+            0.75: 72.0,
+            1.00: 70.0,
+        }
+        for reliability, score in expected.items():
+            with self.subTest(reliability=reliability):
+                self.assertEqual(
+                    ranking.combine_two_year_old_ability_score(78.0, 58.0, reliability),
+                    score,
+                )
+
     def test_low_opponent_score_is_not_itself_treated_as_missing_evidence(self):
         horse_strength = {
             "reference_race_count": 1,

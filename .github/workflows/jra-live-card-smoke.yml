@@ -1,0 +1,108 @@
+name: JRA live official card smoke test
+
+on:
+  push:
+    branches: [systemize/new-oakes-12-stage-output]
+    paths:
+      - 'scripts/jra_client.py'
+      - 'scripts/jra_week_collector.py'
+      - '.github/workflows/jra-live-card-smoke.yml'
+  schedule:
+    - cron: '30 8 * * 4'
+    - cron: '30 0 * * 5'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jra-live-card-smoke
+  cancel-in-progress: false
+
+jobs:
+  live-card:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore JRA page cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/jra
+          key: jra-pages-${{ runner.os }}-live-smoke-${{ github.run_id }}
+          restore-keys: |
+            jra-pages-${{ runner.os }}-
+          save-always: true
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Collect actual upcoming JRA entry cards through the normal live menu
+        run: |
+          JST_DOW=$(TZ=Asia/Tokyo date +%u)
+          if [ "$JST_DOW" -ge 6 ]; then
+            JRA_DATE=$(TZ=Asia/Tokyo date +%F)
+          else
+            JRA_DATE=$(TZ=Asia/Tokyo date -d "next Sunday" +%F)
+          fi
+          echo "Live JRA smoke target: $JRA_DATE, all venues, first race"
+          ATTEMPT=1
+          while [ "$ATTEMPT" -le 2 ]; do
+            rm -f jra_live_card_smoke.json
+            if python scripts/jra_week_collector.py \
+              --date "$JRA_DATE" --race-number 1 --history-limit 4 \
+              --delay 0.75 --workers 4 --cache-dir .cache/jra \
+              --output jra_live_card_smoke.json; then
+              if python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          p = Path("jra_live_card_smoke.json")
+          if not p.exists():
+              raise SystemExit(1)
+          d = json.loads(p.read_text(encoding="utf-8"))
+          races = d.get("races") or []
+          ok = (
+              d.get("source") == "JRA official website"
+              and d.get("status") == "complete"
+              and len(races) >= 1
+              and all((r.get("runners") or []) for r in races)
+              and all(
+                  h.get("horse_number") is not None
+                  and h.get("horse_name")
+                  and str(h.get("horse_profile_url") or "").startswith("https://")
+                  for r in races for h in r.get("runners", [])
+              )
+          )
+          print(json.dumps({
+              "status": d.get("status"),
+              "date": d.get("requested_date"),
+              "race_count": len(races),
+              "runner_count": sum(len(r.get("runners") or []) for r in races),
+              "history_rows": d.get("history_rows"),
+              "errors": d.get("errors"),
+              "validation_passed": ok,
+          }, ensure_ascii=False))
+          raise SystemExit(0 if ok else 1)
+          PY
+              then
+                exit 0
+              fi
+            fi
+            if [ "$ATTEMPT" -lt 2 ]; then
+              echo "Live JRA card not complete yet; retrying after 30 seconds."
+              sleep 30
+            fi
+            ATTEMPT=$((ATTEMPT+1))
+          done
+          echo "Live JRA official-card smoke test failed."
+          exit 1
+      - name: Save live-card diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-live-card-smoke-${{ github.run_id }}
+          path: jra_live_card_smoke.json
+          if-no-files-found: warn
+          retention-days: 14

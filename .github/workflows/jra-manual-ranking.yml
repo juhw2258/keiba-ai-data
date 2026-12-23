@@ -111,6 +111,8 @@ jobs:
           ]
           if data.get("cname"):
               command.extend(["--cname", str(data["cname"])])
+          if data.get("official_result_url"):
+              command.extend(["--official-result-url", str(data["official_result_url"])])
           subprocess.run(command, check=True)
           PY
       - name: Verify pasted race card and merge supplied workouts

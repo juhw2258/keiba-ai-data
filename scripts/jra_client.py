@@ -625,9 +625,21 @@ class JRAClient:
             ):
                 race_name = heading_text
                 break
+        race_number = None
+        for image in soup.find_all("img"):
+            image_label = str(image.get("alt") or "").strip()
+            number_match = re.search(r"(\\d{1,2})\\s*レース", image_label)
+            if number_match:
+                race_number = int(number_match.group(1))
+                break
+        if race_number is None:
+            number_match = re.search(r"(?<![0-9])(\\d{1,2})R(?![0-9])", race_body_text)
+            if number_match:
+                race_number = int(number_match.group(1))
         return {
             "url": url,
             "title": soup.title.get_text(" ", strip=True) if soup.title else "",
+            "race_number": race_number,
             "race_name": race_name,
             # Full official page text contains the date, venue, race name,
             # age category and class; retain it for reference-race scoring.

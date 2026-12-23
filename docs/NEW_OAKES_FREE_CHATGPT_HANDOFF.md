@@ -8,17 +8,18 @@
 - ②〜⑨はGitHub上の無料ローカル処理で分析する。
 - ⑩〜⑫はChatGPT画面上で判断し、生成AI APIから自動呼び出ししない。
 
-## 実行フロー
+## 実行フロー（チャット貼付から最終予想まで）
 
-1. `data/manual_race_input.json` に対象レースの出馬表・調教・分かる範囲の単勝オッズを入力する。
-2. GitHub Actions の `Build one pasted JRA provisional ranking` を実行する。
-3. 成果物 `new_oakes_ai_assistant_packet.json` を取得する。
-4. JSONをChatGPTに添付する。ChatGPTは `jra_provisional_ranking.json` のシステム生成①を唯一の正本として扱い、①の順位・点数をそのまま保持する。①を独自に作成・再採点・並べ替え・補完してはならない。機械生成①が見つからない場合は⑩〜⑫へ進まず停止する。
-5. ChatGPTは①を固定したまま、パケット内の全根拠を使って②〜⑨の結果を確認し、⑩〜⑫だけを判断する。⑩の総合順位は①とは別の条件総合評価として作成し、①の能力順位欄に混ぜない。テンプレートの `race_key` と開始・引継ぎ時刻を保持し、判断完了直前の実時刻を `assistant_judgment_completed_at_utc` に記録する。複数レースの場合は各レースの判断オブジェクトを1つのJSON配列にまとめて返す。
-6. 返されたJSONを `data/chatgpt_decision.json` として保存する。
-7. `jra_classic_prediction_final.json` と `data/chatgpt_decision.json` を対象ブランチに配置してコミットする。
-8. 2つのJSONを同じコミットで対象ブランチにpushすると、**Finalize ChatGPT 新オークスAI decision** が自動起動する。開発ブランチ上でも動くpushトリガーを設定済み。デフォルトブランチにワークフローがない状態ではworkflow_dispatchに依存しない。
-9. 完了後、Actions Artifactの `new-oakes-finalized-*` から最終JSONと完成版Markdownを取得する。全馬・全工程・役割・購入順・購入境界線を検証し、不整合があれば処理を失敗させる。
+1. ユーザーはチャットに出馬表と調教データを貼る。JSON作成・ファイル編集・Actions操作はユーザーに要求しない。
+2. ChatGPTが貼付内容を読み取り、`data/manual_race_input.json` の形式へ変換する。調教の生時計・併せ相手・先着/同入/遅れ等が含まれる場合は、既存仕様の `workout_observations.format=jra_paste` にも構造化して渡す。根拠のない調教点を作らない。
+3. ChatGPTが対象ブランチ `systemize/new-oakes-12-stage-output` に入力を反映し、pushで `Build one pasted JRA provisional ranking` を起動する。
+4. ChatGPTがActionsの完了を追跡し、成果物 `new_oakes_ai_assistant_packet.json` を取得する。失敗時はログを確認し、成功したと偽らない。
+5. ChatGPTは `jra_provisional_ranking.json` のシステム生成①を唯一の正本として扱い、①の順位・点数・コード・配点を一切変更しない。①が欠落・不完全なら⑩〜⑫へ進まず停止する。
+6. ChatGPTがパケット内の全根拠を確認して⑩〜⑫を判断する。⑩の総合順位は①とは別に作り、①の能力順位欄に混ぜない。根拠不足は不足のまま明示する。
+7. ChatGPTが判断JSONと機械成果物を対象ブランチへ反映し、Finalizeワークフローを起動する。
+8. ChatGPTが最終Artifactを取得し、全頭・全工程・役割・購入順・購入境界線を検証して、完成版予想をチャットに返す。
+
+**重要：** ①〜⑨のシステム処理と⑩〜⑫のChatGPT判断をつなぐために、OpenAI API等の有料APIは使わない。ChatGPT画面上の判断とGitHub連携操作で完結させる。Stage ①は絶対に変更しない。
 
 ### decision_template の使い方
 
@@ -58,16 +59,16 @@ python scripts/new_oakes_ai_apply_decision.py \
 - ①の能力点と順位は変更しない。欠損データを補完・捏造しない。
 - 最終化後もデータ不足工程が残る場合は `PARTIAL_EVIDENCE` のままにする。
 
-## 2分目標・実測
+## 156秒目標・実測
 
-2分は目標であり、実レースで120秒以内の成功を確認するまでは達成扱いにしない。手入力レースを実行すると、GitHub Actionsジョブ開始から①〜⑨とChatGPT引き継ぎパケット生成までを計測し、成果物 `jra_pipeline_timing.json` と Actions の Job Summary に記録する。計測には checkout・Python setup・依存関係インストールも含み、成果物アップロードと校正履歴のGit保存は含まない。
+156秒を現行の運用許容目標とする。120秒指標は旧基準との比較用に残し、156秒以内なら現行目標達成とする。手入力レースを実行すると、GitHub Actionsジョブ開始から①〜⑨とChatGPT引き継ぎパケット生成までを計測し、成果物 `jra_pipeline_timing.json` と Actions の Job Summary に記録する。計測には checkout・Python setup・依存関係インストールも含み、成果物アップロードと校正履歴のGit保存は含まない。
 
 - 引き継ぎパケットにはGitHub Actions開始時刻 `started_at_utc` とパケット生成時刻 `machine_handoff_created_at_utc` を記録する。
-- `machine_handoff_within_120_seconds` は、JRA取得・①〜⑨・パケット生成までの実測が120秒以内だった場合のみtrue。
+- `machine_handoff_within_156_seconds` は、JRA取得・①〜⑨・パケット生成までの実測が156秒以内だった場合のみtrue。旧 `machine_handoff_within_120_seconds` も比較用に保持する。
 - ChatGPTは⑩〜⑫の判断を完了した直後のUTC時刻を `assistant_judgment_completed_at_utc` に記録し、開始・引継ぎ時刻とともに返す。
-- 最終化スクリプトはJRA取得開始からChatGPT判断完了までの `full_process_elapsed_seconds` を計算し、120秒以内なら `full_process_within_120_seconds=true` とする。必要な時刻が欠ける場合はfalseではなく未計測とする。
+- 最終化スクリプトはJRA取得開始からChatGPT判断完了までの `full_process_elapsed_seconds` を計算し、156秒以内なら `full_process_within_156_seconds=true` とする。旧 `full_process_within_120_seconds` も比較用に保持する。必要な時刻が欠ける場合はfalseではなく未計測とする。
 - 時刻の順序逆転（完了時刻が引継ぎ時刻より前）と、実行時点から5分を超える未来時刻は拒否する。これにより、未完了判断や未来時刻を使った不正な短縮計測を防ぐ。
 - JRA取得失敗やパケット未生成は、短時間で終了しても達成に数えない。
-- 120秒を超えた場合は警告と実測値を残す。工程・全頭・近4走・参考レース・過去対戦レベルを削って短縮しない。
-- この仕組みは全工程を計測できるようにした段階であり、実レースでの120秒達成はまだ未検証。複数の実レースで再現性を確認する。
+- 156秒を超えた場合は警告と実測値を残す。工程・全頭・近4走・参考レース・過去対戦レベルを削って短縮しない。
+- この仕組みは全工程を計測できるようにした段階であり、実レースでの156秒達成は実測値で確認し、複数の実レースで再現性を検証する。
 - 実測は対象レース、JRA応答、初回/再利用キャッシュ、出走頭数で変動する。

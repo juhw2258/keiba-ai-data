@@ -90,6 +90,33 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertEqual(stage8["ranking"][-1]["evidence_status"], "not_available")
         self.assertEqual(stage9["ranking"][-1]["evidence_status"], "not_available")
 
+    def test_reference_race_review_exposes_lap_pace_and_missing_evidence(self):
+        self.race["ranking"][0]["past_runs"][0]["evidence"].update({
+            "finish": 2, "field_size": 12, "gap_lengths": 0.2,
+            "race_level": 72, "verified_weight": 75,
+            "pace_evidence": {"pace_shape": "前傾", "early_position_ratio": 0.2},
+            "position_evidence": {"3コーナー": 3, "4コーナー": 2},
+            "effort_evidence": {"final_3f": 34.1},
+            "dimension_raw_scores": {"走破内容": 80},
+            "missing_evidence": ["不利・条件面"],
+        })
+        result = self.build()
+        stage4 = next(x for x in result["stage_status"] if x["stage"] == 4)
+        reviewed = stage4["per_horse"][0]["reference_races"][0]
+        self.assertEqual(reviewed["pace_shape"], "前傾")
+        self.assertEqual(reviewed["final_3f"], 34.1)
+        self.assertIn("不利・条件面", reviewed["missing_evidence"])
+        self.assertFalse(reviewed.get("stage1_score_changed", False))
+
+    def test_official_opponent_score_bands_are_used(self):
+        self.assertEqual(new_oakes_ai.opponent_grade(90), "最上位")
+        self.assertEqual(new_oakes_ai.opponent_grade(72), "高水準・大")
+        self.assertEqual(new_oakes_ai.opponent_grade(65), "高水準・中")
+        self.assertEqual(new_oakes_ai.opponent_grade(58), "高水準・小")
+        self.assertEqual(new_oakes_ai.opponent_grade(53), "標準上位")
+        self.assertEqual(new_oakes_ai.opponent_grade(47), "標準")
+        self.assertEqual(new_oakes_ai.opponent_grade(46), "低め")
+
     def test_duplicate_runner_numbers_fail_closed(self):
         self.race["ranking"][2]["horse_number"] = 2
         with self.assertRaises(ValueError):

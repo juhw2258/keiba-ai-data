@@ -587,6 +587,16 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIsNone(missing["latest"])
         self.assertIsNone(missing["trend"])
 
+    def test_two_year_old_aggregation_keeps_peak_but_uses_average_only(self):
+        result = ranking.aggregate_past_run_scores(
+            [{"score": 80}, {"score": 60}, {"score": 70}, {"score": 90}],
+            use_peak_in_composite=False,
+        )
+        self.assertEqual(result["average"], 75.0)
+        self.assertEqual(result["peak"], 90.0)
+        self.assertEqual(result["composite"], 75.0)
+        self.assertEqual(result["composite_method"], "average_only_peak_retained_separately")
+
     def test_weakly_evidenced_peak_is_discounted_in_composite(self):
         result = ranking.aggregate_past_run_scores([
             {"score": 70.0, "evidence": {"scoring_status": "scored", "verified_weight": 100}},

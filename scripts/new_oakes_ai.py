@@ -742,97 +742,140 @@ def evidence_summary(items: Any) -> str:
 
 
 def render_markdown(race: dict[str, Any]) -> str:
-    opponent_by_no = {str(x["horse_number"]): x for x in race["opponent_level_ranking"]}
-    ranking_by_no = {horse_no(x): x for x in race["ranking"]}
-    stage_status_by_no = {x["stage"]: x for x in race["stage_status"]}
+    opponent_by_no = {str(x["horse_number"]): x for x in race.get("opponent_level_ranking", [])}
+    ranking_by_no = {horse_no(x): x for x in race.get("ranking", [])}
+    stage_status_by_no = {x["stage"]: x for x in race.get("stage_status", [])}
     integrated_by_no = {str(x["horse_number"]): x for x in race.get("integrated_ranking", [])}
     assistant_pending = race.get("assistant_judgment_status") != "complete"
     title = str(race.get("race_title") or "")
     title = title.removeprefix(f"{race.get('race_number')}R").strip()
     confidence_label = "機械暫定" if assistant_pending else "確定"
-    axis_text = "ChatGPT判断待ち" if assistant_pending else "・".join(race["conclusion"]["axis"]) or "該当なし"
-    ev_text = "ChatGPT判断待ち" if assistant_pending else race["conclusion"].get("expected_value_s") or "該当なし"
-    win_text = ("各馬の単勝評価表を参照（最終判断待ち）" if assistant_pending
-                else (race["conclusion"].get("win_bet") or race["conclusion"].get("win_bet_status", "不可")))
+    confidence_text = f"{race.get('race_confidence_grade', '保留')}（{race.get('race_confidence_score', '未算出')}・{confidence_label}）"
+    axis_text = "ChatGPT判断待ち" if assistant_pending else "・".join(race.get("conclusion", {}).get("axis", [])) or "該当なし"
+    ev_text = "ChatGPT判断待ち" if assistant_pending else race.get("conclusion", {}).get("expected_value_s") or "該当なし"
+    win_text = ("ChatGPT判断待ち" if assistant_pending
+                else (race.get("conclusion", {}).get("win_bet") or race.get("conclusion", {}).get("win_bet_status", "不可")))
     pace_text = (f"ChatGPT判断待ち（機械暫定：{race.get('race_shape')}）"
-                 if assistant_pending else race.get("race_shape"))
+                 if assistant_pending else race.get("race_shape", "材料不足"))
     lines = [
         f"# {race.get('date')} {race.get('venue')} {race.get('race_number')}R {title}",
-        f"- レース自信度（{confidence_label}）：{race.get('race_confidence_grade')}（{race.get('race_confidence_score')}）",
-        f"- ペース：{pace_text}",
-        f"- 軸：{axis_text}",
-        f"- 期待値S：{ev_text}",
-        f"- 単勝評価：{win_text}",
-        "", "## 能力ランキング・過去対戦水準・今回総合評価",
-        "|能力順|総合順|馬番|馬名|能力点|今回総合点|過去走平均|過去走最高|対戦水準順位|対戦水準点|水準|今回条件評価|",
-        "|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---|---|",
-    ]
-    for h in race["ability_ranking"]:
-        full = ranking_by_no[str(h["horse_number"])]
-        opp = opponent_by_no.get(str(h["horse_number"]), {})
-        integrated = integrated_by_no.get(str(h["horse_number"]), {})
-        integrated_score = integrated.get("score", integrated.get("integrated_score"))
-        integrated_reason = integrated.get("reason", integrated.get("reasons", []))
-        if isinstance(integrated_reason, list):
-            integrated_reason = "・".join(str(x) for x in integrated_reason)
-        lines.append(
-            f"|{h['rank'] or '-'}|{integrated.get('rank') or '-'}|{h['horse_number']}|{h['horse_name']}|"
-            f"{h['score'] if h['score'] is not None else '-'}|"
-            f"{integrated_score if integrated_score is not None else '-'}|"
-            f"{full.get('past_run_average') if full.get('past_run_average') is not None else '-'}|"
-            f"{full.get('past_run_peak') if full.get('past_run_peak') is not None else '-'}|"
-            f"{opp.get('rank') or '-'}|{opp.get('score') if opp.get('score') is not None else '-'}|"
-            f"{opp.get('opponent_level_grade', '未評価')}|{integrated_reason or '根拠未記載'}|"
-        )
-    lines += [
-        "", "## 単勝評価・期待値",
+        "## 1 レース自信度", confidence_text,
+        "## 2 ペース", pace_text,
+        "## 3 軸", axis_text,
+        "## 4 期待値S", ev_text,
+        "## 5 単勝評価",
+        f"単勝評価：{win_text}",
+        "勝率・3着以内率・期待値ランキング：全頭比較",
         "|期待値順|馬番|馬名|単勝オッズ|勝率|3着以内率|期待値|単勝|",
         "|---:|---:|---|---:|---:|---:|---:|---|",
     ]
-    ev_stage = stage_status_by_no[6]
-    for item in ev_stage["ranking"]:
-        horse = ranking_by_no[str(item["horse_number"])]
+    ev_stage = stage_status_by_no.get(6, {})
+    for item in ev_stage.get("ranking", []):
+        horse = ranking_by_no.get(str(item.get("horse_number")), {})
         lines.append(
-            f"|{item['rank'] or '-'}|{item['horse_number']}|{item['horse_name']}|"
-            f"{item['odds'] if item['odds'] is not None else '-'}|"
+            f"|{item.get('rank') or '-'}|{item.get('horse_number', '-')}|{item.get('horse_name', '-')}|"
+            f"{item.get('odds') if item.get('odds') is not None else '-'}|"
             f"{fmt_percent(horse.get('win_probability'))}|"
             f"{fmt_percent(horse.get('top3_probability'))}|"
-            f"{item['expected_value'] if item['expected_value'] is not None else '-'}|"
+            f"{item.get('expected_value') if item.get('expected_value') is not None else '-'}|"
             f"{horse.get('win_bet_assessment', '不可')}|"
         )
     lines += [
-        "", "## 調教ランキング",
+        "## 6 能力ランキング",
+        "①暫定能力ランキング（システム生成・変更なし）",
+        "|順位|馬番|馬名|能力点|過去走最高点|過去走平均点|",
+        "|---:|---:|---|---:|---:|---:|",
+    ]
+    for h in race.get("ability_ranking", []):
+        full = ranking_by_no.get(str(h.get("horse_number")), {})
+        lines.append(
+            f"|{h.get('rank') or '-'}|{h.get('horse_number', '-')}|{h.get('horse_name', '-')}|"
+            f"{h.get('score') if h.get('score') is not None else '-'}|"
+            f"{full.get('past_run_peak') if full.get('past_run_peak') is not None else '-'}|"
+            f"{full.get('past_run_average') if full.get('past_run_average') is not None else '-'}|"
+        )
+    lines += [
+        "⑧過去対戦レベルランキング（①に二重加算しない）",
+        "|順位|馬番|馬名|対戦水準点|水準区分|",
+        "|---:|---:|---|---:|---|",
+    ]
+    for item in race.get("opponent_level_ranking", []):
+        lines.append(
+            f"|{item.get('rank') or '-'}|{item.get('horse_number', '-')}|{item.get('horse_name', '-')}|"
+            f"{item.get('score') if item.get('score') is not None else '-'}|"
+            f"{item.get('opponent_level_grade', '未評価')}|"
+        )
+    lines += [
+        "⑩今回条件の総合評価",
+        "|順位|馬番|馬名|総合点|評価理由|",
+        "|---:|---:|---|---:|---|",
+    ]
+    for item in sorted(race.get("integrated_ranking", []), key=lambda x: x.get("rank", 10**9)):
+        reason = item.get("reason", item.get("reasons", []))
+        if isinstance(reason, list):
+            reason = "・".join(str(x) for x in reason)
+        lines.append(
+            f"|{item.get('rank') or '-'}|{item.get('horse_number', '-')}|{item.get('horse_name', '-')}|"
+            f"{item.get('score', item.get('integrated_score', '-'))}|{reason or '根拠未記載'}|"
+        )
+    lines += [
+        "## 7 調教ランキング（①能力点に混ぜない）",
         "|順位|馬番|馬名|調教点|根拠信頼度|根拠区分|",
         "|---:|---:|---|---:|---:|---|",
     ]
-    for item in race["workout_ranking"]:
+    for item in race.get("workout_ranking", []):
         lines.append(
-            f"|{item['rank'] or '-'}|{item['horse_number']}|{item['horse_name']}|"
-            f"{item['score'] if item['score'] is not None else '-'}|"
+            f"|{item.get('rank') or '-'}|{item.get('horse_number', '-')}|{item.get('horse_name', '-')}|"
+            f"{item.get('score') if item.get('score') is not None else '-'}|"
             f"{item.get('confidence') if item.get('confidence') is not None else '-'}|"
             f"{evidence_summary(item.get('evidence'))}|"
         )
-    pico_text = "ChatGPT判断待ち" if assistant_pending else "・".join(race["roles"]["pico"]) or "該当なし"
-    hole_text = "ChatGPT判断待ち" if assistant_pending else race["conclusion"].get("hole_s") or "該当なし"
-    secondary_count = "ChatGPT判断待ち" if assistant_pending else f"{len(race['roles']['secondary'])}頭"
-    final_heading = ("## 12 最終印（実際の購入順・機械暫定案／未確定）" if assistant_pending
-                     else "## 12 最終印（実際の購入順）")
+    pico_text = "ChatGPT判断待ち" if assistant_pending else "・".join(race.get("roles", {}).get("pico", [])) or "該当なし"
+    hole_text = "ChatGPT判断待ち" if assistant_pending else race.get("conclusion", {}).get("hole_s") or "該当なし"
+    secondary_count = "ChatGPT判断待ち" if assistant_pending else f"{len(race.get('roles', {}).get('secondary', []))}頭"
+    final_heading = ("## 10 最終印（実際の購入順・機械暫定案／未確定）" if assistant_pending
+                     else "## 10 最終印（実際の購入順）")
     lines += [
-        "", "## ピコ型", pico_text,
-        "", "## 穴S", hole_text,
-        "", f"紐：{secondary_count}",
-        "", final_heading,
-        "|優先|印|馬番|馬名|役割|購入|", "|---:|---|---:|---|---|---|",
+        "## 8 ピコ型", pico_text,
+        "## 9 穴S", hole_text,
+        f"最終印直前確認：レース自信度 {confidence_text} ／ 紐頭数 {secondary_count}",
+        final_heading,
+        "|優先|印|馬番|馬名|役割|購入|",
+        "|---:|---|---:|---|---|---|",
     ]
-    for h in race["purchase_order"]:
-        lines.append(
-            f"|{h['priority']}|{h['mark']}|{h['horse_number']}|{h['horse_name']}|"
-            f"{'・'.join(h['role_tags']) or '-'}|{'購入' if h['purchase'] else '非購入'}|"
-        )
-        cutoff = race["stage12"].get("buy_cutoff_after", race["stage12"].get("machine_draft_buy_cutoff_after"))
-        if cutoff and h["priority"] == cutoff:
+    purchase_rows = race.get("purchase_order", [])
+    divider_added = False
+    for index, h in enumerate(purchase_rows):
+        if not divider_added and index > 0 and not h.get("purchase", False):
             lines.append("|---|---|---|---|---|---|")
-    partial = [f"{s['stage']}:{s['name']}" for s in race["stage_status"] if s["status"] != "complete"]
+            divider_added = True
+        lines.append(
+            f"|{h.get('priority', index + 1)}|{h.get('mark', '')}|{h.get('horse_number', '-')}|{h.get('horse_name', '-')}|"
+            f"{'・'.join(h.get('role_tags', [])) or '-'}|{'購入' if h.get('purchase') else '非購入'}|"
+        )
+    if purchase_rows and not divider_added and not any(not h.get("purchase", False) for h in purchase_rows):
+        lines.append("|---|---|---|---|---|---|")
+    if not purchase_rows:
+        lines.append("|-|-|-|-|購入対象なし|-|")
+    if assistant_pending:
+        conclusion_text = "⑩〜⑫はChatGPT判断待ち。上記の総合順位・購入順は機械暫定案であり、確定予想ではありません。"
+        reason_lines = []
+        buy_line_text = "ChatGPT判断待ち"
+    else:
+        conclusion_text = race.get("stage12", {}).get("conclusion", "")
+        reasons = race.get("stage11", {}).get("selection_reasons", {})
+        reason_labels = {
+            "axis": "軸", "expected_value_s": "期待値S", "win_bet": "単勝評価", "hole_s": "穴S",
+            "one_change_longshot": "一変大穴", "pico": "ピコ", "secondary": "紐",
+        }
+        reason_lines = [f"- {label}：{reasons.get(key, '理由記載なし')}"
+                        for key, label in reason_labels.items()]
+        buy_line_text = "・".join(race.get("buy_line", [])) or "購入なし"
+    lines += ["## 11 結論", conclusion_text]
+    if reason_lines:
+        lines += ["役割選定理由：", *reason_lines]
+    lines += ["## 12 買いライン", buy_line_text]
+    partial = [f"{s['stage']}:{s['name']}" for s in race.get("stage_status", []) if s.get("status") != "complete"]
     pipeline_timing = race.get("pipeline_timing") or {}
     machine_elapsed = pipeline_timing.get("machine_elapsed_seconds")
     machine_timing_label = f"{machine_elapsed:.3f}秒" if machine_elapsed is not None else "未計測"
@@ -841,36 +884,17 @@ def render_markdown(race: dict[str, Any]) -> str:
         f"{full_elapsed:.3f}秒（{'120秒以内' if pipeline_timing.get('full_process_within_120_seconds') else '120秒超過'}）"
         if full_elapsed is not None else "未計測（ChatGPT判断時刻または開始時刻なし）"
     )
-    if assistant_pending:
-        conclusion_text = "⑩〜⑫はChatGPT判断待ち。上記の総合順位・購入順は機械暫定案であり、確定予想ではありません。"
-        reason_lines = []
-        buy_line_text = "ChatGPT判断待ち"
-    else:
-        conclusion_text = race["stage12"]["conclusion"]
-        reasons = race["stage11"].get("selection_reasons", {})
-        reason_labels = {
-            "axis": "軸", "expected_value_s": "期待値S", "win_bet": "単勝評価", "hole_s": "穴S",
-            "one_change_longshot": "一変大穴", "pico": "ピコ", "secondary": "紐",
-        }
-        reason_lines = [f"- {label}：{reasons.get(key, '理由記載なし')}"
-                        for key, label in reason_labels.items()]
-        buy_line_text = "・".join(race["buy_line"]) or "購入なし"
-    lines += ["", "## 結論", conclusion_text]
-    if reason_lines:
-        lines += ["", "役割選定理由：", *reason_lines]
     lines += [
-        "", "## 買いライン", buy_line_text,
-        "", "## 最終チェック",
-        f"- 全馬表示：{'OK' if race['stage12'].get('all_runners_included', race['stage12'].get('all_runners_available')) else 'NG'}",
-        f"- ①再計算：{race['stage1']['recalculated']}",
-        f"- 証拠充足：{'complete' if race['evidence_complete'] else 'PARTIAL_EVIDENCE'}",
-        f"- 実行：{'complete' if race['execution_complete'] else 'partial'}",
+        "## 13 最終チェック",
+        f"- 全馬表示：{'OK' if race.get('stage12', {}).get('all_runners_included', race.get('stage12', {}).get('all_runners_available')) else 'NG'}",
+        f"- ①再計算：{race.get('stage1', {}).get('recalculated')}",
+        f"- 証拠充足：{'complete' if race.get('evidence_complete') else 'PARTIAL_EVIDENCE'}",
+        f"- 実行：{'complete' if race.get('execution_complete') else 'partial'}",
         f"- GitHub機械処理・引継ぎ：{machine_timing_label}",
         f"- JRA取得開始〜ChatGPT最終判断：{full_timing_label}",
         f"- 証拠不足工程：{'、'.join(partial) if partial else 'なし'}",
     ]
-    return "\\n".join(lines) + "\\n"
-
+    return "\n".join(lines) + "\n"
 
 def main() -> None:
     p = argparse.ArgumentParser(description="新オークスAI: completed stage 1 input -> automatic stages 2-12")

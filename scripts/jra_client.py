@@ -326,16 +326,45 @@ class JRAClient:
                 horse_number = int(re.search(r"\d+", number_text).group(0))
             except (AttributeError, TypeError, ValueError):
                 horse_number = None
-            result_detail = cells[3].get_text(" ", strip=True)
-            final_3f = parse_final_3f(result_detail)
-            time_match = re.search(r"(\d+:\d{2}\.\d+)", result_detail)
+            # JRA's responsive result table stores the horse name, time,
+            # margin, corner order and final 3F in separate cells. The old
+            # parser treated the horse-name cell as the entire result detail,
+            # silently dropping evidence needed for margins and race quality.
+            cell_texts = [cell.get_text(" ", strip=True) for cell in cells]
+            time_index = next(
+                (i for i, value in enumerate(cell_texts)
+                 if re.search(r"(?<!\d)(\d+:\d{2}\.\d+)(?!\d)", value)),
+                None,
+            )
+            time_match = (
+                re.search(r"(?<!\d)(\d+:\d{2}\.\d+)(?!\d)", cell_texts[time_index])
+                if time_index is not None else None
+            )
+            race_time = time_match.group(1) if time_match else None
+            margin = (
+                cell_texts[time_index + 1]
+                if time_index is not None and time_index + 1 < len(cell_texts)
+                else ""
+            )
+            final_3f = None
+            for value in cell_texts[time_index + 2:] if time_index is not None else cell_texts:
+                match_3f = re.fullmatch(r"\s*(\d{2}\.\d)\s*", value)
+                if match_3f and 30.0 <= float(match_3f.group(1)) <= 45.0:
+                    final_3f = float(match_3f.group(1))
+            result_detail = (
+                f"{race_time} ({margin}) / {final_3f}"
+                if race_time and final_3f is not None and margin
+                else f"{race_time} / {final_3f}"
+                if race_time and final_3f is not None
+                else " ".join(x for x in (race_time, margin) if x)
+            )
             runners.append({
                 "finish": cells[0].get_text(" ", strip=True),
                 "frame": cells[1].get_text(" ", strip=True),
                 "horse_number": horse_number,
                 "horse_name": link.get_text(" ", strip=True),
                 "result_detail": result_detail,
-                "race_time": time_match.group(1) if time_match else None,
+                "race_time": race_time,
                 "final_3f": final_3f,
                 "corner_positions": {
                     corner: positions.get(str(horse_number))
@@ -345,12 +374,22 @@ class JRAClient:
             })
         if not runners:
             raise RuntimeError(f"No runner rows with JRA horse links found: {url}")
+        race_name = ""
+        for heading in soup.find_all(["h1", "h2", "h3"]):
+            heading_text = heading.get_text(" ", strip=True)
+            if heading_text and re.search(
+                r"新馬|未勝利|[123]勝クラス|オープン|ステークス|Ｓ|カップ|記念|杯|賞|G[123ⅠⅡⅢ]",
+                heading_text,
+            ):
+                race_name = heading_text
+                break
         return {
             "url": url,
             "title": soup.title.get_text(" ", strip=True) if soup.title else "",
-            # The official result header includes the race name and class
-            # (e.g. "2歳 1勝クラス"), needed to score later performances.
-            "race_summary": page_text[:1200],
+            "race_name": race_name,
+            # Full official page text contains the date, venue, race name,
+            # age category and class; retain it for reference-race scoring.
+            "race_summary": page_text,
             "race_metrics": metrics,
             "race_events_checked": race_events["checked"],
             "race_events_status": race_events["status"],

@@ -244,3 +244,26 @@ python scripts/jra_classic_prediction.py --ranking jra_provisional_ranking.json 
 - 不正・不足・馬番不一致の場合はエラーとして反映を拒否する。
 
 工程監査は正式12工程とする。⑩〜⑫がアシスタントの判断工程であり、⑫が最終出力を兼ねる。判断が未入力なら⑩〜⑫は `pending_assistant_judgment` として残し、`final_marks` と `buy_line` は空欄にする。
+
+
+### OpenAI APIによる⑩〜⑫の自動判断（任意）
+
+手動JSON受け渡しに加えて、OpenAI Responses APIを使う任意の自動判断経路を追加した。通常の分析は従来どおりAPIを呼び出さず、明示的に `--assistant-api` を指定した場合だけ外部APIを呼ぶ。
+
+必要な環境変数：
+- `OPENAI_API_KEY`：OpenAI APIキー
+- `OPENAI_MODEL`：利用するAPIモデル名（利用可能なモデルを明示指定）
+
+実行例：
+
+```bash
+export OPENAI_API_KEY="..."
+export OPENAI_MODEL="利用するモデル名"
+python scripts/jra_classic_prediction.py --ranking jra_provisional_ranking.json --assistant-api --output jra_classic_prediction_final.json
+```
+
+この経路では各レースの全頭データ・過去走評価・最高点/平均点・調教・対戦水準・展開・馬場・オッズ等をResponses APIへ渡し、JSON Schema固定出力で⑩〜⑫を生成する。返却された判断は既存の `finalize_with_assistant_decision` で馬番・頭数・購入境界・全頭印を再検証してから反映する。API応答が不正・不足・対象レース不一致なら処理をエラー終了し、未検証の判断を採用しない。
+
+APIキーはソースコード・JSON・Gitへ保存しない。GitHub Actionsで実行する場合は、リポジトリの Actions Secrets に `OPENAI_API_KEY` を登録し、モデル名は `OPENAI_MODEL` として環境変数で渡す。API利用には別途API料金が発生する。
+
+重要：これは現在のChatGPT会話中のモデルを直接呼び出す機能ではなく、別途設定したOpenAI APIモデルを呼び出す接続である。APIキーとモデル名が設定されていない環境では `--assistant-api` は実行できない。手動の `--assistant-decisions` 経路は引き続き利用できる。

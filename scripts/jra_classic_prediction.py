@@ -575,6 +575,7 @@ def main():
     p.add_argument("--track-conditions", default="")
     p.add_argument("--calibration", default="")
     p.add_argument("--assistant-decisions", default="", help="JSON containing explicit assistant stage10-12 decisions")
+    p.add_argument("--assistant-api", action="store_true", help="Generate stages 10-12 using the OpenAI Responses API")
     p.add_argument("--output", default="jra_classic_prediction.json")
     args = p.parse_args()
     ranking = read_json(args.ranking)
@@ -584,8 +585,16 @@ def main():
     bias = read_json(args.track_bias)
     track_conditions = read_json(args.track_conditions)
     calibration = read_json(args.calibration)
+    if args.assistant_api and args.assistant_decisions:
+        p.error("--assistant-api and --assistant-decisions are mutually exclusive")
+    races = [build_race(r, i, market, workouts, workout_videos, bias, track_conditions, calibration, ranking.get("target_date_cutoff"))
+             for i, r in enumerate(ranking.get("races", []))]
+    races = [r for r in races if r]
     decisions_doc = read_json(args.assistant_decisions)
     decision_rows = decisions_doc.get("races", [])
+    if args.assistant_api:
+        from openai_assistant_decisions import generate_decisions
+        decision_rows = generate_decisions(races)
     if not isinstance(decision_rows, list):
         raise ValueError("assistant decisions document must contain a races list")
     decisions_by_key = {}
@@ -596,9 +605,6 @@ def main():
         if key in decisions_by_key:
             raise ValueError(f"duplicate assistant decision race_key: {key}")
         decisions_by_key[key] = decision
-    races = [build_race(r, i, market, workouts, workout_videos, bias, track_conditions, calibration, ranking.get("target_date_cutoff"))
-             for i, r in enumerate(ranking.get("races", []))]
-    races = [r for r in races if r]
     known_race_keys = {race.get("race_key") for race in races}
     unknown_decisions = sorted(set(decisions_by_key) - known_race_keys)
     if unknown_decisions:

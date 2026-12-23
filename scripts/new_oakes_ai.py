@@ -625,6 +625,10 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
     }
 
 
+def fmt_percent(value: Any) -> str:
+    return f"{value:.1%}" if value is not None else "-"
+
+
 def render_markdown(race: dict[str, Any]) -> str:
     opponent_by_no = {x["horse_number"]: x for x in race["opponent_level_ranking"]}
     workout_by_no = {x["horse_number"]: x for x in race["workout_ranking"]}
@@ -661,8 +665,8 @@ def render_markdown(race: dict[str, Any]) -> str:
         lines.append(
             f"|{item['rank'] or '-'}|{item['horse_number']}|{item['horse_name']}|"
             f"{item['odds'] if item['odds'] is not None else '-'}|"
-            f"{(f'{horse.get('win_probability'):.1%}' if horse.get('win_probability') is not None else '-') }|"
-            f"{(f'{horse.get('top3_probability'):.1%}' if horse.get('top3_probability') is not None else '-') }|"
+            f"{fmt_percent(horse.get('win_probability'))}|"
+            f"{fmt_percent(horse.get('top3_probability'))}|"
             f"{item['expected_value'] if item['expected_value'] is not None else '-'}|"
             f"{horse.get('win_bet_assessment', '不可')}|"
         )

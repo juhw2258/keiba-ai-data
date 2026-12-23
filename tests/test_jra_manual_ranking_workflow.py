@@ -74,7 +74,7 @@ class ManualRankingWorkflowTests(unittest.TestCase):
             "Persist prediction calibration history",
         ):
             start = workflow.index(f"- name: {step_name}")
-            block = workflow[start:workflow.find("\\n      - name:", start + 1)]
+            block = workflow[start:workflow.find("\n      - name:", start + 1)]
             self.assertIn("github.event_name != 'push'", block)
         self.assertIn("assistant_judgment_completed_at_utc", workflow)
 
@@ -84,7 +84,7 @@ class ManualRankingWorkflowTests(unittest.TestCase):
             / "scripts" / "new_oakes_ai_assistant_handoff.py"
         ).read_text(encoding="utf-8")
         self.assertIn("JRA_PIPELINE_START_SOURCE", source)
-        self.assertIn("chat_paste_commit_timestamp", workflow if False else source)
+        self.assertIn("os.environ.get(", source)
 
 
 if __name__ == "__main__":

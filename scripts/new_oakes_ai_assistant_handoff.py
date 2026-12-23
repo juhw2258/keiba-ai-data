@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Export evidence for ChatGPT's judgment in stages 10-12 without paid APIs.
-
-Stages 1-9 remain machine-produced. This file creates a transparent handoff
-packet; it does not pretend that deterministic local heuristics are ChatGPT's
-individual race judgment.
-"""
+"""Export evidence and an editable decision template for ChatGPT's stages 10-12."""
 from __future__ import annotations
 
 import argparse
@@ -26,6 +21,57 @@ def pipeline_timing_from_environment() -> dict[str, Any]:
         "machine_handoff_created_at_utc": datetime.now(timezone.utc).isoformat(),
         "assistant_judgment_completed_at_utc": None,
         "timing_source": "github_actions_job_start_and_chatgpt_completion",
+    }
+
+
+def build_decision_template(race: dict[str, Any], pipeline_timing: dict[str, Any]) -> dict[str, Any]:
+    """Create a structurally complete, deliberately unfilled ChatGPT decision skeleton."""
+    ranking = race.get("ranking") or []
+    runners = sorted(
+        ranking,
+        key=lambda row: (
+            row.get("stage1_rank") if isinstance(row.get("stage1_rank"), int) else 10**9,
+            str(row.get("horse_number") or ""),
+        ),
+    )
+    numbers = [str(row.get("horse_number")) for row in runners if row.get("horse_number") is not None]
+    return {
+        "pipeline_timing": {
+            "started_at_utc": pipeline_timing.get("started_at_utc"),
+            "machine_handoff_created_at_utc": pipeline_timing.get("machine_handoff_created_at_utc"),
+            "assistant_judgment_completed_at_utc": None,
+        },
+        "race_key": "|".join(str(race.get(k) or "") for k in ("date", "venue", "race_number")),
+        "stage10": {
+            "integrated_ranking": [
+                {"horse_number": no, "rank": None, "score": None, "reason": ""}
+                for no in numbers
+            ]
+        },
+        "stage11": {
+            "integrated_assessment": "",
+            "race_confidence_grade": "保留",
+            "race_shape": "",
+            "axis": [],
+            "expected_value_s": None,
+            "win_bet": None,
+            "hole_s": None,
+            "one_change_longshot": None,
+            "pico": [],
+            "secondary": [],
+            "selection_reasons": {
+                "axis": "", "expected_value_s": "", "win_bet": "",
+                "hole_s": "", "one_change_longshot": "", "pico": "", "secondary": "",
+            },
+        },
+        "stage12": {
+            "purchase_order": numbers,
+            "buy_cutoff_after": 0,
+            "marks": {no: "" for no in numbers},
+            "conclusion": "",
+            "buy_line": [],
+            "all_runners_included": True,
+        },
     }
 
 
@@ -56,6 +102,7 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
             "machine_candidate_audit_stage11": (race.get("roles") or {}).get("candidate_audit", {}),
             "machine_draft_roles_stage11": race.get("roles", {}),
             "machine_draft_stage12": race.get("stage12", {}),
+            "decision_template": build_decision_template(race, pipeline_timing),
             "assistant_decision_request": {
                 "required_stages": [10, 11, 12],
                 "instructions": [
@@ -71,6 +118,7 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
                     "Use only these role tags on horse names: 軸, 期待値S, 穴S, 一変大穴, ピコ. Secondary is not a displayed role tag.",
                     "Do not invent missing evidence. Mark the relevant stage partial when evidence is insufficient.",
                     "Return pipeline_timing with started_at_utc and machine_handoff_created_at_utc copied exactly from the packet. After completing stages 10-12, obtain the actual current UTC time immediately before returning the decision and set assistant_judgment_completed_at_utc to that timestamp; do not estimate or invent a timestamp.",
+                    "Fill decision_template as the response JSON. Replace every null, blank string, empty list, and provisional ordering with your actual judgment; preserve race_key and the two copied timing values exactly.",
                 ],
                 "response_schema": {
                     "pipeline_timing": {

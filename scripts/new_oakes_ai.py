@@ -682,7 +682,7 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
         "purchase_order": purchase_rows,
         "final_marks": [{"horse_number": horse_no(h), "horse_name": h.get("horse_name"),
                          "mark": marks[horse_no(h)], "roles": h.get("roles")} for h in purchase_order],
-        "roles": roles, "buy_line": stage12["buy_line"], "race_shape": pace.get("scenario", "材料不足"),
+        "roles": roles, "buy_line": [], "race_shape": pace.get("scenario", "材料不足"),
         "race_confidence_grade": confidence, "race_confidence_score": confidence_score,
         "probability_calibrated": calibrated, "decision_engine": "free_local_analysis_plus_chatgpt_handoff",
         "assistant_judgment_status": "pending_chatgpt_judgment",
@@ -701,7 +701,7 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
             "win_bet_status": "可能" if roles["win_bet"] else "不可",
             "hole_s": by_no[roles["hole_s"]].get("horse_name") if roles["hole_s"] else None,
             "one_change_longshot": by_no[roles["one_change_longshot"]].get("horse_name") if roles["one_change_longshot"] else None,
-            "summary": stage12["conclusion"],
+            "summary": "⑩〜⑫はChatGPT判断待ち。機械の暫定案を最終予想として扱わない。",
         },
         "limitations": [
             "①の能力点・能力順位は再計算していない。",

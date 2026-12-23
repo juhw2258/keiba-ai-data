@@ -129,6 +129,7 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertIn("根拠信頼度が低く総合補正には不使用", " ".join(horse["today_fit_reasons"]))
 
     def test_non_2yo_condition_corrections_are_not_added_twice(self):
+        self.data["bias"] = {}
         result = self.build()
         horse = next(h for h in result["ranking"] if str(h["horse_number"]) == "1")
         # Stage 1 already contains condition/draw/opponent corrections in normal races.

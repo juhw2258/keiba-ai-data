@@ -132,6 +132,13 @@ class NewOakesPipelineTests(unittest.TestCase):
         stage4 = next(x for x in complete["stage_status"] if x["stage"] == 4)
         self.assertEqual(stage4["status"], "complete")
         self.assertTrue(all(x["history_retrieval_complete"] for x in stage4["per_horse"]))
+        self.assertTrue(all(x["past_run_scoring_complete"] for x in stage4["per_horse"]))
+
+        self.race["ranking"][1]["past_runs"][0]["score"] = None
+        unscored = self.build()
+        stage4 = next(x for x in unscored["stage_status"] if x["stage"] == 4)
+        self.assertEqual(stage4["status"], "partial")
+        self.assertFalse(stage4["per_horse"][1]["past_run_scoring_complete"])
 
     def test_reference_race_review_exposes_lap_pace_and_missing_evidence(self):
         self.race["ranking"][0]["past_runs"][0]["evidence"].update({

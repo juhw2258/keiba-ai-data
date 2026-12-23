@@ -33,30 +33,27 @@ def jra_action_url(tag, page_url: str, endpoint: str = "accessS.html") -> str | 
     """Resolve JRA navigation links whether markup uses href, query, or doAction onclick."""
     href = str(tag.get("href") or "")
     onclick = str(tag.get("onclick") or "")
+    pattern = re.compile(
+        rf'''doAction\(\s*['"]([^'"]*{re.escape(endpoint)})['"]\s*,\s*['"]([^'"]+)['"]'''
+    )
     for source in (href, onclick):
-        match = re.search(
-            rf"doAction\\(\\s*['\\"]([^'\\"]*{re.escape(endpoint)})['\\"]\\s*,\\s*['\\"]([^'\\"]+)['\\"]",
-            source,
-        )
+        match = pattern.search(source)
         if match:
-            action, cname = match.groups()
-            action = unquote(action)
-            cname = unquote(cname)
-            if not re.fullmatch(r"[A-Za-z0-9/]+", cname):
-                continue
-            return urljoin(page_url, action) + "?CNAME=" + quote(cname, safe="/")
+            action, cname = (unquote(value) for value in match.groups())
+            if re.fullmatch(r"[A-Za-z0-9/]+", cname):
+                return urljoin(page_url, action) + "?CNAME=" + quote(cname, safe="/")
     for source in (href, onclick):
         if endpoint not in source:
             continue
         parsed = urlparse(source)
         values = parse_qs(parsed.query)
         cname = values.get("CNAME", values.get("cname", [None]))[0]
-        if cname and re.fullmatch(r"[A-Za-z0-9/]+", unquote(cname)):
-            action_match = re.search(r"([^'\\"]*" + re.escape(endpoint) + r")", source)
-            action = action_match.group(1) if action_match else f"/JRADB/{endpoint}"
-            return urljoin(page_url, unquote(action)) + "?CNAME=" + quote(unquote(cname), safe="/")
+        if cname:
+            cname = unquote(cname)
+            if re.fullmatch(r"[A-Za-z0-9/]+", cname):
+                action = parsed.path if endpoint in parsed.path else f"/JRADB/{endpoint}"
+                return urljoin(page_url, action) + "?CNAME=" + quote(cname, safe="/")
     return None
-
 
 def parse_corner_order(value: str) -> dict[str, int]:
     """Map horse number to its position in a JRA corner-order string."""

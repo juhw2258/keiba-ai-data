@@ -581,12 +581,19 @@ def main() -> None:
             })
 
         if not meetings:
+            connection_errors = [
+                item for item in errors
+                if item.get("kind") in {"official_menu_post", "official_schedule_json"}
+            ]
+            discovery_message = (
+                "JRA公式メニュー／開催JSONへの接続に失敗しました。公式ホスト別の取得エラーを確認してください。"
+                if connection_errors else
+                "JRA公式の出馬表メニューに対象開催CNAMEがありません。出馬表公開前の可能性があります。"
+                "通常は木曜16時頃の公開後に再実行してください。"
+            )
             errors.append({
                 "kind": "meeting_discovery",
-                "error": (
-                    "JRA公式の出馬表メニューから開催CNAMEを取得できませんでした。"
-                    "出馬表公開前の可能性があります。通常は木曜16時頃の公開後に再実行してください。"
-                ),
+                "error": discovery_message,
                 "requested_date": target_date,
                 "today_jst": today_jst.isoformat(),
             })

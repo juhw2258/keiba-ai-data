@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Start full-pipeline stopwatch
+      - name: Start machine-pipeline stopwatch
         id: pipeline_timer
         run: echo "JRA_PIPELINE_START_NS=$(date +%s%N)" >> "$GITHUB_ENV"
       - name: Check out repository
@@ -361,7 +361,7 @@ jobs:
           fi
           python scripts/new_oakes_ai.py "${PREDICTION_ARGS[@]}"
           python scripts/new_oakes_ai_assistant_handoff.py --prediction jra_classic_prediction_final.json --output new_oakes_ai_assistant_packet.json
-      - name: Measure end-to-end runtime against the 120-second target
+      - name: Measure machine pipeline through ChatGPT handoff packet (not final judgment)
         if: always()
         run: |
           python - <<'PY'
@@ -371,10 +371,12 @@ jobs:
           elapsed = round((time.time_ns() - started) / 1_000_000_000, 3) if started else None
           packet_created = Path("new_oakes_ai_assistant_packet.json").is_file()
           result = {
-              "scope": "GitHub Actions job start through machine-generated stages 1-9 and ChatGPT handoff packet",
+              "scope": "GitHub Actions job start through machine-generated stages 1-9 and ChatGPT handoff packet; excludes ChatGPT stages 10-12 final judgment",
               "target_seconds": 120,
               "elapsed_seconds": elapsed,
-              "within_120_seconds": bool(packet_created and elapsed is not None and elapsed <= 120),
+              "machine_handoff_within_120_seconds": bool(packet_created and elapsed is not None and elapsed <= 120),
+              "full_process_within_120_seconds": None,
+              "full_process_timing_status": "not_measured_chatgpt_judgment_excluded",
               "handoff_packet_created": packet_created,
               "paid_api_used": False,
               "note": "Includes checkout, Python setup and dependency installation; excludes artifact upload and calibration-history git persistence."
@@ -386,7 +388,8 @@ jobs:
           summary.write_text(
               "## 新オークスAI 2分計測\n"
               f"- 実測秒数: {elapsed if elapsed is not None else '計測不能'}\n"
-              f"- 120秒以内: {'達成' if result['within_120_seconds'] else '未達成'}\n"
+              f"- 機械処理＋引継ぎパケット120秒以内: {'達成' if result['machine_handoff_within_120_seconds'] else '未達成'}\n"
+              "- ChatGPT最終判断を含む全工程2分達成: 未計測（この計測には含まない）\n"
               f"- ChatGPT判断用パケット: {'生成済み' if packet_created else '未生成'}\n"
               "- 計測範囲: Actionsジョブ開始〜①〜⑨とChatGPT引き継ぎパケット生成\n",
               encoding="utf-8"

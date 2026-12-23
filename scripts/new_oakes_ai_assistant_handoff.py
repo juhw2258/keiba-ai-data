@@ -55,8 +55,12 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
                         ]
                     },
                     "stage11": {
+                        "integrated_assessment": "全頭比較の総合判断",
+                        "race_confidence_grade": "A|B|C|保留",
+                        "race_shape": "ペース・レース形状",
                         "axis": ["horse_number"],
                         "expected_value_s": None,
+                        "win_bet": None,
                         "hole_s": None,
                         "one_change_longshot": None,
                         "pico": [],
@@ -71,10 +75,9 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
                         },
                     },
                     "stage12": {
-                        "purchase_order": [
-                            {"horse_number": "string", "role_tags": [], "purchase": True}
-                        ],
+                        "purchase_order": ["horse_number in exact purchase-priority order; every runner exactly once"],
                         "buy_cutoff_after": 5,
+                        "marks": {"horse_number": "◎|○|▲|△|☆|消|"},
                         "conclusion": "string",
                         "buy_line": ["horse_number"],
                         "all_runners_included": True,

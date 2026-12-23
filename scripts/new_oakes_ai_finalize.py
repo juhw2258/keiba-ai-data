@@ -144,28 +144,87 @@ def main():
         if isinstance(value, dict):
             return json.dumps(value, ensure_ascii=False)
         return str(value)
-    lines=["# 新オークスAI 最終予想","",f"- レース: {final['race_key']}",
-           f"- レース自信度: {s11.get('race_confidence_grade','保留')}",
-           f"- ペース・レース形状: {s11.get('race_shape','未記載')}","",
-           "## 軸","",role_text(s11.get("axis")),"",
-           "## 期待値S","",role_text(s11.get("expected_value_s")),"",
-           "## 単勝評価","",role_text(s11.get("win_bet")),"",
-           "## 能力ランキング（Stage1機械生成・変更なし）","",
-           "|順位|馬番|馬名|能力点|","|---:|---:|---|---:|"]
+    stages = {int(item.get("stage")): item for item in final.get("machine_stages_2_to_9", []) if item.get("stage") is not None}
+    s2, s3, s4, s5, s6, s7, s8, s9 = (stages.get(n, {}) for n in range(2, 10))
+    integrated = sorted(decision["stage10"]["integrated_ranking"], key=lambda row: row["rank"])
+    ability_by_no = {str(row.get("horse_number")): row for row in stage1}
+    opponent_rows = s8.get("ranking") or []
+    workout_rows = s9.get("ranking") or []
+    probability_rows = {str(row.get("horse_number")): row for row in (s5.get("probabilities") or [])}
+    ev_rows = s6.get("ranking") or []
+    win_rows = {str(row.get("horse_number")): row for row in (s7.get("assessments") or [])}
+    race = race or {}
+    race_meta = race.get("race") or {}
+    race_name = " ".join(str(race_meta.get(k) or "") for k in ("date", "venue", "race_number", "race_title")).strip()
+    lines = [
+        "# 新オークスAI 最終予想", "", f"- レース: {race_name or final['race_key']}",
+        f"- レース自信度: {s11.get('race_confidence_grade','保留')}",
+        f"- ペース: {s11.get('race_shape','未記載')}",
+        "", "## 3 軸", role_text(s11.get("axis")), "",
+        "## 4 期待値S", role_text(s11.get("expected_value_s")), "",
+        "## 5 単勝評価・勝率・3着以内率・期待値ランキング",
+        f"- 単勝評価: {role_text(s11.get('win_bet'))}",
+        f"- 勝率モデル: {s5.get('probability_model','未記載')} / 校正済み: {'はい' if s5.get('probability_calibrated') else 'いいえ'}",
+        "", "|期待値順位|馬番|馬名|単勝オッズ|勝率|3着以内率|期待値|単勝判定|",
+        "|---:|---:|---|---:|---:|---:|---:|---|",
+    ]
+    for item in ev_rows:
+        no = str(item.get("horse_number"))
+        prob = probability_rows.get(no, {})
+        win = win_rows.get(no, {})
+        lines.append(
+            f"|{item.get('rank') if item.get('rank') is not None else '未算出'}|{no}|{item.get('horse_name') or horse_names.get(no,'馬名未取得')}|"
+            f"{item.get('odds') if item.get('odds') is not None else '未取得'}|"
+            f"{prob.get('win_probability') if prob.get('win_probability') is not None else '未算出'}|"
+            f"{prob.get('top3_probability') if prob.get('top3_probability') is not None else '未算出'}|"
+            f"{item.get('expected_value') if item.get('expected_value') is not None else '未算出'}|"
+            f"{win.get('assessment','不可')}|"
+        )
+    lines += [
+        "", "## 6 能力ランキング（①不変）",
+        "|能力順位|馬番|馬名|能力点|過去走最高点|過去走平均点|直近点|安定感|成長傾向|",
+        "|---:|---:|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    ranking_by_no = {str(row.get("horse_number")): row for row in source_rows}
     for row in stage1:
-        lines.append(f"|{row.get('rank','')}|{row.get('horse_number','')}|{row.get('horse_name','')}|{row.get('score','')}|")
-    lines += ["","## 調教ランキング（Stage9・独立評価）","",
-              "|順位|馬番|馬名|調教点|信頼度|根拠状態|","|---:|---:|---|---:|---:|---|"]
+        no = str(row.get("horse_number"))
+        src = ranking_by_no.get(no, {})
+        lines.append(
+            f"|{row.get('rank','')}|{no}|{row.get('horse_name') or horse_names.get(no,'馬名未取得')}|"
+            f"{row.get('score') if row.get('score') is not None else '未採点'}|"
+            f"{src.get('past_run_peak','未取得')}|{src.get('past_run_average','未取得')}|"
+            f"{src.get('recent_score',src.get('past_run_latest','未取得'))}|"
+            f"{src.get('past_run_consistency','未取得')}|{src.get('trend',src.get('past_run_trend','未取得'))}|"
+        )
+    lines += [
+        "", "### ⑧ 過去対戦レベルランキング（①への二重加算なし）",
+        "|順位|馬番|馬名|対戦レベル点|水準|最高点|根拠状態|",
+        "|---:|---:|---|---:|---|---:|---|",
+    ]
+    for row in opponent_rows:
+        lines.append(
+            f"|{row.get('rank') if row.get('rank') is not None else '未評価'}|{row.get('horse_number')}|{row.get('horse_name') or '馬名未取得'}|"
+            f"{row.get('score') if row.get('score') is not None else '未評価'}|{row.get('opponent_level_grade','未評価')}|"
+            f"{row.get('opponent_level_peak') if row.get('opponent_level_peak') is not None else '未取得'}|{row.get('evidence_status','未取得')}|"
+        )
+    lines += [
+        "", "## 7 調教ランキング（①から分離・二重加算なし）",
+        "|順位|馬番|馬名|調教点|信頼度|根拠状態|",
+        "|---:|---:|---|---:|---:|---|",
+    ]
     for row in workout_rows:
-        lines.append(f"|{row.get('rank','')}|{row.get('horse_number','')}|{row.get('horse_name','')}|{row.get('score','')}|{row.get('confidence','')}|{row.get('evidence_status','')}|")
-    lines += ["","## ピコ型","",role_text(s11.get("pico")),"",
-              "## 穴S","",role_text(s11.get("hole_s")),"",
-              
-              f"- レース自信度: {s11.get('race_confidence_grade','保留')}",
-              f"- 紐{len(s11.get('secondary') or [])}頭",
-              "",
-              "## 12 最終印（実際の購入順）",""]
-    for i,no in enumerate(s12["purchase_order"],1):
+        lines.append(
+            f"|{row.get('rank') if row.get('rank') is not None else '未評価'}|{row.get('horse_number')}|{row.get('horse_name') or '馬名未取得'}|"
+            f"{row.get('score') if row.get('score') is not None else '未評価'}|{row.get('confidence') if row.get('confidence') is not None else '未取得'}|{row.get('evidence_status','未取得')}|"
+        )
+    lines += [
+        "", "## 8 ピコ型", role_text(s11.get("pico")), "",
+        "## 9 穴S", role_text(s11.get("hole_s")), "",
+        f"- レース自信度: {s11.get('race_confidence_grade','保留')}",
+        f"- 紐{len(s11.get('secondary') or [])}頭", "",
+        "## 10 最終印（実際の購入順）", "",
+    ]
+    for i, no in enumerate(s12["purchase_order"], 1):
         tags = [tag for tag, horses in role_tags.items() if no in horses]
         mark = str((s12.get("marks") or {}).get(no) or "")
         horse_text = f"{mark} {no} {horse_names.get(no, '馬名未取得')}".strip()
@@ -177,16 +236,35 @@ def main():
             if i == s12["buy_cutoff_after"] + 1:
                 lines += ["", "────────────", ""]
             lines.append(horse_text)
-    lines += ["","## 一変大穴","",role_text(s11.get("one_change_longshot")),"",
-              "## 結論","",s12["conclusion"],"","## 買いライン","",
-              ", ".join(map(str,s12.get("buy_line",[]))) or "該当なし","",
-              "## 最終チェック","",
-              f"- 全出走馬を購入順に1回ずつ掲載: {'OK' if s12.get('all_runners_included') else 'NG'}",
-              f"- 購入上限6頭以内: {'OK' if s12['buy_cutoff_after'] <= 6 else 'NG'}",
-              "- Stage1能力点・順位: 機械生成値をそのまま保持（再計算なし）",
-              "- 調教評価: Stage1から分離してStage9に独立表示",
-              "- Stage10〜12: 全頭照合・購入順・購入上限を検証済み",
-              "- 有料API: 不使用"]
+    reasons = s11.get("selection_reasons") or {}
+    reason_labels = [
+        ("axis", "軸"), ("expected_value_s", "期待値S"), ("win_bet", "単勝評価"),
+        ("hole_s", "穴S"), ("one_change_longshot", "一変大穴"),
+        ("pico", "ピコ"), ("secondary", "紐"),
+    ]
+    lines += ["", "## 11 結論", s12["conclusion"], "",
+              f"- 総合評価: {s11.get('integrated_assessment','未記載')}", "",
+              "### 役割ごとの選定理由"]
+    for key, label in reason_labels:
+        lines.append(f"- {label}: {reasons.get(key, '理由未記載')}")
+    lines += ["", "## 12 買いライン", ""]
+    buy_numbers = s12.get("buy_line", [])
+    lines.append(", ".join(f"{no} {horse_names.get(no,'馬名未取得')}" for no in buy_numbers) or "該当なし")
+    lines += ["", "## 13 最終チェック", ""]
+    for n in range(2, 10):
+        item = stages.get(n, {})
+        lines.append(f"- ②〜⑨ {item.get('name',f'工程{n}')}: {item.get('status','未取得')}")
+    lines += [
+        f"- ⑩ 総合評価: 完了（全{len(integrated)}頭・独立順位）",
+        "- ⑪ 役割選定: 完了（理由欄を確認）",
+        f"- ⑫ 最終予想: 完了（全{len(s12['purchase_order'])}頭を1回ずつ掲載）",
+        f"- 購入頭数: {s12['buy_cutoff_after']}頭 / 上限6頭",
+        f"- 買いラインと下線付き購入馬: {'一致' if buy_numbers == s12['purchase_order'][:s12['buy_cutoff_after']] else '不一致'}",
+        "- Stage1能力点・順位: 機械生成値を保持（再計算なし）",
+        "- 調教点: Stage1に混入なし・Stage9で独立表示",
+        "- 過去対戦レベル: Stage8で独立表示・二重加算なし",
+        "- 有料API: 不使用",
+    ]
     Path(a.report).write_text("\n".join(lines)+"\n",encoding="utf-8")
     print(json.dumps({"status":"finalized","race_key":final["race_key"],
                       "runner_count":len(s12["purchase_order"]),

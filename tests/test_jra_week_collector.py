@@ -73,8 +73,8 @@ class JRAWeekCollectorTests(unittest.TestCase):
             "sw01dde1007202604060620261220/7E"
         )
         self.assertEqual(len(urls), 2)
-        self.assertIn("CNAME=sw01sde1007202604060620261220/7E", urls[0])
-        self.assertIn("CNAME=pw01sde1007202604060620261220/7E", urls[1])
+        self.assertIn("CNAME=sw01sde1007202604060620261220/EF", urls[0])
+        self.assertIn("CNAME=pw01sde1007202604060620261220/EF", urls[1])
 
     def test_ended_card_ignores_generic_results_menu_cname(self):
         html = """<a href="#" onclick="doAction('/JRADB/accessS.html','pw01sli00/AF')">レース結果</a>"""
@@ -91,7 +91,7 @@ class JRAWeekCollectorTests(unittest.TestCase):
         )
         self.assertEqual(
             url,
-            "https://www.jra.go.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/7E",
+            "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/EF",
         )
 
     def test_historical_result_fallback_keeps_identity_only(self):

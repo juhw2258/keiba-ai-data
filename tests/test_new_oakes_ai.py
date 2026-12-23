@@ -138,6 +138,8 @@ class NewOakesPipelineTests(unittest.TestCase):
 
     def test_confirmed_inner_front_bias_scores_gate_fit_from_manual_gate_numbers(self):
         self.race["conditions"]["course_variant"] = "内"
+        for horse in self.race["ranking"]:
+            horse["draw_fit_score"] = None
         self.data["market"]["horses"]["1"]["gate_number"] = 1
         self.data["market"]["horses"]["2"]["gate_number"] = 8
         self.data["market"]["horses"]["3"]["gate_number"] = 4

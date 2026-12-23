@@ -1,6 +1,12 @@
 name: New Oakes AI real JRA data validation
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/new_oakes_ai.py'
+      - 'tests/test_new_oakes_ai.py'
+      - '.github/workflows/new-oakes-real-data-validation.yml'
   workflow_dispatch:
 
 permissions:

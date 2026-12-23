@@ -19,7 +19,8 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
                     {"horse_number": 2, "horse_name": "B", "today_integrated_score": 84,
                      "stage1_score": 85, "past_run_peak": 86},
                     {"horse_number": 3, "horse_name": "C", "today_integrated_score": 78,
-                     "stage1_score": 80, "past_run_peak": 82},
+                     "stage1_score": 80, "past_run_peak": 82, "past_run_average": 78,
+                     "top3_probability": .10, "condition_fit_score": 80, "pace_fit_score": 85},
                 ],
                 "stage_status": [{"stage": n, "status": "pending_assistant_judgment",
                                   "execution_status": "pending_assistant_judgment"}

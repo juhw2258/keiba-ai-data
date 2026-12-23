@@ -622,32 +622,84 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
 
 
 def render_markdown(race: dict[str, Any]) -> str:
-    lines = [f"# {race.get('date')} {race.get('venue')} {race.get('race_number')}R {race.get('race_title')}",
-             f"- レース自信度：{race.get('race_confidence_grade')}（{race.get('race_confidence_score')}）",
-             f"- ペース：{race.get('race_shape')}",
-             f"- 軸：{'・'.join(race['conclusion']['axis']) or '該当なし'}",
-             f"- 期待値S：{race['conclusion']['expected_value_s'] or '該当なし'}",
-             f"- 単勝評価：{race['conclusion']['win_bet_status']}",
-             "", "## 能力ランキング", "|順位|馬番|馬名|能力点|", "|---:|---:|---|---:|"]
+    opponent_by_no = {x["horse_number"]: x for x in race["opponent_level_ranking"]}
+    workout_by_no = {x["horse_number"]: x for x in race["workout_ranking"]}
+    lines = [
+        f"# {race.get('date')} {race.get('venue')} {race.get('race_number')}R {race.get('race_title')}",
+        f"- レース自信度：{race.get('race_confidence_grade')}（{race.get('race_confidence_score')}）",
+        f"- ペース：{race.get('race_shape')}",
+        f"- 軸：{'・'.join(race['conclusion']['axis']) or '該当なし'}",
+        f"- 期待値S：{race['conclusion']['expected_value_s'] or '該当なし'}",
+        f"- 単勝評価：{race['conclusion']['win_bet_status']}",
+        "", "## 能力ランキング・過去対戦水準",
+        "|能力順|馬番|馬名|能力点|過去走平均|過去走最高|対戦水準順位|対戦水準点|水準|",
+        "|---:|---:|---|---:|---:|---:|---:|---:|---|",
+    ]
     for h in race["ability_ranking"]:
-        lines.append(f"|{h['rank'] or '-'}|{h['horse_number']}|{h['horse_name']}|{h['score'] if h['score'] is not None else '-'}|")
-    lines += ["", "## 調教ランキング", "|順位|馬番|馬名|調教点|", "|---:|---:|---|---:|"]
-    for h in race["workout_ranking"]:
-        lines.append(f"|{h['rank'] or '-'}|{h['horse_number']}|{h['horse_name']}|{h['score'] if h['score'] is not None else '-'}|")
-    lines += ["", "## ピコ型", "・".join(race["roles"]["pico"]) or "該当なし",
-              "", "## 穴S", race["conclusion"]["hole_s"] or "該当なし",
-              "", "## 12 最終印（実際の購入順）", "|優先|印|馬番|馬名|役割|購入|", "|---:|---|---:|---|---|---|"]
+        full = next(x for x in race["ranking"] if horse_no(x) == str(h["horse_number"]))
+        opp = opponent_by_no.get(str(h["horse_number"]), {})
+        lines.append(
+            f"|{h['rank'] or '-'}|{h['horse_number']}|{h['horse_name']}|"
+            f"{h['score'] if h['score'] is not None else '-'}|"
+            f"{full.get('past_run_average') if full.get('past_run_average') is not None else '-'}|"
+            f"{full.get('past_run_peak') if full.get('past_run_peak') is not None else '-'}|"
+            f"{opp.get('rank') or '-'}|{opp.get('score') if opp.get('score') is not None else '-'}|"
+            f"{opp.get('opponent_level_grade', '未評価')}|"
+        )
+    lines += [
+        "", "## 単勝評価・期待値",
+        "|期待値順|馬番|馬名|単勝オッズ|勝率|3着以内率|期待値|単勝|",
+        "|---:|---:|---|---:|---:|---:|---:|---|",
+    ]
+    ev_stage = next(x for x in race["stage_status"] if x["stage"] == 6)
+    for item in ev_stage["ranking"]:
+        horse = next(x for x in race["ranking"] if horse_no(x) == str(item["horse_number"]))
+        lines.append(
+            f"|{item['rank']}|{item['horse_number']}|{item['horse_name']}|"
+            f"{item['odds'] if item['odds'] is not None else '-'}|"
+            f"{(horse.get('win_probability') or 0):.1%}|"
+            f"{(horse.get('top3_probability') or 0):.1%}|"
+            f"{item['expected_value'] if item['expected_value'] is not None else '-'}|"
+            f"{horse.get('win_bet_assessment', '不可')}|"
+        )
+    lines += [
+        "", "## 調教ランキング",
+        "|順位|馬番|馬名|調教点|根拠信頼度|根拠区分|",
+        "|---:|---:|---|---:|---:|---|",
+    ]
+    for item in race["workout_ranking"]:
+        lines.append(
+            f"|{item['rank'] or '-'}|{item['horse_number']}|{item['horse_name']}|"
+            f"{item['score'] if item['score'] is not None else '-'}|"
+            f"{item.get('confidence') if item.get('confidence') is not None else '-'}|"
+            f"{'・'.join(item.get('evidence') or []) or '根拠未取得'}|"
+        )
+    lines += [
+        "", "## ピコ型", "・".join(race["roles"]["pico"]) or "該当なし",
+        "", "## 穴S", race["conclusion"]["hole_s"] or "該当なし",
+        f"", f"紐：{len(race['roles']['secondary'])}頭",
+        "", "## 12 最終印（実際の購入順）",
+        "|優先|印|馬番|馬名|役割|購入|", "|---:|---|---:|---|---|---|",
+    ]
     for h in race["purchase_order"]:
-        lines.append(f"|{h['priority']}|{h['mark']}|{h['horse_number']}|{h['horse_name']}|{'・'.join(h['role_tags']) or '-'}|{'購入' if h['purchase'] else '非購入'}|")
+        lines.append(
+            f"|{h['priority']}|{h['mark']}|{h['horse_number']}|{h['horse_name']}|"
+            f"{'・'.join(h['role_tags']) or '-'}|{'購入' if h['purchase'] else '非購入'}|"
+        )
         if h["priority"] == race["stage12"]["buy_cutoff_after"]:
-            lines += ["|---|---|---|---|---|---|"]
-    lines += ["", "## 結論", race["stage12"]["conclusion"],
-              "", "## 買いライン", "・".join(race["buy_line"]) or "購入なし",
-              "", "## 最終チェック", f"- 全馬表示：{'OK' if race['stage12']['all_runners_included'] else 'NG'}",
-              f"- ①再計算：{race['stage1']['recalculated']}",
-              f"- 証拠充足：{'complete' if race['evidence_complete'] else 'PARTIAL_EVIDENCE'}",
-              f"- 実行：{'complete' if race['execution_complete'] else 'partial'}"]
-    return "\n".join(lines) + "\n"
+            lines.append("|---|---|---|---|---|---|")
+    partial = [f"{s['stage']}:{s['name']}" for s in race["stage_status"] if s["status"] != "complete"]
+    lines += [
+        "", "## 結論", race["stage12"]["conclusion"],
+        "", "## 買いライン", "・".join(race["buy_line"]) or "購入なし",
+        "", "## 最終チェック",
+        f"- 全馬表示：{'OK' if race['stage12']['all_runners_included'] else 'NG'}",
+        f"- ①再計算：{race['stage1']['recalculated']}",
+        f"- 証拠充足：{'complete' if race['evidence_complete'] else 'PARTIAL_EVIDENCE'}",
+        f"- 実行：{'complete' if race['execution_complete'] else 'partial'}",
+        f"- 証拠不足工程：{'、'.join(partial) if partial else 'なし'}",
+    ]
+    return "\\n".join(lines) + "\\n"
 
 
 def main() -> None:

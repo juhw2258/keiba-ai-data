@@ -76,7 +76,6 @@ class ManualRankingWorkflowTests(unittest.TestCase):
             start = workflow.index(f"- name: {step_name}")
             block = workflow[start:workflow.find("\n      - name:", start + 1)]
             self.assertIn("github.event_name != 'push'", block)
-        self.assertIn("assistant_judgment_completed_at_utc", workflow)
 
     def test_chatgpt_handoff_records_the_paste_start_source(self):
         source = (

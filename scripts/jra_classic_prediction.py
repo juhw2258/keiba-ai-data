@@ -508,7 +508,21 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         "race_confidence_score": round(confidence_points, 3),
         "stage_status": stage_rows,
         "execution_complete": len(stage_rows) == 13,
-        "assistant_judgment_required": True,\n        "assistant_judgment_status": "pending",\n        "race_key": race_key(race),\n        "assistant_handoff": {\n            "race_identity": {"date": race.get("date") or source_date, "venue": race.get("venue"), "race_number": race.get("race_number")},\n            "race_conditions": race.get("conditions", {}),\n            "race_shape": (race.get("pace_forecast") or {}).get("scenario", "材料不足"),\n            "pace_forecast": race.get("pace_forecast"),\n            "official_track_conditions": track_condition,\n            "track_bias": {"status": bias_status, "note": bias_note, "adjustment": bias},\n            "confidence_inputs": {"grade": confidence_grade, "score": round(confidence_points, 3)},\n            "all_horses": ranking,\n            "advisory_candidate_signals": {k: ([x.get("horse_number") for x in v] if isinstance(v, list) else v.get("horse_number") if isinstance(v, dict) else None) for k, v in candidate_signals.items()},\n            "required_decision_schema": {"stage10": {"integrated_assessment": "string", "race_confidence_grade": "A|B|C|保留", "race_shape": "string"}, "stage11": {"axis": ["horse_number"], "expected_value_s": "horse_number|null", "win_bet": "horse_number|null", "hole_s": "horse_number|null", "one_change_longshot": "horse_number|null", "pico": ["horse_number"], "secondary": ["horse_number"]}, "stage12": {"purchase_order": ["all horse_numbers exactly once"], "buy_cutoff_after": "integer", "marks": {"horse_number": "◎|○|▲|△|☆|消|"}, "conclusion": "string"}}\n        },
+        "assistant_judgment_required": True,
+        "assistant_judgment_status": "pending",
+        "race_key": race_key(race),
+        "assistant_handoff": {
+            "race_identity": {"date": race.get("date") or source_date, "venue": race.get("venue"), "race_number": race.get("race_number")},
+            "race_conditions": race.get("conditions", {}),
+            "race_shape": (race.get("pace_forecast") or {}).get("scenario", "材料不足"),
+            "pace_forecast": race.get("pace_forecast"),
+            "official_track_conditions": track_condition,
+            "track_bias": {"status": bias_status, "note": bias_note, "adjustment": bias},
+            "confidence_inputs": {"grade": confidence_grade, "score": round(confidence_points, 3)},
+            "all_horses": ranking,
+            "advisory_candidate_signals": {k: ([x.get("horse_number") for x in v] if isinstance(v, list) else v.get("horse_number") if isinstance(v, dict) else None) for k, v in candidate_signals.items()},
+            "required_decision_schema": {"stage10": {"integrated_assessment": "string", "race_confidence_grade": "A|B|C|保留", "race_shape": "string"}, "stage11": {"axis": ["horse_number"], "expected_value_s": "horse_number|null", "win_bet": "horse_number|null", "hole_s": "horse_number|null", "one_change_longshot": "horse_number|null", "pico": ["horse_number"], "secondary": ["horse_number"]}, "stage12": {"purchase_order": ["all horse_numbers exactly once"], "buy_cutoff_after": "integer", "marks": {"horse_number": "◎|○|▲|△|☆|消|"}, "conclusion": "string"}}
+        },
         "evidence_complete": complete,
         "complete": complete,
         "final_marks": [],
@@ -559,11 +573,15 @@ def main():
     bias = read_json(args.track_bias)
     track_conditions = read_json(args.track_conditions)
     calibration = read_json(args.calibration)
-    decisions_doc = read_json(args.assistant_decisions)\n    decisions_by_key = {d.get("race_key"): d for d in decisions_doc.get("races", []) if d.get("race_key")}
-    races = [build_race(r, i, market, workouts, workout_videos, bias, track_conditions, calibration, ranking.get("target_date_cutoff"))\n             for i, r in enumerate(ranking.get("races", []))]
+    decisions_doc = read_json(args.assistant_decisions)
+    decisions_by_key = {d.get("race_key"): d for d in decisions_doc.get("races", []) if d.get("race_key")}
+    races = [build_race(r, i, market, workouts, workout_videos, bias, track_conditions, calibration, ranking.get("target_date_cutoff"))
+             for i, r in enumerate(ranking.get("races", []))]
     races = [r for r in races if r]
-    for race in races:\n        decision = decisions_by_key.get(race.get("race_key"))
-        if decision:\n            finalize_with_assistant_decision(race, decision)
+    for race in races:
+        decision = decisions_by_key.get(race.get("race_key"))
+        if decision:
+            finalize_with_assistant_decision(race, decision)
             race["assistant_judgment_status"] = "complete"
     complete_count = sum(r["complete"] for r in races)
     execution_count = sum(r.get("execution_complete", False) for r in races)

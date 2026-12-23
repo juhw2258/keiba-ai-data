@@ -1,5 +1,9 @@
 import importlib.util
 import unittest
+import json
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location(
@@ -97,6 +101,21 @@ class FinalizerTests(unittest.TestCase):
         payload["decision"]["stage10"]["integrated_ranking"].pop()
         with self.assertRaises(SystemExit):
             MODULE.validate(payload)
+
+    def test_cli_writes_final_json_and_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "decision.json"
+            output = root / "final.json"
+            report = root / "report.md"
+            source.write_text(json.dumps(fixture(), ensure_ascii=False), encoding="utf-8")
+            subprocess.run([
+                sys.executable, str(Path(MODULE.__file__)),
+                "--input", str(source), "--output", str(output), "--report", str(report),
+            ], check=True, capture_output=True, text=True)
+            final = json.loads(output.read_text(encoding="utf-8"))
+            self.assertTrue(final["validation"]["passed"])
+            self.assertIn("12 最終印（実際の購入順）", report.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

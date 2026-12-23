@@ -44,7 +44,10 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertFalse(result["complete"])
         self.assertTrue(result["execution_complete"])
         self.assertFalse(result["evidence_complete"])
-        self.assertEqual(result["stage_status"][9]["status"], "model_estimate")
+        self.assertEqual(result["stage_status"][9]["status"], "pending_assistant_judgment")
+        self.assertEqual(result["assistant_judgment_status"], "pending")
+        self.assertEqual(result["final_marks"], [])
+        self.assertEqual(result["buy_line"], [])
 
     def test_market_odds_required_for_expected_value_and_hole_roles(self):
         race = {
@@ -281,6 +284,56 @@ class ClassicPredictionTests(unittest.TestCase):
     def test_probability_is_stable_for_same_race_identity(self):
         p = classic.stable_softmax([80, 79, 75])
         self.assertEqual(classic.simulated_top3(p, 20261220), classic.simulated_top3(p, 20261220))
+
+
+    def test_final_roles_and_marks_require_explicit_assistant_decision(self):
+        race = {
+            "date": "2026-12-20", "venue": "中山", "race_number": 9,
+            "conditions": {"surface": "芝", "distance_m": 1800},
+            "pace_forecast": {"scenario": "ミドルペース想定"},
+            "opponent_level_coverage": 1.0,
+            "ranking": [
+                {"horse_number": i, "horse_name": f"H{i}", "provisional_score": 90-i,
+                 "condition_adjusted_score": 90-i, "past_run_average": 85-i,
+                 "past_run_peak": 92-i, "opponent_level_average": 80-i,
+                 "opponent_level_peak": 90-i, "condition_fit_score": 80,
+                 "running_style": "先行"}
+                for i in range(1, 5)
+            ],
+        }
+        result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
+        self.assertEqual(result["assistant_judgment_status"], "pending")
+        self.assertEqual(result["final_marks"], [])
+        self.assertIsNone(result["roles"]["expected_value_s"])
+        decision = {
+            "race_key": "2026-12-20|中山|9",
+            "stage10": {"integrated_assessment": "能力上位と展開適性を総合", "race_confidence_grade": "B", "race_shape": "ミドル"},
+            "stage11": {"axis": [1, 2], "expected_value_s": 3, "win_bet": None,
+                        "hole_s": 4, "one_change_longshot": None, "pico": [4], "secondary": [3, 4]},
+            "stage12": {"purchase_order": [1, 2, 4, 3], "buy_cutoff_after": 3,
+                        "marks": {"1": "◎", "2": "○", "3": "△", "4": "☆"},
+                        "conclusion": "軸2頭を中心に3頭まで購入"},
+        }
+        done = classic.finalize_with_assistant_decision(result, decision)
+        self.assertEqual(done["assistant_judgment_status"], "complete")
+        self.assertEqual(done["assistant_judgment"]["status"], "complete")
+        self.assertEqual(done["buy_line"], ["H1", "H2", "H4"])
+        self.assertEqual([x["horse_name"] for x in done["final_marks"]], ["H1", "H2", "H4", "H3"])
+        self.assertTrue(done["ranking"][3]["roles"]["hole_s"])
+        self.assertTrue(all(x["status"] == "complete" for x in done["stage_status"][9:]))
+
+    def test_assistant_decision_rejects_incomplete_purchase_order(self):
+        race = {"date": "2026-12-20", "venue": "中山", "race_number": 9,
+                "ranking": [{"horse_number": 1, "horse_name": "A", "provisional_score": 80,
+                             "condition_adjusted_score": 80}]}
+        result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
+        decision = {
+            "race_key": "2026-12-20|中山|9",
+            "stage10": {}, "stage11": {"axis": [1]},
+            "stage12": {"purchase_order": [], "buy_cutoff_after": 0, "marks": {"1": ""}},
+        }
+        with self.assertRaises(ValueError):
+            classic.finalize_with_assistant_decision(result, decision)
 
 
 if __name__ == "__main__":

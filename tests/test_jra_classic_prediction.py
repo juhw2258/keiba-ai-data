@@ -349,6 +349,7 @@ class ClassicPredictionTests(unittest.TestCase):
         decision = classic.build_local_decision(race)
         self.assertEqual(decision["stage13"]["purchase_order"][0], "2")
         self.assertEqual(decision["stage13"]["purchase_order"], ["2", "1"])
+        self.assertEqual(decision["stage12"]["axis"], ["2", "1"])
         self.assertIsNone(decision["stage12"]["expected_value_s"])
         self.assertIsNone(decision["stage12"]["hole_s"])
 

@@ -269,13 +269,14 @@ APIキーはソースコード・JSON・Gitへ保存しない。GitHub Actions�
 重要：これは現在のChatGPT会話中のモデルを直接呼び出す機能ではなく、別途設定したOpenAI APIモデルを呼び出す接続である。APIキーとモデル名が設定されていない環境では `--assistant-api` は実行できない。手動の `--assistant-decisions` 経路は引き続き利用できる。
 
 
-### GitHub Actionsからの実行
+### 暫定能力ランキングから最終予想までの連続実行
 
-リポジトリに入力JSONを置いている場合は、Actionsの `Run Oakes AI with API final judgment` を手動実行できる。実行前にリポジトリ設定で次を登録する。
+既存の **Build one pasted JRA provisional ranking** ワークフローに、工程⑩〜⑫のAI最終判断を直結した。出馬表・調教JSONを登録して同ワークフローを起動すると、JRA公式の過去4走取得、過去対戦レベル評価、調教評価、暫定能力ランキング作成の後に、最終予想エンジンを続けて実行する。
 
+有効化に必要な設定：
 - Actions Secret：`OPENAI_API_KEY`
 - Actions Variable：`OPENAI_MODEL`
 
-その後、GitHubの **Actions → Run Oakes AI with API final judgment → Run workflow** で出馬表ランキングJSONのパスと、必要に応じてオッズ・調教・馬場・校正JSONのパスを指定する。成功すると `oakes-ai-final-prediction` というArtifactに最終予想JSONが保存される（保持14日）。
+登録済みなら、追加操作なしで⑩総合評価・⑪役割選定・⑫最終印と購入境界まで実行し、`jra_classic_prediction_final.json` をランキング監査Artifactに含める（保持30日）。設定がない場合はランキング工程を完了し、AI最終判断だけを明示的にスキップする。APIキーをファイルやworkflow本文に直接書かないこと。
 
-このワークフローは手動起動のみで、通常のpushやテスト実行ではAPI料金は発生しない。入力JSONはリポジトリ内に存在する必要がある。APIキーをファイルやworkflow本文に直接書かないこと。
+API呼び出しは対象レースの最終予想工程だけで行われ、通常の回帰テストやランキング採点では発生しない。API利用料はOpenAI API側で別途発生する。モデル確率の校正データが100レースに満たない場合、期待値S・穴SはAIにも認定させない。

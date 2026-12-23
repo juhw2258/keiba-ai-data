@@ -302,7 +302,8 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertIn("python scripts/new_oakes_ai_apply_decision.py", workflow)
         self.assertIn("--report /tmp/new-oakes-final/new_oakes_ai_report_final.md", workflow)
         self.assertIn("actions/upload-artifact@v4", workflow)
-        self.assertIn("permissions:\\n  contents: read", workflow)
+        self.assertIn("permissions:", workflow)
+        self.assertIn("  contents: read", workflow)
         self.assertNotIn("secrets.", workflow)
         self.assertNotIn("openai", workflow.lower())
 

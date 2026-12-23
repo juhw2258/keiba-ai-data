@@ -1,8 +1,8 @@
 name: Build one pasted JRA provisional ranking
 
 concurrency:
-  group: jra-prediction-history
-  cancel-in-progress: false
+  group: jra-manual-paste-${{ github.ref }}
+  cancel-in-progress: true
 
 on:
   push:
@@ -32,9 +32,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Start machine-pipeline stopwatch
+      - name: Start paste-to-prediction stopwatch
         id: pipeline_timer
-        run: echo "JRA_PIPELINE_START_NS=$(date +%s%N)" >> "$GITHUB_ENV"
+        env:
+          JRA_EVENT_TIMESTAMP: ${{ github.event.head_commit.timestamp || '' }}
+        run: |
+          python - <<'PY'
+          import os, time
+          from datetime import datetime
+          from pathlib import Path
+          raw = os.environ.get("JRA_EVENT_TIMESTAMP", "").strip()
+          source = "chat_paste_commit_timestamp"
+          try:
+              parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+              if parsed.tzinfo is None:
+                  raise ValueError("timezone required")
+              start_ns = int(parsed.timestamp() * 1_000_000_000)
+          except (ValueError, OverflowError):
+              source = "workflow_job_start_fallback"
+              start_ns = time.time_ns()
+          with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as f:
+              f.write(f"JRA_PIPELINE_START_NS={start_ns}\\n")
+              f.write(f"JRA_PIPELINE_START_SOURCE={source}\\n")
+          print({"start_source": source, "start_ns": start_ns})
+          PY
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Set up Python
@@ -303,13 +324,13 @@ jobs:
             "${BASE_ARGS[@]}" \
             --output jra_provisional_ranking.json
       - name: Create immutable pre-race snapshot
-        if: success()
+        if: success() && github.event_name != 'push'
         run: python scripts/jra_prediction_snapshot.py --prediction jra_provisional_ranking.json --ranking jra_week_data.json --history data/jra_prediction_snapshots.json --output data/jra_prediction_snapshots.json
       - name: Collect outcomes for previously saved snapshots
-        if: success()
+        if: success() && github.event_name != 'push'
         run: python scripts/jra_probability_backtest.py --source jra_week_data.json --prediction data/jra_prediction_snapshots.json --ranking jra_provisional_ranking.json --history data/jra_probability_backtest.json --output data/jra_probability_backtest.json
       - name: Fit chronological probability calibration when sample threshold is met
-        if: success()
+        if: success() && github.event_name != 'push'
         continue-on-error: true
         run: |
           rm -f data/jra_probability_calibration.json
@@ -361,7 +382,7 @@ jobs:
           fi
           python scripts/new_oakes_ai.py "${PREDICTION_ARGS[@]}"
           python scripts/new_oakes_ai_assistant_handoff.py --prediction jra_classic_prediction_final.json --output new_oakes_ai_assistant_packet.json
-      - name: Measure machine pipeline through ChatGPT handoff packet (not final judgment)
+      - name: Measure paste-to-ChatGPT-handoff machine pipeline (final judgment timestamp added by ChatGPT)
         if: always()
         run: |
           python - <<'PY'
@@ -415,7 +436,7 @@ jobs:
               print("::warning::新オークスAIの機械処理が120秒を超過しました。工程を削らず、遅延箇所を調査してください。")
           PY
       - name: Persist prediction calibration history
-        if: success()
+        if: success() && github.event_name != 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

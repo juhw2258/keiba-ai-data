@@ -257,6 +257,25 @@ class JRAWeekCollectorTests(unittest.TestCase):
         self.assertEqual(meta["race_number"], 1)
         self.assertIsNone(race_meta_from_cname("sw01drl10062026050820261227/4B"))
 
+    def test_official_schedule_json_extracts_exact_requested_race_cnames(self):
+        schedule = {"kaisai_info": [
+            {"race": [
+                {"para_sp": "sw01dde1006202605080120261227/BB", "race_no": "1"},
+                {"para_sp": "sw01dde1006202605080220261227/BC", "race_no": "2"},
+                {"para_sp": "sw01dde1009202605080120261227/CC", "race_no": "1"},
+                {"para_sp": "sw01dde1006202605080120261220/BD", "race_no": "1"},
+            ]}
+        ]}
+        cards = collector.race_cards_from_schedule(
+            schedule, target_date="20261227", venue_filter="中山", race_number=1
+        )
+        self.assertEqual(list(cards), ["sw01dde1006202605080120261227/BB"])
+        self.assertEqual(cards["sw01dde1006202605080120261227/BB"]["venue"], "中山")
+        self.assertEqual(
+            cards["sw01dde1006202605080120261227/BB"]["schedule_source"],
+            "JRA_official_accessJ_para_sp",
+        )
+
     def test_official_meeting_menu_cname_is_decoded(self):
         meeting = meeting_from_cname("sw01drl10062026050820261227/4B")
         self.assertEqual(meeting, {

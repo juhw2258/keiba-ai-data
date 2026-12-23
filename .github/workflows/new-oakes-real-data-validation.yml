@@ -1,0 +1,79 @@
+name: New Oakes AI real JRA data validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/new_oakes_ai.py'
+      - 'tests/test_new_oakes_ai.py'
+      - '.github/workflows/new-oakes-real-data-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  validate-real-ranking:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Download archived real JRA ranking fixture
+        uses: actions/download-artifact@v4
+        with:
+          name: jra-manual-ranking-51258242349
+          repository: ${{ github.repository }}
+          run-id: 51258242349
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify fixture and run new downstream engine
+        run: |
+          test -s jra_provisional_ranking.json
+          python scripts/new_oakes_ai.py \
+            --ranking jra_provisional_ranking.json \
+            --workouts jra_merged_workouts.json \
+            --track-conditions jra_track_conditions.json \
+            --output new_oakes_real_validation.json \
+            --report new_oakes_real_validation.md
+      - name: Assert every runner and stage-1 score are preserved
+        run: |
+          python - <<'PY'
+          import json
+          source = json.load(open("jra_provisional_ranking.json", encoding="utf-8"))
+          output = json.load(open("new_oakes_real_validation.json", encoding="utf-8"))
+          assert output["framework"] == "新オークスAI"
+          assert output["stage_count"] == 12
+          assert output["execution_status"] == "complete"
+          assert len(output["races"]) == len(source["races"])
+          for original, result in zip(source["races"], output["races"]):
+              src = {str(h["horse_number"]): h for h in original["ranking"]}
+              got = {str(h["horse_number"]): h for h in result["ranking"]}
+              assert set(src) == set(got), "runner set changed"
+              assert result["stage1"]["recalculated"] is False
+              for number, horse in src.items():
+                  score = horse.get("provisional_score", horse.get("condition_adjusted_score"))
+                  assert got[number]["stage1_score"] == score, (number, got[number]["stage1_score"], score)
+                  assert got[number]["stage1_rank"] == horse.get("rank")
+              assert [s["stage"] for s in result["stage_status"]] == list(range(2, 13))
+              assert result["stage12"]["all_runners_included"] is True
+              assert len(result["purchase_order"]) == len(src)
+              assert result["stage8"]["score_added_again"] is False if "stage8" in result else True
+          print("Validated real JRA field:", len(source["races"][0]["ranking"]), "runners")
+          print("Evidence status:", output["status"])
+          print("Execution status:", output["execution_status"])
+          PY
+      - name: Upload real-data validation output
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-oakes-real-data-validation
+          path: |
+            new_oakes_real_validation.json
+            new_oakes_real_validation.md
+          if-no-files-found: error
+          retention-days: 30

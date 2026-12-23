@@ -114,7 +114,7 @@
       "5"
     ],
     "expected_value_s": null,
-    "win_bet": false,
+    "win_bet": null,
     "hole_s": null,
     "one_change_longshot": null,
     "pico": [],

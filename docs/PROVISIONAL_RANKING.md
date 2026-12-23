@@ -174,109 +174,43 @@ GitHub Actions → "JRA all-race provisional ranking" → Run workflow。
 - 「COMPLETE」は入力されたレースで12工程の必要データ充足を確認した意味であり、全競馬場・全条件での精度保証ではない。複数条件の継続検証と、調教生時計の外部照合は引き続き行う。
 
 
-## 新オークスAI：最終判断をアシスタントに引き渡す方式（2026-12-23）
+## 新オークスAI：現在の13工程・無課金ローカル実行
 
-最終判断の自動決め打ちを廃止し、次の分担で実行する。
+この節が現在の運用仕様です。上記のv0.3・2026-12-22以前の実行記録は当時の検証履歴であり、現行の工程数・判断方式には適用しません。
 
-- 分析エンジン：①〜⑨の資料取得・採点・能力順位・調教順位・展開・条件・確率等を算出する。
-- アシスタント：⑩総合評価、⑪役割選定、⑫最終印・全頭購入優先順位・購入境界線を決める。
-- 分析エンジン：アシスタントの明示的な判断データを検証して最終成果物に反映する。判断が未入力なら最終印・購入順を作らず、未完了のまま出力する。
+### 13工程
 
-従来の確率・EV・ピーク値等から作る候補リストは `candidate_signals` / `assistant_handoff.advisory_candidate_signals` として参考表示するだけで、軸・期待値S・穴S・ピコ・一変大穴・紐・最終印・買いラインを自動確定しない。能力順位の上から機械的に印を付ける処理も行わない。
+1. 暫定能力ランキング
+2. 調教評価・調教ランキング（能力点とは独立）
+3. 展開・ペース
+4. 馬場・コース・距離・枠順適性
+5. 参考レース取得
+6. 参考レースで能力評価肉付け・修正
+7. 完全消し候補
+8. 過去対戦レベルランキング
+9. 最終能力ランキング
+10. 勝率・3着以内率
+11. 能力＋条件総合
+12. 役割選定
+13. 最終予想・購入判断
 
-### 実行と受け渡し
+### 実行方法
 
-通常の分析実行：
-
-```bash
-python scripts/jra_classic_prediction.py --ranking jra_provisional_ranking.json --output jra_classic_prediction.json
-```
-
-この実行では各レースに `assistant_judgment_status=pending` と `assistant_handoff` が出力される。全頭の分析情報、確率、調教情報、過去走最高点・平均点、対戦水準、展開・馬場情報、候補シグナルを確認してアシスタントが判断する。
-
-アシスタント判断を `assistant_decisions.json` に記録し、次の形式で再実行する。
-
-```json
-{
-  "races": [{
-    "race_key": "2026-12-20|中山|9",
-    "stage10": {
-      "integrated_assessment": "能力・展開・馬場・状態を統合した判断理由",
-      "race_confidence_grade": "B",
-      "race_shape": "ミドルペース想定"
-    },
-    "stage11": {
-      "axis": [1, 2],
-      "expected_value_s": 3,
-      "win_bet": null,
-      "hole_s": 5,
-      "one_change_longshot": 8,
-      "pico": [10],
-      "secondary": [3, 5, 8, 10]
-    },
-    "stage12": {
-      "purchase_order": [1, 2, 5, 3, 8, 10, 4, 6, 7, 9],
-      "buy_cutoff_after": 5,
-      "marks": {
-        "1": "◎", "2": "○", "3": "▲", "4": "",
-        "5": "△", "6": "", "7": "", "8": "☆",
-        "9": "", "10": "△"
-      },
-      "conclusion": "軸2頭を中心に購入境界線まで"
-    }
-  }]
-}
-```
+通常の単一レース分析：
 
 ```bash
-python scripts/jra_classic_prediction.py --ranking jra_provisional_ranking.json --assistant-decisions assistant_decisions.json --output jra_classic_prediction_final.json
+python scripts/jra_classic_prediction.py --ranking jra_provisional_ranking.json --output jra_classic_prediction_final.json
 ```
 
-検証条件：
-- race_keyが開催日・競馬場・Rと一致すること。
-- 馬番が全頭で一意であること。
-- 軸候補は2〜4頭、ピコは最大5頭、紐候補は最大6頭。
-- EV S・単勝評価・穴S・一変大穴は各1頭または該当なし。
-- 購入優先順位は全出走馬を重複なく一度ずつ含むこと。
-- 購入境界線は0〜min(6,全頭数)の範囲であること。
-- 最終印は全頭分を指定すること。
-- 役割の重複は許可する。
-- 不正・不足・馬番不一致の場合はエラーとして反映を拒否する。
+このコマンドは工程⑩〜⑬を含む最終判断までローカルルールで実行します。OpenAI API、APIキー、外部LLM接続、クレジット購入は不要です。現行workflowにもAPI呼び出し経路はありません。
 
-工程監査は正式12工程とする。⑩〜⑫がアシスタントの判断工程であり、⑫が最終出力を兼ねる。判断が未入力なら⑩〜⑫は `pending_assistant_judgment` として残し、`final_marks` と `buy_line` は空欄にする。
+### 判断・安全ゲート
 
+- 能力を最優先に、展開・馬場・条件を加味する。調教点は能力点に加算せず、役割選定と購入優先順位で独立した補助根拠として使う。
+- 購入優先順位は能力点を主軸に、条件適性、3着以内確率、過去走最高点、調教順位を加味する。欠損値を中立点で補わない。
+- 軸候補は2〜4頭、ピコ型は最大5頭、紐候補は最大6頭。紐は能力順位だけで機械的に選ばない。
+- 期待値S・穴Sは、100レース以上の時系列分離校正を通過した確率と実オッズが揃い、基準を満たす場合だけ認定する。未校正なら必ず該当なし。
+- 全出走馬の購入優先順位と最終印を出力する。購入対象は通常5頭、最大6頭。
+- 13工程の処理完了と根拠の充足度を別々に記録する。証拠不足がある場合は `PARTIAL_EVIDENCE` とし、完全版と偽らない。
 
-### OpenAI APIによる⑩〜⑫の自動判断（任意）
-
-手動JSON受け渡しに加えて、OpenAI Responses APIを使う任意の自動判断経路を追加した。通常の分析は従来どおりAPIを呼び出さず、明示的に `--assistant-api` を指定した場合だけ外部APIを呼ぶ。
-
-必要な環境変数：
-- `OPENAI_API_KEY`：OpenAI APIキー
-- `OPENAI_MODEL`：利用するAPIモデル名（利用可能なモデルを明示指定）
-
-実行例：
-
-```bash
-export OPENAI_API_KEY="..."
-export OPENAI_MODEL="利用するモデル名"
-python scripts/jra_classic_prediction.py --ranking jra_provisional_ranking.json --assistant-api --output jra_classic_prediction_final.json
-```
-
-この経路では各レースの全頭データ・過去走評価・最高点/平均点・調教・対戦水準・展開・馬場・オッズ等をResponses APIへ渡し、JSON Schema固定出力で⑩〜⑫を生成する。返却された判断は既存の `finalize_with_assistant_decision` で馬番・頭数・購入境界・全頭印を再検証してから反映する。API応答が不正・不足・対象レース不一致なら処理をエラー終了し、未検証の判断を採用しない。
-
-APIキーはソースコード・JSON・Gitへ保存しない。GitHub Actionsで実行する場合は、リポジトリの Actions Secrets に `OPENAI_API_KEY` を登録し、モデル名は `OPENAI_MODEL` として環境変数で渡す。API利用には別途API料金が発生する。
-
-重要：これは現在のChatGPT会話中のモデルを直接呼び出す機能ではなく、別途設定したOpenAI APIモデルを呼び出す接続である。APIキーとモデル名が設定されていない環境では `--assistant-api` は実行できない。手動の `--assistant-decisions` 経路は引き続き利用できる。
-
-
-### 暫定能力ランキングから最終予想までの連続実行
-
-既存の **Build one pasted JRA provisional ranking** ワークフローに、工程⑩〜⑫のAI最終判断を直結した。出馬表・調教JSONを登録して同ワークフローを起動すると、JRA公式の過去4走取得、過去対戦レベル評価、調教評価、暫定能力ランキング作成の後に、最終予想エンジンを続けて実行する。
-
-有効化に必要な設定：
-- Actions Secret：`OPENAI_API_KEY`
-- Actions Variable：`OPENAI_MODEL`
-
-登録済みなら、追加操作なしで⑩総合評価・⑪役割選定・⑫最終印と購入境界まで実行し、`jra_classic_prediction_final.json` をランキング監査Artifactに含める（保持30日）。設定がない場合はランキング工程を完了し、AI最終判断だけを明示的にスキップする。APIキーをファイルやworkflow本文に直接書かないこと。
-
-API呼び出しは対象レースの最終予想工程だけで行われ、通常の回帰テストやランキング採点では発生しない。API利用料はOpenAI API側で別途発生する。モデル確率の校正データが100レースに満たない場合、期待値S・穴SはAIにも認定させない。
+現行の詳細な配点・調教入力・馬場条件は `docs/CLASSIC_13_STAGE.md`、貼り付け入力は `docs/MANUAL_INPUT.md` を参照してください。

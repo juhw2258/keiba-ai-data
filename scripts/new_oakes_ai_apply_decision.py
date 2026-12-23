@@ -246,6 +246,7 @@ def apply_decision(prediction, decision):
     race["conclusion"] = {
         "axis": [by_no[n].get("horse_name") for n in axis],
         "expected_value_s": by_no[roles["expected_value_s"]].get("horse_name") if roles["expected_value_s"] else None,
+        "win_bet": by_no[roles["win_bet"]].get("horse_name") if roles["win_bet"] else None,
         "win_bet_status": "可能" if roles["win_bet"] else "不可",
         "hole_s": by_no[roles["hole_s"]].get("horse_name") if roles["hole_s"] else None,
         "one_change_longshot": by_no[roles["one_change_longshot"]].get("horse_name") if roles["one_change_longshot"] else None,

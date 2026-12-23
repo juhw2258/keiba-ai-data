@@ -808,6 +808,85 @@ def combine_two_year_old_ability_score(past_run_score, opponent_level_score):
         return None
     return round(0.60 * float(past_run_score) + 0.40 * float(opponent_level_score), 1)
 
+def opponent_evidence_confidence(horse_strength, career_starts=None):
+    """Convert opponent-evidence completeness into the agreed 0.25/0.50/0.75/1.00 reliability.
+
+    A low opponent score is not treated as missing evidence: only coverage and
+    the confidence/verified coverage of the scored reference races affect r.
+    """
+    horse_strength = horse_strength or {}
+    try:
+        starts = int(career_starts) if career_starts is not None else int(
+            horse_strength.get("reference_race_count") or 0
+        )
+    except (TypeError, ValueError):
+        starts = int(horse_strength.get("reference_race_count") or 0)
+    try:
+        total = int(horse_strength.get("reference_race_count") or 0)
+        scored = int(horse_strength.get("scored_reference_race_count") or 0)
+    except (TypeError, ValueError):
+        total, scored = 0, 0
+    try:
+        coverage = float(horse_strength.get("opponent_level_coverage") or 0.0)
+    except (TypeError, ValueError):
+        coverage = 0.0
+    refs = horse_strength.get("reference_races") or []
+    confidence_values = {"高": 1.0, "中": 0.7, "低": 0.4}
+    confidences = [
+        confidence_values.get(item.get("race_strength_confidence"), 0.0)
+        for item in refs if item.get("race_strength_score") is not None
+    ]
+    component_coverages = []
+    for item in refs:
+        if item.get("race_strength_score") is None:
+            continue
+        try:
+            component_coverages.append(float(item.get("race_strength_coverage") or 0.0))
+        except (TypeError, ValueError):
+            component_coverages.append(0.0)
+    mean_confidence = sum(confidences) / len(confidences) if confidences else 0.0
+    mean_component_coverage = (
+        sum(component_coverages) / len(component_coverages)
+        if component_coverages else 0.0
+    )
+    if scored == 0 or coverage < 0.5:
+        reliability = 0.25
+    elif starts <= 1:
+        reliability = (
+            0.75 if coverage >= 1.0 and mean_confidence >= 0.7
+            and mean_component_coverage >= 0.5 else 0.50
+        )
+    elif coverage >= 1.0 and mean_confidence >= 0.7 and mean_component_coverage >= 0.5:
+        reliability = 1.0
+    elif coverage >= 0.75 and mean_confidence >= 0.7:
+        reliability = 0.75
+    else:
+        reliability = 0.50
+    return {
+        "reliability": reliability,
+        "career_starts": starts,
+        "reference_race_count": total,
+        "scored_reference_race_count": scored,
+        "coverage": round(coverage, 3),
+        "mean_reference_confidence": round(mean_confidence, 3),
+        "mean_verified_component_coverage": round(mean_component_coverage, 3),
+        "status": (
+            "insufficient_opponent_evidence" if reliability == 0.25 else
+            "partial_opponent_evidence" if reliability in (0.50, 0.75) else
+            "sufficient_opponent_evidence"
+        ),
+    }
+
+
+def combine_two_year_old_ability_score(past_run_score, opponent_level_score, reliability=1.0):
+    """Apply the agreed evidence-confidence adjustment to the 2yo 60/40 base split."""
+    if past_run_score is None or opponent_level_score is None:
+        return None
+    r = max(0.0, min(1.0, float(reliability)))
+    opponent_weight = 0.40 * r
+    past_run_weight = 1.0 - opponent_weight
+    return round(past_run_weight * float(past_run_score) + opponent_weight * float(opponent_level_score), 1)
+
 
 def combine_ability_score(base, condition_fit, workout, strong_workout=False, workout_confidence=1.0):
     """Training is displayed independently and never changes the provisional ability score."""
@@ -1336,13 +1415,22 @@ def main():
         # No condition-fit or workout points are mixed into this ability score.
         two_year_old_target = is_two_year_old_race(race)
         opponent_score_used = hs.get("opponent_level_average")
+        opponent_confidence = opponent_evidence_confidence(
+            hs, h.get("history_total_starts")
+        ) if two_year_old_target else None
+        opponent_reliability = opponent_confidence["reliability"] if opponent_confidence else 1.0
+        opponent_weight_applied = 0.40 * opponent_reliability if two_year_old_target else 0.0
+        past_run_weight_applied = 1.0 - opponent_weight_applied if two_year_old_target else 1.0
         if two_year_old_target:
-          provisional = combine_two_year_old_ability_score(past_composite, opponent_score_used)
+          provisional = combine_two_year_old_ability_score(
+            past_composite, opponent_score_used, opponent_reliability
+          )
           ability_status = (
+            "SCORED_CONFIDENCE_ADJUSTED" if provisional is not None and opponent_reliability < 1.0 else
             "SCORED_60_40" if provisional is not None else
-            "INCOMPLETE_60_40_OPPONENT" if past_composite is not None and opponent_score_used is None else
-            "INCOMPLETE_60_40_PAST_RUN" if opponent_score_used is not None and past_composite is None else
-            "INCOMPLETE_60_40_BOTH"
+            "INCOMPLETE_OPPONENT_EVIDENCE" if past_composite is not None and opponent_score_used is None else
+            "INCOMPLETE_PAST_RUN" if opponent_score_used is not None and past_composite is None else
+            "INCOMPLETE_BOTH"
           )
         else:
           provisional=past_composite
@@ -1364,12 +1452,13 @@ def main():
           "jockey":h.get("jockey"),"carried_weight":h.get("carried_weight"),"trainer":h.get("trainer"),
           "ability_status":ability_status,
           "ability_note":("2歳戦：過去走近4走平均点60%＋過去対戦レベル40%。最高点は別表示し、紐・穴候補の判断材料として保持。調教・条件適性は能力点に混入させない" if two_year_old_target else "過去走評価を基礎に条件適性を補助。調教点は能力順位に不使用") if vals else "過去走の能力材料不足。調教点のみでは能力順位を作らない",
-          "ability_formula":"past_run_60_opponent_level_40" if two_year_old_target else "past_run_composite",
+          "ability_formula":"past_run_and_opponent_level_confidence_adjusted_60_40_base" if two_year_old_target else "past_run_composite",
           "ability_score_components":{
             "past_run_composite":past_composite,
-            "past_run_weight":0.60 if two_year_old_target else 1.0,
+            "past_run_weight":round(past_run_weight_applied, 3),
             "opponent_level_average":opponent_score_used if two_year_old_target else None,
-            "opponent_level_weight":0.40 if two_year_old_target else 0.0,
+            "opponent_level_weight":round(opponent_weight_applied, 3),
+            "opponent_evidence_confidence":opponent_confidence,
             "calculated_score":provisional,
             "complete":provisional is not None
           },
@@ -1673,7 +1762,7 @@ def main():
       "stage_audit":stage_audit,"completed_stage_count":sum(x["status"]=="complete" for x in stage_audit),"stage_count":12,
       "official_track_condition_coverage":round(track_condition_coverage,3),
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
-      "ranking_formula":"2yo target races: ability score = (latest-four past-run composite × 0.60) + (horse-level past-opponent strength average × 0.40). Past-run composite = evidence-weighted average 75% + peak 25%; each past run is scored independently across eight evidence dimensions, with no opponent-level blending inside the run. If either 60% or 40% component is missing, the official 2yo ability score remains null and is marked incomplete; no neutral score is invented. Workouts, current-condition fit, and track/draw adjustments are kept separate from the 60/40 ability score. Other age groups retain their existing formula. Missing evidence and coverage are reported.",
+      "ranking_formula":"2yo target races: retain the 60/40 base split, but scale the opponent share by opponent-evidence reliability r: final = past-run composite × (1 - 0.40r) + opponent-level average × (0.40r). r is 0.25/0.50/0.75/1.00 according to verified opponent-evidence completeness and career-start context; a genuinely low opponent score is not treated as missing evidence. Past-run composite remains the latest-four average only for 2yo target races, with peak retained separately. If either component is missing, the official 2yo ability score remains null; no neutral score is invented. Workouts, current-condition fit, and track/draw adjustments remain separate. Other age groups retain their existing formula. Missing evidence and coverage are reported.",
       "past_run_scoring_weights":{"走破内容":20,"走破タイム":15,"着差":10,"位置取り":10,"ペース・展開":10,"走りの質・余力":10,"不利・条件面":10,"クラス実績":15,"minimum_verified_weight":40},
       "limitations":["JRA result-page lap splits and 3/4-corner positions are parsed where the official result page exposes them; historical pages without these fields remain explicitly unscored.",
         "Condition-fit uses official surface/distance/venue/going and explicit direction/course-variant evidence where published; frame-level lane evidence is unavailable.",

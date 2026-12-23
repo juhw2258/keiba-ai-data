@@ -77,6 +77,16 @@ class ManualRankingWorkflowTests(unittest.TestCase):
             block = workflow[start:workflow.find("\n      - name:", start + 1)]
             self.assertIn("github.event_name != 'push'", block)
 
+    def test_manual_pipeline_uses_156_second_target_and_keeps_120_compatibility(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github" / "workflows" / "jra-manual-ranking.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"target_seconds": 156', workflow)
+        self.assertIn('"machine_handoff_within_156_seconds"', workflow)
+        self.assertIn('"machine_handoff_within_120_seconds"', workflow)
+        self.assertIn("elapsed > 156", workflow)
+
     def test_chatgpt_handoff_records_the_paste_start_source(self):
         source = (
             Path(__file__).resolve().parents[1]

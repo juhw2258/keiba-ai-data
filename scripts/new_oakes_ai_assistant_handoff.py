@@ -169,7 +169,7 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
                     "⑨の調教ランキングは全頭分を独立表示し、調教点を①の能力点へ混ぜない。調教根拠の信頼度・不足も表示する。",
                     "⑩の総合評価は①の能力順位を単純転記せず、全頭の今回条件適性を比較した別順位として表示する。",
                     "⑪の紐選定では最高点、平均点・安定感、過去対戦レベルの3つの候補漏れ監査を実行し、確認対象と採否理由を記載する。能力順位順の機械選定は禁止。",
-                    "⑫の最終印は全出走馬を⑩の全頭総合評価順位どおりに一度ずつ並べる。上から1位、2位、3位…の総合評価順を厳守し、着順予測順・購入優先順に並べ替えない。購入馬はこの総合評価順の先頭からbuy_cutoff_after頭とし、その直後に横線を一本だけ置く。馬の各行には横線を入れない。購入馬だけ馬名全体に下線を付ける。馬名右側の役割表記は軸・期待値S・穴S・一変大穴・ピコのみ。役割のない馬は馬名だけ。全ランキングに馬番・馬名を併記する。最終印の直前にレース自信度と紐頭数を表示する。",
+                    "⑫の最終印見出しは『12 最終印（実際の購入順）』。全出走馬を実際の購入優先順に並べ、購入対象外はその後ろに⑩の総合評価順位順で全頭掲載する。全頭を一度ずつ記載し、購入馬と非購入馬の境界に横線を一本だけ置く。馬の各行には横線を入れない。購入馬だけ馬名全体に下線を付ける。買いラインは購入馬と完全一致させる。馬名右側の役割表記は軸・期待値S・穴S・一変大穴・ピコのみ。役割のない馬は馬名だけ。全ランキングに馬番・馬名を併記する。最終印の直前にレース自信度と紐頭数を表示する。",
                     "Stage 1 is the complete system-generated field ranking from jra_provisional_ranking.json; copy its exact rank and score fields unchanged. Never create, infer, re-score, sort, or fill in stage-1 ranks yourself. Unscored runners retain null scores and the system-assigned bottom positions.",
                     "Stage 1 scores and ranks are immutable; never edit or recalculate them.",
                     "Reassess the full field using stages 1-9, not just the machine's draft ranking.",

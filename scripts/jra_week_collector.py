@@ -399,9 +399,9 @@ def race_meta_from_result_cname(cname: str) -> dict | None:
     if not cname or not cname.startswith(("sw01sde", "pw01sde")):
         return None
     date_key = date_from_cname(cname)
-    race_match = re.search(r"20\\d{6}(\\d{2})20\\d{6}", cname)
+    race_match = re.search(r"20\d{6}(\d{2})20\d{6}", cname)
     match = re.search(
-        r"(?:sw|pw)01sde(?:10|01)(\\d{2})20\\d{2}(\\d{2})(\\d{2})",
+        r"(?:sw|pw)01sde(?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
         cname,
     )
     if not date_key or not race_match or not match:

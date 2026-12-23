@@ -188,6 +188,14 @@ class NewOakesPipelineTests(unittest.TestCase):
         report = new_oakes_ai.render_markdown(result)
         self.assertIn("- 単勝評価：勝率と期待値が基準未達のため不可", report)
 
+    def test_120_second_metric_does_not_claim_chatgpt_final_judgment(self):
+        workflow = (Path(__file__).resolve().parents[1]
+                    / ".github" / "workflows" / "jra-manual-ranking.yml").read_text(encoding="utf-8")
+        self.assertIn('"machine_handoff_within_120_seconds"', workflow)
+        self.assertIn('"full_process_within_120_seconds": None', workflow)
+        self.assertIn('"full_process_timing_status": "not_measured_chatgpt_judgment_excluded"', workflow)
+        self.assertNotIn('"within_120_seconds": bool(packet_created', workflow)
+
 
 if __name__ == "__main__":
     unittest.main()

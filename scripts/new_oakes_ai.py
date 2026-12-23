@@ -252,6 +252,7 @@ def integrate_today(rows: list[dict[str, Any]], race: dict[str, Any]) -> list[di
         delta, reasons = 0.0, []
         fit, draw = num(h.get("condition_fit_score")), num(h.get("draw_fit_score"))
         pace, workout = num(h.get("pace_fit_score")), num(h.get("workout_score"))
+        workout_confidence = num(h.get("workout_confidence")) or 0.0
         opp = num(h.get("opponent_level_average"))
         # Non-2yo stage-1 scores already include condition-fit/draw corrections.
         # Only 2yo scores keep these dimensions separate, so only those races
@@ -275,13 +276,20 @@ def integrate_today(rows: list[dict[str, Any]], race: dict[str, Any]) -> list[di
             reasons.append("保存済みバイアス・条件補正は①に反映済み。二重加点しない")
         if opp is not None:
             reasons.append("過去対戦水準を確認（能力点に反映済みのため二重加点しない）")
-        if workout is not None:
+        if workout is not None and workout_confidence >= .7:
             if young:
-                if workout >= 90: delta += 1.25; reasons.append("2歳新馬・未勝利で調教内容が強い")
-                elif workout >= 80: delta += .75; reasons.append("2歳新馬・未勝利で調教内容が良好")
-                elif workout < 60: delta -= .75; reasons.append("2歳新馬・未勝利で調教に不安")
+                if workout >= 90: delta += 1.25; reasons.append("2歳新馬・未勝利で調教内容が強い（高信頼根拠）")
+                elif workout >= 80: delta += .75; reasons.append("2歳新馬・未勝利で調教内容が良好（高信頼根拠）")
+                elif workout < 60: delta -= .75; reasons.append("2歳新馬・未勝利で調教に不安（高信頼根拠）")
             elif workout >= 90:
                 delta += .5; reasons.append("調教が明確に良好（補助評価）")
+        elif workout is not None and workout_confidence >= .5:
+            if young and workout >= 90:
+                delta += .5; reasons.append("2歳新馬・未勝利で調教良好（中信頼・補助評価）")
+            elif not young and workout >= 90:
+                delta += .25; reasons.append("調教良好（中信頼・補助評価）")
+        elif workout is not None:
+            reasons.append("調教点はあるが根拠信頼度が低く総合補正には不使用")
         delta = round(max(-4, min(4, delta)), 2)
         h["today_adjustment"] = delta
         h["today_integrated_score"] = round(base + delta, 2)
@@ -329,6 +337,7 @@ def select_roles(integrated: list[dict[str, Any]], calibrated: bool) -> dict[str
     hole = max(hole_pool, key=lambda h: h["top3_probability"] * math.log1p(h["win_odds"])) if calibrated and hole_pool else None
     change_pool = [h for h in scored if (num(h.get("trend")) or -999) >= 8
                    and (num(h.get("workout_score")) or -1) >= 90
+                   and (num(h.get("workout_confidence")) or 0) >= .7
                    and (num(h.get("win_odds")) or 0) >= 10]
     change = max(change_pool, key=lambda h: (num(h.get("trend")) or 0, h["today_integrated_score"])) if change_pool else None
 

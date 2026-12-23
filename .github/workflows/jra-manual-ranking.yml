@@ -16,6 +16,13 @@ on:
         required: false
         default: "data/manual_race_input.json"
         type: string
+  workflow_call:
+    inputs:
+      manual_input_path:
+        description: "出馬表・調教を貼り付けたJSONファイル"
+        required: false
+        default: "data/manual_race_input.json"
+        type: string
 
 permissions:
   contents: write
@@ -40,12 +47,13 @@ jobs:
           key: jra-pages-${{ runner.os }}-manual-${{ github.run_id }}
           restore-keys: |
             jra-pages-${{ runner.os }}-
+          save-always: true
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Resolve manual input
         id: manual
         env:
-          MANUAL_INPUT_PATH: ${{ github.event.inputs.manual_input_path }}
+          MANUAL_INPUT_PATH: ${{ inputs.manual_input_path || github.event.inputs.manual_input_path }}
         run: |
           if [ -n "$MANUAL_INPUT_PATH" ] && [ -f "$MANUAL_INPUT_PATH" ]; then
             echo "path=$MANUAL_INPUT_PATH" >> "$GITHUB_OUTPUT"

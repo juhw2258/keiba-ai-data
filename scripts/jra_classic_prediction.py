@@ -15,10 +15,10 @@ from collections import Counter
 
 
 CURRENT_BIAS = {
-    ("中山", "芝"): {"front": 1.5, "closer": -0.5, "note": "内4頭目まで・イン前有利。外を回す差しは割引"},
+    ("中山", "芝"): {"front": 1.5, "closer": -0.5, "note": "内4頭目まで良好・イン前有利。外を回す差しは割引"},
     ("中山", "ダート"): {"front": 1.0, "closer": -0.25, "note": "前有利。ハイペースなら差しを許容"},
     ("阪神", "ダート"): {"front": 0.0, "closer": 0.0, "note": "フラット"},
-    ("中京", "芝"): {"front": 0.0, "closer": 0.0, "note": "フラット寄り。真ん中〜外をやや評価"},
+    ("中京", "芝"): {"front": 0.0, "closer": 0.0, "note": "フラット寄り。真ん中〜外の走行レーンをやや評価（脚質補正は中立）"},
 }
 
 
@@ -129,6 +129,19 @@ def track_bias_for_race(race, override):
                 return {"front": -0.5, "closer": 1.0}, note + "／JRA公式距離区分：外回り", "verified_override"
             return surface_supplied["bias"], note + "／内外回りを距離から一意に特定できず脚質補正は中立", "verified_override_variant_unresolved"
         return surface_supplied["bias"], note, "verified_override"
+    if venue == "阪神" and surface == "芝":
+        variant = hanshin_turf_variant(race)
+        if variant == "inner":
+            base = {"front": 1.0, "closer": -0.5,
+                    "note": "阪神芝内回り：イン前有利（保存済み基準・当日未検証）"}
+            return base, base["note"], "saved_baseline_not_day_verified"
+        if variant == "outer":
+            base = {"front": -0.5, "closer": 1.0,
+                    "note": "阪神芝外回り：外差し有利（保存済み基準・当日未検証）"}
+            return base, base["note"], "saved_baseline_not_day_verified"
+        return {"front": 0.0, "closer": 0.0}, (
+            "阪神芝：内外回りを特定できず基準補正は中立"
+        ), "saved_baseline_variant_unresolved"
     base = CURRENT_BIAS.get((venue, surface))
     if base:
         return base, base["note"], "saved_baseline_not_day_verified"

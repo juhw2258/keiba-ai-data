@@ -106,6 +106,10 @@ JRA公式スマートフォン版（sp.jra.jp）から出馬表・過去走・�
 - 毎週月曜02:00 JSTに「JRA results for saved pre-race predictions」が起動し、保存済み出馬表URLからJRA公式結果を照合します。結果未公開は保留し、次回実行で再確認します。
 - 全出走馬の能力点と公式1〜3着が揃ったレースだけを校正データに採用します。100レース以上かつ時系列ホールドアウト20レース以上になるまで校正モデルは発行しません。
 
+## 暫定ランキングの手動起動
+
+Actions → **Build one pasted JRA provisional ranking** → Run workflow から起動できます。Branch欄で `systemize/new-oakes-12-stage-output` を選択し、通常は `data/manual_race_input.json` を入力として実行してください。完了後、RunのArtifactsから暫定ランキングと新オークスAI最終レポートを取得できます。
+
 ## 自動実行
 
 GitHub Actions の **JRA all-race provisional ranking** を使用します。

@@ -299,6 +299,10 @@ class NewOakesPipelineTests(unittest.TestCase):
         workflow = (Path(__file__).resolve().parents[1]
                     / ".github" / "workflows" / "new-oakes-finalize.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("  push:", workflow)
+        self.assertIn("systemize/new-oakes-12-stage-output", workflow)
+        self.assertIn('"data/chatgpt_decision.json"', workflow)
+        self.assertIn("github.event.inputs.decision_path", workflow)
         self.assertIn('default: "jra_classic_prediction_final.json"', workflow)
         self.assertIn("python scripts/new_oakes_ai_apply_decision.py", workflow)
         self.assertIn("--report /tmp/new-oakes-final/new_oakes_ai_report_final.md", workflow)

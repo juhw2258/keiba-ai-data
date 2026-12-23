@@ -13,6 +13,8 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+from jra_client import JRAClient
+
 
 def compact_date(value: str) -> str:
     digits = re.sub(r"\D", "", str(value or ""))
@@ -139,6 +141,33 @@ def normalize_manual(data: dict) -> tuple[dict, dict]:
     return race, {"horses": workouts, "source": "user_supplied_workout_input"}
 
 
+def verified_result_going(manual: dict, target: dict) -> dict | None:
+    """Fetch an explicitly supplied JRA result page and verify identity before using its going."""
+    result_url = str(manual.get("official_result_url") or "").strip()
+    if not result_url:
+        return None
+    if not result_url.startswith("https://www.jra.go.jp/JRADB/accessS.html?CNAME="):
+        raise ValueError("official_result_url はJRA公式レース結果URLで指定してください")
+    result = JRAClient(delay_seconds=0.25).race_result(result_url)
+    summary = str(result.get("race_summary") or "")
+    if target["date"][:4] + "年" not in summary or target["venue"] not in summary:
+        raise ValueError("公式レース結果ページの日付・競馬場が対象レースと一致しません")
+    if not re.search(rf"(?<!\d){target['race_number']}\s*R", summary):
+        raise ValueError("公式レース結果ページのレース番号が対象と一致しません")
+    actual_rows = {
+        int(row.get("horse_number")): str(row.get("horse_name") or "")
+        for row in result.get("runners", []) if row.get("horse_number") is not None
+    }
+    expected_rows = {row["horse_number"]: row["horse_name"] for row in target["runners"]}
+    if actual_rows != expected_rows:
+        raise ValueError("公式レース結果ページの出走馬・馬番が貼付対象と一致しません")
+    match = re.search(r"(?:芝|ダート|ダ)\s*[:：]?\s*(良|稍重|重|不良)", summary)
+    if not match:
+        raise ValueError("公式レース結果ページから芝・ダートの馬場状態を確認できません")
+    return {"going": match.group(1), "source_url": result_url,
+            "race_summary": summary, "verified_runner_count": len(actual_rows)}
+
+
 def merge_source(source: dict, manual: dict) -> tuple[dict, dict]:
     target, workout_data = normalize_manual(manual)
     races = source.get("races") or source.get("race", {}).get("races") or []
@@ -170,19 +199,25 @@ def merge_source(source: dict, manual: dict) -> tuple[dict, dict]:
     # Official JRA target conditions are authoritative. User input may fill
     # fields absent from the official page, but may never silently overwrite
     # a verified surface/distance/going/course condition.
-    official_conditions = official.get("conditions") or {}
+    official_conditions = dict(official.get("conditions") or {})
+    verified_result = verified_result_going(manual, target)
     conflicts = {
         key: (official_conditions[key], value)
         for key, value in target["conditions"].items()
         if key in official_conditions and official_conditions[key] not in (None, "")
         and value not in (None, "") and official_conditions[key] != value
     }
+    if verified_result and "going" in conflicts:
+        conflicts.pop("going")
     if conflicts:
         raise ValueError(f"入力条件がJRA公式条件と不一致: {conflicts}")
     official["conditions"] = {
         **target["conditions"],
         **{k: v for k, v in official_conditions.items() if v not in (None, "")},
     }
+    if verified_result:
+        official["conditions"]["going"] = verified_result["going"]
+        official["official_result_conditions"] = verified_result
     if target["race_title"]:
         official["manual_race_title"] = target["race_title"]
     official["manual_input_verified"] = True

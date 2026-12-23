@@ -24,6 +24,9 @@ jobs:
   manual-ranking:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -214,6 +217,28 @@ jobs:
           else
             echo "校正サンプル不足のため今回はスキップ。ランキングは完成済みです。"
           fi
+      - name: Run 12-stage classic prediction and AI final judgment
+        if: ${{ env.OPENAI_API_KEY != '' && env.OPENAI_MODEL != '' }}
+        run: |
+          PREDICTION_ARGS=(--ranking jra_provisional_ranking.json --assistant-api --output jra_classic_prediction_final.json)
+          if [ -f jra_merged_workouts.json ]; then
+            PREDICTION_ARGS+=(--workouts jra_merged_workouts.json)
+          elif [ -f jra_workouts.json ]; then
+            PREDICTION_ARGS+=(--workouts jra_workouts.json)
+          elif [ -f jra_manual_workouts.json ]; then
+            PREDICTION_ARGS+=(--workouts jra_manual_workouts.json)
+          fi
+          if [ -f jra_track_conditions.json ]; then
+            PREDICTION_ARGS+=(--track-conditions jra_track_conditions.json)
+          fi
+          if [ -f data/jra_probability_calibration.json ]; then
+            PREDICTION_ARGS+=(--calibration data/jra_probability_calibration.json)
+          fi
+          python scripts/jra_classic_prediction.py "${PREDICTION_ARGS[@]}"
+      - name: Report skipped AI final judgment when API credentials are not configured
+        if: ${{ env.OPENAI_API_KEY == '' || env.OPENAI_MODEL == '' }}
+        run: |
+          echo "::warning::AI final judgment was not run. Add Actions secret OPENAI_API_KEY and Actions variable OPENAI_MODEL to enable stages 10-12."
       - name: Persist prediction calibration history
         if: success()
         run: |
@@ -244,6 +269,7 @@ jobs:
             jra_opponent_scored.json
             jra_track_conditions.json
             jra_provisional_ranking.json
+            jra_classic_prediction_final.json
             data/jra_prediction_snapshots.json
             data/jra_probability_backtest.json
             data/jra_probability_calibration.json

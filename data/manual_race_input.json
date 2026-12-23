@@ -488,7 +488,7 @@
       }
     }
   },
-  "fixture_note": "ユーザー指定の結果非参照・事前予想再現。JRA公式の馬名照合に合わせ、4番・11番の表示接頭語「マルチ」を除いた公式馬名で登録。対象レースのofficial_result_urlは設定しない。 Mixed public/manual workout cohort regression fix: always include per-runner manual raw sessions when public cohort records exist.",
+  "fixture_note": "ユーザー指定の結果非参照・事前予想再現。JRA公式の馬名照合に合わせ、4番・11番の表示接頭語「マルチ」を除いた公式馬名で登録。対象レースのofficial_result_urlは設定しない。 Mixed public/manual workout cohort regression fix: always include per-runner manual raw sessions when public cohort records exist. Cohort deduplication fix: avoid double-counting existing cohort rows while adding manual raw observations.",
   "market": {
     "source": "User-pasted JRA race-card win odds; odds are pre-race values",
     "horses": {

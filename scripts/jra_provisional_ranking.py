@@ -827,6 +827,24 @@ def resolve_target_going(target_conditions, declared_going):
     return target_conditions.get("going"), False
 
 
+def enrich_condition_history(history, raw_reference_races):
+    """Restore full official race conditions from the already deduplicated JRA result pages."""
+    enriched = []
+    for past in (history or [])[:4]:
+        item = dict(past)
+        url = item.get("race_result_url")
+        reference = (raw_reference_races or {}).get(url, {}) if url else {}
+        if reference:
+            # Horse-profile history intentionally contains only date/venue.
+            # The official result page is the source for surface, distance,
+            # direction, course variant and actual going.
+            item["race_summary"] = reference.get("race_summary") or item.get("race_summary", "")
+            item["official_race_title"] = reference.get("race_title", "")
+            item["race_metrics"] = reference.get("race_metrics", {})
+        enriched.append(item)
+    return enriched
+
+
 def score_condition_fit(history, target_conditions, target_venue):
     if not history or not target_conditions:
         return None, {"status": "not_available"}
@@ -1253,8 +1271,9 @@ def main():
         ) if official_condition_date_matched and surface_key else None
         resolved_going, going_conflict = resolve_target_going(target_conditions, declared_going)
         official_condition_matched=bool(official_condition_date_matched and declared_going and not going_conflict)
+        condition_history = enrich_condition_history(eligible_history, raw_refs)
         fit_score,fit_evidence=score_condition_fit(
-          eligible_history,target_conditions,race.get("venue")
+          condition_history,target_conditions,race.get("venue")
         )
         fit_evidence["official_track_condition"]={
           "status":("race_condition_conflict" if going_conflict else "matched_date" if official_condition_matched else "missing_or_stale"),

@@ -9,6 +9,7 @@ on:
       - '.github/workflows/jra-live-card-smoke.yml'
   schedule:
     - cron: '30 8 * * 4'
+    - cron: '30 13 * * 4'
     - cron: '30 0 * * 5'
   workflow_dispatch:
     inputs:

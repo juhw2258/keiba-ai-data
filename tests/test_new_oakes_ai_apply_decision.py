@@ -103,6 +103,27 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
         self.assertEqual(result["races"][0]["assistant_judgment_status"], "complete")
         self.assertEqual(result["races"][0]["pipeline_timing"]["full_process_elapsed_seconds"], 90.0)
 
+    def test_applies_multiple_race_decisions_to_one_prediction(self):
+        from copy import deepcopy
+        from new_oakes_ai_apply_decision import apply_decisions
+
+        second_race = deepcopy(self.prediction["races"][0])
+        second_race["date"] = "20261228"
+        prediction = {"races": [deepcopy(self.prediction["races"][0]), second_race]}
+        second_decision = deepcopy(self.decision)
+        second_decision["race_key"] = "20261228|中山|9"
+        result = apply_decisions(prediction, [self.decision, second_decision])
+        self.assertEqual(
+            [race["assistant_judgment_status"] for race in result["races"]],
+            ["complete", "complete"],
+        )
+        self.assertEqual(result["status"], "complete")
+
+    def test_rejects_duplicate_race_keys_in_multi_race_decisions(self):
+        from new_oakes_ai_apply_decision import apply_decisions
+        with self.assertRaisesRegex(ValueError, "duplicate race_key"):
+            apply_decisions(self.prediction, [self.decision, self.decision])
+
     def test_rejects_purchase_order_missing_runner(self):
         self.decision["stage12"]["purchase_order"] = ["2", "1"]
         with self.assertRaises(ValueError):

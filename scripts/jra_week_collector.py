@@ -20,7 +20,7 @@ from bs4 import BeautifulSoup
 
 from jra_client import JRAClient, jra_action_url, parse_final_3f
 
-BASE = "https://www.jra.go.jp/JRADB/accessD.html"
+BASE = "https://sp.jra.jp/JRADB/accessD.html"
 HOME = "https://www.jra.go.jp/"
 CALENDAR_BASE = "https://jra.jp/keiba/calendar{year}/{year}/{month}/{date}.html"
 TRACK_CODES = {"札幌":"01","函館":"02","福島":"03","新潟":"04","東京":"05","中山":"06","中京":"07","京都":"08","阪神":"09","小倉":"10"}
@@ -244,9 +244,16 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     # Prefer the table with the most official horse-profile links; if the
     # responsive layout has no table, recover each profile link's nearest row
     # or list item rather than silently returning an empty field.
-    profile_links = soup.select("a[href*='accessU.html']")
-    table = max(tables, key=lambda t: len(t.select("a[href*='accessU.html']")), default=None)
-    if table is not None and table.select("a[href*='accessU.html']"):
+    def profile_url_for(link):
+        return jra_action_url(link, page_url, "accessU.html")
+
+    profile_links = [a for a in soup.find_all("a") if profile_url_for(a)]
+    table = max(
+        tables,
+        key=lambda t: sum(1 for a in t.find_all("a") if profile_url_for(a)),
+        default=None,
+    )
+    if table is not None and any(profile_url_for(a) for a in table.find_all("a")):
         rows = table.find_all("tr")
     else:
         rows = []
@@ -266,12 +273,12 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     for index, row in enumerate(rows):
         links = [
             a for a in row.find_all("a")
-            if "accessU.html" in a.get("href", "")
+            if profile_url_for(a)
         ]
         if not links:
             continue
         link = links[0]
-        profile_url = urljoin(page_url, link.get("href", ""))
+        profile_url = profile_url_for(link)
         if profile_url in seen:
             continue
         seen.add(profile_url)
@@ -356,22 +363,8 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
 
 
 def result_urls_from_race_cname(cname: str) -> list[str]:
-    """Build both official JRA site-family result CNAME variants for a verified card."""
-    if race_meta_from_cname(cname) is None:
-        return []
-    result_cname = cname.replace("01dde", "01sde", 1)
-    # JRA's official race-result selector uses the server-issued /EF suffix;
-    # /33 belongs to the entry card and is rejected by accessS.html.
-    result_cname = re.sub(r"/[^/]+$", "/EF", result_cname)
-    candidates = [result_cname]
-    if result_cname.startswith("sw"):
-        candidates.append("pw" + result_cname[2:])
-    elif result_cname.startswith("pw"):
-        candidates.append("sw" + result_cname[2:])
-    return [
-        "https://sp.jra.jp/JRADB/accessS.html?CNAME=" + quote(value, safe="/")
-        for value in candidates
-    ]
+    """Never synthesize a result CNAME; JRA must supply the actual result link."""
+    return []
 
 
 def result_url_from_race_cname(cname: str) -> str | None:

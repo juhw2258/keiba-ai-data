@@ -12,7 +12,12 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
         self.prediction = {
             "races": [{
                 "date": "20261227", "venue": "中山", "race_number": 9,
-                "stage1": {"recalculated": False},
+                "stage1": {"recalculated": False, "source": "jra_provisional_ranking.json", "runner_count": 3},
+                "ability_ranking": [
+                    {"horse_number": 1, "rank": 1, "score": 90},
+                    {"horse_number": 2, "rank": 2, "score": 85},
+                    {"horse_number": 3, "rank": 3, "score": 80},
+                ],
                 "probability_calibrated": False,
                 "ranking": [
                     {"horse_number": 1, "horse_name": "A", "today_integrated_score": 88,
@@ -56,6 +61,25 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
                 "all_runners_included": True,
             },
         }
+
+    def test_rejects_stage1_from_noncanonical_source(self):
+        self.prediction["races"][0]["stage1"]["source"] = "chatgpt_recalculation.json"
+        with self.assertRaisesRegex(ValueError, "jra_provisional_ranking.json"):
+            apply_decision(self.prediction, self.decision)
+
+    def test_rejects_stage1_field_count_mismatch(self):
+        self.prediction["races"][0]["stage1"]["runner_count"] = 2
+        with self.assertRaisesRegex(ValueError, "runner_count"):
+            apply_decision(self.prediction, self.decision)
+
+    def test_rejects_modified_stage1_score_or_rank(self):
+        self.prediction["races"][0]["ranking"][0]["final_score"] = 91
+        with self.assertRaisesRegex(ValueError, "score was modified"):
+            apply_decision(self.prediction, self.decision)
+        self.prediction["races"][0]["ranking"][0].pop("final_score")
+        self.prediction["races"][0]["ability_ranking"][0]["rank"] = 2
+        with self.assertRaisesRegex(ValueError, "changed system-generated"):
+            apply_decision(self.prediction, self.decision)
 
     def test_applies_chatgpt_decision_and_preserves_stage1(self):
         result = apply_decision(self.prediction, self.decision)

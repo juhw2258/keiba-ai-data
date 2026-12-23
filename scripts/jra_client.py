@@ -327,6 +327,7 @@ class JRAClient:
                             response = self.session.get(url, timeout=(10, self.timeout))
                         self._last_request = time.monotonic()
                     response.raise_for_status()
+                    self.network_requests += 1
                 except requests.RequestException as exc:
                     attempted.append(
                         f"{host} {field_name or 'GET'}: {type(exc).__name__}: {exc}"
@@ -350,7 +351,6 @@ class JRAClient:
                             first_valid_soup = soup
                         continue
 
-                self.network_requests += 1
                 try:
                     cache_path.write_text(json.dumps({
                         "fetched_at": time.time(),

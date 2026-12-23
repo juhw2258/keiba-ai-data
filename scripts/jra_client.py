@@ -220,7 +220,7 @@ class JRAClient:
             url = "https://www.jra.go.jp/JRADB/accessD.html"
             cache_key = url + "?POST_CNAME=" + quote(cname, safe="/")
         else:
-            url = "https://www.jra.go.jp/JRADB/accessD.html?CNAME=" + quote(cname, safe="/")
+            url = "https://app.jra.jp/JRADB/accessD.html?CNAME=" + quote(cname, safe="/")
             cache_key = url
         cache_path = self._cache_path(cache_key)
         ttl_seconds = 2 * 60 if "dli" in cname else 60 * 60 if "drl" in cname else 6 * 60 * 60

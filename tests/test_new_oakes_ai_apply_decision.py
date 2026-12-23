@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from new_oakes_ai_apply_decision import apply_decision
+from new_oakes_ai_assistant_handoff import build_decision_template
 
 
 class AssistantDecisionFinalizerTests(unittest.TestCase):
@@ -15,12 +16,13 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
                 "probability_calibrated": False,
                 "ranking": [
                     {"horse_number": 1, "horse_name": "A", "today_integrated_score": 88,
-                     "stage1_score": 90, "past_run_peak": 91},
+                     "stage1_score": 90, "past_run_peak": 91, "stage1_rank": 1},
                     {"horse_number": 2, "horse_name": "B", "today_integrated_score": 84,
-                     "stage1_score": 85, "past_run_peak": 86},
+                     "stage1_score": 85, "past_run_peak": 86, "stage1_rank": 2},
                     {"horse_number": 3, "horse_name": "C", "today_integrated_score": 78,
                      "stage1_score": 80, "past_run_peak": 82, "past_run_average": 78,
-                     "top3_probability": .10, "condition_fit_score": 80, "pace_fit_score": 85},
+                     "top3_probability": .10, "condition_fit_score": 80, "pace_fit_score": 85,
+                     "stage1_rank": 3},
                 ],
                 "stage_status": [{"stage": n, "status": "pending_assistant_judgment",
                                   "execution_status": "pending_assistant_judgment"}
@@ -64,6 +66,42 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
         self.assertEqual(race["buy_line"], ["B", "A"])
         self.assertEqual(race["assistant_judgment_status"], "complete")
         self.assertTrue(all(x["status"] == "complete" for x in race["stage_status"]))
+
+    def test_handoff_decision_template_round_trips_through_finalizer(self):
+        race_input = self.prediction["races"][0]
+        decision = build_decision_template(race_input, {
+            "started_at_utc": "2026-12-23T18:00:00+00:00",
+            "machine_handoff_created_at_utc": "2026-12-23T18:00:30+00:00",
+            "assistant_judgment_completed_at_utc": None,
+        })
+        decision["pipeline_timing"]["assistant_judgment_completed_at_utc"] = "2026-12-23T18:01:30+00:00"
+        decision["stage10"]["integrated_ranking"] = [
+            {"horse_number": "1", "rank": 1, "score": 88, "reason": "能力"},
+            {"horse_number": "2", "rank": 2, "score": 84, "reason": "条件"},
+            {"horse_number": "3", "rank": 3, "score": 78, "reason": "展開"},
+        ]
+        decision["stage11"].update({
+            "integrated_assessment": "全頭を比較",
+            "race_confidence_grade": "B",
+            "race_shape": "平均ペース",
+            "axis": ["1", "2"],
+            "selection_reasons": {
+                "axis": "能力と条件の安定", "expected_value_s": "該当なし",
+                "win_bet": "該当なし", "hole_s": "該当なし",
+                "one_change_longshot": "該当なし", "pico": "該当なし",
+                "secondary": "今回は該当なし",
+            },
+        })
+        decision["stage12"].update({
+            "purchase_order": ["1", "2", "3"],
+            "buy_cutoff_after": 2,
+            "marks": {"1": "◎", "2": "○", "3": "△"},
+            "conclusion": "上位2頭を購入",
+            "buy_line": ["1", "2"],
+        })
+        result = apply_decision(self.prediction, decision)
+        self.assertEqual(result["races"][0]["assistant_judgment_status"], "complete")
+        self.assertEqual(result["races"][0]["pipeline_timing"]["full_process_elapsed_seconds"], 90.0)
 
     def test_rejects_purchase_order_missing_runner(self):
         self.decision["stage12"]["purchase_order"] = ["2", "1"]

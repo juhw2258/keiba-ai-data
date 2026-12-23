@@ -764,7 +764,7 @@ def render_markdown(race: dict[str, Any]) -> str:
         "## 3 軸", axis_text,
         "## 4 期待値S", ev_text,
         "## 5 単勝評価",
-        f"単勝評価：{win_text}",
+        f"- 単勝評価：{win_text}",
         "勝率・3着以内率・期待値ランキング：全頭比較",
         "|期待値順|馬番|馬名|単勝オッズ|勝率|3着以内率|期待値|単勝|",
         "|---:|---:|---|---:|---:|---:|---:|---|",
@@ -833,8 +833,8 @@ def render_markdown(race: dict[str, Any]) -> str:
     pico_text = "ChatGPT判断待ち" if assistant_pending else "・".join(race.get("roles", {}).get("pico", [])) or "該当なし"
     hole_text = "ChatGPT判断待ち" if assistant_pending else race.get("conclusion", {}).get("hole_s") or "該当なし"
     secondary_count = "ChatGPT判断待ち" if assistant_pending else f"{len(race.get('roles', {}).get('secondary', []))}頭"
-    final_heading = ("## 10 最終印（実際の購入順・機械暫定案／未確定）" if assistant_pending
-                     else "## 10 最終印（実際の購入順）")
+    final_heading = ("## 12 最終印（実際の購入順・機械暫定案／未確定）" if assistant_pending
+                     else "## 12 最終印（実際の購入順）")
     lines += [
         "## 8 ピコ型", pico_text,
         "## 9 穴S", hole_text,

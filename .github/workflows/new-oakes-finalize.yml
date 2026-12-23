@@ -6,7 +6,7 @@ on:
       prediction_path:
         description: "GitHub repository path to jra_classic_prediction_final.json"
         required: true
-        default: "data/jra_classic_prediction_final.json"
+        default: "jra_classic_prediction_final.json"
         type: string
       decision_path:
         description: "GitHub repository path to data/chatgpt_decision.json"

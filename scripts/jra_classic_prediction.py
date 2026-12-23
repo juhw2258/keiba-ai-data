@@ -280,8 +280,8 @@ def finalize_with_assistant_decision(result, decision):
     if set(order) != available or len(order) != len(available):
         raise ValueError("stage12.purchase_order must rank every runner exactly once")
     cutoff = stage12.get("buy_cutoff_after")
-    if not isinstance(cutoff, int) or isinstance(cutoff, bool) or not 0 <= cutoff <= len(order):
-        raise ValueError("stage12.buy_cutoff_after must be an integer from 0 to field size")
+    if not isinstance(cutoff, int) or isinstance(cutoff, bool) or not 0 <= cutoff <= min(6, len(order)):
+        raise ValueError("stage12.buy_cutoff_after must be an integer from 0 to min(6, field size)")
     marks = stage12.get("marks")
     if not isinstance(marks, dict) or {str(k) for k in marks} != available:
         raise ValueError("stage12.marks must provide one mark for every horse number")
@@ -303,6 +303,8 @@ def finalize_with_assistant_decision(result, decision):
         h["roles"] = {name: n in members for name, members in role_map.items()}
         h["final_mark"] = marks[n]
     result["assistant_judgment_status"] = "complete"
+    result["race_confidence_grade"] = stage10.get("race_confidence_grade", result.get("race_confidence_grade"))
+    result["race_shape"] = stage10.get("race_shape", result.get("race_shape"))
     result["assistant_judgment"] = {
         "status": "complete",
         "stage10": stage10,

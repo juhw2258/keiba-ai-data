@@ -14,6 +14,8 @@ from urllib.parse import urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
+from urllib3.util.retry import Retry
+from requests.adapters import HTTPAdapter
 
 ALLOWED_HOSTS = {"www.jra.go.jp", "jra.go.jp", "sp.jra.jp", "app.jra.jp", "jra.jp"}
 HEADERS = {
@@ -150,10 +152,22 @@ class JRAClient:
                  cache_dir: str = ".cache/jra"):
         self.session = requests.Session()
         self.session.headers.update(HEADERS)
+        retry = Retry(
+            total=4, connect=3, read=3, status=4,
+            backoff_factor=0.8,
+            status_forcelist=(429, 500, 502, 503, 504),
+            allowed_methods=frozenset({"GET", "POST"}),
+            respect_retry_after_header=True,
+            raise_on_status=True,
+        )
+        adapter = HTTPAdapter(max_retries=retry, pool_connections=12, pool_maxsize=12)
+        self.session.mount("https://", adapter)
         self.delay_seconds = max(0.75, delay_seconds)
         self.timeout = timeout
         self._last_request = 0.0
         self._lock = threading.Lock()
+        # All thread-local clients share one polite request-start limiter.
+        # This prevents worker count from multiplying the configured JRA rate.
         self.cache_dir = Path(cache_dir)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.cache_hits = 0

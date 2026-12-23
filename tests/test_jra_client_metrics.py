@@ -97,6 +97,27 @@ class JRARaceMetricsTests(unittest.TestCase):
         )
         self.assertEqual(result["runners"][0]["horse_name"], "テスト馬")
 
+    def test_race_result_accepts_doaction_horse_profile_links(self):
+        html = """
+        <html><head><title>レース結果</title></head><body>
+        <p>ここから本文です</p><h3>3R 2歳未勝利</h3>
+        <table><tr><th>着順</th><th>枠</th><th>馬番</th><th>馬名</th></tr>
+        <tr><td>1</td><td>2</td><td>3</td><td>
+        <a href="javascript:void(0)"
+           onclick="doAction('/JRADB/accessU.html','sj01ude010123456789')">JSリンク馬</a>
+        1:52.3 / 36.1</td></tr></table></body></html>
+        """
+        client = JRAClient(delay_seconds=0)
+        client.get_soup = lambda _url: BeautifulSoup(html, "html.parser")
+        result = client.race_result(
+            "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604050220261108/EF"
+        )
+        self.assertEqual(result["runners"][0]["horse_name"], "JSリンク馬")
+        self.assertEqual(
+            result["runners"][0]["horse_profile_url"],
+            "https://sp.jra.jp/JRADB/accessU.html?CNAME=sj01ude010123456789",
+        )
+
     def test_race_result_retries_other_official_hosts_after_http_error(self):
         html = """
         <html><head><title>レース結果</title></head><body>

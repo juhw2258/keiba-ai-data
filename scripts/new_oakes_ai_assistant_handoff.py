@@ -9,11 +9,28 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 
+def pipeline_timing_from_environment() -> dict[str, Any]:
+    started_ns = int(os.environ.get("JRA_PIPELINE_START_NS", "0") or 0)
+    started_at = (
+        datetime.fromtimestamp(started_ns / 1_000_000_000, tz=timezone.utc).isoformat()
+        if started_ns > 0 else None
+    )
+    return {
+        "started_at_utc": started_at,
+        "machine_handoff_created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "assistant_judgment_completed_at_utc": None,
+        "timing_source": "github_actions_job_start_and_chatgpt_completion",
+    }
+
+
 def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
+    pipeline_timing = pipeline_timing_from_environment()
     races = []
     for race in prediction.get("races", []):
         stages = race.get("stage_status", [])
@@ -53,8 +70,14 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
                     "Stage 12: return every runner exactly once in actual purchase-priority order, with a single buy cutoff of at most 6. Keep all non-buyers below the cutoff.",
                     "Use only these role tags on horse names: 軸, 期待値S, 穴S, 一変大穴, ピコ. Secondary is not a displayed role tag.",
                     "Do not invent missing evidence. Mark the relevant stage partial when evidence is insufficient.",
+                    "Return pipeline_timing with started_at_utc and machine_handoff_created_at_utc copied exactly from the packet. Set assistant_judgment_completed_at_utc using the actual current UTC time after completing stages 10-12; do not estimate or invent a timestamp.",
                 ],
                 "response_schema": {
+                    "pipeline_timing": {
+                        "started_at_utc": "copy exact packet value or null",
+                        "machine_handoff_created_at_utc": "copy exact packet value",
+                        "assistant_judgment_completed_at_utc": "actual current UTC ISO-8601 timestamp",
+                    },
                     "race_key": "date|venue|race_number (must exactly match the packet race)",
                     "stage10": {
                         "integrated_ranking": [
@@ -98,6 +121,7 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
         "schema_version": "1.0.0",
         "framework": "新オークスAI",
         "paid_api_used": False,
+        "pipeline_timing": pipeline_timing,
         "stage1_policy": "immutable_input_only",
         "machine_completed_stages": list(range(2, 10)),
         "chatgpt_judgment_stages": [10, 11, 12],

@@ -57,6 +57,17 @@ class JRAWeekCollectorTests(unittest.TestCase):
         self.assertEqual(rows[0]["carried_weight"], 56.0)
         self.assertEqual(rows[0]["trainer"], "調教師A")
 
+    def test_ended_card_result_link_supports_doaction(self):
+        html = """<a href="#" onclick="doAction('/JRADB/accessS.html','sw01sde1007202604060620261220/7E')">レース結果はこちら</a>"""
+        soup = BeautifulSoup(html, "html.parser")
+        url = collector.result_url_from_ended_card(
+            soup, "https://app.jra.jp/JRADB/accessD.html?CNAME=card"
+        )
+        self.assertEqual(
+            url,
+            "https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/7E",
+        )
+
     def test_historical_result_fallback_keeps_identity_only(self):
         rows = collector.runners_from_official_result_identity({
             "runners": [{

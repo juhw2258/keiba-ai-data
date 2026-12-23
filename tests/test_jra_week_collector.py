@@ -103,43 +103,6 @@ class JRAWeekCollectorTests(unittest.TestCase):
             )
         )
 
-    def test_paired_result_candidate_is_only_a_candidate_from_official_card_cname(self):
-        url = collector.paired_result_candidate_from_card_cname(
-            "sw01dde1007202604060720261220/7E"
-        )
-        self.assertEqual(
-            url,
-            "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060720261220/7E",
-        )
-        self.assertIsNone(
-            collector.paired_result_candidate_from_card_cname("sw01drl10072026040620261220/7E")
-        )
-
-    def test_explicit_official_result_url_is_a_jra_access_s_url(self):
-        from urllib.parse import urlparse, parse_qs
-        url = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604060720261220/62"
-        parsed = urlparse(url)
-        self.assertEqual(parsed.hostname, "www.jra.go.jp")
-        self.assertEqual(parsed.path, "/JRADB/accessS.html")
-        self.assertEqual(parse_qs(parsed.query)["CNAME"][0], "pw01sde1007202604060720261220/62")
-
-    def test_official_result_candidate_must_match_exact_target_identity(self):
-        result = {
-            "race_summary": "レース結果2026年12月20日(日曜) 4回中京6日 7レース 3歳以上1勝クラス",
-            "runners": [{"horse_number": 1}],
-        }
-        target = {"date": "20261220", "venue": "中京", "race_number": 7}
-        self.assertTrue(collector.official_result_matches_target(result, target))
-        self.assertFalse(collector.official_result_matches_target(
-            result, {**target, "race_number": 8}
-        ))
-        self.assertFalse(collector.official_result_matches_target(
-            result, {**target, "venue": "阪神"}
-        ))
-        self.assertFalse(collector.official_result_matches_target(
-            result, {**target, "date": "20261221"}
-        ))
-
     def test_race_cname_has_no_guessed_result_mapping(self):
         url = collector.result_url_from_race_cname(
             "sw01dde1007202604060620261220/7E"

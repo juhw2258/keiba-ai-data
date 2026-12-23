@@ -363,7 +363,13 @@ class JRAClient:
         for host in hosts:
             candidate_url = parsed._replace(netloc=host).geturl()
             attempted.append(candidate_url)
-            candidate_soup = self.get_soup(candidate_url)
+            try:
+                candidate_soup = self.get_soup(candidate_url)
+            except requests.RequestException as exc:
+                # A transient 403/429/5xx on one official JRA host must not
+                # prevent trying the equivalent official hosts below.
+                attempted.append(f"{candidate_url} -> {type(exc).__name__}: {exc}")
+                continue
             candidate_tables = candidate_soup.find_all("table")
             candidate_table = max(
                 candidate_tables,

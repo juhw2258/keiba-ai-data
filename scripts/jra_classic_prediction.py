@@ -256,10 +256,16 @@ def finalize_with_assistant_decision(result, decision):
     stage12 = decision.get("stage12")
     if not all(isinstance(x, dict) for x in (stage10, stage11, stage12)):
         raise ValueError("stage10, stage11 and stage12 objects are required")
+    if not isinstance(stage10.get("integrated_assessment"), str) or not stage10["integrated_assessment"].strip():
+        raise ValueError("stage10.integrated_assessment must be a non-empty string")
+    if stage10.get("race_confidence_grade") not in ("A", "B", "C", "保留"):
+        raise ValueError("stage10.race_confidence_grade must be A, B, C or 保留")
+    if not isinstance(stage10.get("race_shape"), str) or not stage10["race_shape"].strip():
+        raise ValueError("stage10.race_shape must be a non-empty string")
 
     axis = _horse_number_set(stage11.get("axis"), "stage11.axis", available)
-    if not 1 <= len(axis) <= 4:
-        raise ValueError("stage11.axis must contain 1 to 4 horses")
+    if not 2 <= len(axis) <= 4:
+        raise ValueError("stage11.axis must contain 2 to 4 horses")
     pico = _horse_number_set(stage11.get("pico", []), "stage11.pico", available)
     secondary = _horse_number_set(stage11.get("secondary", []), "stage11.secondary", available)
     if len(pico) > 5:

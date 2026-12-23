@@ -152,7 +152,13 @@ def verified_result_going(manual: dict, target: dict) -> dict | None:
     summary = str(result.get("race_summary") or "")
     if target["date"][:4] + "年" not in summary or target["venue"] not in summary:
         raise ValueError("公式レース結果ページの日付・競馬場が対象レースと一致しません")
-    if not re.search(rf"(?<!\d){target['race_number']}\s*R", summary):
+    race_number = target["race_number"]
+    race_number_patterns = (
+        rf"(?<!\d){race_number}\s*R",
+        rf"第\s*{race_number}\s*競走",
+        rf"{race_number}\s*レース",
+    )
+    if not any(re.search(pattern, summary) for pattern in race_number_patterns):
         raise ValueError("公式レース結果ページのレース番号が対象と一致しません")
     actual_rows = {
         int(row.get("horse_number")): str(row.get("horse_name") or "")

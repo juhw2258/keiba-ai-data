@@ -1,0 +1,26 @@
+name: Test 新オークスAI finalizer
+
+on:
+  push:
+    branches: [systemize/new-oakes-12-stage-output]
+    paths:
+      - 'scripts/new_oakes_ai_finalize.py'
+      - 'tests/test_new_oakes_ai_finalize.py'
+      - '.github/workflows/new-oakes-ai-finalizer-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile finalizer
+        run: python -m py_compile scripts/new_oakes_ai_finalize.py
+      - name: Run finalizer regression tests
+        run: python -m unittest discover -s tests -p 'test_new_oakes_ai_finalize.py' -v

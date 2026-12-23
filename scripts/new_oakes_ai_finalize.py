@@ -80,11 +80,13 @@ def validate(payload: dict) -> tuple[dict, dict, dict]:
     ]
     if len(order) != len(source_numbers) or len(set(order)) != len(order) or set(order) != set(source_numbers):
         fail("Stage12 purchase_order は全出走馬を重複なく1回ずつ含める必要があります")
-    if order != expected_integrated_order:
-        fail("最終印の並びはStage10の全頭総合評価順位（1位〜全頭）と完全一致させる必要があります")
     cutoff = stage12.get("buy_cutoff_after")
     if not isinstance(cutoff, int) or cutoff < 0 or cutoff > min(6, len(source_numbers)):
         fail("buy_cutoff_after は0〜6頭")
+    purchased = set(order[:cutoff])
+    expected_nonpurchase_order = [str(row.get("horse_number")) for row in sorted(integrated, key=lambda row: row["rank"]) if str(row.get("horse_number")) not in purchased]
+    if order[cutoff:] != expected_nonpurchase_order:
+        fail("購入対象外はStage10総合評価順で並べる必要があります")
     marks = stage12.get("marks") or {}
     if set(marks) != set(source_numbers):
         fail("marks は全出走馬分が必要です")
@@ -158,15 +160,19 @@ def main():
         lines.append(f"|{row.get('rank','')}|{row.get('horse_number','')}|{row.get('horse_name','')}|{row.get('score','')}|{row.get('confidence','')}|{row.get('evidence_status','')}|")
     lines += ["","## ピコ型","",role_text(s11.get("pico")),"",
               "## 穴S","",role_text(s11.get("hole_s")),"",
-              f"- 紐頭数: {len(s11.get('secondary') or [])}頭","",
-              "## 12 最終印（全頭総合評価順）",""]
+              
+              f"- レース自信度: {s11.get('race_confidence_grade','保留')}",
+              f"- 紐{len(s11.get('secondary') or [])}頭",
+              "",
+              "## 12 最終印（実際の購入順）",""]
     for i,no in enumerate(s12["purchase_order"],1):
         tags = [tag for tag, horses in role_tags.items() if no in horses]
-        horse_text = f"{no} {horse_names.get(no, '馬名未取得')}"
+        mark = str((s12.get("marks") or {}).get(no) or "")
+        horse_text = f"{mark} {no} {horse_names.get(no, '馬名未取得')}".strip()
         if tags:
             horse_text += "（" + "・".join(tags) + "）"
         if i <= s12["buy_cutoff_after"]:
-            lines.append(f"__{horse_text}__")
+            lines.append(f"<u>{horse_text}</u>")
         else:
             if i == s12["buy_cutoff_after"] + 1:
                 lines += ["", "────────────", ""]

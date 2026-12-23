@@ -64,6 +64,8 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertTrue(result["stage12"]["all_runners_available"])
         self.assertEqual(result["stage12"]["machine_draft_buy_cutoff_after"], 3)
         self.assertEqual(result["assistant_judgment_status"], "pending_chatgpt_judgment")
+        self.assertFalse(result["execution_complete"])
+        self.assertFalse(result["evidence_complete"])
         self.assertTrue(all(
             stage["execution_status"] == "pending_assistant_judgment"
             for stage in result["stage_status"] if stage["stage"] in (10, 11, 12)

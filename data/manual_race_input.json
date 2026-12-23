@@ -488,5 +488,64 @@
       }
     }
   },
-  "fixture_note": "ユーザー指定の結果非参照・事前予想再現。JRA公式の馬名照合に合わせ、4番・11番の表示接頭語「マルチ」を除いた公式馬名で登録。対象レースのofficial_result_urlは設定しない。"
+  "fixture_note": "ユーザー指定の結果非参照・事前予想再現。JRA公式の馬名照合に合わせ、4番・11番の表示接頭語「マルチ」を除いた公式馬名で登録。対象レースのofficial_result_urlは設定しない。",
+  "market": {
+    "source": "User-pasted JRA race-card win odds; odds are pre-race values",
+    "horses": {
+      "1": {
+        "win_odds": 9.6
+      },
+      "2": {
+        "win_odds": 69
+      },
+      "3": {
+        "win_odds": 14.9
+      },
+      "4": {
+        "win_odds": 280.4
+      },
+      "5": {
+        "win_odds": 263.4
+      },
+      "6": {
+        "win_odds": 3.8
+      },
+      "7": {
+        "win_odds": 60.3
+      },
+      "8": {
+        "win_odds": 34.1
+      },
+      "9": {
+        "win_odds": 286.6
+      },
+      "10": {
+        "win_odds": 30
+      },
+      "11": {
+        "win_odds": 493.9
+      },
+      "12": {
+        "win_odds": 14.2
+      },
+      "13": {
+        "win_odds": 5
+      },
+      "14": {
+        "win_odds": 4.2
+      },
+      "15": {
+        "win_odds": 64.9
+      },
+      "16": {
+        "win_odds": 23.4
+      },
+      "17": {
+        "win_odds": 7.2
+      },
+      "18": {
+        "win_odds": 83.4
+      }
+    }
+  }
 }

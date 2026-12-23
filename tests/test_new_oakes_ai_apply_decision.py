@@ -50,9 +50,9 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
                 },
             },
             "stage12": {
-                "purchase_order": ["2", "1", "3"], "buy_cutoff_after": 2,
-                "marks": {"1": "○", "2": "◎", "3": "△"},
-                "conclusion": "AとBを購入", "buy_line": ["2", "1"],
+                "purchase_order": ["1", "2", "3"], "buy_cutoff_after": 1,
+                "marks": {"1": "◎", "2": "○", "3": "△"},
+                "conclusion": "Aを購入", "buy_line": ["1"],
                 "all_runners_included": True,
             },
         }
@@ -62,8 +62,9 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
         race = result["races"][0]
         self.assertEqual(race["stage1"]["recalculated"], False)
         self.assertEqual(race["stage10"]["integrated_ranking"][0]["horse_number"], "2")
-        self.assertEqual([x["horse_number"] for x in race["purchase_order"]], ["2", "1", "3"])
-        self.assertEqual(race["buy_line"], ["B", "A"])
+        self.assertEqual([x["horse_number"] for x in race["purchase_order"]], ["1", "2", "3"])
+        self.assertEqual([x["horse_number"] for x in race["purchase_order"] if x["purchase"]], ["1"])
+        self.assertEqual(race["buy_line"], ["A"])
         self.assertEqual(race["assistant_judgment_status"], "complete")
         self.assertTrue(all(x["status"] == "complete" for x in race["stage_status"]))
 
@@ -144,6 +145,15 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
     def test_rejects_purchase_order_missing_runner(self):
         self.decision["stage12"]["purchase_order"] = ["2", "1"]
         with self.assertRaises(ValueError):
+            apply_decision(self.prediction, self.decision)
+
+    def test_rejects_nonpurchase_suffix_not_in_stage10_order(self):
+        self.decision["stage12"].update({
+            "purchase_order": ["1", "3", "2"],
+            "buy_cutoff_after": 1,
+            "buy_line": ["1"],
+        })
+        with self.assertRaisesRegex(ValueError, "購入対象外はStage10総合評価順"):
             apply_decision(self.prediction, self.decision)
 
     def test_rejects_uncalibrated_expected_value_s(self):

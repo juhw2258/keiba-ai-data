@@ -248,6 +248,10 @@ def apply_decision(prediction, decision):
     cutoff = s12.get("buy_cutoff_after")
     if not isinstance(cutoff, int) or isinstance(cutoff, bool) or not 0 <= cutoff <= min(6, len(rows)):
         raise ValueError("buy_cutoff_after must be 0..min(6, field size)")
+    purchased = set(order[:cutoff])
+    expected_nonpurchase_order = [item["horse_number"] for item in normalized if item["horse_number"] not in purchased]
+    if order[cutoff:] != expected_nonpurchase_order:
+        raise ValueError("購入対象外はStage10総合評価順で並べる必要があります")
     buy_line = numbers(s12.get("buy_line"), "stage12.buy_line", available)
     if buy_line != order[:cutoff]:
         raise ValueError("buy_line must exactly match the purchase-order prefix")

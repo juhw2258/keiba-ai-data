@@ -66,7 +66,8 @@ def calculate_pipeline_timing(value):
         "assistant_judgment_completed_at_utc": completed.isoformat() if completed else None,
         "machine_elapsed_seconds": round(machine_elapsed, 3) if machine_elapsed is not None else None,
         "full_process_elapsed_seconds": round(full_elapsed, 3) if full_elapsed is not None else None,
-        "machine_handoff_within_120_seconds": bool(machine_elapsed is not None and machine_elapsed <= 120),
+        "machine_handoff_within_120_seconds": bool(machine_elapsed <= 120)
+            if machine_elapsed is not None else None,
         "full_process_within_120_seconds": bool(full_elapsed is not None and full_elapsed <= 120)
             if full_elapsed is not None else None,
         "full_process_timing_status": "measured" if full_elapsed is not None else "not_measured_missing_timestamps",

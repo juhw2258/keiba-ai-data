@@ -10,23 +10,71 @@
     "class": "3歳以上1勝クラス"
   },
   "runners": [
-    {"horse_number": 1, "horse_name": "ティピティーナ"},
-    {"horse_number": 2, "horse_name": "ブルースカイブルー"},
-    {"horse_number": 3, "horse_name": "レッドパラジウム"},
-    {"horse_number": 4, "horse_name": "ザバルガド"},
-    {"horse_number": 5, "horse_name": "ゴールドブレス"},
-    {"horse_number": 6, "horse_name": "アイアムアヒーロー"},
-    {"horse_number": 7, "horse_name": "ミッションルース"},
-    {"horse_number": 8, "horse_name": "ショウナンマリーナ"},
-    {"horse_number": 9, "horse_name": "ギルトエッジ"},
-    {"horse_number": 10, "horse_name": "ウィズマスタング"},
-    {"horse_number": 11, "horse_name": "アドマイヤウルトラ"},
-    {"horse_number": 12, "horse_name": "モルニケ"},
-    {"horse_number": 13, "horse_name": "ベルフラム"},
-    {"horse_number": 14, "horse_name": "ダーコ"},
-    {"horse_number": 15, "horse_name": "プチプランス"},
-    {"horse_number": 16, "horse_name": "ゴッドアイ"}
+    {
+      "horse_number": 1,
+      "horse_name": "ティピティーナ"
+    },
+    {
+      "horse_number": 2,
+      "horse_name": "ブルースカイブルー"
+    },
+    {
+      "horse_number": 3,
+      "horse_name": "レッドパラジウム"
+    },
+    {
+      "horse_number": 4,
+      "horse_name": "ザバルガド"
+    },
+    {
+      "horse_number": 5,
+      "horse_name": "ゴールドブレス"
+    },
+    {
+      "horse_number": 6,
+      "horse_name": "アイアムアヒーロー"
+    },
+    {
+      "horse_number": 7,
+      "horse_name": "ミッションルース"
+    },
+    {
+      "horse_number": 8,
+      "horse_name": "ショウナンマリーナ"
+    },
+    {
+      "horse_number": 9,
+      "horse_name": "ギルトエッジ"
+    },
+    {
+      "horse_number": 10,
+      "horse_name": "ウィズマスタング"
+    },
+    {
+      "horse_number": 11,
+      "horse_name": "アドマイヤウルトラ"
+    },
+    {
+      "horse_number": 12,
+      "horse_name": "モルニケ"
+    },
+    {
+      "horse_number": 13,
+      "horse_name": "ベルフラム"
+    },
+    {
+      "horse_number": 14,
+      "horse_name": "ダーコ"
+    },
+    {
+      "horse_number": 15,
+      "horse_name": "プチプランス"
+    },
+    {
+      "horse_number": 16,
+      "horse_name": "ゴッドアイ"
+    }
   ],
   "workouts": {},
-  "fixture_note": "ユーザー指定の2026-12-20中京8R・芝1600m・16頭。対象レースの着順・払戻・結果情報は取得しない。調教はJRA等の公開データ取得・照合を使用。"
+  "fixture_note": "2026-12-23 scoring revision validation: 2026-12-20 中京8R・芝1600m・16頭。新しい能力採点で再計算。対象レースの結果情報は予測入力に使用しない。"
 }

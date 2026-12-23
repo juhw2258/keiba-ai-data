@@ -353,6 +353,7 @@ def finalize_with_assistant_decision(result, decision):
     result["race_shape"] = stage10.get("race_shape", result.get("race_shape"))
     result["assistant_judgment"] = {
         "status": "complete",
+        "decision_source": decision.get("decision_source", "manual_review"),
         "stage10": stage10,
         "stage11": {**{k: v for k, v in stage11.items() if k not in ("axis", "pico", "secondary")},
                     "axis": axis, "pico": pico, "secondary": secondary},
@@ -360,7 +361,7 @@ def finalize_with_assistant_decision(result, decision):
     }
     for stage_no, name in ((10, "総合評価"), (11, "役割選定"), (12, "最終印・購入判断")):
         row = next(x for x in result["stage_status"] if x["stage"] == stage_no)
-        row.update({"name": name, "status": "complete", "decision_source": "assistant"})
+        row.update({"name": name, "status": "complete", "decision_source": decision.get("decision_source", "manual_review")})
     result["final_marks"] = [
         {"horse_name": h.get("horse_name"), "horse_number": h.get("horse_number"),
          "mark": h["final_mark"], "roles": h["roles"]}
@@ -606,6 +607,84 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
     }
 
 
+
+def build_local_decision(result):
+    """Build conservative stages 10-12 with deterministic rules only; no external API."""
+    horses = result.get("ranking", [])
+    if not horses:
+        raise ValueError("local decision requires at least one runner")
+    ranked = sorted(
+        horses,
+        key=lambda h: (
+            as_float(h.get("final_score")) if as_float(h.get("final_score")) is not None else -1,
+            as_float(h.get("past_run_average")) if as_float(h.get("past_run_average")) is not None else -1,
+            as_float(h.get("past_run_peak")) if as_float(h.get("past_run_peak")) is not None else -1,
+        ),
+        reverse=True,
+    )
+    calibrated = bool(result.get("probability_calibrated", False))
+    signals = role_selection(horses, calibrated=calibrated)
+    axis_rows = list(signals.get("axis") or [])
+    for horse in ranked:
+        if len(axis_rows) >= min(4, len(horses)):
+            break
+        if horse not in axis_rows:
+            axis_rows.append(horse)
+    axis_rows = axis_rows[:min(4, len(horses))]
+    if len(axis_rows) < 2:
+        axis_rows = ranked[:min(2, len(horses))]
+    number = lambda h: str(h.get("horse_number"))
+    order = [number(h) for h in ranked]
+    marks = {number(h): "" for h in horses}
+    if axis_rows:
+        marks[number(axis_rows[0])] = "◎"
+    if len(axis_rows) > 1:
+        marks[number(axis_rows[1])] = "○"
+    for h in ranked[2:]:
+        n = number(h)
+        if h in (signals.get("secondary_candidates") or []) and not marks[n]:
+            marks[n] = "△"
+        if h in (signals.get("pico") or []) and not marks[n]:
+            marks[n] = "☆"
+    top = ranked[0]
+    shape = result.get("race_shape") or "展開材料不足"
+    confidence = result.get("race_confidence_grade") or "保留"
+    assessment = (
+        f"能力順位1位は{top.get('horse_name')}。"
+        f"能力・展開・馬場・オッズの順で評価。"
+        "最終役割は既存スコアと根拠データに基づくルール判定。"
+        "未校正確率では期待値S・穴Sを認定しない。"
+    )
+    return {
+        "race_key": result.get("race_key"),
+        "decision_source": "local_rules",
+        "stage10": {
+            "integrated_assessment": assessment,
+            "race_confidence_grade": confidence,
+            "race_shape": shape,
+        },
+        "stage11": {
+            "axis": [number(h) for h in axis_rows],
+            "expected_value_s": number(signals["expected_value_s"]) if calibrated and signals.get("expected_value_s") else None,
+            "win_bet": number(signals["win_bet"]) if calibrated and signals.get("win_bet") else None,
+            "hole_s": number(signals["hole_s"]) if calibrated and signals.get("hole_s") else None,
+            "one_change_longshot": number(signals["one_change_longshot"]) if signals.get("one_change_longshot") else None,
+            "pico": [number(h) for h in (signals.get("pico") or [])[:5]],
+            "secondary": [number(h) for h in (signals.get("secondary_candidates") or [])[:5]],
+        },
+        "stage12": {
+            "purchase_order": order,
+            "buy_cutoff_after": min(5, len(order)),
+            "marks": marks,
+            "conclusion": (
+                f"無課金ローカル判定。軸候補は"
+                + "・".join(h.get("horse_name", "") for h in axis_rows)
+                + "。未校正確率のため期待値S・穴Sは認定しない。"
+            ),
+        },
+    }
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--ranking", default="jra_provisional_ranking.json")
@@ -616,8 +695,6 @@ def main():
     p.add_argument("--track-conditions", default="")
     p.add_argument("--calibration", default="")
     p.add_argument("--assistant-decisions", default="", help="JSON containing explicit assistant stage10-12 decisions")
-    p.add_argument("--assistant-api", action="store_true", help="Generate stages 10-12 using the OpenAI Responses API")
-    p.add_argument("--model", default="gpt-6-luna", help="OpenAI Responses API model ID for final judgment")
     p.add_argument("--output", default="jra_classic_prediction.json")
     args = p.parse_args()
     ranking = read_json(args.ranking)
@@ -627,16 +704,13 @@ def main():
     bias = read_json(args.track_bias)
     track_conditions = read_json(args.track_conditions)
     calibration = read_json(args.calibration)
-    if args.assistant_api and args.assistant_decisions:
-        p.error("--assistant-api and --assistant-decisions are mutually exclusive")
     races = [build_race(r, i, market, workouts, workout_videos, bias, track_conditions, calibration, ranking.get("target_date_cutoff"))
              for i, r in enumerate(ranking.get("races", []))]
     races = [r for r in races if r]
     decisions_doc = read_json(args.assistant_decisions)
     decision_rows = decisions_doc.get("races", [])
-    if args.assistant_api:
-        from openai_assistant_decisions import generate_decisions
-        decision_rows = generate_decisions(races, model=args.model)
+    if not decision_rows:
+        decision_rows = [build_local_decision(race) for race in races]
     if not isinstance(decision_rows, list):
         raise ValueError("assistant decisions document must contain a races list")
     decisions_by_key = {}
@@ -685,7 +759,7 @@ def main():
     print(json.dumps({"status": output["status"], "execution_status": output["execution_status"],
                       "races": len(races), "execution_completed_races": execution_count,
                       "fully_completed_races": complete_count, "evidence_gaps": evidence_gaps,
-                      "assistant_judgment_pending_races": sum(r.get("assistant_judgment_status") != "complete" for r in races),
+                      "local_or_manual_decision_races": sum(r.get("assistant_judgment_status") == "complete" for r in races),
                       "output": args.output},
                      ensure_ascii=False))
 

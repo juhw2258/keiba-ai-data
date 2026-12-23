@@ -3,6 +3,22 @@ from scripts.jra_workout_observation_merge import merge_observations
 
 
 class WorkoutObservationMergeTests(unittest.TestCase):
+    def test_raw_sessions_for_all_runners_do_not_suppress_public_fallback(self):
+        from scripts.jra_workout_observation_merge import manual_scores_cover_field
+        self.assertFalse(manual_scores_cover_field(
+            {"1", "2"},
+            {"1": {"workouts": [{"date": "2026-12-17"}]},
+             "2": {"workouts": [{"date": "2026-12-17"}]}},
+        ))
+
+    def test_public_fallback_is_skipped_only_for_complete_numeric_manual_scores(self):
+        from scripts.jra_workout_observation_merge import manual_scores_cover_field
+        self.assertTrue(manual_scores_cover_field(
+            {"1", "2"}, {"1": {"score": 82}, "2": {"score": 74.5}}
+        ))
+        self.assertFalse(manual_scores_cover_field(
+            {"1", "2"}, {"1": {"score": 82}, "2": {"score": None}}
+        ))
     def test_manual_rows_override_per_runner_and_public_fills_missing_runners(self):
         manual = {
             "format": "jra_paste",

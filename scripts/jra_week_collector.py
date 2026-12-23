@@ -357,6 +357,39 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     return runners
 
 
+def runners_from_official_result_identity(result: dict) -> list[dict]:
+    """Recover target-field identities from JRA results after the entry card closes.
+
+    Result-only fields (finish, time, margins, corner order and final 3F) are
+    deliberately discarded so they cannot leak into a pre-race ability score.
+    """
+    runners = []
+    seen = set()
+    for row in result.get("runners", []) or []:
+        name = str(row.get("horse_name") or "").strip()
+        number_match = re.search(r"\\d+", str(row.get("horse_number") or ""))
+        profile_url = str(row.get("horse_profile_url") or "").strip()
+        if not name or not number_match or not profile_url:
+            continue
+        number = int(number_match.group(0))
+        if number in seen:
+            continue
+        seen.add(number)
+        frame_match = re.search(r"\\d+", str(row.get("frame") or ""))
+        runners.append({
+            "horse_number": number,
+            "horse_name": name,
+            "gate_number": int(frame_match.group(0)) if frame_match else None,
+            "horse_profile_url": profile_url,
+            "recent_history": [],
+            "history_parse_status": "missing",
+            "history_section_present": False,
+            "history_card_count": 0,
+            "entry_identity_source": "JRA_official_result_field_only",
+        })
+    return sorted(runners, key=lambda item: item["horse_number"])
+
+
 def entry_field_coverage(runners: list[dict]) -> dict:
     """Report verified JRA entry-field coverage without filling missing values."""
     fields = {
@@ -665,6 +698,20 @@ def main() -> None:
         try:
             page = main_client.post_cname(race["cname"])
             runners = parse_runners(page, race["url"])
+            result_url = None
+            # JRA removes the entry table after race day but retains the official
+            # result link. Use that page only to recover the entrant identities;
+            # all result-derived performance fields are discarded before scoring.
+            if not runners and "このレースの出馬表の掲載は終了" in page.get_text(" ", strip=True):
+                result_link = next(
+                    (link for link in page.select("a[href*='accessS.html']")
+                     if "結果" in link.get_text(" ", strip=True)),
+                    None,
+                )
+                if result_link:
+                    result_url = urljoin(race["url"], result_link.get("href", ""))
+                    official_result = main_client.race_result(result_url)
+                    runners = runners_from_official_result_identity(official_result)
             target_day = race["date"]
             for runner in runners:
                 history = runner.get("recent_history", [])
@@ -736,6 +783,11 @@ def main() -> None:
                 **race,
                 "race_title": title,
                 "conditions": parse_race_conditions(page),
+                "result_url": result_url,
+                "entry_field_source": (
+                    "JRA_official_result_identity_only" if result_url
+                    else "JRA_official_entry_card"
+                ),
                 "runner_count": len(runners),
                 "runners": runners,
             })

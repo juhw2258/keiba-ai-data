@@ -28,6 +28,22 @@ class JRARaceMetricsTests(unittest.TestCase):
             )
             self.assertEqual(result, {"kaisai_info": []})
 
+    def test_schedule_json_falls_back_to_www_after_sp_403(self):
+        with TemporaryDirectory() as cache:
+            client = JRAClient(delay_seconds=0, cache_dir=cache)
+            response = MagicMock()
+            response.json.return_value = {"kaisai_info": [{"race": []}]}
+            response.raise_for_status.return_value = None
+            client.session.post = MagicMock(side_effect=[
+                requests.HTTPError("403 Forbidden"),
+                response,
+            ])
+            result = client.post_json_cname("accessJ.html", "pw01iwtS3/CD")
+            self.assertEqual(result, {"kaisai_info": [{"race": []}]})
+            self.assertEqual(client.session.post.call_count, 2)
+            self.assertIn("sp.jra.jp", client.session.post.call_args_list[0].args[0])
+            self.assertIn("www.jra.go.jp", client.session.post.call_args_list[1].args[0])
+
     def test_meeting_menu_cname_uses_official_post_navigation(self):
         with TemporaryDirectory() as cache:
             client = JRAClient(delay_seconds=0, cache_dir=cache)

@@ -143,6 +143,22 @@ def condition_stage(rows: list[dict[str, Any]], race: dict[str, Any],
     return bias or {}, note, bias_status if has_conditions else "course_metadata_incomplete"
 
 
+def official_condition_context(race: dict[str, Any], data: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
+    if race.get("official_track_condition") and race.get("track_condition_status") == "matched":
+        return race["official_track_condition"], "matched_stage1_official_data"
+    document = data.get("track_conditions") or {}
+    venue = (document.get("venues") or {}).get(race.get("venue"), {})
+    raw_date = str(race.get("date") or "")
+    digits = "".join(ch for ch in raw_date if ch.isdigit())[:8]
+    iso_date = f"{digits[:4]}-{digits[4:6]}-{digits[6:8]}" if len(digits) == 8 else raw_date
+    matched = (
+        venue.get("matches_target_date") is True
+        and str(venue.get("meeting_date") or "") == iso_date
+        and str(document.get("target_date") or "") == iso_date
+    )
+    return (venue, "matched_external_official_data") if matched else (None, "missing_or_stale")
+
+
 def review_reference_runs(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], bool]:
     report = []
     complete_count = 0
@@ -355,6 +371,7 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
     preserve_stage1(rows)
     merge_inputs(rows, race, data)
     bias, bias_note, bias_status = condition_stage(rows, race, data)
+    official_condition, official_condition_status = official_condition_context(race, data)
 
     pace = race.get("pace_forecast") or {}
     if not pace.get("scenario") or pace.get("scenario") == "材料不足":
@@ -451,6 +468,8 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
                             and (race.get("conditions") or {}).get("direction")
                             and (condition_coverage > 0 or draw_coverage > 0)),
                     day_bias_status=bias_status, day_bias_note=bias_note,
+                    official_track_condition_status=official_condition_status,
+                    official_track_condition=official_condition,
                     condition_fit_coverage=round(condition_coverage, 3),
                     draw_fit_coverage=round(draw_coverage, 3),
                     per_horse=[{"horse_number": horse_no(h), "horse_name": h.get("horse_name"),

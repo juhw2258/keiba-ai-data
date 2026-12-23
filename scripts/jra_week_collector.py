@@ -431,7 +431,9 @@ def official_result_matches_target(result: dict, race: dict) -> bool:
     if str(race.get("venue") or "") not in text:
         return False
     race_number = int(race.get("race_number") or 0)
-    if race_number < 1 or not re.search(rf"(?<![0-9]){race_number}R(?![0-9])", text):
+    # JRA headings use either 7R or 7レース notation.
+    race_label_pattern = rf"(?<![0-9]){race_number}(?:R|レース)(?![0-9])"
+    if race_number < 1 or not re.search(race_label_pattern, text):
         return False
     return bool(result.get("runners"))
 

@@ -394,32 +394,65 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     return runners
 
 
+def race_meta_from_result_cname(cname: str) -> dict | None:
+    """Decode the date/venue/race number from an exact JRA-issued result CNAME."""
+    if not cname or not cname.startswith(("sw01sde", "pw01sde")):
+        return None
+    date_key = date_from_cname(cname)
+    race_match = re.search(r"20\\d{6}(\\d{2})20\\d{6}", cname)
+    match = re.search(
+        r"(?:sw|pw)01sde(?:10|01)(\\d{2})20\\d{2}(\\d{2})(\\d{2})",
+        cname,
+    )
+    if not date_key or not race_match or not match:
+        return None
+    track_code, meeting_no, day_no = match.groups()
+    venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
+    if not venue:
+        return None
+    return {
+        "date": date_key, "venue": venue, "track_code": track_code,
+        "meeting_no": int(meeting_no), "day_no": int(day_no),
+        "race_number": int(race_match.group(1)),
+    }
+
+
 def official_result_matches_target(result: dict, race: dict, allow_identity_only: bool = False) -> bool:
-    """Accept an official JRA result page only when date, venue and race number match."""
+    """Accept a JRA result only when its official CNAME or page identifies the exact target."""
     target_date = normalize_date(str(race.get("date") or ""))
     if not target_date:
         return False
+    number = int(race.get("race_number") or 0)
+    parsed_url = urlparse(str(result.get("url") or ""))
+    result_cname = parse_qs(parsed_url.query).get("CNAME", [None])[0]
+    result_meta = race_meta_from_result_cname(result_cname or "")
+    if result_meta:
+        if (
+            parsed_url.scheme != "https"
+            or parsed_url.hostname not in {"www.jra.go.jp", "sp.jra.jp"}
+            or parsed_url.path != "/JRADB/accessS.html"
+            or result_meta.get("date") != target_date
+            or result_meta.get("venue") != str(race.get("venue") or "")
+            or result_meta.get("race_number") != number
+        ):
+            return False
+        return bool(result.get("runners"))
+
     text = " ".join(
         str(result.get(key) or "")
         for key in ("race_summary", "race_name", "title")
     )
     year, month, day = int(target_date[:4]), int(target_date[4:6]), int(target_date[6:8])
-    if not re.search(rf"{year}年\s*{month}月\s*{day}日", text):
+    if not re.search(rf"{year}年\\s*{month}月\\s*{day}日", text):
         return False
     if str(race.get("venue") or "") not in text:
         return False
-    number = int(race.get("race_number") or 0)
     observed_number = result.get("race_number")
     if observed_number is None:
         match = re.search(rf"(?<![0-9]){number}(?:R|レース)(?![0-9])", text)
         observed_number = number if match else None
-    if number < 1:
+    if number < 1 or (observed_number != number and not allow_identity_only):
         return False
-    if observed_number != number and not allow_identity_only:
-        return False
-    # When the caller supplies an exact official JRA result URL, date and
-    # venue are verified here; the next manual-input merge independently
-    # requires the complete horse-number/name map to match the pasted field.
     return bool(result.get("runners"))
 
 

@@ -1299,11 +1299,11 @@ class ProvisionalRankingTests(unittest.TestCase):
             76.0,
         )
 
-    def test_two_year_old_opponent_confidence_one_start_with_partial_evidence(self):
+    def test_two_year_old_opponent_confidence_one_start_with_some_evidence(self):
         horse_strength = {
             "reference_race_count": 1,
             "scored_reference_race_count": 1,
-            "opponent_level_coverage": 1.0,
+            "opponent_level_coverage": 0.8,
             "reference_races": [{
                 "race_strength_score": 58.0,
                 "race_strength_confidence": "中",
@@ -1311,10 +1311,10 @@ class ProvisionalRankingTests(unittest.TestCase):
             }],
         }
         confidence = ranking.opponent_evidence_confidence(horse_strength, 1)
-        self.assertEqual(confidence["reliability"], 0.75)
+        self.assertEqual(confidence["reliability"], 0.50)
         self.assertEqual(
             ranking.combine_two_year_old_ability_score(78.0, 58.0, confidence["reliability"]),
-            72.0,
+            74.0,
         )
 
     def test_two_year_old_opponent_confidence_multi_start_complete_evidence(self):

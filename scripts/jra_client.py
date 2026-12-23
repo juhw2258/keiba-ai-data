@@ -521,15 +521,35 @@ class JRAClient:
         }
 
     def horse_history(self, profile_url: str, limit: int = 100) -> dict:
-        soup = self.get_soup(profile_url)
+        parsed = urlparse(profile_url)
+        hosts = [parsed.hostname] + [
+            host for host in ("www.jra.go.jp", "app.jra.jp", "sp.jra.jp")
+            if host != parsed.hostname
+        ]
+        soup = None
         history_table = None
-        for table in soup.find_all("table"):
-            first = table.find("tr")
-            if first and "年月日" in first.get_text(" ", strip=True):
-                history_table = table
+        attempted = []
+        for host in hosts:
+            candidate_url = parsed._replace(netloc=host).geturl()
+            attempted.append(candidate_url)
+            try:
+                candidate_soup = self.get_soup(candidate_url)
+            except requests.RequestException as exc:
+                attempted.append(f"{candidate_url} -> {type(exc).__name__}: {exc}")
+                continue
+            candidate_table = next((
+                table for table in candidate_soup.find_all("table")
+                if table.find("tr")
+                and "年月日" in table.find("tr").get_text(" ", strip=True)
+            ), None)
+            if candidate_table is not None:
+                profile_url, soup, history_table = candidate_url, candidate_soup, candidate_table
                 break
-        if history_table is None:
-            raise RuntimeError(f"JRA horse history table not found: {profile_url}")
+            attempted.append(f"{candidate_url} -> horse history table not found")
+        if history_table is None or soup is None:
+            raise RuntimeError(
+                f"JRA horse history table not found: {profile_url}; attempted={attempted}"
+            )
         history = []
         for row in history_table.find_all("tr")[1:]:
             cells = row.find_all(["th", "td"])

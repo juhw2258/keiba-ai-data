@@ -71,7 +71,7 @@ jobs:
               assert all(stages[n]["execution_status"] == "complete" for n in range(2, 10))
               assert all(stages[n]["execution_status"] == "pending_assistant_judgment" for n in (10, 11, 12))
               assert result["assistant_judgment_status"] == "pending_chatgpt_judgment"
-              assert result["stage12"]["all_runners_included"] is True
+              assert result["stage12"]["all_runners_available"] is True
               assert len(result["purchase_order"]) == len(src)
               assert stages[8]["score_added_again"] is False
               assert stages[9]["score_added_to_ability_again"] is False

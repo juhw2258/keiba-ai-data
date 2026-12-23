@@ -483,6 +483,8 @@ class ClassicPredictionTests(unittest.TestCase):
                 classic.main()
             output = json.loads(output_path.read_text(encoding="utf-8"))
         final_race = output["races"][0]
+        self.assertEqual(output["stage_count"], 13)
+        self.assertEqual(output["decision_stages"], [11, 12, 13])
         self.assertEqual(output["decision_engine"], "local_rules_no_external_api")
         self.assertEqual(final_race["assistant_judgment"]["decision_source"], "local_rules")
         self.assertTrue(final_race["execution_complete"])

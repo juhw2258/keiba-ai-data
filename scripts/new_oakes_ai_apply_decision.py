@@ -327,8 +327,8 @@ def main():
     result = apply_decision(prediction, decision)
     Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     from new_oakes_ai import render_markdown
-    report = "\\n\\n".join(render_markdown(race) for race in result.get("races", []))
-    Path(args.report).write_text(report + ("\\n" if report else ""), encoding="utf-8")
+    report = "\n\n".join(render_markdown(race) for race in result.get("races", []))
+    Path(args.report).write_text(report + ("\n" if report else ""), encoding="utf-8")
     print(json.dumps({"status": result["status"], "execution_status": result["execution_status"],
                       "race_key": decision.get("race_key"), "output": args.output,
                       "report": args.report}, ensure_ascii=False))

@@ -118,6 +118,12 @@ class FinalizerTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             MODULE.validate(payload)
 
+    def test_rejects_missing_role_selection_reason(self):
+        payload = fixture()
+        payload["decision"]["stage11"]["selection_reasons"]["secondary"] = ""
+        with self.assertRaises(SystemExit):
+            MODULE.validate(payload)
+
     def test_rejects_missing_runner_from_purchase_order(self):
         payload = fixture()
         payload["decision"]["stage12"]["purchase_order"] = ["1", "2"]

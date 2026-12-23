@@ -214,7 +214,7 @@ jobs:
           else
             echo "校正サンプル不足のため今回はスキップ。ランキングは完成済みです。"
           fi
-      - name: Run 12-stage classic prediction and local no-API final decision
+      - name: Run 新オークスAI stages 2-12 (stage 1 is reused unchanged)
         run: |
           PREDICTION_ARGS=(--ranking jra_provisional_ranking.json --output jra_classic_prediction_final.json)
           if [ -f jra_merged_workouts.json ]; then
@@ -230,7 +230,7 @@ jobs:
           if [ -f data/jra_probability_calibration.json ]; then
             PREDICTION_ARGS+=(--calibration data/jra_probability_calibration.json)
           fi
-          python scripts/jra_classic_prediction.py "${PREDICTION_ARGS[@]}"
+          python scripts/new_oakes_ai.py "${PREDICTION_ARGS[@]}"
       - name: Persist prediction calibration history
         if: success()
         run: |

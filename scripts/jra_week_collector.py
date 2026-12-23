@@ -412,7 +412,7 @@ def official_result_matches_target(result: dict, race: dict) -> bool:
     observed_number = result.get("race_number")
     if observed_number is None:
         match = re.search(rf"(?<![0-9]){number}(?:R|レース)(?![0-9])", text)
-        observed_number = int(match.group(1)) if match else None
+        observed_number = number if match else None
     if number < 1 or observed_number != number:
         return False
     return bool(result.get("runners"))

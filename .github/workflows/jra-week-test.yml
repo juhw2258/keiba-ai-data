@@ -7,7 +7,9 @@ on:
       - '.github/workflows/jra-week-test.yml'
   schedule:
     - cron: '30 7 * * 4' # Thursday 16:30 JST after JRA card publication
+    - cron: '30 10 * * 4' # Thursday 19:30 JST delayed-publication retry
     - cron: '30 23 * * 4' # Friday 08:30 JST refresh
+    - cron: '30 3 * * 5' # Friday 12:30 JST publication retry
     - cron: '30 22 * * 5' # Saturday 07:30 JST: refresh same-day odds and entries
     - cron: '30 22 * * 6' # Sunday 07:30 JST: refresh race-day odds and entries
   workflow_dispatch:
@@ -55,6 +57,7 @@ jobs:
       - name: Run scoring regression tests
         run: python -m unittest discover -s tests -v
       - name: Collect selected date and race cards
+        id: collect
         env:
           JRA_DATE: ${{ inputs.date || '' }}
           JRA_VENUE: ${{ inputs.venue || '' }}
@@ -84,6 +87,7 @@ jobs:
             rm -f jra_week_data.json
             if python scripts/jra_week_collector.py --history-limit 8 --delay 1 --workers 4 --cache-dir .cache/jra --output jra_week_data.json "${FILTER_ARGS[@]}"; then
               if python -c 'import json,sys; d=json.load(open("jra_week_data.json")); sys.exit(0 if d.get("status")=="complete" and d.get("race_count",0)>0 else 1)'; then
+                echo "ready=true" >> "$GITHUB_OUTPUT"
                 exit 0
               fi
             fi
@@ -93,15 +97,39 @@ jobs:
             fi
             ATTEMPT=$((ATTEMPT+1))
           done
-          echo "JRA data collection did not reach complete status after two short attempts."
+          if [ -f jra_week_data.json ] && python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          data = json.loads(Path("jra_week_data.json").read_text(encoding="utf-8"))
+          errors = data.get("errors") or []
+          deferred = (
+              data.get("race_count", 0) == 0
+              and bool(errors)
+              and all(
+                  item.get("kind") == "meeting_discovery"
+                  and "対象開催CNAMEがありません" in str(item.get("error", ""))
+                  for item in errors
+              )
+          )
+          sys.exit(0 if deferred else 1)
+          PY
+          then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::JRA公式の対象開催出馬表はまだ公開されていません。今回は未実行として保留し、次の定期確認で再取得します。"
+            exit 0
+          fi
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          echo "JRA data collection failed for a reason other than confirmed pre-publication; failing closed."
           exit 1
       - name: Collect public JRA Racing Viewer workout-video listings
+        if: steps.collect.outputs.ready == 'true'
         continue-on-error: true
         run: >-
           python scripts/jra_workout_video_collector.py
           --source jra_week_data.json
           --output jra_workout_videos.json
       - name: Collect publicly visible final workout clocks
+        if: steps.collect.outputs.ready == 'true'
         run: >-
           python scripts/jra_netkeiba_workout_collector.py
           --source jra_week_data.json
@@ -109,6 +137,7 @@ jobs:
           --workers 4
           --delay 0.35
       - name: Add White&Green pre-race workout fallback
+        if: steps.collect.outputs.ready == 'true'
         run: >-
           python scripts/whitegreen_workout_collector.py
           --source jra_week_data.json
@@ -116,6 +145,7 @@ jobs:
           --output jra_workout_observations_fallback.json
           --cache-dir .cache/whitegreen
       - name: Collect official JRA daily track conditions
+        if: steps.collect.outputs.ready == 'true'
         continue-on-error: true
         run: >-
           python scripts/jra_track_condition_collector.py
@@ -135,6 +165,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Track unique reference races and top-three / relevant fourth-fifth follow-ups
+        if: steps.collect.outputs.ready == 'true'
         run: >-
           python scripts/jra_opponent_tracker.py
           --source jra_week_data.json
@@ -155,6 +186,7 @@ jobs:
       # The following steps are the 12-stage provisional-ability-ranking pipeline only.
       # No probability, betting-role, or final-prediction workflow is invoked here.
       - name: Score deduplicated reference-race opponent levels
+        if: steps.collect.outputs.ready == 'true'
         run: >-
           python scripts/jra_opponent_scoring.py
           --input jra_opponent_data.json
@@ -162,6 +194,7 @@ jobs:
           --output jra_opponent_scored.json
 
       - name: Build base ability scores from all verified past runs
+        if: steps.collect.outputs.ready == 'true'
         run: >-
           python scripts/jra_provisional_ranking.py
           --source jra_week_data.json
@@ -170,6 +203,7 @@ jobs:
           --output jra_base_provisional_ranking.json
 
       - name: Enrich workout partners against base ability scores
+        if: steps.collect.outputs.ready == 'true'
         run: >-
           python scripts/jra_workout_partner_enricher.py
           --input jra_workout_observations_fallback.json
@@ -177,6 +211,7 @@ jobs:
           --output jra_workout_observations_enriched.json
 
       - name: Score workout evidence
+        if: steps.collect.outputs.ready == 'true'
         run: >-
           python scripts/jra_workout_scoring.py
           --input jra_workout_observations_enriched.json
@@ -184,6 +219,7 @@ jobs:
           --output jra_workouts.json
 
       - name: Finalize 12-stage provisional ability ranking
+        if: steps.collect.outputs.ready == 'true'
         run: >-
           python scripts/jra_provisional_ranking.py
           --source jra_week_data.json
@@ -193,6 +229,7 @@ jobs:
           --track-conditions jra_track_conditions.json
           --output jra_provisional_ranking.json
       - name: Run 新オークスAI stages 2-9 and create ChatGPT handoff
+        if: steps.collect.outputs.ready == 'true'
         run: |
           PREDICTION_ARGS=(--ranking jra_provisional_ranking.json --output jra_classic_prediction_final.json)
           if [ -f jra_workouts.json ]; then PREDICTION_ARGS+=(--workouts jra_workouts.json); fi

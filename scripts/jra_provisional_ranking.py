@@ -852,7 +852,11 @@ def opponent_evidence_confidence(horse_strength, career_starts=None):
         )
     elif coverage >= 1.0 and mean_confidence >= 0.7 and mean_component_coverage >= 0.5:
         reliability = 1.0
-    elif coverage >= 0.75 and mean_confidence >= 0.7:
+    elif (
+        coverage >= 0.75
+        and mean_confidence >= 0.7
+        and mean_component_coverage >= 0.5
+    ):
         reliability = 0.75
     else:
         reliability = 0.50

@@ -1,81 +1,17 @@
 {
-  "date": "2026-12-20",
-  "venue": "中山",
-  "race_number": 7,
-  "race_title": "2歳未勝利",
-  "cname": "pw01dde1006202605060720261220/8D",
-  "conditions": {
-    "distance_m": 1600,
-    "surface": "芝",
-    "direction": "右外",
-    "class": "2歳未勝利"
-  },
-  "runners": [
-    {
-      "horse_name": "テンダネス",
-      "horse_number": 1
-    },
-    {
-      "horse_name": "ローズエクエス",
-      "horse_number": 2
-    },
-    {
-      "horse_name": "ベルウッドスーパー",
-      "horse_number": 3
-    },
-    {
-      "horse_name": "プリンシパルギフト",
-      "horse_number": 4
-    },
-    {
-      "horse_name": "ウィルステート",
-      "horse_number": 5
-    },
-    {
-      "horse_name": "スカイミラー",
-      "horse_number": 6
-    },
-    {
-      "horse_name": "ファイナルラッキー",
-      "horse_number": 7
-    },
-    {
-      "horse_name": "ディアナノヴァ",
-      "horse_number": 8
-    },
-    {
-      "horse_name": "アニーリング",
-      "horse_number": 9
-    },
-    {
-      "horse_name": "ソウカイウォーリア",
-      "horse_number": 10
-    },
-    {
-      "horse_name": "アンベールフォート",
-      "horse_number": 11
-    },
-    {
-      "horse_name": "コスモベスケーデン",
-      "horse_number": 12
-    },
-    {
-      "horse_name": "リアライズプリマ",
-      "horse_number": 13
-    },
-    {
-      "horse_name": "トモジャシャカ",
-      "horse_number": 14
-    },
-    {
-      "horse_name": "ゴーゴーアキラ",
-      "horse_number": 15
-    },
-    {
-      "horse_name": "エコロテラ",
-      "horse_number": 16
-    }
+  "date":"2026-12-20","venue":"中山","race_number":7,"race_title":"2歳未勝利",
+  "cname":"pw01dde1006202605060720261220/8D",
+  "conditions":{"distance_m":1600,"surface":"芝","direction":"右外","class":"2歳未勝利"},
+  "runners":[
+    {"horse_name":"テンダネス","horse_number":1},{"horse_name":"ローズエクエス","horse_number":2},
+    {"horse_name":"ベルウッドスーパー","horse_number":3},{"horse_name":"プリンシパルギフト","horse_number":4},
+    {"horse_name":"ウィルステート","horse_number":5},{"horse_name":"スカイミラー","horse_number":6},
+    {"horse_name":"ファイナルラッキー","horse_number":7},{"horse_name":"ディアナノヴァ","horse_number":8},
+    {"horse_name":"アニーリング","horse_number":9},{"horse_name":"ソウカイウォーリア","horse_number":10},
+    {"horse_name":"アンベールフォート","horse_number":11},{"horse_name":"コスモベスケーデン","horse_number":12},
+    {"horse_name":"リアライズプリマ","horse_number":13},{"horse_name":"トモジャシャカ","horse_number":14},
+    {"horse_name":"ゴーゴーアキラ","horse_number":15},{"horse_name":"エコロテラ","horse_number":16}
   ],
-  "workouts": {},
-  "fixture_note": "Historical pre-race reconstruction for 2026-12-20 Nakayama 7R. Use only information available before the target race; exclude target-race result and all later outcomes from scoring. User-pasted workout table did not match these runners, so do not ingest it."
+  "workouts":{},
+  "fixture_note":"Historical pre-race reconstruction. Exclude target-race result and all later outcomes. Pasted workout table mismatched; do not ingest. Re-trigger requested."
 }

@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/jra_client.py'
       - 'scripts/jra_provisional_ranking.py'
+      - 'scripts/new_oakes_ai.py'
       - 'scripts/jra_week_collector.py'
       - 'scripts/jra_opponent_tracker.py'
       - 'scripts/jra_opponent_scoring.py'

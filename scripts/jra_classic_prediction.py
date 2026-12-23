@@ -321,8 +321,6 @@ def finalize_with_assistant_decision(result, decision):
     for stage_no, name in ((10, "総合評価"), (11, "役割選定"), (12, "最終印・購入判断")):
         row = next(x for x in result["stage_status"] if x["stage"] == stage_no)
         row.update({"name": name, "status": "complete", "decision_source": "assistant"})
-    final_stage = next(x for x in result["stage_status"] if x["stage"] == 13)
-    final_stage.update({"status": "complete", "decision_source": "assistant"})
     result["final_marks"] = [
         {"horse_name": h.get("horse_name"), "horse_number": h.get("horse_number"),
          "mark": h["final_mark"], "roles": h["roles"]}
@@ -493,7 +491,6 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         {"stage": 10, "name": "総合評価（assistant judgment required）", "status": "pending_assistant_judgment", "probability_model": "calibrated" if calibrated else "uncalibrated_estimate", "calibration_races": calibration.get("race_count", 0)},
         {"stage": 11, "name": "役割選定（assistant judgment required）", "status": "pending_assistant_judgment"},
         {"stage": 12, "name": "最終印・購入判断（assistant judgment required）", "status": "pending_assistant_judgment"},
-        {"stage": 13, "name": "最終出力", "status": "pending_assistant_judgment", "odds_coverage": round(odds_coverage, 3)},
     ]
     complete = all(x["status"] in ("complete", "not_applicable_newcomers") for x in stage_rows)
     pace_coverage = (race.get("pace_forecast") or {}).get("coverage", 0.0)
@@ -516,7 +513,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         "race_confidence_grade": confidence_grade,
         "race_confidence_score": round(confidence_points, 3),
         "stage_status": stage_rows,
-        "execution_complete": len(stage_rows) == 13,
+        "execution_complete": len(stage_rows) == 12,
         "assistant_judgment_required": True,
         "assistant_judgment_status": "pending",
         "race_key": race_key(race),
@@ -595,7 +592,7 @@ def main():
     complete_count = sum(r["complete"] for r in races)
     execution_count = sum(r.get("execution_complete", False) for r in races)
     evidence_gaps = []
-    for stage in range(1, 14):
+    for stage in range(1, 13):
         stage_rows = [x for race in races for x in race.get("stage_status", []) if x.get("stage") == stage]
         incomplete = sum(x.get("status") not in ("complete", "not_applicable_newcomers") for x in stage_rows)
         if incomplete:
@@ -612,7 +609,7 @@ def main():
         "execution_status": "complete" if races and execution_count == len(races) else "partial_execution",
         "race_count": len(races), "fully_completed_races": complete_count,
         "execution_completed_races": execution_count, "evidence_gaps": evidence_gaps,
-        "stage_count": 13, "decision_stages": [10, 11, 12], "races": races,
+        "stage_count": 12, "decision_stages": [10, 11, 12], "races": races,
         "probability_method": "Plackett-Luce Monte Carlo 5,000 trials; temperature=" + str(calibration.get("temperature")) if calibration.get("validated") is True and calibration.get("race_count", 0) >= 100 else "Plackett-Luce Monte Carlo 5,000 trials; uncalibrated estimate",
     }
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")

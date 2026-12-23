@@ -171,6 +171,23 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertIn("テストホースB", report)
         self.assertIn("テストホースC", report)
 
+    def test_final_report_displays_win_bet_selection_rationale(self):
+        result = self.build()
+        result["assistant_judgment_status"] = "complete"
+        result["stage11"]["selection_reasons"] = {
+            "axis": "能力と条件", "expected_value_s": "該当なし",
+            "win_bet": "勝率と期待値が基準未達のため不可",
+            "hole_s": "該当なし", "one_change_longshot": "該当なし",
+            "pico": "該当なし", "secondary": "該当なし",
+        }
+        result["stage12"]["conclusion"] = "全頭比較完了"
+        result["stage12"]["buy_cutoff_after"] = 2
+        result["stage12"]["all_runners_included"] = True
+        result["conclusion"]["win_bet"] = None
+        result["conclusion"]["win_bet_status"] = "不可"
+        report = new_oakes_ai.render_markdown(result)
+        self.assertIn("- 単勝評価：勝率と期待値が基準未達のため不可", report)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -366,15 +366,31 @@ jobs:
         run: |
           python - <<'PY'
           import json, os, time
+          from datetime import datetime, timezone
           from pathlib import Path
           started = int(os.environ.get("JRA_PIPELINE_START_NS", "0") or 0)
           elapsed = round((time.time_ns() - started) / 1_000_000_000, 3) if started else None
           packet_created = Path("new_oakes_ai_assistant_packet.json").is_file()
+          packet_timing = {}
+          if packet_created:
+              packet = json.loads(Path("new_oakes_ai_assistant_packet.json").read_text(encoding="utf-8"))
+              packet_timing = packet.get("pipeline_timing") or {}
+          started_at = packet_timing.get("started_at_utc")
+          handoff_at = packet_timing.get("machine_handoff_created_at_utc")
+          machine_elapsed = None
+          if started_at and handoff_at:
+              machine_elapsed = round((
+                  datetime.fromisoformat(handoff_at.replace("Z", "+00:00"))
+                  - datetime.fromisoformat(started_at.replace("Z", "+00:00"))
+              ).total_seconds(), 3)
           result = {
               "scope": "GitHub Actions job start through machine-generated stages 1-9 and ChatGPT handoff packet; excludes ChatGPT stages 10-12 final judgment",
               "target_seconds": 120,
+              "started_at_utc": started_at,
+              "machine_handoff_created_at_utc": handoff_at,
+              "machine_elapsed_seconds": machine_elapsed,
               "elapsed_seconds": elapsed,
-              "machine_handoff_within_120_seconds": bool(packet_created and elapsed is not None and elapsed <= 120),
+              "machine_handoff_within_120_seconds": bool(packet_created and machine_elapsed is not None and machine_elapsed <= 120),
               "full_process_within_120_seconds": None,
               "full_process_timing_status": "not_measured_chatgpt_judgment_excluded",
               "handoff_packet_created": packet_created,

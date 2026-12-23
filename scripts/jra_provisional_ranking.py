@@ -1314,11 +1314,22 @@ def main():
             "workout_context":"2歳新馬・未勝利（強め）" if strong_workout else "通常レース（補助）",
             "base_provisional_score":round(provisional,1) if provisional is not None else None,
             "condition_adjusted_score":final_score,"provisional_score":final_score,
+            "opponent_evidence_confidence":cached_confidence if two_year_old_target else horse.get("opponent_evidence_confidence"),
+            "ability_score_components":({
+              "past_run_composite":horse.get("past_run_composite"),
+              "past_run_weight":round(1.0 - 0.40 * reliability, 3),
+              "opponent_level_average":horse.get("opponent_level_average"),
+              "opponent_level_weight":round(0.40 * reliability, 3),
+              "opponent_evidence_confidence":cached_confidence,
+              "calculated_score":provisional,
+              "complete":provisional is not None,
+            } if two_year_old_target else horse.get("ability_score_components")),
             "ability_status":(
-              ("SCORED_60_40" if provisional is not None else
-               "INCOMPLETE_60_40_OPPONENT" if horse.get("past_run_composite") is not None and horse.get("opponent_level_average") is None else
-               "INCOMPLETE_60_40_PAST_RUN" if horse.get("opponent_level_average") is not None and horse.get("past_run_composite") is None else
-               "INCOMPLETE_60_40_BOTH")
+              ("SCORED_CONFIDENCE_ADJUSTED" if provisional is not None and reliability < 1.0 else
+               "SCORED_60_40" if provisional is not None else
+               "INCOMPLETE_OPPONENT_EVIDENCE" if horse.get("past_run_composite") is not None and horse.get("opponent_level_average") is None else
+               "INCOMPLETE_PAST_RUN" if horse.get("opponent_level_average") is not None and horse.get("past_run_composite") is None else
+               "INCOMPLETE_BOTH")
               if two_year_old_target else
               ("SCORED" if horse.get("past_run_score_count",0) else "NO_PAST_RUNS" if horse.get("ability_status")=="WORKOUT_ONLY" else horse.get("ability_status"))
             ),

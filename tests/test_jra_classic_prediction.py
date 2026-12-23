@@ -336,5 +336,52 @@ class ClassicPredictionTests(unittest.TestCase):
             classic.finalize_with_assistant_decision(result, decision)
 
 
+    def test_integer_mark_keys_are_normalized(self):
+        race = {"date": "2026-12-20", "venue": "中山", "race_number": 9,
+                "ranking": [{"horse_number": 1, "horse_name": "A", "provisional_score": 80},
+                            {"horse_number": 2, "horse_name": "B", "provisional_score": 70}]}
+        result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
+        decision = {
+            "race_key": "2026-12-20|中山|9",
+            "stage10": {"integrated_assessment": "統合評価", "race_confidence_grade": "C", "race_shape": "平均"},
+            "stage11": {"axis": [1, 2]},
+            "stage12": {"purchase_order": [1, 2], "buy_cutoff_after": 1,
+                        "marks": {1: "◎", 2: "△"}, "conclusion": "1頭購入"},
+        }
+        done = classic.finalize_with_assistant_decision(result, decision)
+        self.assertEqual([x["mark"] for x in done["final_marks"]], ["◎", "△"])
+        self.assertEqual(done["buy_line"], ["A"])
+
+    def test_assistant_decision_rejects_invalid_confidence_and_duplicate_axis(self):
+        race = {"date": "2026-12-20", "venue": "中山", "race_number": 9,
+                "ranking": [{"horse_number": 1, "horse_name": "A", "provisional_score": 80},
+                            {"horse_number": 2, "horse_name": "B", "provisional_score": 70}]}
+        result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
+        decision = {
+            "race_key": "2026-12-20|中山|9",
+            "stage10": {"integrated_assessment": "統合評価", "race_confidence_grade": "S", "race_shape": "平均"},
+            "stage11": {"axis": [1, 1]},
+            "stage12": {"purchase_order": [1, 2], "buy_cutoff_after": 1,
+                        "marks": {"1": "◎", "2": "△"}},
+        }
+        with self.assertRaises(ValueError):
+            classic.finalize_with_assistant_decision(result, decision)
+
+    def test_assistant_decision_rejects_unknown_race_identity(self):
+        race = {"date": "2026-12-20", "venue": "中山", "race_number": 9,
+                "ranking": [{"horse_number": 1, "horse_name": "A", "provisional_score": 80},
+                            {"horse_number": 2, "horse_name": "B", "provisional_score": 70}]}
+        result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
+        decision = {
+            "race_key": "2026-12-20|東京|9",
+            "stage10": {"integrated_assessment": "統合評価", "race_confidence_grade": "B", "race_shape": "平均"},
+            "stage11": {"axis": [1, 2]},
+            "stage12": {"purchase_order": [1, 2], "buy_cutoff_after": 1,
+                        "marks": {"1": "◎", "2": "△"}},
+        }
+        with self.assertRaises(ValueError):
+            classic.finalize_with_assistant_decision(result, decision)
+
+
 if __name__ == "__main__":
     unittest.main()

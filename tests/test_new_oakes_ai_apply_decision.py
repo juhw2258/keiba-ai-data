@@ -1,0 +1,79 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from new_oakes_ai_apply_decision import apply_decision
+
+
+class AssistantDecisionFinalizerTests(unittest.TestCase):
+    def setUp(self):
+        self.prediction = {
+            "races": [{
+                "date": "20261227", "venue": "中山", "race_number": 9,
+                "stage1": {"recalculated": False},
+                "probability_calibrated": False,
+                "ranking": [
+                    {"horse_number": 1, "horse_name": "A", "today_integrated_score": 88,
+                     "stage1_score": 90, "past_run_peak": 91},
+                    {"horse_number": 2, "horse_name": "B", "today_integrated_score": 84,
+                     "stage1_score": 85, "past_run_peak": 86},
+                    {"horse_number": 3, "horse_name": "C", "today_integrated_score": 78,
+                     "stage1_score": 80, "past_run_peak": 82},
+                ],
+                "stage_status": [{"stage": n, "status": "pending_assistant_judgment",
+                                  "execution_status": "pending_assistant_judgment"}
+                                 for n in (10, 11, 12)],
+                "evidence_complete": False, "complete": False,
+                "execution_complete": False,
+            }]
+        }
+        self.decision = {
+            "race_key": "20261227|中山|9",
+            "stage10": {"integrated_ranking": [
+                {"horse_number": "2", "rank": 1, "score": 89, "reason": "条件適性"},
+                {"horse_number": "1", "rank": 2, "score": 88, "reason": "能力"},
+                {"horse_number": "3", "rank": 3, "score": 78, "reason": "展開"},
+            ]},
+            "stage11": {
+                "integrated_assessment": "全頭比較",
+                "race_confidence_grade": "B", "race_shape": "平均ペース",
+                "axis": ["1", "2"], "expected_value_s": None, "win_bet": None,
+                "hole_s": None, "one_change_longshot": None, "pico": [], "secondary": ["3"],
+                "selection_reasons": {
+                    "axis": "勝ち切り能力", "expected_value_s": "該当なし",
+                    "hole_s": "該当なし", "one_change_longshot": "該当なし",
+                    "pico": "該当なし", "secondary": "展開と3着以内率",
+                },
+            },
+            "stage12": {
+                "purchase_order": ["2", "1", "3"], "buy_cutoff_after": 2,
+                "marks": {"1": "○", "2": "◎", "3": "△"},
+                "conclusion": "AとBを購入", "buy_line": ["2", "1"],
+                "all_runners_included": True,
+            },
+        }
+
+    def test_applies_chatgpt_decision_and_preserves_stage1(self):
+        result = apply_decision(self.prediction, self.decision)
+        race = result["races"][0]
+        self.assertEqual(race["stage1"]["recalculated"], False)
+        self.assertEqual(race["stage10"]["integrated_ranking"][0]["horse_number"], "2")
+        self.assertEqual([x["horse_number"] for x in race["purchase_order"]], ["2", "1", "3"])
+        self.assertEqual(race["buy_line"], ["B", "A"])
+        self.assertEqual(race["assistant_judgment_status"], "complete")
+        self.assertTrue(all(x["status"] == "complete" for x in race["stage_status"]))
+
+    def test_rejects_purchase_order_missing_runner(self):
+        self.decision["stage12"]["purchase_order"] = ["2", "1"]
+        with self.assertRaises(ValueError):
+            apply_decision(self.prediction, self.decision)
+
+    def test_rejects_uncalibrated_expected_value_s(self):
+        self.decision["stage11"]["expected_value_s"] = "1"
+        with self.assertRaises(ValueError):
+            apply_decision(self.prediction, self.decision)
+
+
+if __name__ == "__main__":
+    unittest.main()

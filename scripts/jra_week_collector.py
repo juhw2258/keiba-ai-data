@@ -532,6 +532,7 @@ def main() -> None:
     parser.add_argument("--venue", help="開催場名の絞り込み（例：中山）")
     parser.add_argument("--race-number", type=int, help="レース番号の絞り込み（例：9）")
     parser.add_argument("--cname", help="JRA公式出馬表の正確なレースCNAME（任意。指定時は開催メニューを迂回）")
+    parser.add_argument("--official-result-url", help="JRA公式結果URL（過去開催の出走馬識別専用。日付・場・Rを照合）")
     parser.add_argument("--delay", type=float, default=1.0)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--cache-dir", default=".cache/jra")
@@ -871,6 +872,21 @@ def main() -> None:
                     paired_candidate = paired_result_candidate_from_card_cname(race["cname"])
                     if paired_candidate:
                         result_urls = [paired_candidate]
+                if args.official_result_url:
+                    parsed_result_url = urlparse(args.official_result_url)
+                    result_cname = parse_qs(parsed_result_url.query).get("CNAME", [None])[0]
+                    if (
+                        parsed_result_url.scheme != "https"
+                        or parsed_result_url.hostname not in {"www.jra.go.jp", "sp.jra.jp"}
+                        or parsed_result_url.path != "/JRADB/accessS.html"
+                        or not result_cname
+                        or not result_cname.startswith(("sw01sde", "pw01sde"))
+                    ):
+                        raise ValueError("--official-result-url must be an exact JRA official accessS.html URL")
+                    result_urls = [args.official_result_url] + [
+                        candidate for candidate in result_urls
+                        if candidate != args.official_result_url
+                    ]
                 result_errors = []
                 for candidate_url in result_urls:
                     try:

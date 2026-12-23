@@ -356,6 +356,18 @@ class JRAClient:
                         if first_valid_soup is None:
                             first_valid_soup = soup
                         continue
+                else:
+                    # A 200 response can still be the generic JRA menu shell.
+                    # Only accept a host as the race-card source when it exposes
+                    # an official horse-profile or race-result link.
+                    has_race_links = bool(re.search(
+                        r"access[US]\\.html", html
+                    ))
+                    if not has_race_links:
+                        if first_valid_soup is None:
+                            first_valid_soup = soup
+                        attempted.append(f"{host}: no official horse/result links in card response")
+                        continue
 
                 try:
                     cache_path.write_text(json.dumps({

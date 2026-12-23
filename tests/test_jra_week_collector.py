@@ -68,6 +68,15 @@ class JRAWeekCollectorTests(unittest.TestCase):
             "https://www.jra.go.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/7E",
         )
 
+    def test_ended_card_ignores_generic_results_menu_cname(self):
+        html = """<a href="#" onclick="doAction('/JRADB/accessS.html','pw01sli00/AF')">レース結果</a>"""
+        soup = BeautifulSoup(html, "html.parser")
+        self.assertIsNone(
+            collector.result_url_from_ended_card(
+                soup, "https://www.jra.go.jp/JRADB/accessD.html?CNAME=card"
+            )
+        )
+
     def test_race_cname_maps_to_paired_official_result_cname(self):
         url = collector.result_url_from_race_cname(
             "sw01dde1007202604060620261220/7E"

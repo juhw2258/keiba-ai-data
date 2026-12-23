@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the 12-stage Oakes AI Classic race decision package.
+"""Build the 13-stage Oakes AI Classic race decision package.
 
 This layer never fabricates workout scores, odds, same-day track bias or missing
 history. It emits provisional probabilities and explicit stage gates.

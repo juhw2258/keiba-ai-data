@@ -15,7 +15,9 @@ SPEC.loader.exec_module(MODULE)
 
 
 def fixture():
-    runners = [{"horse_number": str(n), "stage1_rank": n, "stage1_score": 80-n}
+    runners = [{"horse_number": str(n), "horse_name": f"馬{n}", "stage1_rank": n, "stage1_score": 80-n,
+                "past_run_peak": 90-n, "past_run_average": 85-n, "recent_score": 84-n,
+                "past_run_consistency": 80-n, "trend": 2}
                for n in (1, 2, 3)]
     packet = {
         "pipeline_timing": {
@@ -31,7 +33,33 @@ def fixture():
                 "ability_ranking": [{"horse_number": str(n), "rank": n, "score": 80-n}
                                     for n in (1, 2, 3)],
             },
-            "stages_2_to_9": [],
+            "stages_2_to_9": [
+                {"stage": 2, "name": "展開", "status": "complete", "pace_forecast": {"scenario": "平均ペース"}},
+                {"stage": 3, "name": "馬場", "status": "partial", "day_bias_note": "当日未確認", "day_bias_status": "saved_baseline"},
+                {"stage": 4, "name": "参考レース", "status": "complete", "per_horse": [
+                    {"horse_number": str(n), "horse_name": f"馬{n}", "reference_race_count": 4,
+                     "scored_run_count": 4, "peak": 90-n, "average": 85-n, "recent": 84-n,
+                     "trend": 2, "reference_review_complete": True, "missing_evidence": []}
+                    for n in (1, 2, 3)]},
+                {"stage": 5, "name": "確率", "status": "complete", "probability_model": "test model",
+                 "probability_calibrated": False, "probabilities": [
+                    {"horse_number": str(n), "horse_name": f"馬{n}", "win_probability": .2, "top3_probability": .6}
+                    for n in (1, 2, 3)]},
+                {"stage": 6, "name": "期待値", "status": "partial", "ranking": [
+                    {"rank": 1, "horse_number": "1", "horse_name": "馬1", "odds": 3.0, "expected_value": .6},
+                    {"rank": None, "horse_number": "2", "horse_name": "馬2", "odds": None, "expected_value": None},
+                    {"rank": None, "horse_number": "3", "horse_name": "馬3", "odds": None, "expected_value": None}]},
+                {"stage": 7, "name": "単勝", "status": "partial", "assessments": [
+                    {"horse_number": str(n), "horse_name": f"馬{n}", "assessment": "不可"} for n in (1, 2, 3)]},
+                {"stage": 8, "name": "対戦", "status": "complete", "ranking": [
+                    {"rank": n, "horse_number": str(n), "horse_name": f"馬{n}", "score": 80-n,
+                     "opponent_level_grade": "高水準・中", "opponent_level_peak": 85-n, "evidence_status": "available"}
+                    for n in (1, 2, 3)]},
+                {"stage": 9, "name": "調教", "status": "complete", "ranking": [
+                    {"rank": n, "horse_number": str(n), "horse_name": f"馬{n}", "score": 90-n,
+                     "confidence": .8, "evidence_status": "available"}
+                    for n in (1, 2, 3)]},
+            ],
             "machine_context_stage10": {},
         }],
     }
@@ -57,6 +85,12 @@ def fixture():
             "one_change_longshot": None,
             "pico": [],
             "secondary": [],
+            "selection_reasons": {
+                "axis": "勝ち切る力と条件適性", "expected_value_s": "校正条件未達",
+                "win_bet": "期待値基準未達", "hole_s": "条件未達",
+                "one_change_longshot": "条件未達", "pico": "条件未達",
+                "secondary": "3項目を比較",
+            },
         },
         "stage12": {
             "purchase_order": ["1", "2", "3"],
@@ -121,6 +155,33 @@ class FinalizerTests(unittest.TestCase):
         payload["decision"]["stage10"]["integrated_ranking"].pop()
         with self.assertRaises(SystemExit):
             MODULE.validate(payload)
+
+    def test_report_includes_all_required_rankings_and_purchase_priority(self):
+        payload = fixture()
+        payload["decision"]["stage12"].update({
+            "purchase_order": ["3", "1", "2"],
+            "buy_cutoff_after": 1,
+            "buy_line": ["3"],
+        })
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "report.md"
+            source = Path(directory) / "decision.json"
+            source.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            subprocess.run([
+                sys.executable, str(Path(MODULE.__file__)),
+                "--input", str(source), "--output", str(Path(directory) / "final.json"),
+                "--report", str(report),
+            ], check=True, capture_output=True, text=True)
+            rendered = report.read_text(encoding="utf-8")
+        for section in ("## 5 単勝評価", "## 6 能力ランキング", "⑧ 過去対戦レベルランキング",
+                        "## 7 調教ランキング", "⑩ 能力と今回条件の総合評価ランキング",
+                        "## 10 最終印（実際の購入順）", "## 13 最終チェック"):
+            self.assertIn(section, rendered)
+        self.assertLess(rendered.index("3 馬3"), rendered.index("1 馬1"))
+        self.assertEqual(rendered.count("────────────"), 1)
+        self.assertEqual(rendered.count("<u>"), 1)
+        self.assertIn("紐0頭", rendered)
+        self.assertIn("買いライン", rendered)
 
     def test_cli_writes_final_json_and_report(self):
         with tempfile.TemporaryDirectory() as directory:

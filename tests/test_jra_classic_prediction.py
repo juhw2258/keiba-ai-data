@@ -49,6 +49,30 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertEqual(result["final_marks"], [])
         self.assertEqual(result["buy_line"], [])
 
+    def test_assistant_cannot_certify_ev_or_hole_s_from_uncalibrated_probabilities(self):
+        result = {
+            "date": "2026-12-20", "venue": "中山", "race_number": 9,
+            "probability_calibrated": False,
+            "ranking": [
+                {"horse_number": 1, "horse_name": "A", "win_odds": 12.0,
+                 "win_probability": 0.20, "market_implied_probability": 1 / 12,
+                 "expected_value": 2.4, "top3_probability": 0.35,
+                 "opponent_level_average": 80},
+                {"horse_number": 2, "horse_name": "B"},
+            ],
+            "stage_status": [{"stage": 10}, {"stage": 11}, {"stage": 12}],
+        }
+        decision = {
+            "race_key": "2026-12-20|中山|9",
+            "stage10": {"integrated_assessment": "総合", "race_confidence_grade": "B", "race_shape": "平均"},
+            "stage11": {"axis": ["1", "2"], "expected_value_s": "1", "win_bet": None,
+                        "hole_s": None, "one_change_longshot": None, "pico": [], "secondary": []},
+            "stage12": {"purchase_order": ["1", "2"], "buy_cutoff_after": 1,
+                        "marks": {"1": "◎", "2": "△"}, "conclusion": "購入"},
+        }
+        with self.assertRaisesRegex(ValueError, "uncalibrated probabilities"):
+            classic.finalize_with_assistant_decision(result, decision)
+
     def test_market_odds_required_for_expected_value_and_hole_roles(self):
         race = {
             "date": "2026-12-20", "venue": "中山", "race_number": 9,

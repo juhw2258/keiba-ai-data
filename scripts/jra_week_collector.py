@@ -367,7 +367,7 @@ def runners_from_official_result_identity(result: dict) -> list[dict]:
     seen = set()
     for row in result.get("runners", []) or []:
         name = str(row.get("horse_name") or "").strip()
-        number_match = re.search(r"\\d+", str(row.get("horse_number") or ""))
+        number_match = re.search(r"\d+", str(row.get("horse_number") or ""))
         profile_url = str(row.get("horse_profile_url") or "").strip()
         if not name or not number_match or not profile_url:
             continue
@@ -375,7 +375,7 @@ def runners_from_official_result_identity(result: dict) -> list[dict]:
         if number in seen:
             continue
         seen.add(number)
-        frame_match = re.search(r"\\d+", str(row.get("frame") or ""))
+        frame_match = re.search(r"\d+", str(row.get("frame") or ""))
         runners.append({
             "horse_number": number,
             "horse_name": name,

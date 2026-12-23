@@ -715,6 +715,14 @@ def main() -> None:
             )
             for cname, card in schedule_cards.items():
                 races[cname] = card
+            if schedule_cards:
+                # The official JSON is an independent, complete source of
+                # server-issued race-card links; a missing HTML menu is no
+                # longer a collection error when this source filled the cards.
+                errors = [
+                    item for item in errors
+                    if item.get("kind") != "meeting_discovery"
+                ]
             selector_debug.append({
                 "source": "JRA_official_accessJ_schedule_json",
                 "target_date": schedule_date,
@@ -1052,7 +1060,7 @@ def main() -> None:
         "source": "JRA official website",
         "requested_date": target_date,
         "status": "complete" if not errors else "partial",
-        "meeting_count": len(meetings),
+        "meeting_count": max(len(meetings), len({(item["date"], item["venue"]) for item in races.values()})),
         "race_count": len(race_rows),
         "runner_entries": len(flat_runners),
         "unique_target_horse_profiles": len({r["horse_profile_url"] for r in flat_runners}),

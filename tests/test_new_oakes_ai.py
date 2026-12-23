@@ -295,6 +295,17 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertIn("JRA取得開始〜ChatGPT最終判断：110.000秒（120秒以内）", report)
         self.assertIn("テストホースC", report)
 
+    def test_github_finalization_workflow_is_free_and_uploads_final_outputs(self):
+        workflow = (Path(__file__).resolve().parents[1]
+                    / ".github" / "workflows" / "new-oakes-finalize.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("python scripts/new_oakes_ai_apply_decision.py", workflow)
+        self.assertIn("--report /tmp/new-oakes-final/new_oakes_ai_report_final.md", workflow)
+        self.assertIn("actions/upload-artifact@v4", workflow)
+        self.assertIn("permissions:\\n  contents: read", workflow)
+        self.assertNotIn("secrets.", workflow)
+        self.assertNotIn("openai", workflow.lower())
+
     def test_120_second_metric_does_not_claim_chatgpt_final_judgment(self):
         workflow = (Path(__file__).resolve().parents[1]
                     / ".github" / "workflows" / "jra-manual-ranking.yml").read_text(encoding="utf-8")

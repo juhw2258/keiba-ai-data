@@ -401,10 +401,16 @@ class JRAClient:
             candidate_tables = candidate_soup.find_all("table")
             candidate_table = max(
                 candidate_tables,
-                key=lambda t: len(t.select("a[href*='accessU.html']")),
+                key=lambda t: sum(
+                    1 for a in t.find_all("a")
+                    if jra_action_url(a, candidate_url, "accessU.html")
+                ),
                 default=None,
             )
-            if candidate_table is not None and candidate_table.select("a[href*='accessU.html']"):
+            if candidate_table is not None and any(
+                jra_action_url(a, candidate_url, "accessU.html")
+                for a in candidate_table.find_all("a")
+            ):
                 url, soup, table = candidate_url, candidate_soup, candidate_table
                 break
             # JRA's doAction links may require form POST rather than query GET.
@@ -418,10 +424,16 @@ class JRAClient:
                     posted_tables = posted.find_all("table")
                     posted_table = max(
                         posted_tables,
-                        key=lambda t: len(t.select("a[href*='accessU.html']")),
+                        key=lambda t: sum(
+                            1 for a in t.find_all("a")
+                            if jra_action_url(a, f"https://{host}/JRADB/accessS.html?CNAME={cname}", "accessU.html")
+                        ),
                         default=None,
                     )
-                    if posted_table is not None and posted_table.select("a[href*='accessU.html']"):
+                    if posted_table is not None and any(
+                        jra_action_url(a, f"https://{host}/JRADB/accessS.html?CNAME={cname}", "accessU.html")
+                        for a in posted_table.find_all("a")
+                    ):
                         url, soup, table = (
                             f"https://{host}/JRADB/accessS.html?CNAME={cname}",
                             posted, posted_table,
@@ -455,10 +467,14 @@ class JRAClient:
             cells = row.find_all(["th", "td"])
             if len(cells) < 4:
                 continue
-            link = row.select_one("a[href*='accessU.html']")
+            link = next(
+                (a for a in row.find_all("a")
+                 if jra_action_url(a, url, "accessU.html")),
+                None,
+            )
             if not link:
                 continue
-            profile_url = urljoin(url, link.get("href", ""))
+            profile_url = jra_action_url(link, url, "accessU.html")
             horse_number = number_text = cells[2].get_text(" ", strip=True)
             try:
                 horse_number = int(re.search(r"\d+", number_text).group(0))

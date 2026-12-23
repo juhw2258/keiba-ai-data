@@ -744,11 +744,17 @@ def main() -> None:
             expected_name = unicodedata.normalize(
                 "NFKC", re.sub(r"\s+", " ", str(horse_name or "")).strip()
             )
-            if not profile_name or profile_name != expected_name:
+            # The profile URL is taken directly from the already matched JRA
+            # entry-card runner. Current JRA markup may omit a parseable name
+            # heading; in that case retain the official history table instead
+            # of discarding every past start. A present but different name still
+            # fails closed to prevent cross-horse contamination.
+            if profile_name and profile_name != expected_name:
                 raise RuntimeError(
                     f"JRA馬プロフィール名が出馬表と一致しません: "
                     f"出馬表={expected_name!r}, プロフィール={profile_name!r}"
                 )
+            profile["horse_name"] = expected_name
             all_history = profile.get("history", []) or []
             profile["history_checked"] = True
             # Keep the full retrieved window until the target-date cutoff is

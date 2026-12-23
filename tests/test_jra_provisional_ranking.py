@@ -1284,4 +1284,73 @@ class ProvisionalRankingTests(unittest.TestCase):
         final_step = workflow[final_start: final_end if final_end >= 0 else len(workflow)]
         self.assertIn("BASE_ARGS+=(--base-ranking jra_base_provisional_ranking.json)", final_step)
         self.assertIn(chr(34) + "${BASE_ARGS[@]}" + chr(34), final_step)
+
+    def test_two_year_old_opponent_confidence_preserves_one_start_peak(self):
+        horse_strength = {
+            "reference_race_count": 1,
+            "scored_reference_race_count": 0,
+            "opponent_level_coverage": 0.0,
+            "reference_races": [],
+        }
+        confidence = ranking.opponent_evidence_confidence(horse_strength, 1)
+        self.assertEqual(confidence["reliability"], 0.25)
+        self.assertEqual(
+            ranking.combine_two_year_old_ability_score(78.0, 58.0, confidence["reliability"]),
+            76.0,
+        )
+
+    def test_two_year_old_opponent_confidence_one_start_with_partial_evidence(self):
+        horse_strength = {
+            "reference_race_count": 1,
+            "scored_reference_race_count": 1,
+            "opponent_level_coverage": 1.0,
+            "reference_races": [{
+                "race_strength_score": 58.0,
+                "race_strength_confidence": "中",
+                "race_strength_coverage": 0.6,
+            }],
+        }
+        confidence = ranking.opponent_evidence_confidence(horse_strength, 1)
+        self.assertEqual(confidence["reliability"], 0.75)
+        self.assertEqual(
+            ranking.combine_two_year_old_ability_score(78.0, 58.0, confidence["reliability"]),
+            72.0,
+        )
+
+    def test_two_year_old_opponent_confidence_multi_start_complete_evidence(self):
+        horse_strength = {
+            "reference_race_count": 3,
+            "scored_reference_race_count": 3,
+            "opponent_level_coverage": 1.0,
+            "reference_races": [
+                {"race_strength_score": 60.0, "race_strength_confidence": "高", "race_strength_coverage": 0.8},
+                {"race_strength_score": 70.0, "race_strength_confidence": "高", "race_strength_coverage": 0.9},
+                {"race_strength_score": 80.0, "race_strength_confidence": "中", "race_strength_coverage": 0.7},
+            ],
+        }
+        confidence = ranking.opponent_evidence_confidence(horse_strength, 3)
+        self.assertEqual(confidence["reliability"], 1.0)
+        self.assertEqual(
+            ranking.combine_two_year_old_ability_score(78.0, 58.0, confidence["reliability"]),
+            70.0,
+        )
+
+    def test_low_opponent_score_is_not_itself_treated_as_missing_evidence(self):
+        horse_strength = {
+            "reference_race_count": 1,
+            "scored_reference_race_count": 1,
+            "opponent_level_coverage": 1.0,
+            "reference_races": [{
+                "race_strength_score": 35.0,
+                "race_strength_confidence": "高",
+                "race_strength_coverage": 0.8,
+            }],
+        }
+        confidence = ranking.opponent_evidence_confidence(horse_strength, 1)
+        self.assertEqual(confidence["reliability"], 0.75)
+        self.assertEqual(
+            ranking.combine_two_year_old_ability_score(85.0, 35.0, confidence["reliability"]),
+            65.0,
+        )
+
 if __name__=="__main__": unittest.main()

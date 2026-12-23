@@ -63,7 +63,9 @@ jobs:
               assert [s["stage"] for s in result["stage_status"]] == list(range(2, 13))
               assert result["stage12"]["all_runners_included"] is True
               assert len(result["purchase_order"]) == len(src)
-              assert result["stage8"]["score_added_again"] is False if "stage8" in result else True
+              stages = {row["stage"]: row for row in result["stage_status"]}
+              assert stages[8]["score_added_again"] is False
+              assert stages[9]["score_added_to_ability_again"] is False
           print("Validated real JRA field:", len(source["races"][0]["ranking"]), "runners")
           print("Evidence status:", output["status"])
           print("Execution status:", output["execution_status"])

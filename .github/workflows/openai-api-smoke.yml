@@ -18,7 +18,6 @@ jobs:
     timeout-minutes: 5
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      OPENAI_MODEL: gpt-6-luna
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -27,4 +26,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Verify live Responses API authentication and structured output
-        run: python scripts/openai_api_smoke_test.py
+        run: python scripts/openai_api_smoke_test.py --model gpt-6-luna

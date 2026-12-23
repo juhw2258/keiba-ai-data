@@ -6,6 +6,7 @@
 - GitHub Actionsは無料枠内でのみ使う。無料枠を超える可能性がある場合は実行しない。
 - ①の暫定能力ランキングの採点コード・配点・評価工程は変更しない。
 - ②〜⑨はGitHub上の無料ローカル処理で分析する。
+- 調教の公開補完は、全頭分の生観測データが貼られていても、全頭分の数値調教点が確定していない限り実行する。生時計が全頭分あることと採点可能な根拠が全頭分あることを同一視しない。
 - ⑩〜⑫はChatGPT画面上で判断し、生成AI APIから自動呼び出ししない。
 
 ## 実行フロー（チャット貼付から最終予想まで）
@@ -66,7 +67,7 @@ python scripts/new_oakes_ai_apply_decision.py \
 - 引き継ぎパケットにはGitHub Actions開始時刻 `started_at_utc` とパケット生成時刻 `machine_handoff_created_at_utc` を記録する。
 - `machine_handoff_within_156_seconds` は、JRA取得・①〜⑨・パケット生成までの実測が156秒以内だった場合のみtrue。旧 `machine_handoff_within_120_seconds` も比較用に保持する。
 - ChatGPTは⑩〜⑫の判断を完了した直後のUTC時刻を `assistant_judgment_completed_at_utc` に記録し、開始・引継ぎ時刻とともに返す。
-- 最終化スクリプトはJRA取得開始からChatGPT判断完了までの `full_process_elapsed_seconds` を計算し、156秒以内なら `full_process_within_156_seconds=true` とする。旧 `full_process_within_120_seconds` も比較用に保持する。必要な時刻が欠ける場合はfalseではなく未計測とする。
+- `full_process_elapsed_seconds` はJRA取得開始からChatGPT判断完了までの時間として互換維持する。最終JSON生成時には別途 `final_artifact_elapsed_seconds` と `final_artifact_within_156_seconds` を記録し、これを最終予想生成までの実測値とする。旧120秒指標も比較用に保持する。必要な時刻が欠ける場合はfalseではなく未計測とする。
 - 時刻の順序逆転（完了時刻が引継ぎ時刻より前）と、実行時点から5分を超える未来時刻は拒否する。これにより、未完了判断や未来時刻を使った不正な短縮計測を防ぐ。
 - JRA取得失敗やパケット未生成は、短時間で終了しても達成に数えない。
 - 156秒を超えた場合は警告と実測値を残す。工程・全頭・近4走・参考レース・過去対戦レベルを削って短縮しない。

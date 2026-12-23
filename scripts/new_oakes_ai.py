@@ -830,7 +830,7 @@ def render_markdown(race: dict[str, Any]) -> str:
         conclusion_text = race["stage12"]["conclusion"]
         reasons = race["stage11"].get("selection_reasons", {})
         reason_labels = {
-            "axis": "軸", "expected_value_s": "期待値S", "hole_s": "穴S",
+            "axis": "軸", "expected_value_s": "期待値S", "win_bet": "単勝評価", "hole_s": "穴S",
             "one_change_longshot": "一変大穴", "pico": "ピコ", "secondary": "紐",
         }
         reason_lines = [f"- {label}：{reasons.get(key, '理由記載なし')}"

@@ -882,8 +882,14 @@ def score_condition_fit(history, target_conditions, target_venue):
         points += 30 if distance_gap<=200 else 20 if distance_gap<=400 else 10 if distance_gap<=600 else 0
         venue_match=bool(target_venue and target_venue in summary)
         points += 20 if venue_match else 0
-        going_match=bool(target_going and target_going in summary)
+        going_match = None
         if target_going:
+            going_match_result = re.search(
+                r"(?:芝|ダート|ダ)\s*[:：]?\s*(良|稍重|重|不良)",
+                summary,
+            )
+            past_going = going_match_result.group(1) if going_match_result else None
+            going_match = past_going == target_going
             points += 10 if going_match else 0
         scores.append(points)
         evidence.append({

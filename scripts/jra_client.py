@@ -310,15 +310,35 @@ class JRAClient:
         return data
 
     def race_result(self, url: str) -> dict:
-        soup = self.get_soup(url)
-        tables = soup.find_all("table")
-        if not tables:
-            raise RuntimeError(f"No result table found: {url}")
-        # The current JRA responsive result page can place navigation tables
-        # before the result table. Choose the table containing the most horse links.
-        table = max(tables, key=lambda t: len(t.select("a[href*='accessU.html']")), default=None)
-        if table is None or not table.select("a[href*='accessU.html']"):
-            raise RuntimeError(f"No result rows with JRA horse links found: {url}")
+        # JRA's official result pages are intermittently served differently by
+        # www/app/sp hosts. Try the equivalent official hosts before declaring
+        # a missing result table; the CNAME and all parsed fields stay identical.
+        parsed = urlparse(url)
+        hosts = [parsed.hostname] + [
+            host for host in ("www.jra.go.jp", "app.jra.jp", "sp.jra.jp")
+            if host != parsed.hostname
+        ]
+        soup = None
+        table = None
+        attempted = []
+        for host in hosts:
+            candidate_url = parsed._replace(netloc=host).geturl()
+            attempted.append(candidate_url)
+            candidate_soup = self.get_soup(candidate_url)
+            candidate_tables = candidate_soup.find_all("table")
+            candidate_table = max(
+                candidate_tables,
+                key=lambda t: len(t.select("a[href*='accessU.html']")),
+                default=None,
+            )
+            if candidate_table is not None and candidate_table.select("a[href*='accessU.html']"):
+                url, soup, table = candidate_url, candidate_soup, candidate_table
+                break
+        if table is None or soup is None:
+            raise RuntimeError(
+                f"No result rows with JRA horse links found; attempted={attempted}; "
+                f"last_title={soup.title.get_text(' ', strip=True) if soup and soup.title else ''}"
+            )
 
         page_text = soup.get_text(" ", strip=True)
         # Keep scoring metadata inside the actual race body. The site-wide

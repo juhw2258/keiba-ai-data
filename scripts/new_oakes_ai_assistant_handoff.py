@@ -70,7 +70,7 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
                     "Stage 12: return every runner exactly once in actual purchase-priority order, with a single buy cutoff of at most 6. Keep all non-buyers below the cutoff.",
                     "Use only these role tags on horse names: 軸, 期待値S, 穴S, 一変大穴, ピコ. Secondary is not a displayed role tag.",
                     "Do not invent missing evidence. Mark the relevant stage partial when evidence is insufficient.",
-                    "Return pipeline_timing with started_at_utc and machine_handoff_created_at_utc copied exactly from the packet. Set assistant_judgment_completed_at_utc using the actual current UTC time after completing stages 10-12; do not estimate or invent a timestamp.",
+                    "Return pipeline_timing with started_at_utc and machine_handoff_created_at_utc copied exactly from the packet. After completing stages 10-12, obtain the actual current UTC time immediately before returning the decision and set assistant_judgment_completed_at_utc to that timestamp; do not estimate or invent a timestamp.",
                 ],
                 "response_schema": {
                     "pipeline_timing": {

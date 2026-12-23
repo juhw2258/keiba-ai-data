@@ -13,6 +13,26 @@ def norm_name(value):
     return re.sub(r"[\s\u3000]+", "", value).replace("(外)", "").replace("（外）", "")
 
 
+def manual_scores_cover_field(runner_numbers, manual_horses):
+    """Return true only when every runner has an explicit numeric 0-100 score.
+
+    Raw workout sessions alone are not scored coverage: small/incomparable
+    cohorts can leave a runner without a usable workout score.
+    """
+    numbers = {str(x) for x in (runner_numbers or set())}
+    if not numbers:
+        return False
+    for number in numbers:
+        row = (manual_horses or {}).get(number) or {}
+        try:
+            score = float(row.get("score"))
+        except (TypeError, ValueError):
+            return False
+        if not 0 <= score <= 100:
+            return False
+    return True
+
+
 def merge_observations(manual, public):
     manual = manual or {}
     public = public or {}

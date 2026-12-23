@@ -32,7 +32,8 @@
 python scripts/new_oakes_ai_apply_decision.py \
   --prediction jra_classic_prediction_final.json \
   --decision data/chatgpt_decision.json \
-  --output jra_classic_prediction_finalized.json
+  --output jra_classic_prediction_finalized.json \
+  --report new_oakes_ai_report_final.md
 ```
 
 ## 完了判定

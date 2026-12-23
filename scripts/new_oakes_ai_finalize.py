@@ -116,19 +116,48 @@ def main():
     final,race,decision=validate(payload)
     Path(a.output).write_text(json.dumps(final,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     s11=decision["stage11"]; s12=decision["stage12"]
+    stage1 = final["stage1_immutable"].get("ability_ranking", [])
+    stage9 = next((item for item in final["machine_stages_2_to_9"] if item.get("stage") == 9), {})
+    workout_rows = stage9.get("ranking", [])
+    def role_text(value):
+        if value in (None, "", []):
+            return "該当なし"
+        if isinstance(value, list):
+            return ", ".join(map(str, value))
+        if isinstance(value, dict):
+            return json.dumps(value, ensure_ascii=False)
+        return str(value)
     lines=["# 新オークスAI 最終予想","",f"- レース: {final['race_key']}",
-           f"- 自信度: {s11.get('race_confidence_grade','保留')}",
-           f"- 展開: {s11.get('race_shape','未記載')}","",
-           "## 12 最終印（実際の購入順）","",
-           "|購入順|馬番|印|購入|","|---:|---:|:---:|:---:|"]
+           f"- レース自信度: {s11.get('race_confidence_grade','保留')}",
+           f"- ペース・レース形状: {s11.get('race_shape','未記載')}","",
+           "## 軸","",role_text(s11.get("axis")),"",
+           "## 期待値S","",role_text(s11.get("expected_value_s")),"",
+           "## 単勝評価","",role_text(s11.get("win_bet")),"",
+           "## 能力ランキング（Stage1機械生成・変更なし）","",
+           "|順位|馬番|馬名|能力点|","|---:|---:|---|---:|"]
+    for row in stage1:
+        lines.append(f"|{row.get('rank','')}|{row.get('horse_number','')}|{row.get('horse_name','')}|{row.get('score','')}|")
+    lines += ["","## 調教ランキング（Stage9・独立評価）","",
+              "|順位|馬番|馬名|調教点|信頼度|根拠状態|","|---:|---:|---|---:|---:|---|"]
+    for row in workout_rows:
+        lines.append(f"|{row.get('rank','')}|{row.get('horse_number','')}|{row.get('horse_name','')}|{row.get('score','')}|{row.get('confidence','')}|{row.get('evidence_status','')}|")
+    lines += ["","## ピコ型","",role_text(s11.get("pico")),"",
+              "## 穴S","",role_text(s11.get("hole_s")),"",
+              "## 12 最終印（実際の購入順）","",
+              "|購入順|馬番|印|購入|","|---:|---:|:---:|:---:|"]
     for i,no in enumerate(s12["purchase_order"],1):
         lines.append(f"|{i}|{no}|{s12['marks'][no]}|{'買い' if i<=s12['buy_cutoff_after'] else '見送り'}|")
-    lines += ["","## 結論","",s12["conclusion"],"","## 買いライン","",
+    lines += ["","## 一変大穴","",role_text(s11.get("one_change_longshot")),"",
+              "## 結論","",s12["conclusion"],"","## 買いライン","",
               ", ".join(map(str,s12.get("buy_line",[]))) or "該当なし","",
-              "## 工程検証","","- Stage1: 機械生成値をそのまま保持（再計算なし）",
+              "## 最終チェック","",
+              f"- 全出走馬を購入順に1回ずつ掲載: {'OK' if s12.get('all_runners_included') else 'NG'}",
+              f"- 購入上限6頭以内: {'OK' if s12['buy_cutoff_after'] <= 6 else 'NG'}",
+              "- Stage1能力点・順位: 機械生成値をそのまま保持（再計算なし）",
+              "- 調教評価: Stage1から分離してStage9に独立表示",
               "- Stage10〜12: 全頭照合・購入順・購入上限を検証済み",
               "- 有料API: 不使用"]
-    Path(a.report).write_text("\n".join(lines)+"\n",encoding="utf-8")
+    Path(a.report).write_text("\\n".join(lines)+"\\n",encoding="utf-8")
     print(json.dumps({"status":"finalized","race_key":final["race_key"],
                       "runner_count":len(s12["purchase_order"]),
                       "buy_count":s12["buy_cutoff_after"],

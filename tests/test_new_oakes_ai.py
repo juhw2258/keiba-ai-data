@@ -4,6 +4,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import new_oakes_ai
+from new_oakes_ai_assistant_handoff import build_packet
+from new_oakes_ai_apply_decision import apply_decision
 
 
 class NewOakesPipelineTests(unittest.TestCase):
@@ -230,6 +232,55 @@ class NewOakesPipelineTests(unittest.TestCase):
         result["conclusion"]["win_bet_status"] = "不可"
         report = new_oakes_ai.render_markdown(result)
         self.assertIn("- 単勝評価：勝率と期待値が基準未達のため不可", report)
+
+    def test_full_machine_handoff_decision_and_final_report_integration(self):
+        machine_race = self.build()
+        prediction = {"races": [machine_race]}
+        packet = build_packet(prediction)
+        packet_race = packet["races"][0]
+        self.assertEqual(len(packet_race["stage1_immutable"]["ranking_rows"]), 3)
+        self.assertEqual(packet["chatgpt_judgment_stages"], [10, 11, 12])
+
+        decision = {
+            "race_key": "20261227|中山|9",
+            "stage10": {"integrated_ranking": [
+                {"horse_number": "1", "rank": 1, "score": 90, "reason": "能力と条件"},
+                {"horse_number": "2", "rank": 2, "score": 87, "reason": "展開適性"},
+                {"horse_number": "3", "rank": 3, "score": 80, "reason": "相手水準"},
+            ]},
+            "stage11": {
+                "integrated_assessment": "全3頭の能力・条件・展開を比較",
+                "race_confidence_grade": "B", "race_shape": "平均ペース想定",
+                "axis": ["1", "2"], "expected_value_s": None, "win_bet": None,
+                "hole_s": None, "one_change_longshot": None, "pico": [], "secondary": ["3"],
+                "selection_reasons": {
+                    "axis": "能力と今回条件の総合評価",
+                    "expected_value_s": "校正条件未達のため該当なし",
+                    "win_bet": "校正条件未達のため不可",
+                    "hole_s": "校正条件未達のため該当なし",
+                    "one_change_longshot": "条件未達のため該当なし",
+                    "pico": "条件未達のため該当なし",
+                    "secondary": "3着以内率と今回条件の2項目を確認",
+                },
+            },
+            "stage12": {
+                "purchase_order": ["1", "2", "3"], "buy_cutoff_after": 2,
+                "marks": {"1": "◎", "2": "○", "3": "△"},
+                "conclusion": "軸2頭を中心に購入。3番は紐。",
+                "buy_line": ["1", "2"], "all_runners_included": True,
+            },
+        }
+        finalized = apply_decision(prediction, decision)
+        race = finalized["races"][0]
+        self.assertEqual(race["assistant_judgment_status"], "complete")
+        self.assertEqual([x["horse_number"] for x in race["purchase_order"]], ["1", "2", "3"])
+        self.assertEqual(race["buy_line"], ["テストホースA", "テストホースB"])
+        self.assertFalse(race["stage1"]["recalculated"])
+        self.assertFalse(race["evidence_complete"])
+        report = new_oakes_ai.render_markdown(race)
+        self.assertIn("ChatGPT_free_judgment", str(race["stage10"]["decision_source"]))
+        self.assertIn("単勝評価：校正条件未達のため不可", report)
+        self.assertIn("テストホースC", report)
 
     def test_120_second_metric_does_not_claim_chatgpt_final_judgment(self):
         workflow = (Path(__file__).resolve().parents[1]

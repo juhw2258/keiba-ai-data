@@ -8,6 +8,7 @@ never invented: unknown dimensions are omitted and evidence coverage is emitted.
 from __future__ import annotations
 import argparse, json, re, unicodedata, math, copy
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 import jra_opponent_scoring as opponent
 
@@ -61,6 +62,7 @@ def match_runner_result(field, horse):
     matches = [row for row in rows if number(row.get("horse_number")) == target_number]
     return matches[0] if len(matches) == 1 else None
 
+@lru_cache(maxsize=32768)
 def parse_final_3f(value):
     """Parse only plausible JRA final-3F values, never trailing unrelated fields."""
     text=str(value or "").replace("\xa0"," ")
@@ -72,6 +74,7 @@ def parse_final_3f(value):
     result=float(m.group(1))
     return result if 30.0 <= result <= 45.0 else None
 
+@lru_cache(maxsize=32768)
 def gap_lengths(detail):
     # JRA opponent rows may contain earlier parentheses such as "(初出走)".
     # Only accept the parenthesis immediately following the official race time.
@@ -143,6 +146,7 @@ def beaten_lengths_from_winner(row, race):
     return round(total, 3)
 
 
+@lru_cache(maxsize=32768)
 def parse_elapsed_seconds(value):
     """Parse an individual JRA finish time from a result-detail string."""
     m = re.search(r"(\d+):(\d{2}\.\d)", unicodedata.normalize("NFKC", str(value or "")))

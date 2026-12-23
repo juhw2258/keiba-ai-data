@@ -8,7 +8,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from jra_client import JRAClient, parse_corner_order, parse_race_metrics
+from jra_client import JRAClient, jra_action_url, parse_corner_order, parse_race_metrics
 from jra_opponent_scoring import class_tier
 
 
@@ -138,6 +138,33 @@ class JRARaceMetricsTests(unittest.TestCase):
         self.assertEqual(result["horse_name"], "テンダネス")
         self.assertEqual(len(result["history"]), 1)
         self.assertEqual(client.get_soup.call_count, 2)
+
+    def test_jra_action_url_resolves_history_result_onclick(self):
+        html = """<a href="javascript:void(0)"
+          onclick="doAction('/JRADB/accessS.html','sw01sde1005202604050220261108/EF')">結果</a>"""
+        tag = BeautifulSoup(html, "html.parser").a
+        self.assertEqual(
+            jra_action_url(tag, "https://sp.jra.jp/JRADB/accessU.html?CNAME=horse"),
+            "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604050220261108/EF",
+        )
+
+    def test_horse_history_extracts_doaction_result_link(self):
+        html = """
+        <html><head><title>競走馬情報</title></head><body>
+        <div class="bameiSection">テストホース</div>
+        <table><tr><th>年月日</th><th>着順</th></tr>
+        <tr><td>2026年11月8日 東京 芝1800m</td><td>
+          <a href="javascript:void(0)"
+             onclick="doAction('/JRADB/accessS.html','sw01sde1005202604050220261108/EF')">1着</a>
+        </td></tr></table></body></html>
+        """
+        client = JRAClient(delay_seconds=0)
+        client.get_soup = lambda _url: BeautifulSoup(html, "html.parser")
+        result = client.horse_history("https://sp.jra.jp/JRADB/accessU.html?CNAME=horse")
+        self.assertEqual(
+            result["history"][0]["race_result_url"],
+            "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604050220261108/EF",
+        )
 
     def test_horse_history_reads_name_from_bamei_section_not_generic_h1(self):
         html = """

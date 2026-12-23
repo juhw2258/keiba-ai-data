@@ -252,10 +252,12 @@ def review_reference_runs(rows: list[dict[str, Any]], race: dict[str, Any]) -> t
                 "dimension_scores": ev.get("dimension_raw_scores"),
                 "missing_evidence": missing,
             })
-        history_complete = provisional.history_retrieval_is_complete(
+        history_retrieval_complete = provisional.history_retrieval_is_complete(
             h, str(race.get("race_title") or ""), race.get("conditions") or {}
         )
-        if history_complete:
+        past_run_scoring_complete = len(scored) == len(runs)
+        review_complete = history_retrieval_complete and past_run_scoring_complete
+        if review_complete:
             complete_count += 1
         coverage = h.get("coverage") or {}
         flags = []
@@ -275,7 +277,9 @@ def review_reference_runs(rows: list[dict[str, Any]], race: dict[str, Any]) -> t
         report.append({
             "horse_number": horse_no(h), "horse_name": h.get("horse_name"),
             "reference_race_count": len(runs), "scored_run_count": len(scored),
-            "history_retrieval_complete": history_complete,
+            "history_retrieval_complete": history_retrieval_complete,
+            "past_run_scoring_complete": past_run_scoring_complete,
+            "reference_review_complete": review_complete,
             "required_past_runs": coverage.get("required_past_runs"),
             "history_total_starts": h.get("history_total_starts"),
             "peak": h.get("past_run_peak"), "average": h.get("past_run_average"),

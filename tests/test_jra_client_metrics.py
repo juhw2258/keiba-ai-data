@@ -1,5 +1,6 @@
 import sys
 import unittest
+import requests
 from unittest.mock import MagicMock
 from tempfile import TemporaryDirectory
 from pathlib import Path
@@ -95,6 +96,28 @@ class JRARaceMetricsTests(unittest.TestCase):
             "https://www.jra.go.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261220/7E"
         )
         self.assertEqual(result["runners"][0]["horse_name"], "テスト馬")
+
+    def test_race_result_retries_other_official_hosts_after_http_error(self):
+        html = """
+        <html><head><title>レース結果</title></head><body>
+        <p>ここから本文です</p><h3>3R 2歳未勝利</h3>
+        <table><tr><th>着順</th><th>枠</th><th>馬番</th><th>馬名</th></tr>
+        <tr><td>1</td><td>2</td><td>3</td><td>
+        <a href="https://app.jra.jp/JRADB/accessU.html?CNAME=horse">代替ホスト確認馬</a>
+        1:52.3 / 36.1</td></tr></table></body></html>
+        """
+        client = JRAClient(delay_seconds=0)
+        client.get_soup = MagicMock(side_effect=[
+            requests.HTTPError("503 Service Unavailable"),
+            BeautifulSoup(html, "html.parser"),
+        ])
+        result = client.race_result(
+            "https://www.jra.go.jp/JRADB/accessS.html?CNAME=test"
+        )
+        self.assertEqual(result["runners"][0]["horse_name"], "代替ホスト確認馬")
+        self.assertEqual(client.get_soup.call_count, 2)
+        self.assertIn("https://app.jra.jp/JRADB/accessS.html?CNAME=test",
+                      client.get_soup.call_args_list[1].args[0])
 
     def test_horse_history_reads_name_from_bamei_section_not_generic_h1(self):
         html = """

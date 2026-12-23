@@ -13,8 +13,8 @@
 1. `data/manual_race_input.json` に対象レースの出馬表・調教・分かる範囲の単勝オッズを入力する。
 2. GitHub Actions の `Build one pasted JRA provisional ranking` を実行する。
 3. 成果物 `new_oakes_ai_assistant_packet.json` を取得する。
-4. JSONをChatGPTに添付し、「添付パケットの全頭・全根拠を確認し、①は変更せず⑩〜⑫を判断。各レースの `decision_template` を埋めた完成JSONだけを返す」と依頼する。
-5. ChatGPTはテンプレートの `race_key` と2つの開始・引継ぎ時刻を保持し、全馬の総合順位・理由・役割・購入順・印を判断して埋める。空欄や仮順位を残さず、判断完了直前の実時刻を `assistant_judgment_completed_at_utc` に記録する。複数レースの場合は各レースの判断オブジェクトを1つのJSON配列にまとめて返す。
+4. JSONをChatGPTに添付する。ChatGPTは `jra_provisional_ranking.json` のシステム生成①を唯一の正本として扱い、①の順位・点数をそのまま保持する。①を独自に作成・再採点・並べ替え・補完してはならない。機械生成①が見つからない場合は⑩〜⑫へ進まず停止する。
+5. ChatGPTは①を固定したまま、パケット内の全根拠を使って②〜⑨の結果を確認し、⑩〜⑫だけを判断する。⑩の総合順位は①とは別の条件総合評価として作成し、①の能力順位欄に混ぜない。テンプレートの `race_key` と開始・引継ぎ時刻を保持し、判断完了直前の実時刻を `assistant_judgment_completed_at_utc` に記録する。複数レースの場合は各レースの判断オブジェクトを1つのJSON配列にまとめて返す。
 6. 返されたJSONを `data/chatgpt_decision.json` として保存する。
 7. `jra_classic_prediction_final.json` と `data/chatgpt_decision.json` を対象ブランチに配置してコミットする。
 8. 2つのJSONを同じコミットで対象ブランチにpushすると、**Finalize ChatGPT 新オークスAI decision** が自動起動する。開発ブランチ上でも動くpushトリガーを設定済み。デフォルトブランチにワークフローがない状態ではworkflow_dispatchに依存しない。
@@ -24,7 +24,7 @@
 
 パケット内の各レースに、馬番を全頭分並べた `decision_template` を同梱する。これは記入用の空欄テンプレートであり、未記入のまま最終化してはいけない。
 
-- `stage10.integrated_ranking`：全馬の順位を1位から重複なく付け、0〜100点と個別理由を入力する。
+- `stage10.integrated_ranking`：全馬の今回条件込み総合順位を1位から重複なく付け、0〜100点と個別理由を入力する。これは⑩専用の総合順位であり、①のシステム能力順位・能力点を上書きしない。
 - `stage11`：全頭比較の結論、レース自信度、ペース、役割、役割ごとの選定理由を入力する。該当なしはnull/空配列のままでよいが、その理由は必ず書く。
 - `stage12`：全馬を購入優先順に一度ずつ並べ、購入境界線（最大6頭）、全馬の印、結論を入力する。
 - テンプレートの馬番一覧は全頭漏れ防止用。購入順・総合順位・役割を機械の仮案どおりにする必要はない。必ず全頭を独立して再評価する。

@@ -27,7 +27,9 @@ def fixture():
         "races": [{
             "race": {"race_key": "20261224|中山|1"},
             "stage1_immutable": {
+                "system_generated": True,
                 "source_file": "jra_provisional_ranking.json",
+                "field_ranked_count": len(runners),
                 "recalculated": False,
                 "ranking_rows": runners,
                 "ability_ranking": [{"horse_number": str(n), "rank": n, "score": 80-n}
@@ -112,6 +114,18 @@ class FinalizerTests(unittest.TestCase):
         self.assertFalse(final["validation"]["stage1_recalculated"])
         self.assertTrue(final["validation"]["all_runners_included"])
 
+    def test_rejects_stage1_rank_or_score_changed_from_system_output(self):
+        payload = fixture()
+        payload["source_packet"]["races"][0]["stage1_immutable"]["ability_ranking"][0]["score"] += 1
+        with self.assertRaises(SystemExit):
+            MODULE.validate(payload)
+
+    def test_rejects_stage1_not_marked_as_system_generated(self):
+        payload = fixture()
+        payload["source_packet"]["races"][0]["stage1_immutable"]["system_generated"] = False
+        with self.assertRaises(SystemExit):
+            MODULE.validate(payload)
+
     def test_rejects_workout_fields_inside_stage1(self):
         payload = fixture()
         payload["source_packet"]["races"][0]["stage1_immutable"]["ranking_rows"][0]["workout_score"] = 99
@@ -179,10 +193,17 @@ class FinalizerTests(unittest.TestCase):
                 "--report", str(report),
             ], check=True, capture_output=True, text=True)
             rendered = report.read_text(encoding="utf-8")
-        for section in ("## 5 単勝評価", "## 6 能力ランキング", "⑧ 過去対戦レベルランキング",
-                        "## 7 調教ランキング", "⑩ 能力と今回条件の総合評価ランキング",
+        for section in ("## 1 レース自信度", "## 2 ペース", "## 3 軸", "## 4 期待値S",
+                        "## 5 単勝評価", "## 6 能力ランキング", "⑧ 過去対戦レベルランキング",
+                        "## 7 調教ランキング", "## 8 ピコ型", "## 9 穴S",
                         "## 12 最終印（実際の購入順）", "## 13 最終チェック"):
             self.assertIn(section, rendered)
+        ordered_sections = ["## 1 レース自信度", "## 2 ペース", "## 3 軸", "## 4 期待値S",
+                            "## 5 単勝評価", "## 6 能力ランキング", "## 7 調教ランキング",
+                            "## 8 ピコ型", "## 9 穴S", "## 12 最終印（実際の購入順）",
+                            "## 11 結論", "## 12 買いライン", "## 13 最終チェック"]
+        positions = [rendered.index(section) for section in ordered_sections]
+        self.assertEqual(positions, sorted(positions))
         self.assertLess(rendered.index("3 馬3"), rendered.index("1 馬1"))
         self.assertEqual(rendered.count("────────────"), 1)
         self.assertEqual(rendered.count("<u>"), 1)

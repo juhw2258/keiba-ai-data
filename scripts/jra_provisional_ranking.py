@@ -1591,15 +1591,27 @@ def main():
       )
       for workout_rank,horse in enumerate(workout_ranked,1):
         horse["workout_rank"]=workout_rank
-      ranked=[x for x in rows if x["provisional_score"] is not None]
-      ranked.sort(key=lambda x:(x["provisional_score"],x["past_run_average"] or 0,x["past_run_peak"] or 0),reverse=True)
-      for i,x in enumerate(ranked,1):x["rank"]=i
-      for x in rows:
-        if x["provisional_score"] is None:x["rank"]=None
+      scored_rows=[x for x in rows if x["provisional_score"] is not None]
+      scored_rows.sort(key=lambda x:(x["provisional_score"],x["past_run_average"] or 0,x["past_run_peak"] or 0),reverse=True)
+      # Every declared runner receives a system-generated field position.
+      # Horses without a verified ability score are placed after scored horses,
+      # with a null score and an explicit status; no numeric score is invented.
+      unscored_rows=sorted(
+        [x for x in rows if x["provisional_score"] is None],
+        key=lambda x:(number(x.get("horse_number")) if number(x.get("horse_number")) is not None else 10**9,
+                      str(x.get("horse_name") or "")),
+      )
+      complete_field_ranking=scored_rows+unscored_rows
+      for i,x in enumerate(complete_field_ranking,1):
+        x["rank"]=i
+        x["ranking_score_status"]=("scored" if x["provisional_score"] is not None
+                                   else "unscored_no_verified_ability_score")
       out_races.append({"date":race.get("date") or src.get("requested_date"),"venue":race.get("venue"),
         "race_number":race.get("race_number"),"race_title":race.get("race_title") or race.get("race_label"),
         "cname":race.get("cname"),"manual_input_verified":race.get("manual_input_verified") is True,
-        "runner_count":len(rows),"ranked_count":len(ranked),"conditions":target_conditions,"entry_card_conditions":race.get("conditions",{}),
+        "runner_count":len(rows),"ranked_count":len(scored_rows),
+        "field_ranked_count":len(complete_field_ranking),"unscored_count":len(unscored_rows),
+        "conditions":target_conditions,"entry_card_conditions":race.get("conditions",{}),
         "official_track_condition":({**venue_condition, "going_conflict":going_conflict, "race_specific_going":resolved_going} if official_condition_date_matched else None),
         "track_condition_status":("race_condition_conflict" if going_conflict else "matched_date" if official_condition_matched else "missing_or_stale"),
         "pace_forecast":pace_forecast,
@@ -1617,8 +1629,7 @@ def main():
         "workout_ranked_count":len(workout_ranked),
         "workout_coverage":round(len(workout_ranked)/len(rows),3) if rows else 0.0,
         "workout_ranking":workout_ranked,
-        "ranking":ranked+
-        [x for x in rows if x["rank"] is None]})
+        "ranking":complete_field_ranking})
     all_horses = [horse for race in out_races for horse in race.get("ranking", [])]
     all_past_runs = [run for horse in all_horses for run in horse.get("past_runs", [])]
     eligible_past_runs = [

@@ -398,6 +398,18 @@ class JRAClient:
             if name_section else []
         )
         horse_name = direct_name_text[0] if direct_name_text else ""
+        # Current www.jra.go.jp profile markup no longer exposes .bameiSection.
+        # Its h1 is rendered as "競走馬情報テンダネスTenderness（JPN）".
+        # Recover only the Japanese horse-name token; never infer it from URL IDs.
+        if not horse_name:
+            heading = soup.find("h1")
+            heading_text = heading.get_text(" ", strip=True) if heading else ""
+            match = re.search(
+                r"競走馬情報\\s*([ぁ-んァ-ヶ一-龠々ー・]+)",
+                heading_text,
+            )
+            if match:
+                horse_name = match.group(1)
         return {
             "url": profile_url,
             "title": soup.title.get_text(" ", strip=True) if soup.title else "",

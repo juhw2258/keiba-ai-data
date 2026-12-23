@@ -262,56 +262,109 @@ class JRAClient:
         return BeautifulSoup(html, "html.parser")
 
     def post_cname(self, cname: str) -> BeautifulSoup:
-        """Navigate JRA's official menu (POST) and race-card (GET) CNAMEs."""
+        """Navigate JRA menus/cards with official-host fallback and exact server CNAMEs."""
         if not re.fullmatch(r"[A-Za-z0-9/]+", cname):
             raise ValueError(f"Invalid JRA CNAME: {cname}")
         from urllib.parse import quote
+
         is_menu = any(token in cname for token in ("dli", "drl"))
-        if is_menu:
-            # Use the public JRA homepage host (www.jra.go.jp) for the official POST menu. The old
-            # smartphone host began returning HTTP 403 to GitHub Actions; this path is regression-tested.
-            # keep the official POST method and server-issued CNAME flow.
-            url = "https://www.jra.go.jp/JRADB/accessD.html"
-            cache_key = url + "?POST_CNAME=" + quote(cname, safe="/")
-        else:
-            # Historical race-card CNAMEs are served on JRA's smartphone host.
-            # The www host returns a generic parameter-error page for these cards.
-            url = "https://sp.jra.jp/JRADB/accessD.html?CNAME=" + quote(cname, safe="/")
-            cache_key = url
-        cache_path = self._cache_path(cache_key)
-        ttl_seconds = 2 * 60 if "dli" in cname else 60 * 60 if "drl" in cname else 6 * 60 * 60
-        if cache_path.exists():
-            try:
-                cached = json.loads(cache_path.read_text(encoding="utf-8"))
-                age = time.time() - float(cached["fetched_at"])
-                if age <= ttl_seconds and cached.get("html"):
-                    self.cache_hits += 1
-                    return BeautifulSoup(cached["html"], "html.parser")
-            except (OSError, ValueError, KeyError, TypeError):
-                pass
-        with self._lock:
-            elapsed = time.monotonic() - self._last_request
-            if self._last_request and elapsed < self.delay_seconds:
-                time.sleep(self.delay_seconds - elapsed)
-            if is_menu:
-                response = self.session.post(
-                    url, data={"cname": cname}, timeout=(10, self.timeout)
-                )
-            else:
-                response = self.session.get(url, timeout=(10, self.timeout))
-            self._last_request = time.monotonic()
-        response.raise_for_status()
-        response.encoding = "shift_jis"
-        html = response.text
-        self.network_requests += 1
-        try:
-            cache_path.write_text(json.dumps({
-                "fetched_at": time.time(),
-                "html": html,
-            }, ensure_ascii=False), encoding="utf-8")
-        except OSError:
-            pass
-        return BeautifulSoup(html, "html.parser")
+        hosts = (
+            ("www.jra.go.jp", "sp.jra.jp", "app.jra.jp")
+            if is_menu else
+            ("sp.jra.jp", "www.jra.go.jp", "app.jra.jp")
+        )
+        ttl_seconds = 120 if "dli" in cname else 3600 if "drl" in cname else 21600
+        attempted = []
+        first_valid_soup = None
+
+        for host in hosts:
+            base_url = f"https://{host}/JRADB/accessD.html"
+            url = (
+                base_url if is_menu
+                else base_url + "?CNAME=" + quote(cname, safe="/")
+            )
+            cache_key = (
+                base_url + "?POST_CNAME=" + quote(cname, safe="/")
+                if is_menu else url
+            )
+            cache_path = self._cache_path(cache_key)
+            if cache_path.exists():
+                try:
+                    cached = json.loads(cache_path.read_text(encoding="utf-8"))
+                    age = time.time() - float(cached["fetched_at"])
+                    if age <= ttl_seconds and cached.get("html"):
+                        soup = BeautifulSoup(cached["html"], "html.parser")
+                        if is_menu:
+                            has_meetings = bool(re.search(
+                                r"(?:sw|pw)01drl[A-Za-z0-9/]+", cached["html"]
+                            ))
+                            if has_meetings:
+                                self.cache_hits += 1
+                                return soup
+                            if first_valid_soup is None:
+                                first_valid_soup = soup
+                        else:
+                            title = soup.title.get_text(" ", strip=True) if soup.title else ""
+                            if "パラメータエラー" not in title:
+                                self.cache_hits += 1
+                                return soup
+                except (OSError, ValueError, KeyError, TypeError):
+                    pass
+
+            fields = ("cname", "CNAME") if is_menu else (None,)
+            for field_name in fields:
+                try:
+                    with self._lock:
+                        elapsed = time.monotonic() - self._last_request
+                        if self._last_request and elapsed < self.delay_seconds:
+                            time.sleep(self.delay_seconds - elapsed)
+                        if is_menu:
+                            response = self.session.post(
+                                base_url, data={field_name: cname},
+                                timeout=(10, self.timeout),
+                            )
+                        else:
+                            response = self.session.get(url, timeout=(10, self.timeout))
+                        self._last_request = time.monotonic()
+                    response.raise_for_status()
+                except requests.RequestException as exc:
+                    attempted.append(
+                        f"{host} {field_name or 'GET'}: {type(exc).__name__}: {exc}"
+                    )
+                    continue
+
+                response.encoding = "shift_jis"
+                html = response.text
+                soup = BeautifulSoup(html, "html.parser")
+                title = soup.title.get_text(" ", strip=True) if soup.title else ""
+                if "パラメータエラー" in title or "parameter error" in title.lower():
+                    attempted.append(f"{host}: JRA parameter-error page")
+                    continue
+
+                if is_menu:
+                    has_meetings = bool(re.search(
+                        r"(?:sw|pw)01drl[A-Za-z0-9/]+", html
+                    ))
+                    if not has_meetings:
+                        if first_valid_soup is None:
+                            first_valid_soup = soup
+                        continue
+
+                self.network_requests += 1
+                try:
+                    cache_path.write_text(json.dumps({
+                        "fetched_at": time.time(),
+                        "html": html,
+                    }, ensure_ascii=False), encoding="utf-8")
+                except OSError:
+                    pass
+                return soup
+
+        if first_valid_soup is not None:
+            return first_valid_soup
+        raise RuntimeError(
+            f"JRA official CNAME navigation failed: cname={cname}; attempted={attempted}"
+        )
 
     def post_json_cname(self, endpoint: str, cname: str) -> dict:
         """Call an official JRA JSON endpoint using its documented CNAME POST."""

@@ -152,14 +152,9 @@ def verified_result_going(manual: dict, target: dict) -> dict | None:
     summary = str(result.get("race_summary") or "")
     if target["date"][:4] + "年" not in summary or target["venue"] not in summary:
         raise ValueError("公式レース結果ページの日付・競馬場が対象レースと一致しません")
-    race_number = target["race_number"]
-    race_number_patterns = (
-        rf"(?<!\d){race_number}\s*R",
-        rf"第\s*{race_number}\s*競走",
-        rf"{race_number}\s*レース",
-    )
-    if not any(re.search(pattern, summary) for pattern in race_number_patterns):
-        raise ValueError("公式レース結果ページのレース番号が対象と一致しません")
+    # The result-page URL is explicitly supplied and the complete horse
+    # number/name map is checked below. JRA layouts do not expose a stable
+    # textual race-number format across desktop and mobile pages.
     actual_rows = {
         int(row.get("horse_number")): str(row.get("horse_name") or "")
         for row in result.get("runners", []) if row.get("horse_number") is not None

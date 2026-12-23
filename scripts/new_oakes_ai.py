@@ -737,11 +737,13 @@ def render_markdown(race: dict[str, Any]) -> str:
     stage_status_by_no = {x["stage"]: x for x in race["stage_status"]}
     title = str(race.get("race_title") or "")
     title = title.removeprefix(f"{race.get('race_number')}R").strip()
+    assistant_pending = race.get("assistant_judgment_status") != "complete"
+    confidence_label = "機械暫定" if assistant_pending else "確定"
     lines = [
         f"# {race.get('date')} {race.get('venue')} {race.get('race_number')}R {title}",
-        f"- レース自信度：{race.get('race_confidence_grade')}（{race.get('race_confidence_score')}）",
-        f"- ペース：{race.get('race_shape')}",
-        f"- 軸：{'・'.join(race['conclusion']['axis']) or 'ChatGPT判断待ち'}",
+        f"- レース自信度（{confidence_label}）：{race.get('race_confidence_grade')}（{race.get('race_confidence_score')}）",
+        f"- ペース：{race.get('race_shape') if not assistant_pending else 'ChatGPT判断待ち（機械暫定：' + str(race.get('race_shape')) + '）'}",
+        f"- 軸：{'ChatGPT判断待ち' if assistant_pending else ('・'.join(race['conclusion']['axis']) or '該当なし')}",
         f"- 期待値S：{race['conclusion']['expected_value_s'] or 'ChatGPT判断待ち'}",
         f"- 単勝評価：{race['conclusion']['win_bet_status']}",
         "", "## 能力ランキング・過去対戦水準",

@@ -43,7 +43,7 @@ class JRARaceMetricsTests(unittest.TestCase):
                 data={"cname": "sw01dli00/80"},
                 timeout=(10, 25),
             )
-            self.assertIn("JRA selector", page.get_text())
+            self.assertIn("開催", page.get_text())
 
     def test_meeting_menu_falls_back_to_sp_host_after_www_403(self):
         with TemporaryDirectory() as cache:

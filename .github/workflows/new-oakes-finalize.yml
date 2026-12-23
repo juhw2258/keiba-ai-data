@@ -63,7 +63,7 @@ jobs:
           if raw and not raw.isdigit():
               raise SystemExit("source_run_id must be a numeric GitHub Actions run ID")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-              f.write(f"source_run_id={raw}\\n")
+              f.write(f"source_run_id={raw}\n")
           print({"source_run_id": raw or "not supplied"})
           PY
 

@@ -40,8 +40,8 @@ def _horse_no(h: dict[str, Any]) -> str:
     return str(h.get("horse_number") or h.get("馬番") or "")
 
 
-def _stage(status: dict[str, Any], number: int, name: str, **extra: Any) -> dict[str, Any]:
-    old = dict(status)
+def _stage(old_status: dict[str, Any], number: int, name: str, **extra: Any) -> dict[str, Any]:
+    old = dict(old_status)
     old.update({"stage": number, "name": name})
     old.update(extra)
     return old

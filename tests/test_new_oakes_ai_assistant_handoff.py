@@ -28,7 +28,9 @@ class AssistantHandoffPacketTests(unittest.TestCase):
         packet = build_packet(prediction)
         race = packet["races"][0]
         self.assertEqual(race["race"]["race_key"], "20261227|中山|9")
+        self.assertEqual(packet["machine_attempted_stages"], list(range(2, 10)))
         self.assertEqual(packet["machine_completed_stages"], list(range(2, 10)))
+        self.assertEqual(packet["machine_partial_or_missing_stages"], [])
         self.assertEqual(packet["chatgpt_judgment_stages"], [10, 11, 12])
         self.assertIn("started_at_utc", packet["pipeline_timing"])
         self.assertIn("machine_handoff_created_at_utc", packet["pipeline_timing"])
@@ -60,6 +62,21 @@ class AssistantHandoffPacketTests(unittest.TestCase):
         self.assertIn("馬番・馬名", instructions)
         self.assertEqual(race["decision_template"]["stage12"]["purchase_order"], ["1", "2"])
         self.assertIn("購入対象外はその後ろに", instructions)
+
+    def test_machine_stage_completion_never_overstates_partial_evidence(self):
+        packet = build_packet({"races": [{
+            "date": "20261227", "venue": "中山", "race_number": 9,
+            "ranking": [{"horse_number": 1, "horse_name": "A", "stage1_rank": 1}],
+            "stage_status": [
+                {"stage": 2, "status": "complete"},
+                {"stage": 3, "status": "partial"},
+                {"stage": 4, "status": "complete"},
+                {"stage": 5, "status": "not_run"},
+            ],
+        }]})
+        self.assertEqual(packet["machine_completed_stages"], [2, 4])
+        self.assertEqual(packet["machine_partial_or_missing_stages"], [3, 5, 6, 7, 8, 9])
+        self.assertEqual(packet["machine_stage_status_by_race"]["20261227|中山|9"]["6"], "missing")
 
     def test_stage1_immutable_rows_exclude_all_workout_fields(self):
         packet = build_packet({"races": [{

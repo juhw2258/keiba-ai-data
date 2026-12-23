@@ -654,6 +654,14 @@ def build_local_decision(result):
     )
     calibrated = bool(result.get("probability_calibrated", False))
     signals = role_selection(horses, calibrated=calibrated)
+    # Secondary (紐) selection is not a mechanical slice of ability rank:
+    # candidate eligibility uses top-three chance or a retained peak, then
+    # this integrated condition-aware ordering determines the shortlist.
+    signals["secondary_candidates"] = sorted(
+        signals.get("secondary_candidates") or [],
+        key=purchase_priority,
+        reverse=True,
+    )[:5]
     # Select axis candidates from the integrated order, not the raw ability
     # ranking alone. The ability score remains the largest component.
     axis_rows = ranked[:min(3, len(horses))]

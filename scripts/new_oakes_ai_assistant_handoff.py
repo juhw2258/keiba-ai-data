@@ -78,10 +78,41 @@ def build_decision_template(race: dict[str, Any], pipeline_timing: dict[str, Any
     }
 
 
+def validate_system_stage1(race: dict[str, Any]) -> dict[str, Any]:
+    """Fail closed unless the machine-generated stage-1 field ranking is complete."""
+    rows = race.get("ranking") or []
+    expected = race.get("runner_count")
+    expected = int(expected) if expected is not None else len(rows)
+    if not rows or len(rows) != expected:
+        raise ValueError(
+            f"①機械ランキングの全頭数が一致しません: expected={expected}, actual={len(rows)}"
+        )
+    numbers = [str(row.get("horse_number") or "") for row in rows]
+    ranks = [row.get("stage1_rank") for row in rows]
+    if any(not value for value in numbers) or len(set(numbers)) != len(numbers):
+        raise ValueError("①機械ランキングの馬番が欠落または重複しています")
+    if any(not isinstance(rank, int) for rank in ranks) or sorted(ranks) != list(range(1, expected + 1)):
+        raise ValueError("①機械ランキングの順位が全頭分そろっていません")
+    unscored = sum(
+        row.get("stage1_score") is None
+        and row.get("past_run_score") is None
+        and row.get("provisional_score") is None
+        for row in rows
+    )
+    return {
+        "system_generated": True,
+        "source_file": "jra_provisional_ranking.json",
+        "field_ranked_count": len(rows),
+        "unscored_count": unscored,
+        "recalculated": False,
+    }
+
+
 def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
     pipeline_timing = pipeline_timing_from_environment()
     races = []
     for race in prediction.get("races", []):
+        stage1_integrity = validate_system_stage1(race)
         stages = race.get("stage_status", [])
         stages_2_9 = [stage for stage in stages if 2 <= int(stage.get("stage", 0)) <= 9]
         races.append({
@@ -96,7 +127,7 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
                 "race_confidence_grade": race.get("race_confidence_grade"),
             },
             "stage1_immutable": {
-                "recalculated": False,
+                **stage1_integrity,
                 "ability_ranking": race.get("ability_ranking", []),
                 "ranking_rows": race.get("ranking", []),
             },
@@ -109,6 +140,7 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
             "assistant_decision_request": {
                 "required_stages": [10, 11, 12],
                 "instructions": [
+                    "Stage 1 is the complete system-generated field ranking from jra_provisional_ranking.json; copy its exact rank and score fields unchanged. Never create, infer, re-score, sort, or fill in stage-1 ranks yourself. Unscored runners retain null scores and the system-assigned bottom positions.",
                     "Stage 1 scores and ranks are immutable; never edit or recalculate them.",
                     "Reassess the full field using stages 1-9, not just the machine's draft ranking.",
                     "Machine role and purchase-order drafts are candidate aids only; independently re-evaluate every runner and do not copy the draft mechanically.",

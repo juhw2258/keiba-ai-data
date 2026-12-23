@@ -361,7 +361,7 @@ class JRAClient:
                     # Only accept a host as the race-card source when it exposes
                     # an official horse-profile or race-result link.
                     has_race_links = bool(re.search(
-                        r"access[US]\\.html", html
+                        r"access[US]\.html", html
                     ))
                     if not has_race_links:
                         if first_valid_soup is None:

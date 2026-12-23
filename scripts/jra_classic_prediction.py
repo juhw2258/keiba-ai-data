@@ -158,9 +158,34 @@ def role_selection(rows, calibrated=False):
     if not scored:
         return {"axis": [], "expected_value_s": None, "expected_value_candidate": None,
                 "win_bet": None, "hole_s": None, "hole_candidate": None,
-                "pico": [], "one_change_longshot": None}
+                "pico": [], "one_change_longshot": None, "secondary_candidates": []}
     ranked = sorted(scored, key=lambda h: (h["final_score"], h.get("past_run_average") or 0), reverse=True)
     axis = [h for h in ranked if h.get("win_probability") is not None][:3]
+    # Keep the highest past-run performance as an independent contender signal.
+    # It does not alter the ability score; it helps retain explosive horses for
+    # secondary/betting consideration even when their recent average is lower.
+    axis_ids = {(h.get("horse_number"), h.get("horse_name")) for h in axis}
+    field_peak_reference = max(
+        (h.get("field_ability_average") or 0 for h in ranked),
+        default=0,
+    )
+    secondary_pool = [
+        h for h in ranked
+        if (h.get("horse_number"), h.get("horse_name")) not in axis_ids
+        and (
+            (h.get("top3_probability") or 0) >= 0.08
+            or (h.get("past_run_peak") or 0) >= field_peak_reference + 4
+        )
+    ]
+    secondary_candidates = sorted(
+        secondary_pool,
+        key=lambda h: (
+            0.70 * (h.get("final_score") or 0)
+            + 0.30 * (h.get("past_run_peak") or 0),
+            h.get("top3_probability") or 0,
+        ),
+        reverse=True,
+    )[:5]
     # A single EV-S is only certified when market odds support a positive edge.
     ev_candidates = [h for h in scored if h.get("expected_value") is not None
                      and h["expected_value"] >= 1.05
@@ -189,6 +214,7 @@ def role_selection(rows, calibrated=False):
         "hole_s": hole,
         "hole_candidate": hole_candidate,
         "pico": pico,
+        "secondary_candidates": secondary_candidates,
         "one_change_longshot": max(one_change, key=lambda h: h["trend"]) if one_change else None,
     }
 
@@ -285,6 +311,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
             "hole_s": role_map["hole_s"] is h,
             "one_change_longshot": role_map["one_change_longshot"] is h,
             "pico": any(x is h for x in roles["pico"]),
+            "secondary_candidate": any(x is h for x in roles.get("secondary_candidates", [])),
         }
     # Elimination is conservative: unknown-history/debut horses are never hard-eliminated.
     hard_eliminations = []
@@ -371,6 +398,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
     confidence_grade = "A" if confidence_points >= 0.85 else "B" if confidence_points >= 0.70 else "C" if confidence_points >= 0.50 else "保留"
     buy_candidates = roles["axis"] + [x for x in
         [roles["expected_value_s"], roles["hole_s"], roles["one_change_longshot"]] if x]
+    buy_candidates += roles.get("secondary_candidates", [])
     buy_line = []
     seen_horses = set()
     for horse in buy_candidates:

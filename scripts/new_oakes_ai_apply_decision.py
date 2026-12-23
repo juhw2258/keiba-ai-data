@@ -98,7 +98,8 @@ def apply_decision(prediction, decision):
     reasons = s11.get("selection_reasons")
     if not isinstance(reasons, dict):
         raise ValueError("stage11.selection_reasons is required")
-    for field in ("axis", "expected_value_s", "hole_s", "one_change_longshot", "pico", "secondary"):
+    for field in ("axis", "expected_value_s", "win_bet", "hole_s", "one_change_longshot", "pico", "secondary"):
+
         if not isinstance(reasons.get(field), str) or not reasons[field].strip():
             raise ValueError(f"selection reason required: {field}")
 

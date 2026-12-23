@@ -39,7 +39,9 @@ def validate(payload: dict) -> tuple[dict, dict, dict]:
         if timing.get(key) != packet_timing.get(key):
             fail(f"pipeline_timing.{key} がhandoffと一致しない")
     try:
-        datetime.fromisoformat(str(timing.get("assistant_judgment_completed_at_utc", "")).replace("Z","+00:00"))
+        completed = datetime.fromisoformat(str(timing.get("assistant_judgment_completed_at_utc", "")).replace("Z","+00:00"))
+        if completed.tzinfo is None:
+            fail("assistant_judgment_completed_at_utc にタイムゾーンがありません")
     except ValueError:
         fail("assistant_judgment_completed_at_utc がISO-8601日時ではない")
     stage10 = decision.get("stage10") or {}
@@ -80,6 +82,11 @@ def validate(payload: dict) -> tuple[dict, dict, dict]:
     marks = stage12.get("marks") or {}
     if set(marks) != set(source_numbers):
         fail("marks は全出走馬分が必要です")
+    if any(mark not in {"◎", "○", "▲", "△", "☆", "消", ""} for mark in marks.values()):
+        fail("marks に許可されていない印があります")
+    buy_line = [str(x) for x in (stage12.get("buy_line") or [])]
+    if buy_line != order[:cutoff]:
+        fail("buy_line はpurchase_orderの購入上位と一致する必要があります")
     if not isinstance(stage12.get("all_runners_included"), bool) or stage12["all_runners_included"] is not True:
         fail("all_runners_included=true が必要です")
     if not str(stage11.get("integrated_assessment","")).strip() or not str(stage12.get("conclusion","")).strip():

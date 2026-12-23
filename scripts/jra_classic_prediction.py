@@ -587,6 +587,9 @@ def main():
     calibration = read_json(args.calibration)
     if args.assistant_api and args.assistant_decisions:
         p.error("--assistant-api and --assistant-decisions are mutually exclusive")
+    races = [build_race(r, i, market, workouts, workout_videos, bias, track_conditions, calibration, ranking.get("target_date_cutoff"))
+             for i, r in enumerate(ranking.get("races", []))]
+    races = [r for r in races if r]
     decisions_doc = read_json(args.assistant_decisions)
     decision_rows = decisions_doc.get("races", [])
     if args.assistant_api:
@@ -602,9 +605,6 @@ def main():
         if key in decisions_by_key:
             raise ValueError(f"duplicate assistant decision race_key: {key}")
         decisions_by_key[key] = decision
-    races = [build_race(r, i, market, workouts, workout_videos, bias, track_conditions, calibration, ranking.get("target_date_cutoff"))
-             for i, r in enumerate(ranking.get("races", []))]
-    races = [r for r in races if r]
     known_race_keys = {race.get("race_key") for race in races}
     unknown_decisions = sorted(set(decisions_by_key) - known_race_keys)
     if unknown_decisions:

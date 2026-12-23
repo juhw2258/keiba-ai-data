@@ -80,6 +80,27 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             apply_decision(self.prediction, self.decision)
 
+    def test_calculates_full_process_time_through_chatgpt_judgment(self):
+        self.decision["pipeline_timing"] = {
+            "started_at_utc": "2026-12-23T18:00:00+00:00",
+            "machine_handoff_created_at_utc": "2026-12-23T18:00:30+00:00",
+            "assistant_judgment_completed_at_utc": "2026-12-23T18:01:50+00:00",
+            "timing_source": "test",
+        }
+        result = apply_decision(self.prediction, self.decision)
+        timing = result["races"][0]["pipeline_timing"]
+        self.assertEqual(timing["machine_elapsed_seconds"], 30.0)
+        self.assertEqual(timing["full_process_elapsed_seconds"], 110.0)
+        self.assertTrue(timing["full_process_within_120_seconds"])
+        self.assertEqual(timing["full_process_timing_status"], "measured")
+
+    def test_missing_full_process_timestamps_remain_unmeasured(self):
+        result = apply_decision(self.prediction, self.decision)
+        timing = result["races"][0]["pipeline_timing"]
+        self.assertIsNone(timing["full_process_elapsed_seconds"])
+        self.assertIsNone(timing["full_process_within_120_seconds"])
+        self.assertEqual(timing["full_process_timing_status"], "not_measured_missing_timestamps")
+
     def test_requires_win_bet_selection_reason(self):
         self.decision["stage11"]["selection_reasons"].pop("win_bet")
         with self.assertRaisesRegex(ValueError, "selection reason required: win_bet"):

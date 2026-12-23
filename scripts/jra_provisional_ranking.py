@@ -859,12 +859,12 @@ def score_condition_fit(history, target_conditions, target_venue):
         summary=f"{past.get('race_summary','')} {past.get('result_summary','')}"
         surface_match=re.search(r"(芝|ダート|ダ)(?:\s*[:：]?\s*(良|稍重|重|不良))?", summary)
         distance_match=re.search(
-            r"(?:コース\s*[：:]?\s*)?([\d,]{3,4})\s*(?:メートル|ｍ|m)",
+            r"(?:コース\s*[：:]?\s*)?([\d,]{3,5})\s*(?:メートル|ｍ|m)",
             summary,
         )
         if not surface_match or not distance_match:
             # Legacy compact forms such as "芝1600" remain supported.
-            compact_match=re.search(r"(芝|ダート|ダ)\s*([\d,]{3,4})", summary)
+            compact_match=re.search(r"(芝|ダート|ダ)\s*([\d,]{3,5})", summary)
             if not compact_match:
                 continue
             surface_text=compact_match.group(1)

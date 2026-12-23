@@ -1390,4 +1390,23 @@ class ProvisionalRankingTests(unittest.TestCase):
             70.0,
         )
 
+    def test_complete_field_ranking_assigns_system_position_without_fabricating_missing_score(self):
+        rows = [
+            {"horse_number": 1, "horse_name": "未採点A", "provisional_score": None},
+            {"horse_number": 2, "horse_name": "採点B", "provisional_score": 75.0,
+             "past_run_average": 72.0, "past_run_peak": 80.0},
+            {"horse_number": 3, "horse_name": "採点C", "provisional_score": 82.0,
+             "past_run_average": 70.0, "past_run_peak": 90.0},
+            {"horse_number": 4, "horse_name": "未採点D", "provisional_score": None},
+        ]
+        result = ranking.rank_complete_field(rows)
+        self.assertEqual([row["horse_number"] for row in result], [3, 2, 1, 4])
+        self.assertEqual([row["rank"] for row in result], [1, 2, 3, 4])
+        self.assertEqual([row["ranking_score_status"] for row in result],
+                         ["scored", "scored",
+                          "unscored_no_verified_ability_score",
+                          "unscored_no_verified_ability_score"])
+        self.assertIsNone(result[2]["provisional_score"])
+        self.assertIsNone(result[3]["provisional_score"])
+
 if __name__=="__main__": unittest.main()

@@ -532,9 +532,9 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
          "direct_head_to_head_horses": direct_h2h_horses,
          "direct_head_to_head_comparisons": direct_h2h_comparisons},
         {"stage": 9, "name": "最終能力ランキング", "status": "complete" if ability_coverage == 1 else "partial"},
-        {"stage": 10, "name": "総合評価（assistant judgment required）", "status": "pending_assistant_judgment", "probability_model": "calibrated" if calibrated else "uncalibrated_estimate", "calibration_races": calibration.get("race_count", 0)},
-        {"stage": 11, "name": "役割選定（assistant judgment required）", "status": "pending_assistant_judgment"},
-        {"stage": 12, "name": "最終印・購入判断（assistant judgment required）", "status": "pending_assistant_judgment"},
+        {"stage": 10, "name": "総合評価（無課金ローカル判定）", "status": "pending_assistant_judgment", "probability_model": "calibrated" if calibrated else "uncalibrated_estimate", "calibration_races": calibration.get("race_count", 0)},
+        {"stage": 11, "name": "役割選定（無課金ローカル判定）", "status": "pending_assistant_judgment"},
+        {"stage": 12, "name": "最終印・購入判断（無課金ローカル判定）", "status": "pending_assistant_judgment"},
     ]
     complete = all(x["status"] in ("complete", "not_applicable_newcomers") for x in stage_rows)
     pace_coverage = (race.get("pace_forecast") or {}).get("coverage", 0.0)
@@ -614,12 +614,40 @@ def build_local_decision(result):
     horses = result.get("ranking", [])
     if not horses:
         raise ValueError("local decision requires at least one runner")
+    def number_or(value, fallback=0.0):
+        parsed = as_float(value)
+        return fallback if parsed is None else parsed
+
+    # Keep ability as the dominant factor, while letting verified conditions,
+    # top-three probability, peak performance and independent workout evidence
+    # influence the purchase order. Missing evidence contributes zero rather
+    # than receiving an invented neutral score.
+    workout_rows = sorted(
+        [h for h in horses if number_or(h.get("workout_score"), -1) >= 0],
+        key=lambda h: number_or(h.get("workout_score"), -1),
+        reverse=True,
+    )
+    workout_rank = {
+        str(h.get("horse_number")): (len(workout_rows) - i) / len(workout_rows) * 100
+        for i, h in enumerate(workout_rows)
+    }
+    def purchase_priority(h):
+        ability = number_or(h.get("final_score"), -1)
+        top3 = number_or(h.get("top3_probability"), 0.0) * 100
+        peak = number_or(h.get("past_run_peak"), 0.0)
+        workout = workout_rank.get(str(h.get("horse_number")))
+        workout_term = workout if workout is not None else 0.0
+        condition = number_or(h.get("condition_adjusted_score"), ability)
+        return (
+            0.65 * ability + 0.15 * condition + 0.10 * top3
+            + 0.07 * peak + 0.03 * workout_term
+        )
     ranked = sorted(
         horses,
         key=lambda h: (
-            as_float(h.get("final_score")) if as_float(h.get("final_score")) is not None else -1,
-            as_float(h.get("past_run_average")) if as_float(h.get("past_run_average")) is not None else -1,
-            as_float(h.get("past_run_peak")) if as_float(h.get("past_run_peak")) is not None else -1,
+            purchase_priority(h),
+            number_or(h.get("final_score"), -1),
+            number_or(h.get("past_run_average"), -1),
         ),
         reverse=True,
     )

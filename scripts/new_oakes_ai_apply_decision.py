@@ -63,6 +63,8 @@ def calculate_pipeline_timing(value):
         raise ValueError("machine handoff timestamp precedes pipeline start")
     if full_elapsed is not None and full_elapsed < 0:
         raise ValueError("assistant judgment timestamp precedes pipeline start")
+    if handoff is not None and completed is not None and completed < handoff:
+        raise ValueError("assistant judgment timestamp precedes machine handoff")
     return {
         "started_at_utc": started.isoformat() if started else None,
         "machine_handoff_created_at_utc": handoff.isoformat() if handoff else None,

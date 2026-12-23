@@ -327,6 +327,20 @@ def apply_decision(prediction, decision):
     return prediction
 
 
+def apply_decisions(prediction, decisions):
+    """Apply one or more race decisions to the same prediction document."""
+    if not isinstance(decisions, list) or not decisions:
+        raise ValueError("multi-race decisions must be a non-empty list")
+    keys = [str(item.get("race_key") or "") for item in decisions if isinstance(item, dict)]
+    if len(keys) != len(decisions) or any(not key for key in keys):
+        raise ValueError("every decision in the list must be an object with race_key")
+    if len(keys) != len(set(keys)):
+        raise ValueError("multi-race decisions contain duplicate race_key values")
+    for decision in decisions:
+        apply_decision(prediction, decision)
+    return prediction
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--prediction", default="jra_classic_prediction_final.json")
@@ -342,7 +356,7 @@ def main():
     report = "\n\n".join(render_markdown(race) for race in result.get("races", []))
     Path(args.report).write_text(report + ("\n" if report else ""), encoding="utf-8")
     print(json.dumps({"status": result["status"], "execution_status": result["execution_status"],
-                      "race_key": decision.get("race_key"), "output": args.output,
+                      "race_key": [x.get("race_key") for x in decision] if isinstance(decision, list) else decision.get("race_key"), "output": args.output,
                       "report": args.report}, ensure_ascii=False))
 
 

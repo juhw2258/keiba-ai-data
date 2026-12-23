@@ -10,7 +10,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs, quote, unquote, urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -27,6 +27,35 @@ HEADERS = {
     "Accept": "text/html,application/xhtml+xml",
     "Accept-Language": "ja,en-US;q=0.8,en;q=0.6",
 }
+
+
+def jra_action_url(tag, page_url: str, endpoint: str = "accessS.html") -> str | None:
+    """Resolve JRA navigation links whether markup uses href, query, or doAction onclick."""
+    href = str(tag.get("href") or "")
+    onclick = str(tag.get("onclick") or "")
+    for source in (href, onclick):
+        match = re.search(
+            rf"doAction\\(\\s*['\\"]([^'\\"]*{re.escape(endpoint)})['\\"]\\s*,\\s*['\\"]([^'\\"]+)['\\"]",
+            source,
+        )
+        if match:
+            action, cname = match.groups()
+            action = unquote(action)
+            cname = unquote(cname)
+            if not re.fullmatch(r"[A-Za-z0-9/]+", cname):
+                continue
+            return urljoin(page_url, action) + "?CNAME=" + quote(cname, safe="/")
+    for source in (href, onclick):
+        if endpoint not in source:
+            continue
+        parsed = urlparse(source)
+        values = parse_qs(parsed.query)
+        cname = values.get("CNAME", values.get("cname", [None]))[0]
+        if cname and re.fullmatch(r"[A-Za-z0-9/]+", unquote(cname)):
+            action_match = re.search(r"([^'\\"]*" + re.escape(endpoint) + r")", source)
+            action = action_match.group(1) if action_match else f"/JRADB/{endpoint}"
+            return urljoin(page_url, unquote(action)) + "?CNAME=" + quote(unquote(cname), safe="/")
+    return None
 
 
 def parse_corner_order(value: str) -> dict[str, int]:
@@ -560,11 +589,16 @@ class JRAClient:
             text = cells[0].get_text(" ", strip=True)
             if not re.search(r"20\d{2}年", text):
                 continue
-            result_link = row.select_one("a[href*='accessS.html']")
+            result_url = next(
+                (jra_action_url(link, profile_url, "accessS.html")
+                 for link in row.find_all("a")
+                 if jra_action_url(link, profile_url, "accessS.html")),
+                None,
+            )
             history.append({
                 "race_summary": text,
                 "result_summary": cells[1].get_text(" ", strip=True),
-                "race_result_url": urljoin(profile_url, result_link.get("href", "")) if result_link else None,
+                "race_result_url": result_url,
             })
             if len(history) >= limit:
                 break

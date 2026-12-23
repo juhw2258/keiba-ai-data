@@ -16,7 +16,11 @@ class AssistantHandoffPacketTests(unittest.TestCase):
             "ability_ranking": [{"horse_number": 1, "rank": 1}],
             "ranking": [{"horse_number": 1, "horse_name": "A", "stage1_score": 90}],
             "stage10": {"machine_draft_ranking": [{"horse_number": 1, "rank": 1}]},
-            "roles": {"candidate_audit": {"pico_candidates": []}},
+            "stage11": {"machine_draft_roles": {"axis": ["1"]}},
+            "stage12": {"machine_draft_purchase_order": [
+                {"priority": 1, "horse_number": "1", "purchase": True},
+            ], "machine_draft_buy_cutoff_after": 1, "all_runners_available": True},
+            "roles": {"axis": ["A"], "candidate_audit": {"pico_candidates": []}},
         }]}
         packet = build_packet(prediction)
         race = packet["races"][0]
@@ -28,6 +32,9 @@ class AssistantHandoffPacketTests(unittest.TestCase):
         self.assertIn("win_bet", race["assistant_decision_request"]["response_schema"]["stage11"]["selection_reasons"])
         self.assertIn("marks", race["assistant_decision_request"]["response_schema"]["stage12"])
         self.assertEqual(race["assistant_decision_request"]["status"], "pending_chatgpt_judgment")
+        self.assertEqual(race["machine_draft_roles_stage11"]["axis"], ["A"])
+        self.assertEqual(race["machine_draft_stage12"]["machine_draft_purchase_order"][0]["horse_number"], "1")
+        self.assertEqual(race["machine_draft_stage12"]["machine_draft_buy_cutoff_after"], 1)
         instructions = " ".join(race["assistant_decision_request"]["instructions"])
         self.assertIn("expected_value >= 1.05", instructions)
         self.assertIn("top3_probability >= 0.18", instructions)

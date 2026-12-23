@@ -339,6 +339,38 @@ def apply_decision(prediction, decision):
     return prediction
 
 
+
+def stamp_final_artifact_timing(prediction, finalized_at=None):
+    """Record elapsed time when the finalized prediction JSON is created."""
+    finalized = finalized_at or datetime.now(timezone.utc)
+    if not isinstance(finalized, datetime) or finalized.tzinfo is None:
+        raise ValueError("finalized_at must be a timezone-aware datetime")
+    finalized = finalized.astimezone(timezone.utc)
+    finalized_text = finalized.isoformat()
+    summary = []
+    for race in prediction.get("races", []) or []:
+        timing = dict(race.get("pipeline_timing") or {})
+        started = parse_utc_timestamp(timing.get("started_at_utc"), "pipeline_timing.started_at_utc")
+        elapsed = (finalized - started).total_seconds() if started else None
+        if elapsed is not None and elapsed < 0:
+            raise ValueError("final artifact timestamp precedes pipeline start")
+        timing.update({
+            "final_artifact_created_at_utc": finalized_text,
+            "final_artifact_elapsed_seconds": round(elapsed, 3) if elapsed is not None else None,
+            "final_artifact_within_120_seconds": bool(elapsed <= 120) if elapsed is not None else None,
+            "final_artifact_within_156_seconds": bool(elapsed <= 156) if elapsed is not None else None,
+            "final_artifact_timing_status": "measured" if elapsed is not None else "not_measured_missing_start",
+        })
+        race["pipeline_timing"] = timing
+        summary.append({
+            "race_key": key_for(race),
+            "final_artifact_elapsed_seconds": timing["final_artifact_elapsed_seconds"],
+            "final_artifact_within_156_seconds": timing["final_artifact_within_156_seconds"],
+        })
+    prediction["final_artifact_timing"] = summary
+    return prediction
+
+
 def apply_decisions(prediction, decisions):
     """Apply one or more race decisions to the same prediction document."""
     if not isinstance(decisions, list) or not decisions:

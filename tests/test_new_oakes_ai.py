@@ -219,7 +219,7 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertIn("## 1 レース自信度", report)
         self.assertIn("## 5 単勝評価", report)
         self.assertIn("## 6 能力ランキング", report)
-        self.assertIn("## 7 調教ランキング", report)
+        self.assertIn("## 7 調教ランキング（①能力点に混ぜない）", report)
         self.assertIn("## 13 最終チェック", report)
         headings = [line for line in report.splitlines() if line.startswith("## ")]
         expected = ["## 1 レース自信度", "## 2 ペース", "## 3 軸", "## 4 期待値S",

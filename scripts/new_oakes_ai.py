@@ -629,25 +629,28 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
                     coverage=round(workout_coverage, 3),
                     evidence_coverage=round(workout_evidence_coverage, 3),
                     ranking=workout_order, score_added_to_ability_again=False)
-    stage10 = status(10, len(integrated) == n,
-                     method="能力を土台に、今回条件・枠・ペース・対戦水準・調教の根拠だけを限定補正。オッズは能力評価に混ぜない。",
-                     integrated_ranking=[{"rank": i + 1, "horse_number": horse_no(h),
-                                          "horse_name": h.get("horse_name"),
-                                          "stage1_ability_score": h.get("stage1_score"),
-                                          "context_adjustment": h.get("today_adjustment"),
-                                          "integrated_score": h.get("today_integrated_score"),
-                                          "reasons": h.get("today_fit_reasons")} for i, h in enumerate(integrated)])
-    stage11 = status(11, True, decision_source="automatic_local_rules", roles=roles,
-                     role_policy="基準未達は該当なし。役割重複可。紐は能力順位だけで機械選定しない。",
+    stage10 = status(10, False, execution_status="pending_assistant_judgment",
+                     decision_source="ChatGPT_free_handoff_required",
+                     machine_draft_ranking=[{"rank": i + 1, "horse_number": horse_no(h),
+                                              "horse_name": h.get("horse_name"),
+                                              "stage1_ability_score": h.get("stage1_score"),
+                                              "context_adjustment": h.get("today_adjustment"),
+                                              "integrated_score": h.get("today_integrated_score"),
+                                              "reasons": h.get("today_fit_reasons")} for i, h in enumerate(integrated)],
+                     method="機械の暫定整理。最終総合評価は①〜⑨を受けたChatGPTが判断する。")
+    stage11 = status(11, False, execution_status="pending_assistant_judgment",
+                     decision_source="ChatGPT_free_handoff_required",
+                     machine_candidate_audit=roles.get("candidate_audit", {}),
+                     role_policy="既存基準を維持。基準未達は該当なし。役割重複可。紐は能力順位だけで機械選定しない。",
                      role_limits={"axis": "2〜4頭", "期待値S": "最大1頭", "穴S": "最大1頭",
                                   "一変大穴": "最大1頭", "ピコ": "最大5頭", "紐": "最大6頭"})
     ordered_numbers = [horse_no(h) for h in purchase_order]
     all_included = len(ordered_numbers) == n and set(ordered_numbers) == set(horse_no(h) for h in rows)
-    stage12 = status(12, all_included, decision_source="automatic_local_rules",
-                     purchase_order=purchase_rows, buy_cutoff_after=cutoff,
-                     buy_line=[h.get("horse_name") for h in purchase_order[:cutoff]],
-                     all_runners_included=all_included,
-                     conclusion="①の能力を土台に今回条件・展開・対戦水準・調教・確率・オッズを比較し、購入優先順で全馬を表示。")
+    stage12 = status(12, False, execution_status="pending_assistant_judgment",
+                     decision_source="ChatGPT_free_handoff_required",
+                     machine_draft_purchase_order=purchase_rows, machine_draft_buy_cutoff_after=cutoff,
+                     all_runners_available=all_included,
+                     note="最終購入順・購入境界線はChatGPTの判断後に確定する。")
 
     stages = [stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11, stage12]
     evidence_complete = all(s["status"] == "complete" for s in stages)
@@ -681,8 +684,8 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
                          "mark": marks[horse_no(h)], "roles": h.get("roles")} for h in purchase_order],
         "roles": roles, "buy_line": stage12["buy_line"], "race_shape": pace.get("scenario", "材料不足"),
         "race_confidence_grade": confidence, "race_confidence_score": confidence_score,
-        "probability_calibrated": calibrated, "decision_engine": "automatic_local_rules_free",
-        "assistant_judgment_status": "not_used_local_automatic",
+        "probability_calibrated": calibrated, "decision_engine": "free_local_analysis_plus_chatgpt_handoff",
+        "assistant_judgment_status": "pending_chatgpt_judgment",
         "evidence_complete": evidence_complete, "complete": evidence_complete,
         "execution_complete": all(s.get("execution_status") == "complete" for s in stages),
         "coverage": {"ability": round(sum(h.get("stage1_score") is not None for h in rows) / n, 3),
@@ -836,7 +839,7 @@ def main() -> None:
         "schema_version": "3.0.0", "framework": "新オークスAI",
         "stage1_policy": "完成済み①を入力として使用。再計算・再採点・変更しない。",
         "stage_count": 12, "newly_executed_stages": list(range(2, 13)),
-        "decision_engine": "automatic_local_rules_free",
+        "decision_engine": "free_local_analysis_plus_chatgpt_handoff",
         "paid_api_used": False, "openai_api_used": False, "race_count": len(races),
         "status": "complete" if races and all(r["complete"] for r in races) else "PARTIAL_EVIDENCE",
         "execution_status": "complete" if races and all(r["execution_complete"] for r in races) else "partial_execution",

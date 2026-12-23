@@ -5,7 +5,7 @@ import argparse, json
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROLE_LIMITS = {"axis": (0, 4), "expected_value_s": (0, 1), "hole_s": (0, 1),
+ROLE_LIMITS = {"axis": (2, 4), "expected_value_s": (0, 1), "hole_s": (0, 1),
                "one_change_longshot": (0, 1), "pico": (0, 5), "secondary": (0, 6)}
 ROLE_TAGS = {"軸", "期待値S", "穴S", "一変大穴", "ピコ"}
 

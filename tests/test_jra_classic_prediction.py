@@ -1,5 +1,9 @@
+import json
+import os
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -427,6 +431,41 @@ class ClassicPredictionTests(unittest.TestCase):
         }
         with self.assertRaises(ValueError):
             classic.finalize_with_assistant_decision(result, decision)
+
+
+    def test_default_cli_uses_local_rules_without_api_key(self):
+        race = {
+            "date": "2026-12-20", "venue": "中山", "race_number": 9,
+            "conditions": {"surface": "芝", "distance_m": 1800},
+            "pace_forecast": {"scenario": "ミドルペース想定", "coverage": 1.0},
+            "opponent_level_coverage": 1.0,
+            "ranking": [
+                {"horse_number": 1, "horse_name": "A", "provisional_score": 90,
+                 "condition_adjusted_score": 90, "past_run_average": 85, "past_run_peak": 92,
+                 "opponent_level_average": 80, "opponent_level_peak": 90},
+                {"horse_number": 2, "horse_name": "B", "provisional_score": 80,
+                 "condition_adjusted_score": 80, "past_run_average": 78, "past_run_peak": 82,
+                 "opponent_level_average": 70, "opponent_level_peak": 82},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            ranking_path = Path(directory) / "ranking.json"
+            output_path = Path(directory) / "output.json"
+            ranking_path.write_text(json.dumps({"races": [race]}), encoding="utf-8")
+            argv = ["jra_classic_prediction.py", "--ranking", str(ranking_path),
+                    "--output", str(output_path)]
+            with patch.object(sys, "argv", argv), patch.dict(os.environ, {}, clear=True):
+                classic.main()
+            output = json.loads(output_path.read_text(encoding="utf-8"))
+        final_race = output["races"][0]
+        self.assertEqual(output["decision_engine"], "local_rules_no_external_api")
+        self.assertEqual(final_race["assistant_judgment"]["decision_source"], "local_rules")
+        self.assertTrue(final_race["execution_complete"])
+        self.assertEqual([x["status"] for x in final_race["stage_status"][9:]],
+                         ["complete", "complete", "complete"])
+        self.assertIsNone(final_race["conclusion"]["expected_value_s"])
+        self.assertIsNone(final_race["conclusion"]["hole_s"])
+        self.assertLessEqual(len(final_race["buy_line"]), 5)
 
 
 if __name__ == "__main__":

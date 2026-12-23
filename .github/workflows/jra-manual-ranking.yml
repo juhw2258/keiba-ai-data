@@ -52,8 +52,8 @@ jobs:
               source = "workflow_job_start_fallback"
               start_ns = time.time_ns()
           with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as f:
-              f.write(f"JRA_PIPELINE_START_NS={start_ns}\\n")
-              f.write(f"JRA_PIPELINE_START_SOURCE={source}\\n")
+              f.write(f"JRA_PIPELINE_START_NS={start_ns}\n")
+              f.write(f"JRA_PIPELINE_START_SOURCE={source}\n")
           print({"start_source": source, "start_ns": start_ns})
           PY
       - name: Check out repository
@@ -405,7 +405,7 @@ jobs:
                   - datetime.fromisoformat(started_at.replace("Z", "+00:00"))
               ).total_seconds(), 3)
           result = {
-              "scope": "GitHub Actions job start through machine-generated stages 1-9 and ChatGPT handoff packet; excludes ChatGPT stages 10-12 final judgment",
+              "scope": "GitHub commit timestamp for pasted card/workout input through machine-generated stages 1-9 and ChatGPT handoff packet; excludes ChatGPT stages 10-12 final judgment",
               "target_seconds": 120,
               "started_at_utc": started_at,
               "machine_handoff_created_at_utc": handoff_at,
@@ -416,7 +416,7 @@ jobs:
               "full_process_timing_status": "not_measured_chatgpt_judgment_excluded",
               "handoff_packet_created": packet_created,
               "paid_api_used": False,
-              "note": "Includes checkout, Python setup and dependency installation; excludes artifact upload and calibration-history git persistence."
+              "note": "Includes GitHub Actions queue time, checkout, Python setup and dependency installation; excludes artifact upload and background calibration-history persistence."
           }
           Path("jra_pipeline_timing.json").write_text(
               json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -428,7 +428,7 @@ jobs:
               f"- 機械処理＋引継ぎパケット120秒以内: {'達成' if result['machine_handoff_within_120_seconds'] else '未達成'}\n"
               "- ChatGPT最終判断を含む全工程2分達成: 未計測（この計測には含まない）\n"
               f"- ChatGPT判断用パケット: {'生成済み' if packet_created else '未生成'}\n"
-              "- 計測範囲: Actionsジョブ開始〜①〜⑨とChatGPT引き継ぎパケット生成\n",
+              "- 計測範囲: 貼付入力コミット時刻〜①〜⑨とChatGPT引き継ぎパケット生成（Actions待ち時間を含む）\n",
               encoding="utf-8"
           )
           print(json.dumps(result, ensure_ascii=False))

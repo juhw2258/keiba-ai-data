@@ -89,6 +89,23 @@ jobs:
           --output jra_week_data.json
           --workouts-output jra_manual_workouts.json
           --observations-output jra_manual_workout_observations.json
+      - name: Export manually supplied win odds
+        env:
+          MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          with open(os.environ["MANUAL_INPUT_PATH"], encoding="utf-8") as f:
+              data = json.load(f)
+          market = data.get("market") or {}
+          horses = market.get("horses") or {}
+          Path("jra_manual_market.json").write_text(
+              json.dumps({"source": market.get("source", "user_supplied_race_card_odds"),
+                          "horses": horses}, ensure_ascii=False, indent=2),
+              encoding="utf-8")
+          print(json.dumps({"manual_odds_count": len(horses)}, ensure_ascii=False))
+          PY
       - name: Collect publicly visible workout clocks and provider grades
         continue-on-error: true
         run: >-
@@ -217,6 +234,9 @@ jobs:
       - name: Run 新オークスAI stages 2-12 (stage 1 is reused unchanged)
         run: |
           PREDICTION_ARGS=(--ranking jra_provisional_ranking.json --output jra_classic_prediction_final.json)
+          if [ -f jra_manual_market.json ]; then
+            PREDICTION_ARGS+=(--market jra_manual_market.json)
+          fi
           if [ -f jra_merged_workouts.json ]; then
             PREDICTION_ARGS+=(--workouts jra_merged_workouts.json)
           elif [ -f jra_workouts.json ]; then
@@ -253,6 +273,7 @@ jobs:
           path: |
             jra_week_data.json
             jra_manual_workouts.json
+            jra_manual_market.json
             jra_manual_workout_observations.json
             jra_public_workout_observations.json
             jra_workout_observations_selected.json

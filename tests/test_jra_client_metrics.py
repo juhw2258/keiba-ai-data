@@ -119,6 +119,26 @@ class JRARaceMetricsTests(unittest.TestCase):
         self.assertIn("https://app.jra.jp/JRADB/accessS.html?CNAME=test",
                       client.get_soup.call_args_list[1].args[0])
 
+    def test_horse_history_retries_other_official_hosts_after_http_error(self):
+        html = """
+        <html><head><title>競走馬情報</title></head><body>
+        <h1 id="titleDiv">競走馬情報テンダネスTenderness（JPN）</h1>
+        <table><tr><th>年月日</th><th>着順</th></tr>
+        <tr><td>2026年10月25日 東京 芝1800m</td><td>8着</td></tr></table>
+        </body></html>
+        """
+        client = JRAClient(delay_seconds=0)
+        client.get_soup = MagicMock(side_effect=[
+            requests.HTTPError("503 Service Unavailable"),
+            BeautifulSoup(html, "html.parser"),
+        ])
+        result = client.horse_history(
+            "https://app.jra.jp/JRADB/accessU.html?CNAME=test"
+        )
+        self.assertEqual(result["horse_name"], "テンダネス")
+        self.assertEqual(len(result["history"]), 1)
+        self.assertEqual(client.get_soup.call_count, 2)
+
     def test_horse_history_reads_name_from_bamei_section_not_generic_h1(self):
         html = """
         <html><head><title>競走馬情報</title></head><body>

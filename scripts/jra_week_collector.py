@@ -394,7 +394,7 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     return runners
 
 
-def official_result_matches_target(result: dict, race: dict) -> bool:
+def official_result_matches_target(result: dict, race: dict, allow_identity_only: bool = False) -> bool:
     """Accept an official JRA result page only when date, venue and race number match."""
     target_date = normalize_date(str(race.get("date") or ""))
     if not target_date:
@@ -413,8 +413,13 @@ def official_result_matches_target(result: dict, race: dict) -> bool:
     if observed_number is None:
         match = re.search(rf"(?<![0-9]){number}(?:R|レース)(?![0-9])", text)
         observed_number = number if match else None
-    if number < 1 or observed_number != number:
+    if number < 1:
         return False
+    if observed_number != number and not allow_identity_only:
+        return False
+    # When the caller supplies an exact official JRA result URL, date and
+    # venue are verified here; the next manual-input merge independently
+    # requires the complete horse-number/name map to match the pasted field.
     return bool(result.get("runners"))
 
 
@@ -874,7 +879,13 @@ def main() -> None:
                 for candidate_url in result_urls:
                     try:
                         official_result = main_client.race_result(candidate_url)
-                        if not official_result_matches_target(official_result, race):
+                        if not official_result_matches_target(
+                            official_result, race,
+                            allow_identity_only=(
+                                bool(args.official_result_url)
+                                and candidate_url == args.official_result_url
+                            ),
+                        ):
                             raise RuntimeError(
                                 "JRA公式結果ページの日付・競馬場・Rが対象と一致しません"
                             )

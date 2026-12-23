@@ -97,6 +97,31 @@ class JRARaceMetricsTests(unittest.TestCase):
         )
         self.assertEqual(result["runners"][0]["horse_name"], "テスト馬")
 
+    def test_current_jra_skip_link_markup_excludes_global_navigation_from_race_summary(self):
+        html = """
+        <html><head><title>レース結果</title></head><body>
+        <p>レース結果 本文へ移動する ニュース 企業情報 社会貢献活動
+           GⅠレース出走馬決定順 レース成績データ</p>
+        <p>11月28日(土曜) 東京 京都 11月29日(日曜) 東京 京都</p>
+        <h2>2026年11月29日(日曜) 5回京都8日</h2>
+        <h3>4R 3歳以上 1勝クラス (混合)[指定] 定量</h3>
+        <table><tr><th>着順</th><th>枠</th><th>馬番</th><th>馬名</th></tr>
+        <tr><td>1</td><td>2</td><td>3</td><td>
+        <a href="https://app.jra.jp/JRADB/accessU.html?CNAME=horse">テスト馬</a>
+        1:24.5 / 36.1</td></tr></table>
+        <p>ハロンタイム 12.3 - 11.0 - 11.8 - 12.2 - 12.4 - 12.0 - 12.8</p>
+        <p>本賞金 820万円</p>
+        </body></html>
+        """
+        client = JRAClient(delay_seconds=0)
+        client.get_soup = lambda _url: BeautifulSoup(html, "html.parser")
+        result = client.race_result(
+            "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202605080420261129/EF"
+        )
+        self.assertTrue(result["race_summary"].startswith("2026年11月29日"))
+        self.assertNotIn("GⅠ", result["race_summary"])
+        self.assertEqual(class_tier(result["race_summary"]), "1WIN")
+
     def test_race_result_accepts_doaction_horse_profile_links(self):
         html = """
         <html><head><title>レース結果</title></head><body>

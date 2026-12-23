@@ -741,8 +741,8 @@ def render_markdown(race: dict[str, Any]) -> str:
         f"# {race.get('date')} {race.get('venue')} {race.get('race_number')}R {title}",
         f"- レース自信度：{race.get('race_confidence_grade')}（{race.get('race_confidence_score')}）",
         f"- ペース：{race.get('race_shape')}",
-        f"- 軸：{'・'.join(race['conclusion']['axis']) or '該当なし'}",
-        f"- 期待値S：{race['conclusion']['expected_value_s'] or '該当なし'}",
+        f"- 軸：{'・'.join(race['conclusion']['axis']) or 'ChatGPT判断待ち'}",
+        f"- 期待値S：{race['conclusion']['expected_value_s'] or 'ChatGPT判断待ち'}",
         f"- 単勝評価：{race['conclusion']['win_bet_status']}",
         "", "## 能力ランキング・過去対戦水準",
         "|能力順|馬番|馬名|能力点|過去走平均|過去走最高|対戦水準順位|対戦水準点|水準|",
@@ -788,10 +788,10 @@ def render_markdown(race: dict[str, Any]) -> str:
             f"{evidence_summary(item.get('evidence'))}|"
         )
     lines += [
-        "", "## ピコ型", "・".join(race["roles"]["pico"]) or "該当なし",
-        "", "## 穴S", race["conclusion"]["hole_s"] or "該当なし",
-        f"", f"紐：{len(race['roles']['secondary'])}頭",
-        "", "## 12 最終印（実際の購入順）",
+        "", "## ピコ型", "ChatGPT判断待ち",
+        "", "## 穴S", "ChatGPT判断待ち",
+        "", "紐：ChatGPT判断待ち",
+        "", "## 12 最終印（実際の購入順・機械暫定案／未確定）",
         "|優先|印|馬番|馬名|役割|購入|", "|---:|---|---:|---|---|---|",
     ]
     for h in race["purchase_order"]:
@@ -799,14 +799,14 @@ def render_markdown(race: dict[str, Any]) -> str:
             f"|{h['priority']}|{h['mark']}|{h['horse_number']}|{h['horse_name']}|"
             f"{'・'.join(h['role_tags']) or '-'}|{'購入' if h['purchase'] else '非購入'}|"
         )
-        if h["priority"] == race["stage12"]["buy_cutoff_after"]:
+        if h["priority"] == race["stage12"].get("machine_draft_buy_cutoff_after"):
             lines.append("|---|---|---|---|---|---|")
     partial = [f"{s['stage']}:{s['name']}" for s in race["stage_status"] if s["status"] != "complete"]
     lines += [
-        "", "## 結論", race["stage12"]["conclusion"],
-        "", "## 買いライン", "・".join(race["buy_line"]) or "購入なし",
+        "", "## 結論", "⑩〜⑫はChatGPT判断待ち。以下の購入順は確定予想ではありません。",
+        "", "## 買いライン", "ChatGPT判断待ち",
         "", "## 最終チェック",
-        f"- 全馬表示：{'OK' if race['stage12']['all_runners_included'] else 'NG'}",
+        f"- 全馬データ：{'OK' if race['stage12'].get('all_runners_available') else 'NG'}",
         f"- ①再計算：{race['stage1']['recalculated']}",
         f"- 証拠充足：{'complete' if race['evidence_complete'] else 'PARTIAL_EVIDENCE'}",
         f"- 実行：{'complete' if race['execution_complete'] else 'partial'}",

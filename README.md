@@ -90,6 +90,12 @@ JRA公式スマートフォン版（sp.jra.jp）から出馬表・過去走・�
 
 詳細は [docs/NEW_OAKES_AI_12_STAGE.md](docs/NEW_OAKES_AI_12_STAGE.md) を参照してください。
 
+### ChatGPT判断後の最終化（GitHub内・無料）
+
+- ChatGPTが返した判断JSONを `data/chatgpt_decision.json` として保存し、予測JSONと一緒に対象ブランチへ配置します。
+- Actions → **Finalize ChatGPT 新オークスAI decision** を実行すると、全頭・役割・購入順・購入境界線を検証し、最終JSONと完成版MarkdownをArtifactへ保存します。
+- 外部API・有料サービス・追加課金は使用しません。詳しい手順は [docs/NEW_OAKES_FREE_CHATGPT_HANDOFF.md](docs/NEW_OAKES_FREE_CHATGPT_HANDOFF.md) を参照してください。
+
 ## 過去対戦レベルの採点
 
 採点仕様は [docs/OPPONENT_SCORING.md](docs/OPPONENT_SCORING.md) に記載しています。レース格15%、メンバー事前能力20%、1〜3着馬の次走実績35%、4・5着馬の次走実績20%、レース内容10%を基本配点とします。

@@ -300,14 +300,8 @@ jobs:
           --output jra_merged_workouts.json
       - name: Build final provisional ability ranking
         run: |
-          WORKOUT_ARGS=()
-          if [ -f jra_merged_workouts.json ]; then
-            WORKOUT_ARGS+=(--workouts jra_merged_workouts.json)
-          elif [ -f jra_workouts.json ]; then
-            WORKOUT_ARGS+=(--workouts jra_workouts.json)
-          elif [ -f jra_manual_workouts.json ]; then
-            WORKOUT_ARGS+=(--workouts jra_manual_workouts.json)
-          fi
+          # Stage 1 receives no workout file. Workout scoring remains a separate
+          # Stage 2 input to jra_classic_prediction.py below.
           BASE_ARGS=()
           if [ -f jra_base_provisional_ranking.json ]; then
             BASE_ARGS+=(--base-ranking jra_base_provisional_ranking.json)
@@ -317,7 +311,6 @@ jobs:
             --opponent-data jra_opponent_data.json \
             --opponents jra_opponent_scored.json \
             --track-conditions jra_track_conditions.json \
-            "${WORKOUT_ARGS[@]}" \
             "${BASE_ARGS[@]}" \
             --output jra_provisional_ranking.json
       - name: Create immutable pre-race snapshot

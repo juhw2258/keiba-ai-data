@@ -75,6 +75,11 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             apply_decision(self.prediction, self.decision)
 
+    def test_rejects_uncalibrated_win_bet(self):
+        self.decision["stage11"]["win_bet"] = "1"
+        with self.assertRaises(ValueError):
+            apply_decision(self.prediction, self.decision)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -242,6 +242,32 @@ class WorkoutScoringTests(unittest.TestCase):
         self.assertEqual(normalized["horses"]["1"]["workouts"][0]["cohort_size"], 6)
         self.assertIsNotNone(normalized["horses"]["1"]["workouts"][0]["total_time_score"])
 
+    def test_manual_jra_paste_cohort_is_added_even_when_public_cohort_exists(self):
+        horses = {
+            str(i): {"workouts": [{
+                "date": "2026-12-16", "training_type": "hill", "center": "栗東",
+                "course": "坂路", "direction": None, "going": "稍重",
+                "total_distance_f": 4, "total_4f_seconds": 52.0 + i * 0.2,
+                "total_3f_seconds": 38.0 + i * 0.2,
+                "total_2f_seconds": 25.0 + i * 0.2,
+                "last_1f_seconds": 12.0 + i * 0.1,
+            }]} for i in range(1, 7)
+        }
+        data = {
+            "format": "jra_paste",
+            "cohort_records": [{
+                "horse_number": "18", "date": "2026-12-16",
+                "training_type": "final", "center": "栗東", "course": "坂路",
+                "direction": None, "going": "稍", "total_distance_f": 4,
+                "total_time_seconds": 55.0, "last_1f_seconds": 13.0,
+            }],
+            "horses": horses,
+        }
+        normalized = scoring.normalize_cohort_data(data)
+        self.assertEqual(normalized["horses"]["1"]["workouts"][0]["cohort_size"], 6)
+        result = workout.build(data, "2026-12-20")["horses"]
+        self.assertTrue(all(result[str(i)]["score"] is not None for i in range(1, 7)))
+
     def test_raw_user_workout_pipeline_produces_confidence_weighted_scores(self):
         data = {
             "format": "jvlink_raw",

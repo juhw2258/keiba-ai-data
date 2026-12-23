@@ -28,6 +28,8 @@ def validate(payload: dict) -> tuple[dict, dict, dict]:
         fail("機械生成Stage1の馬番が空または重複")
     if immutable.get("recalculated") is not False or immutable.get("source_file") != "jra_provisional_ranking.json":
         fail("Stage1の不変性メタデータが不正")
+    if any(any(str(key).startswith("workout_") for key in row) for row in source_rows):
+        fail("Stage1 ranking_rows に調教項目が混入しています")
     expected_key = race.get("race", {}).get("race_key")
     if decision.get("race_key") != expected_key:
         fail("race_key がhandoffと一致しない")

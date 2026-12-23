@@ -439,6 +439,18 @@ jobs:
             git commit -m "Persist JRA pre-race prediction calibration history"
             git push
           fi
+      - name: Publish machine prediction and ChatGPT handoff to branch
+        if: success() && hashFiles('jra_classic_prediction_final.json') != '' && hashFiles('new_oakes_ai_assistant_packet.json') != ''
+        run: |
+          mkdir -p data
+          cp new_oakes_ai_assistant_packet.json data/new_oakes_ai_assistant_packet.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jra_classic_prediction_final.json data/new_oakes_ai_assistant_packet.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish New Oakes AI machine handoff packet"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Save one-race ranking and audit
         if: always()
         uses: actions/upload-artifact@v4

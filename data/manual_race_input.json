@@ -78,5 +78,5 @@
     }
   ],
   "workouts": {},
-  "fixture_note": "Historical pre-race reconstruction. Re-run after strict 2yo target-race ability formula update: past-run composite 60% plus horse-level opponent strength average 40%; keep missing components unscored; workouts remain separate."
+  "fixture_note": "Historical pre-race reconstruction. Re-run after fixing official reference-race result parsing: preserve race class, finish times, margins and final 3F so all two-year-old runners can receive evidence-based opponent scores; keep 60/40 weighting and workouts separate."
 }

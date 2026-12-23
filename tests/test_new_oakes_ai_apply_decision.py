@@ -101,6 +101,11 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
         self.assertIsNone(timing["full_process_within_120_seconds"])
         self.assertEqual(timing["full_process_timing_status"], "not_measured_missing_timestamps")
 
+    def test_rejects_malformed_pipeline_timing(self):
+        self.decision["pipeline_timing"] = ["not", "an", "object"]
+        with self.assertRaisesRegex(ValueError, "pipeline_timing must be an object"):
+            apply_decision(self.prediction, self.decision)
+
     def test_requires_win_bet_selection_reason(self):
         self.decision["stage11"]["selection_reasons"].pop("win_bet")
         with self.assertRaisesRegex(ValueError, "selection reason required: win_bet"):

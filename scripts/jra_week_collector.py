@@ -362,13 +362,16 @@ def result_urls_from_race_cname(cname: str) -> list[str]:
     if race_meta_from_cname(cname) is None:
         return []
     result_cname = cname.replace("01dde", "01sde", 1)
+    # JRA's official race-result selector uses the server-issued /EF suffix;
+    # /33 belongs to the entry card and is rejected by accessS.html.
+    result_cname = re.sub(r"/[^/]+$", "/EF", result_cname)
     candidates = [result_cname]
     if result_cname.startswith("sw"):
         candidates.append("pw" + result_cname[2:])
     elif result_cname.startswith("pw"):
         candidates.append("sw" + result_cname[2:])
     return [
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=" + quote(value, safe="/")
+        "https://sp.jra.jp/JRADB/accessS.html?CNAME=" + quote(value, safe="/")
         for value in candidates
     ]
 

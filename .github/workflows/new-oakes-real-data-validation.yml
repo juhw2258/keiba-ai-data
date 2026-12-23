@@ -5,6 +5,8 @@ on:
     branches: [systemize/new-oakes-12-stage-output]
     paths:
       - '.github/workflows/new-oakes-real-data-validation.yml'
+      - '.github/workflows/jra-manual-ranking.yml'
+      - '.github/workflows/new-oakes-finalize.yml'
       - 'scripts/new_oakes_ai.py'
       - 'scripts/new_oakes_ai_assistant_handoff.py'
       - 'scripts/new_oakes_ai_apply_decision.py'

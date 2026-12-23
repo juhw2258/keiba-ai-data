@@ -199,7 +199,7 @@ def is_jra_official_result_history(item: dict) -> bool:
     parsed = urlparse(url)
     return (
         parsed.scheme == "https"
-        and parsed.hostname in {"app.jra.jp", "www.jra.go.jp"}
+        and parsed.hostname in {"app.jra.jp", "www.jra.go.jp", "sp.jra.jp"}
         and parsed.path.endswith("/JRADB/accessS.html")
         and "CNAME=" in parsed.query
     )

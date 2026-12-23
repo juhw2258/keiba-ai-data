@@ -115,7 +115,11 @@ class FinalizerTests(unittest.TestCase):
             ], check=True, capture_output=True, text=True)
             final = json.loads(output.read_text(encoding="utf-8"))
             self.assertTrue(final["validation"]["passed"])
-            self.assertIn("12 最終印（実際の購入順）", report.read_text(encoding="utf-8"))
+            rendered = report.read_text(encoding="utf-8")
+            self.assertIn("12 最終印（実際の購入順）", rendered)
+            self.assertIn("能力ランキング", rendered)
+            self.assertIn("調教ランキング", rendered)
+            self.assertIn("## 穴S", rendered)
 
 
 if __name__ == "__main__":

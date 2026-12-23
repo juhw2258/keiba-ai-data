@@ -409,7 +409,11 @@ def official_result_matches_target(result: dict, race: dict) -> bool:
     if str(race.get("venue") or "") not in text:
         return False
     number = int(race.get("race_number") or 0)
-    if number < 1 or not re.search(rf"(?<![0-9]){number}(?:R|レース)(?![0-9])", text):
+    observed_number = result.get("race_number")
+    if observed_number is None:
+        match = re.search(rf"(?<![0-9]){number}(?:R|レース)(?![0-9])", text)
+        observed_number = int(match.group(1)) if match else None
+    if number < 1 or observed_number != number:
         return False
     return bool(result.get("runners"))
 

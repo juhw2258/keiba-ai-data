@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from jra_client import JRAClient, parse_corner_order, parse_race_metrics
+from jra_opponent_scoring import class_tier
 
 
 class JRARaceMetricsTests(unittest.TestCase):
@@ -44,6 +45,8 @@ class JRARaceMetricsTests(unittest.TestCase):
     def test_official_result_rows_parse_final_3f_and_corner_metrics(self):
         html = """
         <html><head><title>レース結果</title></head><body>
+        <nav>GⅠレース出走馬決定順</nav>
+        <p>ここから本文です</p>
         <h2>2026年11月8日(日曜) 5回東京2日</h2>
         <h3>3R 2歳未勝利</h3>
         <table><tbody>
@@ -69,6 +72,8 @@ class JRARaceMetricsTests(unittest.TestCase):
         self.assertEqual(result["runners"][0]["final_3f"], 34.2)
         self.assertEqual(result["runners"][0]["race_time"], "2:00.7")
         self.assertIn("2歳未勝利", result["race_summary"])
+        self.assertNotIn("GⅠレース出走馬決定順", result["race_summary"])
+        self.assertEqual(class_tier(result["race_summary"]), "MAIDEN")
         self.assertEqual(result["race_metrics"]["closing_3f"], 34.8)
         self.assertTrue(result["race_metrics"]["lap_data_verified"])
         self.assertEqual(result["runners"][0]["corner_positions"]["3"], 6)

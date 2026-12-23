@@ -399,6 +399,43 @@ def result_urls_from_race_cname(cname: str) -> list[str]:
     return []
 
 
+def paired_result_candidate_from_card_cname(cname: str) -> str | None:
+    """Build a candidate paired JRA result URL from a server-issued card CNAME.
+
+    The candidate is never trusted by construction: callers must validate the
+    official result page's date, venue and race number before using its entrant
+    identities. This is only a recovery route when JRA has retired the card.
+    """
+    meta = race_meta_from_cname(cname)
+    if not meta:
+        return None
+    if cname.startswith(("sw01dde", "pw01dde")):
+        result_cname = cname.replace("01dde", "01sde", 1)
+    elif cname.startswith(("sw01ddd", "pw01ddd")):
+        result_cname = cname.replace("01ddd", "01sde", 1)
+    else:
+        return None
+    return "https://sp.jra.jp/JRADB/accessS.html?CNAME=" + quote(result_cname, safe="/")
+
+
+def official_result_matches_target(result: dict, race: dict) -> bool:
+    """Fail closed unless a JRA result page identifies the exact target date/venue/R."""
+    target_date = normalize_date(str(race.get("date") or ""))
+    if not target_date:
+        return False
+    text = " ".join(str(result.get(key) or "") for key in ("race_summary", "race_name", "title"))
+    year, month, day = int(target_date[:4]), int(target_date[4:6]), int(target_date[6:8])
+    date_pattern = rf"{year}年\\s*{month}月\\s*{day}日"
+    if not re.search(date_pattern, text):
+        return False
+    if str(race.get("venue") or "") not in text:
+        return False
+    race_number = int(race.get("race_number") or 0)
+    if race_number < 1 or not re.search(rf"(?<![0-9]){race_number}R(?![0-9])", text):
+        return False
+    return bool(result.get("runners"))
+
+
 def result_url_from_race_cname(cname: str) -> str | None:
     urls = result_urls_from_race_cname(cname)
     return urls[0] if urls else None
@@ -830,10 +867,18 @@ def main() -> None:
                 # sde CNAME; use it only for entrant identity, never result scores.
                 result_url = result_url_from_ended_card(page, race["url"])
                 result_urls = [result_url] if result_url else result_urls_from_race_cname(race["cname"])
+                if not result_urls:
+                    paired_candidate = paired_result_candidate_from_card_cname(race["cname"])
+                    if paired_candidate:
+                        result_urls = [paired_candidate]
                 result_errors = []
                 for candidate_url in result_urls:
                     try:
                         official_result = main_client.race_result(candidate_url)
+                        if not official_result_matches_target(official_result, race):
+                            raise RuntimeError(
+                                "JRA公式結果ページの日付・競馬場・Rが対象と一致しません"
+                            )
                         runners = runners_from_official_result_identity(official_result)
                         if runners:
                             result_url = candidate_url

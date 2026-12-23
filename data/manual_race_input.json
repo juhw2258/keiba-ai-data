@@ -78,5 +78,5 @@
     }
   ],
   "workouts": {},
-  "fixture_note": "Historical pre-race reconstruction. Exclude target-race result and all later outcomes. Pasted workout table mismatched; do not ingest. Retry after switching JRA CNAME access to official www.jra.go.jp host."
+  "fixture_note": "Historical pre-race reconstruction. Exclude target-race result and all later outcomes. Pasted workout table mismatched; do not ingest. Retry after switching JRA CNAME access to official www.jra.go.jp host. Profile parser regression rerun after current JRA h1 name fallback fix."
 }

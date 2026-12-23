@@ -834,6 +834,8 @@ def render_markdown(race: dict[str, Any]) -> str:
             lines.append("|---|---|---|---|---|---|")
     partial = [f"{s['stage']}:{s['name']}" for s in race["stage_status"] if s["status"] != "complete"]
     pipeline_timing = race.get("pipeline_timing") or {}
+    machine_elapsed = pipeline_timing.get("machine_elapsed_seconds")
+    machine_timing_label = f"{machine_elapsed:.3f}秒" if machine_elapsed is not None else "未計測"
     full_elapsed = pipeline_timing.get("full_process_elapsed_seconds")
     full_timing_label = (
         f"{full_elapsed:.3f}秒（{'120秒以内' if pipeline_timing.get('full_process_within_120_seconds') else '120秒超過'}）"
@@ -863,6 +865,7 @@ def render_markdown(race: dict[str, Any]) -> str:
         f"- ①再計算：{race['stage1']['recalculated']}",
         f"- 証拠充足：{'complete' if race['evidence_complete'] else 'PARTIAL_EVIDENCE'}",
         f"- 実行：{'complete' if race['execution_complete'] else 'partial'}",
+        f"- GitHub機械処理・引継ぎ：{machine_timing_label}",
         f"- JRA取得開始〜ChatGPT最終判断：{full_timing_label}",
         f"- 証拠不足工程：{'、'.join(partial) if partial else 'なし'}",
     ]

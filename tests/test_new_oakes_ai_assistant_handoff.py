@@ -27,6 +27,11 @@ class AssistantHandoffPacketTests(unittest.TestCase):
         self.assertEqual(race["race"]["race_key"], "20261227|中山|9")
         self.assertEqual(packet["machine_completed_stages"], list(range(2, 10)))
         self.assertEqual(packet["chatgpt_judgment_stages"], [10, 11, 12])
+        self.assertIn("started_at_utc", packet["pipeline_timing"])
+        self.assertIn("machine_handoff_created_at_utc", packet["pipeline_timing"])
+        self.assertIn("pipeline_timing", race["assistant_decision_request"]["response_schema"])
+        self.assertIn("assistant_judgment_completed_at_utc",
+                      race["assistant_decision_request"]["response_schema"]["pipeline_timing"])
         self.assertIn("race_key", race["assistant_decision_request"]["response_schema"])
         self.assertIn("win_bet", race["assistant_decision_request"]["response_schema"]["stage11"])
         self.assertIn("win_bet", race["assistant_decision_request"]["response_schema"]["stage11"]["selection_reasons"])

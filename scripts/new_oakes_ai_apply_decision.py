@@ -131,7 +131,6 @@ def apply_decision(prediction, decision):
         h = by_no[no]
         peaks = [finite(x.get("past_run_peak")) for x in rows if finite(x.get("past_run_peak")) is not None]
         peak_mean = sum(peaks) / len(peaks) if peaks else None
-        assistant_scores = {x["horse_number"]: x["score"] for x in normalized}
         lower_half = {x["horse_number"] for x in sorted(
             normalized, key=lambda x: (x["score"], -x["rank"])
         )[:len(rows) - len(rows)//2]}

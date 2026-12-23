@@ -184,6 +184,21 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
         self.assertFalse(timing["full_process_within_120_seconds"])
         self.assertTrue(timing["full_process_within_156_seconds"])
 
+    def test_final_artifact_timing_measures_until_json_creation(self):
+        from datetime import datetime, timezone
+        from new_oakes_ai_apply_decision import stamp_final_artifact_timing
+        prediction = {"races": [{
+            "date": "20261227", "venue": "中山", "race_number": 9,
+            "pipeline_timing": {"started_at_utc": "2026-12-23T18:00:00+00:00"},
+        }]}
+        stamp_final_artifact_timing(
+            prediction, datetime(2026, 12, 23, 18, 2, 36, tzinfo=timezone.utc)
+        )
+        timing = prediction["races"][0]["pipeline_timing"]
+        self.assertEqual(timing["final_artifact_elapsed_seconds"], 156.0)
+        self.assertTrue(timing["final_artifact_within_156_seconds"])
+        self.assertEqual(timing["final_artifact_timing_status"], "measured")
+
     def test_missing_full_process_timestamps_remain_unmeasured(self):
         result = apply_decision(self.prediction, self.decision)
         timing = result["races"][0]["pipeline_timing"]

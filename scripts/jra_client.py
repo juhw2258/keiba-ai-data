@@ -405,7 +405,7 @@ class JRAClient:
             heading = soup.find("h1")
             heading_text = heading.get_text(" ", strip=True) if heading else ""
             match = re.search(
-                r"競走馬情報\\s*([ぁ-んァ-ヶ一-龠々ー・]+)",
+                r"競走馬情報\s*([ぁ-んァ-ヶ一-龠々ー・]+)",
                 heading_text,
             )
             if match:

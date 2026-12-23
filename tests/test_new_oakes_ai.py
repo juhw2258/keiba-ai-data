@@ -243,6 +243,12 @@ class NewOakesPipelineTests(unittest.TestCase):
 
         decision = {
             "race_key": "20261227|中山|9",
+            "pipeline_timing": {
+                "started_at_utc": "2026-12-23T18:00:00+00:00",
+                "machine_handoff_created_at_utc": "2026-12-23T18:00:30+00:00",
+                "assistant_judgment_completed_at_utc": "2026-12-23T18:01:50+00:00",
+                "timing_source": "integration_test",
+            },
             "stage10": {"integrated_ranking": [
                 {"horse_number": "1", "rank": 1, "score": 90, "reason": "能力と条件"},
                 {"horse_number": "2", "rank": 2, "score": 87, "reason": "展開適性"},
@@ -280,6 +286,7 @@ class NewOakesPipelineTests(unittest.TestCase):
         report = new_oakes_ai.render_markdown(race)
         self.assertIn("ChatGPT_free_judgment", str(race["stage10"]["decision_source"]))
         self.assertIn("単勝評価：校正条件未達のため不可", report)
+        self.assertIn("JRA取得開始〜ChatGPT最終判断：110.000秒（120秒以内）", report)
         self.assertIn("テストホースC", report)
 
     def test_120_second_metric_does_not_claim_chatgpt_final_judgment(self):

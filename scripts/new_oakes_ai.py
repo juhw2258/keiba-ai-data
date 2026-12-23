@@ -516,13 +516,14 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
     opponent_order = evidence_ranking(rows, "opponent_level_average",
                                       ("opponent_level_peak", "direct_head_to_head_score"))
     workout_order = evidence_ranking(rows, "workout_score", ("workout_confidence",))
+    rows_by_no = {horse_no(h): h for h in rows}
     for item in opponent_order:
-        h = next(x for x in rows if horse_no(x) == item["horse_number"])
+        h = rows_by_no[item["horse_number"]]
         item["opponent_level_peak"] = h.get("opponent_level_peak")
         item["opponent_level_grade"] = opponent_grade(item["score"])
         item["global_rank"] = h.get("opponent_level_global_rank")
     for item in workout_order:
-        h = next(x for x in rows if horse_no(x) == item["horse_number"])
+        h = rows_by_no[item["horse_number"]]
         item["evidence"] = h.get("workout_evidence") or []
         item["confidence"] = h.get("workout_confidence")
 
@@ -727,8 +728,10 @@ def evidence_summary(items: Any) -> str:
 
 
 def render_markdown(race: dict[str, Any]) -> str:
-    opponent_by_no = {x["horse_number"]: x for x in race["opponent_level_ranking"]}
-    workout_by_no = {x["horse_number"]: x for x in race["workout_ranking"]}
+    opponent_by_no = {str(x["horse_number"]): x for x in race["opponent_level_ranking"]}
+    workout_by_no = {str(x["horse_number"]): x for x in race["workout_ranking"]}
+    ranking_by_no = {horse_no(x): x for x in race["ranking"]}
+    stage_status_by_no = {x["stage"]: x for x in race["stage_status"]}
     title = str(race.get("race_title") or "")
     title = title.removeprefix(f"{race.get('race_number')}R").strip()
     lines = [
@@ -743,7 +746,7 @@ def render_markdown(race: dict[str, Any]) -> str:
         "|---:|---:|---|---:|---:|---:|---:|---:|---|",
     ]
     for h in race["ability_ranking"]:
-        full = next(x for x in race["ranking"] if horse_no(x) == str(h["horse_number"]))
+        full = ranking_by_no[str(h["horse_number"])]
         opp = opponent_by_no.get(str(h["horse_number"]), {})
         lines.append(
             f"|{h['rank'] or '-'}|{h['horse_number']}|{h['horse_name']}|"
@@ -758,9 +761,9 @@ def render_markdown(race: dict[str, Any]) -> str:
         "|期待値順|馬番|馬名|単勝オッズ|勝率|3着以内率|期待値|単勝|",
         "|---:|---:|---|---:|---:|---:|---:|---|",
     ]
-    ev_stage = next(x for x in race["stage_status"] if x["stage"] == 6)
+    ev_stage = stage_status_by_no[6]
     for item in ev_stage["ranking"]:
-        horse = next(x for x in race["ranking"] if horse_no(x) == str(item["horse_number"]))
+        horse = ranking_by_no[str(item["horse_number"])]
         lines.append(
             f"|{item['rank'] or '-'}|{item['horse_number']}|{item['horse_name']}|"
             f"{item['odds'] if item['odds'] is not None else '-'}|"

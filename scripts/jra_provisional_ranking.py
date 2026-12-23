@@ -835,12 +835,16 @@ def enrich_condition_history(history, raw_reference_races):
         url = item.get("race_result_url")
         reference = (raw_reference_races or {}).get(url, {}) if url else {}
         if reference:
-            # Horse-profile history intentionally contains only date/venue.
-            # The official result page is the source for surface, distance,
-            # direction, course variant and actual going.
-            item["race_summary"] = reference.get("race_summary") or item.get("race_summary", "")
-            item["official_race_title"] = reference.get("race_title", "")
-            item["race_metrics"] = reference.get("race_metrics", {})
+            # Horse-profile history may already contain compact condition
+            # details. Replace it only when the fetched official result page
+            # actually exposes both surface and distance.
+            official_summary = str(reference.get("race_summary") or "")
+            has_surface = bool(re.search(r"(芝|ダート|ダ)", official_summary))
+            has_distance = bool(re.search(r"[\\d,]{3,5}\\s*(?:メートル|ｍ|m)", official_summary))
+            if has_surface and has_distance:
+                item["race_summary"] = official_summary
+                item["official_race_title"] = reference.get("race_title", "")
+                item["race_metrics"] = reference.get("race_metrics", {})
         enriched.append(item)
     return enriched
 

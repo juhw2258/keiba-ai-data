@@ -99,6 +99,13 @@ def validate(payload: dict) -> tuple[dict, dict, dict]:
         fail("all_runners_included=true が必要です")
     if not str(stage11.get("integrated_assessment","")).strip() or not str(stage12.get("conclusion","")).strip():
         fail("総合評価または結論が未入力")
+    required_reason_keys = ("axis", "expected_value_s", "win_bet", "hole_s",
+                            "one_change_longshot", "pico", "secondary")
+    reasons = stage11.get("selection_reasons") or {}
+    if any(not str(reasons.get(key, "")).strip() for key in required_reason_keys):
+        fail("⑪の軸・期待値S・単勝・穴S・一変大穴・ピコ・紐の選定理由をすべて記載してください")
+    if not str(stage11.get("race_confidence_grade", "")).strip() or not str(stage11.get("race_shape", "")).strip():
+        fail("レース自信度またはペース判断が未入力")
     # Keep the system-produced Stage 1 payload byte-for-byte equivalent in the final artifact.
     final = {
         "schema_version": "1.0.0",

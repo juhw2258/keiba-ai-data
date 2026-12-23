@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -31,6 +32,48 @@ def finite(value):
         return None
 
 
+def parse_utc_timestamp(value, field):
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} must be an ISO-8601 timestamp or null")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"{field} must be a valid ISO-8601 timestamp") from exc
+    if parsed.tzinfo is None:
+        raise ValueError(f"{field} must include a timezone")
+    return parsed.astimezone(timezone.utc)
+
+
+def calculate_pipeline_timing(value):
+    value = value if isinstance(value, dict) else {}
+    started_raw = value.get("started_at_utc")
+    handoff_raw = value.get("machine_handoff_created_at_utc")
+    completed_raw = value.get("assistant_judgment_completed_at_utc")
+    started = parse_utc_timestamp(started_raw, "pipeline_timing.started_at_utc")
+    handoff = parse_utc_timestamp(handoff_raw, "pipeline_timing.machine_handoff_created_at_utc")
+    completed = parse_utc_timestamp(completed_raw, "pipeline_timing.assistant_judgment_completed_at_utc")
+    machine_elapsed = (handoff - started).total_seconds() if started and handoff else None
+    full_elapsed = (completed - started).total_seconds() if started and completed else None
+    if machine_elapsed is not None and machine_elapsed < 0:
+        raise ValueError("machine handoff timestamp precedes pipeline start")
+    if full_elapsed is not None and full_elapsed < 0:
+        raise ValueError("assistant judgment timestamp precedes pipeline start")
+    return {
+        "started_at_utc": started.isoformat() if started else None,
+        "machine_handoff_created_at_utc": handoff.isoformat() if handoff else None,
+        "assistant_judgment_completed_at_utc": completed.isoformat() if completed else None,
+        "machine_elapsed_seconds": round(machine_elapsed, 3) if machine_elapsed is not None else None,
+        "full_process_elapsed_seconds": round(full_elapsed, 3) if full_elapsed is not None else None,
+        "machine_handoff_within_120_seconds": bool(machine_elapsed is not None and machine_elapsed <= 120),
+        "full_process_within_120_seconds": bool(full_elapsed is not None and full_elapsed <= 120)
+            if full_elapsed is not None else None,
+        "full_process_timing_status": "measured" if full_elapsed is not None else "not_measured_missing_timestamps",
+        "timing_source": value.get("timing_source", "chatgpt_handoff_timestamp"),
+    }
+
+
 def apply_decision(prediction, decision):
     if not isinstance(decision, dict):
         raise ValueError("decision must be an object")
@@ -40,6 +83,7 @@ def apply_decision(prediction, decision):
     if len(matches) != 1:
         raise ValueError(f"race_key must identify exactly one race: {race_key}")
     race = matches[0]
+    pipeline_timing = calculate_pipeline_timing(decision.get("pipeline_timing"))
     if race.get("stage1", {}).get("recalculated") is not False:
         raise ValueError("stage 1 must remain immutable")
     rows = race.get("ranking") or []
@@ -253,6 +297,7 @@ def apply_decision(prediction, decision):
         "one_change_longshot": by_no[roles["one_change_longshot"]].get("horse_name") if roles["one_change_longshot"] else None,
         "summary": s12["conclusion"],
     }
+    race["pipeline_timing"] = pipeline_timing
     race["assistant_judgment_status"] = "complete"
     race["evidence_complete"] = all(x.get("status") == "complete" for x in race.get("stage_status", []))
     race["complete"] = race["evidence_complete"]
@@ -260,6 +305,7 @@ def apply_decision(prediction, decision):
     prediction["status"] = "complete" if prediction.get("races") and all(r.get("complete") for r in prediction["races"]) else "PARTIAL_EVIDENCE"
     prediction["execution_status"] = "complete" if prediction.get("races") and all(r.get("execution_complete") for r in prediction["races"]) else "partial_execution"
     prediction["decision_engine"] = "free_local_analysis_plus_chatgpt_handoff"
+    prediction["pipeline_timing"] = pipeline_timing
     prediction["paid_api_used"] = False
     prediction["openai_api_used"] = False
     return prediction

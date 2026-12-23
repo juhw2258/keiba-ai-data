@@ -135,7 +135,7 @@ def apply_decision(prediction, decision):
         if not isinstance(reason, str) or not reason.strip():
             raise ValueError(f"stage10 reason is required: {no}")
         seen.add(no)
-        normalized.append({**item, "horse_number": no, "score": round(score, 2)})
+        normalized.append({**item, "horse_number": no, "score": round(score, 2) if score is not None else None})
     if seen != available or {x["rank"] for x in normalized} != set(range(1, len(rows) + 1)):
         raise ValueError("stage10 must rank every runner exactly once from 1..N")
     normalized.sort(key=lambda x: x["rank"])

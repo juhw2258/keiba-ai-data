@@ -25,6 +25,7 @@ class AssistantHandoffPacketTests(unittest.TestCase):
         self.assertEqual(packet["chatgpt_judgment_stages"], [10, 11, 12])
         self.assertIn("race_key", race["assistant_decision_request"]["response_schema"])
         self.assertIn("win_bet", race["assistant_decision_request"]["response_schema"]["stage11"])
+        self.assertIn("win_bet", race["assistant_decision_request"]["response_schema"]["stage11"]["selection_reasons"])
         self.assertIn("marks", race["assistant_decision_request"]["response_schema"]["stage12"])
         self.assertEqual(race["assistant_decision_request"]["status"], "pending_chatgpt_judgment")
         instructions = " ".join(race["assistant_decision_request"]["instructions"])

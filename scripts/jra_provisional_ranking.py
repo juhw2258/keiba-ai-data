@@ -1146,10 +1146,17 @@ def main():
           try: workout_confidence=float(workout_confidence) if workout_confidence is not None else 0.0
           except (TypeError,ValueError): workout_confidence=0.0
           strong_workout=is_two_year_old_new_or_maiden(race)
-          provisional,workout_weight_applied=combine_ability_score(
-            horse.get("past_run_composite"),horse.get("condition_fit_score"),
-            workout_score,strong_workout,workout_confidence
-          )
+          two_year_old_target=is_two_year_old_race(race)
+          if two_year_old_target:
+            provisional=combine_two_year_old_ability_score(
+              horse.get("past_run_composite"),horse.get("opponent_level_average")
+            )
+            workout_weight_applied=0.0
+          else:
+            provisional,workout_weight_applied=combine_ability_score(
+              horse.get("past_run_composite"),horse.get("condition_fit_score"),
+              workout_score,strong_workout,workout_confidence
+            )
           adjustment=horse.get("combined_condition_adjustment") or 0.0
           final_score=apply_track_bias_adjustment(provisional,adjustment)
           horse.update({
@@ -1163,8 +1170,19 @@ def main():
             "workout_context":"2歳新馬・未勝利（強め）" if strong_workout else "通常レース（補助）",
             "base_provisional_score":round(provisional,1) if provisional is not None else None,
             "condition_adjusted_score":final_score,"provisional_score":final_score,
-            "ability_status":"SCORED" if horse.get("past_run_score_count",0) else "NO_PAST_RUNS" if horse.get("ability_status")=="WORKOUT_ONLY" else horse.get("ability_status"),
-            "ability_note":"過去走評価＋過去対戦レベル統合（調教点は能力順位に不使用）" if horse.get("past_run_score_count",0) else "過去走の能力材料不足。調教点のみでは能力順位を作らない",
+            "ability_status":(
+              ("SCORED_60_40" if provisional is not None else
+               "INCOMPLETE_60_40_OPPONENT" if horse.get("past_run_composite") is not None and horse.get("opponent_level_average") is None else
+               "INCOMPLETE_60_40_PAST_RUN" if horse.get("opponent_level_average") is not None and horse.get("past_run_composite") is None else
+               "INCOMPLETE_60_40_BOTH")
+              if two_year_old_target else
+              ("SCORED" if horse.get("past_run_score_count",0) else "NO_PAST_RUNS" if horse.get("ability_status")=="WORKOUT_ONLY" else horse.get("ability_status"))
+            ),
+            "ability_note":(
+              "2歳戦：過去走60%＋過去対戦レベル40%。両方の根拠が揃った場合のみ能力点を算出。調教・条件適性は能力点に混入させない"
+              if two_year_old_target else
+              ("過去走評価＋条件適性補助。調教点は能力順位に不使用" if horse.get("past_run_score_count",0) else "過去走の能力材料不足。調教点のみでは能力順位を作らない")
+            ),
           })
           horse.setdefault("coverage",{})["workout"]="provided" if workout_score is not None else "not_available"
           rows.append(horse)

@@ -70,6 +70,8 @@ jobs:
           path: .cache/jra
           key: jra-pages-${{ runner.os }}-manual-${{ github.run_id }}
           restore-keys: |
+            jra-pages-${{ runner.os }}-all-race-
+            jra-pages-${{ runner.os }}-manual-
             jra-pages-${{ runner.os }}-
           save-always: true
       - name: Install dependencies

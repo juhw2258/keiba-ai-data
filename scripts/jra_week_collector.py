@@ -18,7 +18,7 @@ from urllib.parse import quote, unquote, urljoin, urlparse, parse_qs
 
 from bs4 import BeautifulSoup
 
-from jra_client import JRAClient, parse_final_3f
+from jra_client import JRAClient, jra_action_url, parse_final_3f
 
 BASE = "https://www.jra.go.jp/JRADB/accessD.html"
 HOME = "https://www.jra.go.jp/"
@@ -317,11 +317,9 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
                 history_status = "parsed"
                 for item in history_row.find_all("li"):
                     summary = item.get_text(" ", strip=True)
-                    result_link = next(
-                        (
-                            a for a in item.find_all("a")
-                            if "accessS.html" in a.get("href", "")
-                        ),
+                    result_url = next(
+                        (url for link in item.find_all("a")
+                         if (url := jra_action_url(link, page_url, "accessS.html"))),
                         None,
                     )
                     if not re.search(r"20\d{2}年", summary):
@@ -329,7 +327,7 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
                     history.append({
                         "race_summary": summary,
                         "result_summary": summary,
-                        "race_result_url": urljoin(page_url, result_link.get("href", "")) if result_link else None,
+                        "race_result_url": result_url,
                     })
                 date_count = len(re.findall(r"20\d{2}年", history_text))
                 if date_count > len(history):

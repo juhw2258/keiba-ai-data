@@ -325,7 +325,10 @@ class ClassicPredictionTests(unittest.TestCase):
                 for i in range(1, 5)
             ],
         }
-        result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
+        market = {"horses": {"3": {"win_odds": 20.0}, "4": {"win_odds": 30.0}}}
+        calibration = {"validated": True, "race_count": 100, "temperature": 5.5}
+        result = classic.build_race(race, 0, market, {}, {}, {}, {}, calibration, "2026-12-20")
+        self.assertTrue(result["probability_calibrated"])
         self.assertEqual(result["assistant_judgment_status"], "pending")
         self.assertEqual(result["final_marks"], [])
         self.assertIsNone(result["roles"]["expected_value_s"])

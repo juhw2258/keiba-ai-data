@@ -80,6 +80,11 @@ class AssistantDecisionFinalizerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             apply_decision(self.prediction, self.decision)
 
+    def test_requires_win_bet_selection_reason(self):
+        self.decision["stage11"]["selection_reasons"].pop("win_bet")
+        with self.assertRaisesRegex(ValueError, "selection reason required: win_bet"):
+            apply_decision(self.prediction, self.decision)
+
 
 if __name__ == "__main__":
     unittest.main()

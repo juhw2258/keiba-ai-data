@@ -661,7 +661,22 @@ def main() -> None:
                     )
                 ]
             if not runners:
-                raise RuntimeError("出馬表の出走馬リンクを抽出できませんでした")
+                # Preserve compact diagnostics from the official response so a
+                # JRA markup/CNAME change can be repaired without guessing.
+                anchors = [
+                    {"text": a.get_text(" ", strip=True)[:80], "href": str(a.get("href", ""))[:240]}
+                    for a in page.find_all("a")
+                    if any(token in str(a.get("href", "")) for token in ("accessU", "accessS", "accessD", "CNAME"))
+                ][:30]
+                page_text = page.get_text(" ", strip=True)[:1200]
+                raise RuntimeError(
+                    "出馬表の出走馬リンクを抽出できませんでした; "
+                    + json.dumps({
+                        "title": page.title.get_text(" ", strip=True) if page.title else None,
+                        "text": page_text, "candidate_links": anchors,
+                        "html_prefix": str(page)[:1200],
+                    }, ensure_ascii=False)
+                )
             for runner in runners:
                 # Four complete card rows are sufficient for the requested
                 # latest-four window. Fewer than four rows must be checked against

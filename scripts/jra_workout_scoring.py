@@ -142,12 +142,25 @@ def normalize_cohort_data(data):
     """Normalize clocks only against same-day, same-center and same-course cohorts."""
     cohort_groups = {}
     cohort_records = list(data.get("cohort_records") or [])
-    if not cohort_records:
-        # If no external cohort is supplied, compare the entered runners only
-        # within identical date/center/course/going/distance groups.
-        for horse_number, horse in (data.get("horses") or {}).items():
-            for workout in horse.get("workouts", []):
-                cohort_records.append({**workout, "horse_number": horse_number})
+    # Always add per-runner observations to the comparison pool. A merged input
+    # can contain a small public-provider cohort plus a larger user-supplied
+    # JRA-paste cohort; treating any external cohort as exhaustive would drop
+    # the manual sessions and silently prevent valid same-condition scoring.
+    def cohort_identity(record):
+        return tuple(str(record.get(key) or "") for key in (
+            "horse_number", "horse_id", "horse_name", "date", "training_type",
+            "center", "course", "direction", "going", "total_distance_f",
+            "total_4f_seconds", "total_time_seconds", "total_3f_seconds",
+            "total_2f_seconds", "last_2f_seconds", "last_1f_seconds",
+        ))
+    seen_cohort_records = {cohort_identity(row) for row in cohort_records}
+    for horse_number, horse in (data.get("horses") or {}).items():
+        for workout in horse.get("workouts", []):
+            record = {**workout, "horse_number": horse_number}
+            identity = cohort_identity(record)
+            if identity not in seen_cohort_records:
+                cohort_records.append(record)
+                seen_cohort_records.add(identity)
     for record in cohort_records:
         key = (
             record.get("date"), record.get("training_type"),

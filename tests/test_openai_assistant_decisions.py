@@ -1,10 +1,15 @@
 import json
+import os
 import sys
+import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import openai_assistant_decisions as api
+import jra_classic_prediction as classic
 
 
 class FakeResponse:
@@ -119,6 +124,48 @@ class OpenAIAssistantDecisionTests(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, "did not complete"):
             api.request_decision(self.race, api_key="test-key", model="test-model", opener=opener)
+
+
+    def test_cli_api_mode_finalizes_stages_10_to_12_and_reports_execution_complete(self):
+        race = {
+            "date": "2026-12-20", "venue": "中山", "race_number": 9,
+            "conditions": {"surface": "芝", "distance_m": 1800},
+            "pace_forecast": {"scenario": "ミドルペース想定", "coverage": 1.0},
+            "opponent_level_coverage": 1.0,
+            "ranking": [
+                {"horse_number": 1, "horse_name": "A", "provisional_score": 90,
+                 "condition_adjusted_score": 90, "past_run_average": 85, "past_run_peak": 92,
+                 "opponent_level_average": 80, "opponent_level_peak": 90},
+                {"horse_number": 2, "horse_name": "B", "provisional_score": 80,
+                 "condition_adjusted_score": 80, "past_run_average": 78, "past_run_peak": 82,
+                 "opponent_level_average": 70, "opponent_level_peak": 82},
+            ],
+        }
+        decision = {
+            "race_key": "2026-12-20|中山|9",
+            "stage10": {"integrated_assessment": "能力・展開を総合", "race_confidence_grade": "B", "race_shape": "ミドル"},
+            "stage11": {"axis": ["1", "2"], "expected_value_s": None, "win_bet": None,
+                        "hole_s": None, "one_change_longshot": None, "pico": [], "secondary": []},
+            "stage12": {"purchase_order": ["1", "2"], "buy_cutoff_after": 1,
+                        "marks": {"1": "◎", "2": "△"}, "conclusion": "軸1頭を購入"},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            ranking_path = Path(directory) / "ranking.json"
+            output_path = Path(directory) / "output.json"
+            ranking_path.write_text(json.dumps({"races": [race]}), encoding="utf-8")
+            argv = ["jra_classic_prediction.py", "--ranking", str(ranking_path),
+                    "--assistant-api", "--output", str(output_path)]
+            with patch.object(sys, "argv", argv), \
+                 patch.dict(os.environ, {"OPENAI_API_KEY": "test-key", "OPENAI_MODEL": "test-model"}), \
+                 patch("openai_assistant_decisions.generate_decisions", return_value=[decision]):
+                classic.main()
+            output = json.loads(output_path.read_text(encoding="utf-8"))
+        final_race = output["races"][0]
+        self.assertEqual(final_race["assistant_judgment_status"], "complete")
+        self.assertTrue(final_race["execution_complete"])
+        self.assertEqual([x["status"] for x in final_race["stage_status"][9:]], ["complete", "complete", "complete"])
+        self.assertEqual(final_race["buy_line"], ["A"])
+        self.assertEqual(output["execution_status"], "complete")
 
 
 if __name__ == "__main__":

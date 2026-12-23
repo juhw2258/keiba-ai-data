@@ -131,11 +131,13 @@ jobs:
           runner_numbers = {str(int(h["horse_number"])) for h in runners
                             if h.get("horse_number") is not None}
           manual = json.loads(Path("jra_manual_workouts.json").read_text(encoding="utf-8"))
-          manual_horses = manual.get("horses") or {}
+          manual_horses = {str(int(k)): v for k, v in (manual.get("horses") or {}).items()
+                           if str(k).isdigit()}
           observations_path = Path("jra_manual_workout_observations.json")
           observations = (json.loads(observations_path.read_text(encoding="utf-8"))
                           if observations_path.exists() else {})
-          observation_horses = observations.get("horses") or {}
+          observation_horses = {str(int(k)): v for k, v in (observations.get("horses") or {}).items()
+                                if str(k).isdigit()}
           covered = set()
           for number in runner_numbers:
               score_row = manual_horses.get(number) or {}

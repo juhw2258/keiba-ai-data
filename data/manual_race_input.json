@@ -82,7 +82,7 @@
     "source": "not_supplied_in_reconstructed_input",
     "horses": {}
   },
-  "fixture_note": "2026-12-20中京7R全16頭。出馬表・調教欄はユーザー貼付データ。過去走はJRA公式から別途取得し、欠損を補完しない。 JRA POST fallback verification rerun. Retry with validated paired official result candidate. Collector accepts official JRA result heading notation 7レース. JRA official entry/result URLs independently verified. Rerun after restoring exact JRA result identity verifier. Rerun with restored exact JRA result identity check. Rerun after exact JRA race-number extraction regex correction. Retry with regression-tested JRA result identity verifier. Final retry after JRA full-page 7レース extraction fix. Retry with exact official result identity fallback and strict full-field verification.",
+  "fixture_note": "2026-12-20中京7R全16頭。出馬表・調教欄はユーザー貼付データ。過去走はJRA公式から別途取得し、欠損を補完しない。 JRA POST fallback verification rerun. Retry with validated paired official result candidate. Collector accepts official JRA result heading notation 7レース. JRA official entry/result URLs independently verified. Rerun after restoring exact JRA result identity verifier. Rerun with restored exact JRA result identity check. Rerun after exact JRA race-number extraction regex correction. Retry with regression-tested JRA result identity verifier. Final retry after JRA full-page 7レース extraction fix. Retry with exact official result identity fallback and strict full-field verification. Corrected wood/CW/P/B workout split columns to actual 4F/3F values and retained 5F/6F/7F totals; preserve 4F hill laps.",
   "cname": "pw01dde1007202604060720261220/A6",
   "workout_observations": {
     "format": "jra_paste",
@@ -183,16 +183,17 @@
             "course": "W",
             "direction": "不明",
             "going": "良",
-            "total_4f_seconds": 71.4,
-            "total_3f_seconds": 55.1,
-            "total_2f_seconds": 39.4,
+            "total_4f_seconds": 55.1,
+            "total_3f_seconds": 39.4,
             "last_1f_seconds": 13,
             "work_style": "馬なり余力",
             "split_5f_seconds": 71.4,
             "split_4f_seconds": 55.1,
             "split_3f_seconds": 39.4,
             "split_2f_seconds": 13,
-            "course_lane": "3"
+            "course_lane": "3",
+            "total_distance_f": 5,
+            "total_5f_seconds": 71.4
           },
           {
             "date": "2026-12-04",
@@ -320,12 +321,13 @@
             "course": "W",
             "direction": "不明",
             "going": "良",
-            "total_4f_seconds": 69.2,
-            "total_3f_seconds": 53.7,
-            "total_2f_seconds": 37.9,
+            "total_4f_seconds": 53.7,
+            "total_3f_seconds": 37.9,
             "last_1f_seconds": 11.9,
             "work_style": "馬なり余力",
-            "course_lane": "6"
+            "course_lane": "6",
+            "total_distance_f": 5,
+            "total_5f_seconds": 69.2
           },
           {
             "date": "2026-12-09",
@@ -334,14 +336,15 @@
             "course": "W",
             "direction": "不明",
             "going": "重",
-            "total_4f_seconds": 68.5,
-            "total_3f_seconds": 53.3,
-            "total_2f_seconds": 38.4,
+            "total_4f_seconds": 53.3,
+            "total_3f_seconds": 38.4,
             "last_1f_seconds": 11.6,
             "work_style": "強めに追う",
             "course_lane": "7",
             "partner": "アレックスケー（二歳1勝）",
-            "partner_note": "外0.2秒先行同入"
+            "partner_note": "外0.2秒先行同入",
+            "total_distance_f": 5,
+            "total_5f_seconds": 68.5
           },
           {
             "date": "2026-12-13",
@@ -363,14 +366,15 @@
             "course": "W",
             "direction": "不明",
             "going": "稍重",
-            "total_4f_seconds": 68.3,
-            "total_3f_seconds": 52.4,
-            "total_2f_seconds": 36.9,
+            "total_4f_seconds": 52.4,
+            "total_3f_seconds": 36.9,
             "last_1f_seconds": 11.6,
             "work_style": "強めに追う",
             "course_lane": "7",
             "partner": "ウィステリアリヴァ（古馬3勝）",
-            "partner_note": "馬なりの外0.4秒先行同入"
+            "partner_note": "馬なりの外0.4秒先行同入",
+            "total_distance_f": 5,
+            "total_5f_seconds": 68.3
           }
         ]
       },
@@ -383,12 +387,14 @@
             "course": "W",
             "direction": "不明",
             "going": "良",
-            "total_4f_seconds": 83.1,
-            "total_3f_seconds": 68,
-            "total_2f_seconds": 53.9,
+            "total_4f_seconds": 53.9,
+            "total_3f_seconds": 39.4,
             "last_1f_seconds": 12.1,
             "work_style": "G前仕掛け",
-            "course_lane": "4"
+            "course_lane": "4",
+            "total_distance_f": 6,
+            "total_6f_seconds": 83.1,
+            "total_5f_seconds": 68
           },
           {
             "date": "2026-12-06",
@@ -397,12 +403,14 @@
             "course": "W",
             "direction": "不明",
             "going": "良",
-            "total_4f_seconds": 88.1,
-            "total_3f_seconds": 72,
-            "total_2f_seconds": 56.5,
+            "total_4f_seconds": 56.5,
+            "total_3f_seconds": 41.3,
             "last_1f_seconds": 12.8,
             "work_style": "馬なり余力",
-            "course_lane": "3"
+            "course_lane": "3",
+            "total_distance_f": 6,
+            "total_6f_seconds": 88.1,
+            "total_5f_seconds": 72
           },
           {
             "date": "2026-12-11",
@@ -411,12 +419,13 @@
             "course": "P",
             "direction": "不明",
             "going": "良",
-            "total_4f_seconds": 70.2,
-            "total_3f_seconds": 55.3,
-            "total_2f_seconds": 41.2,
+            "total_4f_seconds": 55.3,
+            "total_3f_seconds": 41.2,
             "last_1f_seconds": 12.9,
             "work_style": "馬なり余力",
-            "course_lane": "6"
+            "course_lane": "6",
+            "total_distance_f": 5,
+            "total_5f_seconds": 70.2
           },
           {
             "date": "2026-12-16",
@@ -425,12 +434,13 @@
             "course": "P",
             "direction": "不明",
             "going": "良",
-            "total_4f_seconds": 68,
-            "total_3f_seconds": 53.2,
-            "total_2f_seconds": 39.3,
+            "total_4f_seconds": 53.2,
+            "total_3f_seconds": 39.3,
             "last_1f_seconds": 11.9,
             "work_style": "馬なり余力",
-            "course_lane": "8"
+            "course_lane": "8",
+            "total_distance_f": 5,
+            "total_5f_seconds": 68
           }
         ]
       },
@@ -443,11 +453,13 @@
             "course": "CW",
             "direction": "不明",
             "going": "重",
-            "total_3f_seconds": 54.5,
+            "total_3f_seconds": 39.3,
             "total_2f_seconds": 39.3,
             "last_1f_seconds": 13.2,
             "work_style": "馬なり余力",
-            "course_lane": "5"
+            "course_lane": "5",
+            "total_distance_f": 4,
+            "total_4f_seconds": 54.5
           },
           {
             "date": "2026-12-11",
@@ -456,13 +468,15 @@
             "course": "CW",
             "direction": "不明",
             "going": "重",
-            "total_4f_seconds": 99.8,
-            "total_3f_seconds": 67.6,
-            "total_2f_seconds": 52.9,
+            "total_4f_seconds": 52.9,
+            "total_3f_seconds": 38.3,
             "last_1f_seconds": 11.9,
             "work_style": "一杯に追う",
             "course_lane": "8",
-            "seven_furlong_seconds": 99.8
+            "seven_furlong_seconds": 99.8,
+            "total_distance_f": 7,
+            "total_7f_seconds": 99.8,
+            "total_5f_seconds": 67.6
           },
           {
             "date": "2026-12-16",
@@ -471,12 +485,14 @@
             "course": "B",
             "direction": "不明",
             "going": "稍重",
-            "total_4f_seconds": 80.5,
-            "total_3f_seconds": 65,
-            "total_2f_seconds": 50.2,
+            "total_4f_seconds": 50.2,
+            "total_3f_seconds": 37.2,
             "last_1f_seconds": 11.8,
             "work_style": "強めに追う",
-            "course_lane": "8"
+            "course_lane": "8",
+            "total_distance_f": 6,
+            "total_6f_seconds": 80.5,
+            "total_5f_seconds": 65
           }
         ]
       },
@@ -502,14 +518,15 @@
             "course": "W",
             "direction": "不明",
             "going": "重",
-            "total_4f_seconds": 70.3,
-            "total_3f_seconds": 54.3,
-            "total_2f_seconds": 39.2,
+            "total_4f_seconds": 54.3,
+            "total_3f_seconds": 39.2,
             "last_1f_seconds": 12,
             "work_style": "馬なり余力",
             "course_lane": "9",
             "partner": "マイネルカエルラ（二歳未勝）",
-            "partner_note": "外0.3秒先行0.2秒遅れ"
+            "partner_note": "外0.3秒先行0.2秒遅れ",
+            "total_distance_f": 5,
+            "total_5f_seconds": 70.3
           },
           {
             "date": "2026-12-13",
@@ -533,14 +550,15 @@
             "course": "W",
             "direction": "不明",
             "going": "稍重",
-            "total_4f_seconds": 71.5,
-            "total_3f_seconds": 55.4,
-            "total_2f_seconds": 39.6,
+            "total_4f_seconds": 55.4,
+            "total_3f_seconds": 39.6,
             "last_1f_seconds": 11.8,
             "work_style": "馬なり余力",
             "course_lane": "4",
             "partner": "ジャンブルビー（新馬）",
-            "partner_note": "外0.6秒先行同入"
+            "partner_note": "外0.6秒先行同入",
+            "total_distance_f": 5,
+            "total_5f_seconds": 71.5
           }
         ]
       },
@@ -609,12 +627,14 @@
             "course": "CW",
             "direction": "不明",
             "going": "重",
-            "total_4f_seconds": 83.4,
-            "total_3f_seconds": 66.9,
-            "total_2f_seconds": 52.2,
+            "total_4f_seconds": 52.2,
+            "total_3f_seconds": 37.2,
             "last_1f_seconds": 11.8,
             "work_style": "強めに追う",
-            "course_lane": "6"
+            "course_lane": "6",
+            "total_distance_f": 6,
+            "total_6f_seconds": 83.4,
+            "total_5f_seconds": 66.9
           },
           {
             "date": "2026-12-13",
@@ -636,12 +656,13 @@
             "course": "CW",
             "direction": "不明",
             "going": "稍重",
-            "total_4f_seconds": 66.4,
-            "total_3f_seconds": 51.1,
-            "total_2f_seconds": 36.7,
+            "total_4f_seconds": 51.1,
+            "total_3f_seconds": 36.7,
             "last_1f_seconds": 12,
             "work_style": "一杯に追う",
-            "course_lane": "6"
+            "course_lane": "6",
+            "total_distance_f": 5,
+            "total_5f_seconds": 66.4
           }
         ]
       },
@@ -654,12 +675,14 @@
             "course": "W",
             "direction": "不明",
             "going": "良",
-            "total_4f_seconds": 85.2,
-            "total_3f_seconds": 68.4,
-            "total_2f_seconds": 53.3,
+            "total_4f_seconds": 53.3,
+            "total_3f_seconds": 38.7,
             "last_1f_seconds": 12.1,
             "work_style": "強めに追う",
-            "course_lane": "5"
+            "course_lane": "5",
+            "total_distance_f": 6,
+            "total_6f_seconds": 85.2,
+            "total_5f_seconds": 68.4
           },
           {
             "date": "2026-12-11",
@@ -668,14 +691,16 @@
             "course": "W",
             "direction": "不明",
             "going": "稍重",
-            "total_4f_seconds": 85.2,
-            "total_3f_seconds": 68.7,
-            "total_2f_seconds": 53.9,
+            "total_4f_seconds": 53.9,
+            "total_3f_seconds": 39.1,
             "last_1f_seconds": 11.8,
             "work_style": "馬なり余力",
             "course_lane": "7",
             "partner": "ノルトハウゼン（二歳未勝）",
-            "partner_note": "外0.5秒先行0.1秒遅れ"
+            "partner_note": "外0.5秒先行0.1秒遅れ",
+            "total_distance_f": 6,
+            "total_6f_seconds": 85.2,
+            "total_5f_seconds": 68.7
           },
           {
             "date": "2026-12-16",
@@ -763,12 +788,14 @@
             "course": "W",
             "direction": "不明",
             "going": "良",
-            "total_4f_seconds": 83.2,
-            "total_3f_seconds": 67.4,
-            "total_2f_seconds": 52.7,
+            "total_4f_seconds": 52.7,
+            "total_3f_seconds": 38.8,
             "last_1f_seconds": 12.4,
             "work_style": "馬なり余力",
-            "course_lane": "9"
+            "course_lane": "9",
+            "total_distance_f": 6,
+            "total_6f_seconds": 83.2,
+            "total_5f_seconds": 67.4
           },
           {
             "date": "2026-12-10",
@@ -777,12 +804,13 @@
             "course": "W",
             "direction": "不明",
             "going": "重",
-            "total_4f_seconds": 70.8,
-            "total_3f_seconds": 54.4,
-            "total_2f_seconds": 39.6,
+            "total_4f_seconds": 54.4,
+            "total_3f_seconds": 39.6,
             "last_1f_seconds": 12.3,
             "work_style": "馬なり余力",
-            "course_lane": "3"
+            "course_lane": "3",
+            "total_distance_f": 5,
+            "total_5f_seconds": 70.8
           },
           {
             "date": "2026-12-16",
@@ -791,12 +819,14 @@
             "course": "W",
             "direction": "不明",
             "going": "稍重",
-            "total_4f_seconds": 81.6,
-            "total_3f_seconds": 65.7,
-            "total_2f_seconds": 51.5,
+            "total_4f_seconds": 51.5,
+            "total_3f_seconds": 38.5,
             "last_1f_seconds": 13,
             "work_style": "馬なり余力",
-            "course_lane": "2"
+            "course_lane": "2",
+            "total_distance_f": 6,
+            "total_6f_seconds": 81.6,
+            "total_5f_seconds": 65.7
           }
         ]
       },
@@ -809,12 +839,13 @@
             "course": "W",
             "direction": "不明",
             "going": "重",
-            "total_4f_seconds": 67.7,
-            "total_3f_seconds": 52.6,
-            "total_2f_seconds": 38.3,
+            "total_4f_seconds": 52.6,
+            "total_3f_seconds": 38.3,
             "last_1f_seconds": 12.2,
             "work_style": "馬なり余力",
-            "course_lane": "6"
+            "course_lane": "6",
+            "total_distance_f": 5,
+            "total_5f_seconds": 67.7
           }
         ]
       }

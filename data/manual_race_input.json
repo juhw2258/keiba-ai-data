@@ -78,5 +78,5 @@
     }
   ],
   "workouts": {},
-  "fixture_note": "Historical pre-race reconstruction. Re-run after fixing official reference-race result parsing: preserve race class, finish times, margins and final 3F so all two-year-old runners can receive evidence-based opponent scores; keep 60/40 weighting and workouts separate. Regression rerun after inline-cell parser compatibility fix."
+  "fixture_note": "Historical pre-race reconstruction. Re-run after fixing official reference-race result parsing: preserve race class, finish times, margins and final 3F so all two-year-old runners can receive evidence-based opponent scores; keep 60/40 weighting and workouts separate. Regression rerun after inline-cell parser compatibility fix. Regression rerun after restricting class metadata to the official race-body section; ignore unrelated G1 navigation labels."
 }

@@ -857,11 +857,22 @@ def score_condition_fit(history, target_conditions, target_venue):
     evidence=[]
     for past in history[:4]:
         summary=f"{past.get('race_summary','')} {past.get('result_summary','')}"
-        surface_match=re.search(r"(芝|ダート|ダ)\s*([\d,]+)", summary)
-        if not surface_match:
-            continue
-        past_surface="ダート" if surface_match.group(1) == "ダ" else surface_match.group(1)
-        past_distance=int(surface_match.group(2).replace(",",""))
+        surface_match=re.search(r"(芝|ダート|ダ)(?:\s*[:：]?\s*(良|稍重|重|不良))?", summary)
+        distance_match=re.search(
+            r"(?:コース\s*[：:]?\s*)?([\d,]{3,4})\s*(?:メートル|ｍ|m)",
+            summary,
+        )
+        if not surface_match or not distance_match:
+            # Legacy compact forms such as "芝1600" remain supported.
+            compact_match=re.search(r"(芝|ダート|ダ)\s*([\d,]{3,4})", summary)
+            if not compact_match:
+                continue
+            surface_text=compact_match.group(1)
+            past_distance=int(compact_match.group(2).replace(",",""))
+        else:
+            surface_text=surface_match.group(1)
+            past_distance=int(distance_match.group(1).replace(",",""))
+        past_surface="ダート" if surface_text == "ダ" else surface_text
         points=30 if past_surface==target_surface else 0
         distance_gap=abs(past_distance-int(target_distance))
         points += 30 if distance_gap<=200 else 20 if distance_gap<=400 else 10 if distance_gap<=600 else 0

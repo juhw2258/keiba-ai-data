@@ -103,6 +103,43 @@ class ProvisionalRankingTests(unittest.TestCase):
             "race_title": "２歳１勝クラス"
         }))
 
+    def test_all_two_year_old_categories_use_the_same_target_race_detection(self):
+        self.assertTrue(ranking.is_two_year_old_race({"race_title": "2歳新馬"}))
+        self.assertTrue(ranking.is_two_year_old_race({"race_title": "2歳未勝利"}))
+        self.assertTrue(ranking.is_two_year_old_race({"race_title": "2歳1勝クラス"}))
+        self.assertTrue(ranking.is_two_year_old_race({"conditions": {"age_class": "２歳"}}))
+        self.assertFalse(ranking.is_two_year_old_race({"race_title": "3歳未勝利"}))
+
+    def test_two_year_old_ability_is_strict_60_40_and_requires_both_components(self):
+        self.assertEqual(ranking.combine_two_year_old_ability_score(80.0, 90.0), 84.0)
+        self.assertIsNone(ranking.combine_two_year_old_ability_score(80.0, None))
+        self.assertIsNone(ranking.combine_two_year_old_ability_score(None, 90.0))
+
+    def test_two_year_old_past_run_scoring_keeps_opponent_level_separate(self):
+        race = {
+            "race_summary": "2026年 2歳未勝利",
+            "race_events_checked": True,
+            "race_events_status": "published_empty",
+            "race_events": [],
+            "race_metrics": {"lap_data_verified": True, "pace_shape": "平均"},
+            "runners": [
+                {"finish": "1", "result_detail": "1:34.0 / 34.0"},
+                {"finish": "2", "result_detail": "1:34.2 (１) / 34.2"},
+                {"finish": "3", "result_detail": "1:34.5 (１ 1/2) / 34.5"},
+            ],
+        }
+        score, evidence = ranking.score_past_run(
+            {"finish": "1", "horse_name": "対象馬", "horse_number": 1,
+             "result_detail": "1:34.0 / 34.0",
+             "corner_positions": {"3": 1, "4": 1}, "final_3f": 34.0},
+            race, race_level=95.0, race_level_coverage=1.0,
+            separate_opponent_level=True,
+        )
+        self.assertIsNotNone(score)
+        self.assertEqual(evidence["opponent_level_weight"], 0.0)
+        self.assertTrue(evidence["opponent_level_separate_component"])
+        self.assertEqual(score, evidence["own_performance_score"])
+
     def test_missing_historical_draw_comparison_does_not_block_condition_stage(self):
         self.assertFalse(ranking.condition_stage_requires_partial(1.0))
         self.assertFalse(ranking.condition_stage_requires_partial(1))

@@ -267,3 +267,15 @@ python scripts/jra_classic_prediction.py --ranking jra_provisional_ranking.json 
 APIキーはソースコード・JSON・Gitへ保存しない。GitHub Actionsで実行する場合は、リポジトリの Actions Secrets に `OPENAI_API_KEY` を登録し、モデル名は `OPENAI_MODEL` として環境変数で渡す。API利用には別途API料金が発生する。
 
 重要：これは現在のChatGPT会話中のモデルを直接呼び出す機能ではなく、別途設定したOpenAI APIモデルを呼び出す接続である。APIキーとモデル名が設定されていない環境では `--assistant-api` は実行できない。手動の `--assistant-decisions` 経路は引き続き利用できる。
+
+
+### GitHub Actionsからの実行
+
+リポジトリに入力JSONを置いている場合は、Actionsの `Run Oakes AI with API final judgment` を手動実行できる。実行前にリポジトリ設定で次を登録する。
+
+- Actions Secret：`OPENAI_API_KEY`
+- Actions Variable：`OPENAI_MODEL`
+
+その後、GitHubの **Actions → Run Oakes AI with API final judgment → Run workflow** で出馬表ランキングJSONのパスと、必要に応じてオッズ・調教・馬場・校正JSONのパスを指定する。成功すると `oakes-ai-final-prediction` というArtifactに最終予想JSONが保存される（保持14日）。
+
+このワークフローは手動起動のみで、通常のpushやテスト実行ではAPI料金は発生しない。入力JSONはリポジトリ内に存在する必要がある。APIキーをファイルやworkflow本文に直接書かないこと。

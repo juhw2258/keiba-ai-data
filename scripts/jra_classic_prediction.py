@@ -302,6 +302,7 @@ def finalize_with_assistant_decision(result, decision):
         n = str(h.get("horse_number"))
         h["roles"] = {name: n in members for name, members in role_map.items()}
         h["final_mark"] = marks[n]
+    result["assistant_judgment_status"] = "complete"
     result["assistant_judgment"] = {
         "status": "complete",
         "stage10": stage10,

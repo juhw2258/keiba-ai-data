@@ -90,6 +90,26 @@ class FinalizerTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             MODULE.validate(payload)
 
+    def test_purchase_priority_can_differ_from_stage10_but_nonbuyers_follow_stage10(self):
+        payload = fixture()
+        payload["decision"]["stage12"].update({
+            "purchase_order": ["3", "1", "2"],
+            "buy_cutoff_after": 1,
+            "buy_line": ["3"],
+        })
+        final, _, _ = MODULE.validate(payload)
+        self.assertEqual(final["chatgpt_decision_stages_10_to_12"]["stage12"]["purchase_order"][0], "3")
+
+    def test_rejects_nonbuyers_out_of_stage10_order(self):
+        payload = fixture()
+        payload["decision"]["stage12"].update({
+            "purchase_order": ["3", "2", "1"],
+            "buy_cutoff_after": 1,
+            "buy_line": ["3"],
+        })
+        with self.assertRaises(SystemExit):
+            MODULE.validate(payload)
+
     def test_rejects_more_than_six_buyers(self):
         payload = fixture()
         payload["decision"]["stage12"]["buy_cutoff_after"] = 7

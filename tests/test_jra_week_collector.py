@@ -195,6 +195,13 @@ class JRAWeekCollectorTests(unittest.TestCase):
         self.assertEqual(len(selected), 1)
         self.assertIn("中山", selected[0]["race_summary"])
 
+    def test_sp_jra_official_result_history_is_accepted(self):
+        row = {
+            "race_summary": "2026年12月6日 中京 1勝クラス ダ1400",
+            "race_result_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202604060620261206/EF",
+        }
+        self.assertTrue(collector.is_jra_official_result_history(row))
+
     def test_javascript_race_links_are_extracted(self):
         html = """<a href="javascript:doAction('/JRADB/accessD.html','sw01dde0106202605060720261220/AE')"></a>"""
         tag = BeautifulSoup(html, "html.parser").a

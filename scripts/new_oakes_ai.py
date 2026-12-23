@@ -219,7 +219,7 @@ def official_condition_context(race: dict[str, Any], data: dict[str, Any]) -> tu
     return (venue, "matched_external_official_data") if matched else (None, "missing_or_stale")
 
 
-def review_reference_runs(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], bool]:
+def review_reference_runs(rows: list[dict[str, Any]], race: dict[str, Any]) -> tuple[list[dict[str, Any]], bool]:
     report = []
     complete_count = 0
     for h in rows:
@@ -253,7 +253,7 @@ def review_reference_runs(rows: list[dict[str, Any]]) -> tuple[list[dict[str, An
                 "missing_evidence": missing,
             })
         history_complete = provisional.history_retrieval_is_complete(
-            h, str(h.get("race_title") or ""), h.get("conditions") or {}
+            h, str(race.get("race_title") or ""), race.get("conditions") or {}
         )
         if history_complete:
             complete_count += 1
@@ -503,7 +503,7 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
     for h in rows:
         h["pace_scenario"] = pace.get("scenario")
 
-    reference_report, reference_complete = review_reference_runs(rows)
+    reference_report, reference_complete = review_reference_runs(rows, race)
     build_probability_basis(rows, race)
     calibrated, probability_count = probability_stage(rows, race, data)
     for h in rows:

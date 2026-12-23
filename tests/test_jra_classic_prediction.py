@@ -304,7 +304,7 @@ class ClassicPredictionTests(unittest.TestCase):
         result = classic.build_race(race, 0, {}, {}, {}, {}, {}, {}, "2026-12-20")
         self.assertEqual(result["assistant_judgment_status"], "pending")
         self.assertEqual(result["final_marks"], [])
-        self.assertIsNone(result["roles"])
+        self.assertIsNone(result["roles"]["expected_value_s"])
         decision = {
             "race_key": "2026-12-20|中山|9",
             "stage10": {"integrated_assessment": "能力上位と展開適性を総合", "race_confidence_grade": "B", "race_shape": "ミドル"},

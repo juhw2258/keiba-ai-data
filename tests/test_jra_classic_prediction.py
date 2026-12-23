@@ -353,6 +353,31 @@ class ClassicPredictionTests(unittest.TestCase):
         self.assertIsNone(decision["stage12"]["expected_value_s"])
         self.assertIsNone(decision["stage12"]["hole_s"])
 
+    def test_two_year_old_debut_maiden_workout_is_stronger_only_for_roles(self):
+        rows = [
+            {"horse_number": 1, "horse_name": "Ability", "final_score": 90,
+             "condition_adjusted_score": 90, "past_run_average": 90,
+             "past_run_peak": 90, "top3_probability": 0.20,
+             "workout_score": 0, "win_probability": 0.2},
+            {"horse_number": 2, "horse_name": "Workout", "final_score": 85,
+             "condition_adjusted_score": 85, "past_run_average": 85,
+             "past_run_peak": 90, "top3_probability": 0.20,
+             "workout_score": 100, "win_probability": 0.2},
+        ]
+        ordinary = classic.build_local_decision({
+            "race_key": "2026-12-20|中山|9", "race_title": "3歳以上1勝クラス",
+            "ranking": [dict(h) for h in rows],
+        })
+        young = classic.build_local_decision({
+            "race_key": "2026-12-20|中山|5", "race_title": "2歳未勝利",
+            "ranking": [dict(h) for h in rows],
+        })
+        self.assertEqual(ordinary["stage13"]["purchase_order"][0], "1")
+        self.assertEqual(young["stage13"]["purchase_order"][0], "2")
+        # The local role ordering changes; the source ability scores do not.
+        self.assertEqual(rows[0]["final_score"], 90)
+        self.assertEqual(rows[1]["final_score"], 85)
+
     def test_probability_is_stable_for_same_race_identity(self):
         p = classic.stable_softmax([80, 79, 75])
         self.assertEqual(classic.simulated_top3(p, 20261220), classic.simulated_top3(p, 20261220))

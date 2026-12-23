@@ -169,6 +169,11 @@ class JRAWeekCollectorTests(unittest.TestCase):
             len(race_seed_meetings_from_schedule(schedule, venue_filter="中山")), 1
         )
 
+    def test_historical_card_url_uses_jra_app_host(self):
+        url = collector.card_url("sw01dde1007202604060620261220/7E")
+        self.assertTrue(url.startswith("https://app.jra.jp/JRADB/accessD.html?CNAME="))
+        self.assertIn("sw01dde1007202604060620261220/7E", url)
+
     def test_race_meta_decodes_only_real_race_cnames(self):
         meta = race_meta_from_cname("sw01dde1006202605080120261227/BB")
         self.assertEqual(meta["date"], "20261227")

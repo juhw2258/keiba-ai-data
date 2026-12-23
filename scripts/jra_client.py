@@ -633,7 +633,7 @@ class JRAClient:
                 race_number = int(number_match.group(1))
                 break
         if race_number is None:
-            number_match = re.search(r"(?<![0-9])(\d{1,2})R(?![0-9])", race_body_text)
+            number_match = re.search(r"(?<![0-9])(\d{1,2})\s*(?:レース|R)(?![0-9])", page_text)
             if number_match:
                 race_number = int(number_match.group(1))
         return {

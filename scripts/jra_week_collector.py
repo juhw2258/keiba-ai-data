@@ -357,6 +357,30 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
     return runners
 
 
+def result_url_from_ended_card(soup: BeautifulSoup, page_url: str) -> str | None:
+    """Resolve JRA result links whether exposed as href or doAction onclick."""
+    for link in soup.find_all("a"):
+        label = link.get_text(" ", strip=True)
+        href = str(link.get("href") or "")
+        onclick = str(link.get("onclick") or "")
+        combined = href + " " + onclick
+        if "accessS.html" not in combined:
+            continue
+        if label and not any(token in label for token in ("結果", "こちら")):
+            continue
+        match = re.search(
+            r"doAction\\(\\s*['\"]([^'\"]*accessS\\.html)['\"]\\s*,\\s*['\"]([^'\"]+)['\"]",
+            combined,
+        )
+        if match:
+            from urllib.parse import quote
+            endpoint, cname = match.groups()
+            return urljoin(page_url, endpoint) + "?CNAME=" + quote(unquote(cname), safe="/")
+        if "accessS.html" in href:
+            return urljoin(page_url, href)
+    return None
+
+
 def runners_from_official_result_identity(result: dict) -> list[dict]:
     """Recover target-field identities from JRA results after the entry card closes.
 
@@ -703,13 +727,8 @@ def main() -> None:
             # result link. Use that page only to recover the entrant identities;
             # all result-derived performance fields are discarded before scoring.
             if not runners and "このレースの出馬表の掲載は終了" in page.get_text(" ", strip=True):
-                result_link = next(
-                    (link for link in page.select("a[href*='accessS.html']")
-                     if "結果" in link.get_text(" ", strip=True)),
-                    None,
-                )
-                if result_link:
-                    result_url = urljoin(race["url"], result_link.get("href", ""))
+                result_url = result_url_from_ended_card(page, race["url"])
+                if result_url:
                     official_result = main_client.race_result(result_url)
                     runners = runners_from_official_result_identity(official_result)
             target_day = race["date"]

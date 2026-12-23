@@ -628,12 +628,12 @@ class JRAClient:
         race_number = None
         for image in soup.find_all("img"):
             image_label = str(image.get("alt") or "").strip()
-            number_match = re.search(r"(\\d{1,2})\\s*レース", image_label)
+            number_match = re.search(r"(\d{1,2})\s*レース", image_label)
             if number_match:
                 race_number = int(number_match.group(1))
                 break
         if race_number is None:
-            number_match = re.search(r"(?<![0-9])(\\d{1,2})R(?![0-9])", race_body_text)
+            number_match = re.search(r"(?<![0-9])(\d{1,2})R(?![0-9])", race_body_text)
             if number_match:
                 race_number = int(number_match.group(1))
         return {

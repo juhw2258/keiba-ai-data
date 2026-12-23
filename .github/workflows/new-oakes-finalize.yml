@@ -1,0 +1,79 @@
+name: Finalize ChatGPT 新オークスAI decision
+
+on:
+  workflow_dispatch:
+    inputs:
+      prediction_path:
+        description: "GitHub repository path to jra_classic_prediction_final.json"
+        required: true
+        default: "data/jra_classic_prediction_final.json"
+        type: string
+      decision_path:
+        description: "GitHub repository path to data/chatgpt_decision.json"
+        required: true
+        default: "data/chatgpt_decision.json"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install free Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Validate input paths
+        env:
+          PREDICTION_PATH: ${{ inputs.prediction_path }}
+          DECISION_PATH: ${{ inputs.decision_path }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          for key in ("PREDICTION_PATH", "DECISION_PATH"):
+              raw = os.environ[key]
+              path = Path(raw)
+              if path.is_absolute() or ".." in path.parts:
+                  raise SystemExit(f"Repository-relative path required: {key}")
+              if not path.is_file():
+                  raise SystemExit(f"Input file not found: {raw}")
+          if os.environ["PREDICTION_PATH"] == os.environ["DECISION_PATH"]:
+              raise SystemExit("Prediction and decision paths must be different")
+          print("Input files validated.")
+          PY
+
+      - name: Validate ChatGPT decision and create final JSON and Markdown
+        env:
+          PREDICTION_PATH: ${{ inputs.prediction_path }}
+          DECISION_PATH: ${{ inputs.decision_path }}
+        run: |
+          mkdir -p /tmp/new-oakes-final
+          python scripts/new_oakes_ai_apply_decision.py \
+            --prediction "$PREDICTION_PATH" \
+            --decision "$DECISION_PATH" \
+            --output /tmp/new-oakes-final/jra_classic_prediction_finalized.json \
+            --report /tmp/new-oakes-final/new_oakes_ai_report_final.md
+
+      - name: Upload finalized New Oakes AI artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-oakes-finalized-${{ github.run_id }}
+          path: |
+            /tmp/new-oakes-final/jra_classic_prediction_finalized.json
+            /tmp/new-oakes-final/new_oakes_ai_report_final.md
+          if-no-files-found: error
+          retention-days: 30

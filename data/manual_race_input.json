@@ -79,10 +79,59 @@
   ],
   "workouts": {},
   "market": {
-    "source": "not_supplied_in_reconstructed_input",
-    "horses": {}
+    "source": "user_pasted_final_odds_2026-12-24",
+    "horses": {
+      "1": {
+        "win_odds": 25
+      },
+      "2": {
+        "win_odds": 25.7
+      },
+      "3": {
+        "win_odds": 262.3
+      },
+      "4": {
+        "win_odds": 172.8
+      },
+      "5": {
+        "win_odds": 21.5
+      },
+      "6": {
+        "win_odds": 12.6
+      },
+      "7": {
+        "win_odds": 91.7
+      },
+      "8": {
+        "win_odds": 3.7
+      },
+      "9": {
+        "win_odds": 291
+      },
+      "10": {
+        "win_odds": 2.8
+      },
+      "11": {
+        "win_odds": 10.4
+      },
+      "12": {
+        "win_odds": 58.6
+      },
+      "13": {
+        "win_odds": 13.4
+      },
+      "14": {
+        "win_odds": 5.7
+      },
+      "15": {
+        "win_odds": 468.6
+      },
+      "16": {
+        "win_odds": 31.2
+      }
+    }
   },
-  "fixture_note": "2026-12-20中京7R全16頭。出馬表・調教欄はユーザー貼付データ。過去走はJRA公式から別途取得し、欠損を補完しない。 JRA POST fallback verification rerun. Retry with validated paired official result candidate. Collector accepts official JRA result heading notation 7レース. JRA official entry/result URLs independently verified. Rerun after restoring exact JRA result identity verifier. Rerun with restored exact JRA result identity check. Rerun after exact JRA race-number extraction regex correction. Retry with regression-tested JRA result identity verifier. Final retry after JRA full-page 7レース extraction fix. Retry with exact official result identity fallback and strict full-field verification. Corrected wood/CW/P/B workout split columns to actual 4F/3F values and retained 5F/6F/7F totals; preserve 4F hill laps. Re-submitted by user on 2026-12-24 for end-to-end verification; preserve original race date and all pasted workout evidence; do not reuse previous run artifacts. End-to-end workflow verification rerun 2026-12-24. Live end-to-end workflow verification triggered 2026-12-24. Stage 1 workout-isolation verification after workflow fix 2026-12-24. Handoff Stage1 workout-stripping verification 2026-12-24. Fresh user resubmission of full workout table in chat on 2026-12-24; rerun full JRA manual pipeline from fresh commit; do not reuse prior run artifacts.",
+  "fixture_note": "2026-12-20中京7R全16頭。出馬表・調教欄はユーザー貼付データ。過去走はJRA公式から別途取得し、欠損を補完しない。 JRA POST fallback verification rerun. Retry with validated paired official result candidate. Collector accepts official JRA result heading notation 7レース. JRA official entry/result URLs independently verified. Rerun after restoring exact JRA result identity verifier. Rerun with restored exact JRA result identity check. Rerun after exact JRA race-number extraction regex correction. Retry with regression-tested JRA result identity verifier. Final retry after JRA full-page 7レース extraction fix. Retry with exact official result identity fallback and strict full-field verification. Corrected wood/CW/P/B workout split columns to actual 4F/3F values and retained 5F/6F/7F totals; preserve 4F hill laps. Re-submitted by user on 2026-12-24 for end-to-end verification; preserve original race date and all pasted workout evidence; do not reuse previous run artifacts. End-to-end workflow verification rerun 2026-12-24. Live end-to-end workflow verification triggered 2026-12-24. Stage 1 workout-isolation verification after workflow fix 2026-12-24. Handoff Stage1 workout-stripping verification 2026-12-24. Fresh user resubmission of full workout table in chat on 2026-12-24; rerun full JRA manual pipeline from fresh commit; do not reuse prior run artifacts. 2026-12-24 fresh user resubmission of full 16-runner card, final odds and workout table; preserve date 2026-12-20; run fresh end-to-end validation and do not reuse prior artifacts.",
   "cname": "pw01dde1007202604060720261220/A6",
   "workout_observations": {
     "format": "jra_paste",

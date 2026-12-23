@@ -13,6 +13,32 @@ from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):
 
+    def test_condition_fit_uses_official_result_metadata_not_date_only_profile_history(self):
+        history = [{
+            "race_summary": "2026年11月29日",
+            "result_summary": "東京",
+            "race_result_url": "official-result-url",
+        }]
+        raw_refs = {
+            "official-result-url": {
+                "race_summary": (
+                    "2026年11月29日 東京 天候 晴 芝 重 "
+                    "2歳新馬 コース：1,600メートル（芝・左）"
+                ),
+                "race_title": "メイクデビュー東京",
+            }
+        }
+        enriched = ranking.enrich_condition_history(history, raw_refs)
+        self.assertIn("芝 重", enriched[0]["race_summary"])
+        score, evidence = ranking.score_condition_fit(
+            enriched,
+            {"surface": "芝", "distance_m": 1600, "going": "重"},
+            "東京",
+        )
+        self.assertEqual(score, 90.0)
+        self.assertEqual(evidence["status"], "scored")
+        self.assertTrue(evidence["run_evidence"][0]["same_going"])
+
     def test_agreed_opponent_weights_by_past_race_class(self):
         self.assertEqual(ranking.opponent_weight_for_race("2025年 2歳新馬"), 0.40)
         self.assertEqual(ranking.opponent_weight_for_race("2025年 2歳1勝クラス"), 0.40)

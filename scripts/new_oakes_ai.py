@@ -216,13 +216,14 @@ def review_reference_runs(rows: list[dict[str, Any]]) -> tuple[list[dict[str, An
 
 def opponent_grade(value: float | None) -> str:
     if value is None: return "未評価"
-    if value >= 90: return "高S"
-    if value >= 85: return "高A"
-    if value >= 80: return "高B"
-    if value >= 75: return "中A"
-    if value >= 70: return "中B"
-    if value >= 60: return "低A"
-    return "低B"
+    # Match the official opponent-scoring engine's published score bands.
+    if value >= 85: return "最上位"
+    if value >= 72: return "高水準・大"
+    if value >= 65: return "高水準・中"
+    if value >= 58: return "高水準・小"
+    if value >= 53: return "標準上位"
+    if value >= 47: return "標準"
+    return "低め"
 
 
 def evidence_ranking(rows: list[dict[str, Any]], key: str,
@@ -646,8 +647,10 @@ def evidence_summary(items: Any) -> str:
 def render_markdown(race: dict[str, Any]) -> str:
     opponent_by_no = {x["horse_number"]: x for x in race["opponent_level_ranking"]}
     workout_by_no = {x["horse_number"]: x for x in race["workout_ranking"]}
+    title = str(race.get("race_title") or "")
+    title = title.removeprefix(f"{race.get('race_number')}R").strip()
     lines = [
-        f"# {race.get('date')} {race.get('venue')} {race.get('race_number')}R {race.get('race_title')}",
+        f"# {race.get('date')} {race.get('venue')} {race.get('race_number')}R {title}",
         f"- レース自信度：{race.get('race_confidence_grade')}（{race.get('race_confidence_score')}）",
         f"- ペース：{race.get('race_shape')}",
         f"- 軸：{'・'.join(race['conclusion']['axis']) or '該当なし'}",

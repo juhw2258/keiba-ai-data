@@ -678,7 +678,7 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
                             for h in sorted(rows, key=lambda x: num(x.get("stage1_rank"))
                                             if num(x.get("stage1_rank")) is not None else 999)],
         "opponent_level_ranking": opponent_order, "workout_ranking": workout_order,
-        "integrated_ranking": stage10["integrated_ranking"],
+        "integrated_ranking": stage10["machine_draft_ranking"],
         "purchase_order": purchase_rows,
         "final_marks": [{"horse_number": horse_no(h), "horse_name": h.get("horse_name"),
                          "mark": marks[horse_no(h)], "roles": h.get("roles")} for h in purchase_order],

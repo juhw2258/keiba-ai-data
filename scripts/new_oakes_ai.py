@@ -196,11 +196,49 @@ def review_reference_runs(rows: list[dict[str, Any]]) -> tuple[list[dict[str, An
     for h in rows:
         runs = h.get("past_runs") or []
         scored = [r for r in runs if num(r.get("score")) is not None]
-        missing = []
-        for run in scored:
-            missing.extend((run.get("evidence") or {}).get("missing_evidence") or [])
-        reviewed = bool(runs) or h.get("ability_status") in ("NO_PAST_RUNS", "WORKOUT_ONLY")
-        complete_count += bool(reviewed)
+        reviewed_runs = []
+        all_missing = []
+        for run in runs:
+            ev = run.get("evidence") or {}
+            missing = ev.get("missing_evidence") or []
+            all_missing.extend(missing)
+            pace = ev.get("pace_evidence") or {}
+            position = ev.get("position_evidence") or {}
+            effort = ev.get("effort_evidence") or {}
+            reviewed_runs.append({
+                "race_summary": run.get("race_summary"),
+                "race_url": run.get("race_url"),
+                "score": run.get("score"),
+                "scoring_status": ev.get("scoring_status", run.get("status")),
+                "finish": ev.get("finish"),
+                "field_size": ev.get("field_size"),
+                "margin_lengths": ev.get("gap_lengths"),
+                "race_level": ev.get("race_level"),
+                "race_level_coverage": ev.get("race_level_coverage"),
+                "verified_weight": ev.get("verified_weight"),
+                "pace_shape": pace.get("pace_shape"),
+                "early_position_ratio": pace.get("early_position_ratio"),
+                "corner_positions": position,
+                "final_3f": effort.get("final_3f"),
+                "dimension_scores": ev.get("dimension_raw_scores"),
+                "missing_evidence": missing,
+            })
+        if runs or h.get("ability_status") in ("NO_PAST_RUNS", "WORKOUT_ONLY"):
+            complete_count += 1
+        flags = []
+        trend = num(h.get("trend", h.get("past_run_trend")))
+        if trend is not None and trend >= 8:
+            flags.append("近走上昇傾向")
+        elif trend is not None and trend <= -8:
+            flags.append("近走下降傾向")
+        peak, average = num(h.get("past_run_peak")), num(h.get("past_run_average"))
+        opponent = num(h.get("opponent_level_average"))
+        if peak is not None and average is not None and peak - average >= 12:
+            flags.append("最高点と平均点に大きな差。一発性能を別途保持")
+        if opponent is not None and opponent >= 65:
+            flags.append("対戦相手水準の裏付けが強い")
+        if scored and len(all_missing) > 0:
+            flags.append("参考レースの一部採点項目に未取得根拠あり")
         report.append({
             "horse_number": horse_no(h), "horse_name": h.get("horse_name"),
             "reference_race_count": len(runs), "scored_run_count": len(scored),
@@ -208,7 +246,9 @@ def review_reference_runs(rows: list[dict[str, Any]]) -> tuple[list[dict[str, An
             "recent": h.get("recent_score", h.get("past_run_latest")),
             "trend": h.get("trend", h.get("past_run_trend")),
             "consistency": h.get("past_run_consistency"),
-            "missing_evidence": sorted(set(missing)),
+            "review_flags": flags,
+            "missing_evidence": sorted(set(all_missing)),
+            "reference_races": reviewed_runs,
             "stage1_score_changed": False,
         })
     return report, complete_count == len(rows)
@@ -581,8 +621,9 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
     confidence_parts = [
         sum(h.get("stage1_score") is not None for h in rows) / n,
         sum(bool(h.get("past_runs")) or h.get("ability_status") == "NO_PAST_RUNS" for h in rows) / n,
-        workout_coverage, odds_count / n, float(pace.get("coverage") or 0),
-        1.0 if bias_status == "verified_override" else 0.0,
+        workout_evidence_coverage, odds_count / n, float(pace.get("coverage") or 0),
+        condition_coverage, draw_coverage,
+        1.0 if bias_status == "verified_override" else .25 if bias_status == "saved_baseline_not_day_verified" else 0.0,
     ]
     confidence_score = round(sum(confidence_parts) / len(confidence_parts), 3)
     confidence = "A" if confidence_score >= .85 else "B" if confidence_score >= .70 else "C" if confidence_score >= .50 else "保留"

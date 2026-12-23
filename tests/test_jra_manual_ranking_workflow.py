@@ -57,5 +57,35 @@ class ManualRankingWorkflowTests(unittest.TestCase):
         self.assertFalse((root / "scripts" / "openai_api_smoke_test.py").exists())
 
 
+    def test_paste_hot_path_prefers_warmed_cache_and_avoids_background_work(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github" / "workflows" / "jra-manual-ranking.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("jra-pages-${{ runner.os }}-all-race-", workflow)
+        self.assertIn("jra-pages-${{ runner.os }}-manual-", workflow)
+        self.assertIn("JRA_EVENT_TIMESTAMP: ${{ github.event.head_commit.timestamp || '' }}", workflow)
+        self.assertIn("JRA_PIPELINE_START_SOURCE=${source}", workflow)
+        self.assertIn("cancel-in-progress: true", workflow)
+        for step_name in (
+            "Create immutable pre-race snapshot",
+            "Collect outcomes for previously saved snapshots",
+            "Fit chronological probability calibration when sample threshold is met",
+            "Persist prediction calibration history",
+        ):
+            start = workflow.index(f"- name: {step_name}")
+            block = workflow[start:workflow.find("\\n      - name:", start + 1)]
+            self.assertIn("github.event_name != 'push'", block)
+        self.assertIn("assistant_judgment_completed_at_utc", workflow)
+
+    def test_chatgpt_handoff_records_the_paste_start_source(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "scripts" / "new_oakes_ai_assistant_handoff.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn("JRA_PIPELINE_START_SOURCE", source)
+        self.assertIn("chat_paste_commit_timestamp", workflow if False else source)
+
+
 if __name__ == "__main__":
     unittest.main()

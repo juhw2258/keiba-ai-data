@@ -57,6 +57,23 @@ class JRAWeekCollectorTests(unittest.TestCase):
         self.assertEqual(rows[0]["carried_weight"], 56.0)
         self.assertEqual(rows[0]["trainer"], "調教師A")
 
+    def test_historical_result_fallback_keeps_identity_only(self):
+        rows = collector.runners_from_official_result_identity({
+            "runners": [{
+                "horse_number": 3, "horse_name": "対象馬", "frame": "2",
+                "horse_profile_url": "https://app.jra.jp/JRADB/accessU.html?CNAME=horse3",
+                "finish": "1", "race_time": "1:52.3", "final_3f": 36.1,
+                "result_detail": "1:52.3 (0.0) / 36.1",
+            }]
+        })
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["horse_number"], 3)
+        self.assertEqual(rows[0]["gate_number"], 2)
+        self.assertEqual(rows[0]["entry_identity_source"], "JRA_official_result_field_only")
+        self.assertNotIn("finish", rows[0])
+        self.assertNotIn("race_time", rows[0])
+        self.assertNotIn("final_3f", rows[0])
+
     def test_history_rows_without_result_links_are_preserved_for_validation(self):
         html = """
         <table>

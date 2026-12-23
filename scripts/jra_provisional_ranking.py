@@ -1427,9 +1427,9 @@ def main():
           "weather":venue_condition.get("weather") if official_condition_date_matched else None,
           "source_url":venue_condition.get("source_url") if official_condition_date_matched else None,
         }
-        # 2yo ability is a strict, separate 60/40 allocation:
-        # own past-run composite (latest-four average 75% + peak 25%) = 60%;
-        # the horse's scored opponent-level average = 40%.
+        # 2yo ability keeps the agreed 60/40 base split, adjusted only by
+        # opponent-evidence reliability: effective opponent weight = 0.40 * r.
+        # The 2yo past-run input is the latest-four average; peak stays separate.
         # No condition-fit or workout points are mixed into this ability score.
         two_year_old_target = is_two_year_old_race(race)
         opponent_score_used = hs.get("opponent_level_average")
@@ -1469,7 +1469,7 @@ def main():
           "horse_weight":h.get("horse_weight"),"horse_weight_change":h.get("horse_weight_change"),
           "jockey":h.get("jockey"),"carried_weight":h.get("carried_weight"),"trainer":h.get("trainer"),
           "ability_status":ability_status,
-          "ability_note":("2歳戦：過去走近4走平均点60%＋過去対戦レベル40%。最高点は別表示し、紐・穴候補の判断材料として保持。調教・条件適性は能力点に混入させない" if two_year_old_target else "過去走評価を基礎に条件適性を補助。調教点は能力順位に不使用") if vals else "過去走の能力材料不足。調教点のみでは能力順位を作らない",
+          "ability_note":("2歳戦：過去走近4走平均点と過去対戦レベルの基本配分60:40を、対戦根拠の信頼度rで補正。最高点は別表示し、紐・穴候補の判断材料として保持。調教・条件適性は能力点に混入させない" if two_year_old_target else "過去走評価を基礎に条件適性を補助。調教点は能力順位に不使用") if vals else "過去走の能力材料不足。調教点のみでは能力順位を作らない",
           "ability_formula":"past_run_and_opponent_level_confidence_adjusted_60_40_base" if two_year_old_target else "past_run_composite",
           "ability_score_components":{
             "past_run_composite":past_composite,

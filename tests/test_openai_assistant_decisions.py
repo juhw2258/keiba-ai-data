@@ -107,6 +107,10 @@ class OpenAIAssistantDecisionTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "OPENAI_MODEL"):
             api.request_decision(self.race, api_key="test-key", model="")
 
+    def test_request_rejects_non_ascii_api_key_with_safe_guidance(self):
+        with self.assertRaisesRegex(RuntimeError, "actual OpenAI API token"):
+            api.request_decision(self.race, api_key="OpenAIのAPIキー", model="gpt-6-luna")
+
     def test_generate_decisions_skips_already_completed_races(self):
         completed = dict(self.race)
         completed["assistant_judgment_status"] = "complete"

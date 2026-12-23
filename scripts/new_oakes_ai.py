@@ -103,13 +103,13 @@ def probability_stage(rows: list[dict[str, Any]], race: dict[str, Any],
     calibrated = calibration.get("validated") is True and int(calibration.get("race_count", 0) or 0) >= 100
     temperature = num(calibration.get("temperature")) if calibrated else 5.5
     temperature = temperature or 5.5
-    active = [h for h in rows if h.get("stage1_score") is not None]
+    active = [h for h in rows if h.get("probability_basis_score") is not None]
     for h in rows:
         h.update({"win_probability": None, "top3_probability": None,
                   "win_probability_band": "未算出", "expected_value": None})
     if not active:
         return calibrated, 0
-    probs = classic.stable_softmax([h["stage1_score"] for h in active], temperature)
+    probs = classic.stable_softmax([h["probability_basis_score"] for h in active], temperature)
     date = str(race.get("date") or data.get("source_date") or "")
     seed = sum(ord(ch) for ch in f"{date}|{race.get('venue')}|{race.get('race_number')}")
     wins, top3 = classic.simulated_top3(probs, seed, trials=10000)
@@ -120,6 +120,37 @@ def probability_stage(rows: list[dict[str, Any]], race: dict[str, Any],
         odds = num(h.get("win_odds"))
         h["expected_value"] = round(pwin * odds, 3) if odds and odds > 0 else None
     return calibrated, len(active)
+
+
+def build_probability_basis(rows: list[dict[str, Any]], race: dict[str, Any]) -> None:
+    """Stage 5: use ability plus pace/track/course evidence, not workout evidence."""
+    title = str(race.get("race_title") or "")
+    young = "2歳" in title and ("新馬" in title or "未勝利" in title)
+    for h in rows:
+        base = num(h.get("stage1_score"))
+        if base is None:
+            h["probability_basis_score"] = None
+            continue
+        delta = 0.0
+        pace = num(h.get("pace_fit_score"))
+        if pace is not None:
+            if pace >= 85: delta += .75
+            elif pace <= 55: delta -= .75
+        if young:
+            fit, draw = num(h.get("condition_fit_score")), num(h.get("draw_fit_score"))
+            if fit is not None:
+                if fit >= 85: delta += 1.5
+                elif fit >= 75: delta += .75
+                elif fit < 55: delta -= 1.5
+                elif fit < 65: delta -= .75
+            if draw is not None:
+                if draw >= 80: delta += .75
+                elif draw < 50: delta -= .75
+        bias = num(h.get("verified_day_bias_signal"))
+        if bias is not None:
+            if bias >= 1: delta += .5
+            elif bias <= -.5: delta -= .5
+        h["probability_basis_score"] = round(base + max(-3.0, min(3.0, delta)), 2)
 
 
 def condition_stage(rows: list[dict[str, Any]], race: dict[str, Any],
@@ -238,8 +269,10 @@ def integrate_today(rows: list[dict[str, Any]], race: dict[str, Any]) -> list[di
         if bias_signal is not None:
             if bias_signal >= 1: delta += .5; reasons.append("確認済み当日バイアスに合う")
             elif bias_signal <= -.5: delta -= .5; reasons.append("確認済み当日バイアスに合わない")
-        # Opponent quality is already reflected in the stage-1 past-run scoring
-        # (and is explicitly 40% of the 2yo ability score); do not add it twice.
+        elif not young and (num(h.get("track_bias_adjustment")) is not None or fit is not None):
+            reasons.append("保存済みバイアス・条件補正は①に反映済み。二重加点しない")
+        if opp is not None:
+            reasons.append("過去対戦水準を確認（能力点に反映済みのため二重加点しない）")
         if workout is not None:
             if young:
                 if workout >= 90: delta += 1.25; reasons.append("2歳新馬・未勝利で調教内容が強い")
@@ -381,6 +414,7 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
         h["pace_scenario"] = pace.get("scenario")
 
     reference_report, reference_complete = review_reference_runs(rows)
+    build_probability_basis(rows, race)
     calibrated, probability_count = probability_stage(rows, race, data)
     for h in rows:
         pwin, odds = num(h.get("win_probability")), num(h.get("win_odds"))
@@ -466,7 +500,9 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
     stage3 = status(3, bool((race.get("conditions") or {}).get("surface")
                             and (race.get("conditions") or {}).get("distance_m")
                             and (race.get("conditions") or {}).get("direction")
-                            and (condition_coverage > 0 or draw_coverage > 0)),
+                            and condition_coverage == 1.0 and draw_coverage > 0
+                            and bias_status == "verified_override"
+                            and official_condition_status.startswith("matched")),
                     day_bias_status=bias_status, day_bias_note=bias_note,
                     official_track_condition_status=official_condition_status,
                     official_track_condition=official_condition,
@@ -497,7 +533,13 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
                                   "reason": h.get("win_bet_reason")} for h in rows])
     stage8 = status(8, opponent_coverage == 1.0, coverage=round(opponent_coverage, 3),
                     ranking=opponent_order, score_added_again=False)
-    stage9 = status(9, workout_coverage == 1.0, coverage=round(workout_coverage, 3),
+    workout_evidence_coverage = sum(
+        (num(h.get("workout_confidence")) or 0.0) if num(h.get("workout_score")) is not None else 0.0
+        for h in rows
+    ) / n
+    stage9 = status(9, workout_coverage == 1.0 and workout_evidence_coverage >= .7,
+                    coverage=round(workout_coverage, 3),
+                    evidence_coverage=round(workout_evidence_coverage, 3),
                     ranking=workout_order, score_added_to_ability_again=False)
     stage10 = status(10, len(integrated) == n,
                      method="能力を土台に、今回条件・枠・ペース・対戦水準・調教の根拠だけを限定補正。オッズは能力評価に混ぜない。",
@@ -556,7 +598,9 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
         "execution_complete": all(s.get("execution_status") == "complete" for s in stages),
         "coverage": {"ability": round(sum(h.get("stage1_score") is not None for h in rows) / n, 3),
                      "condition_fit": round(condition_coverage, 3), "draw_fit": round(draw_coverage, 3),
-                     "workout": round(workout_coverage, 3), "odds": round(odds_count / n, 3),
+                     "workout": round(workout_coverage, 3),
+                     "workout_evidence": round(workout_evidence_coverage, 3),
+                     "odds": round(odds_count / n, 3),
                      "opponent_level": round(opponent_coverage, 3), "pace": pace.get("coverage", 0),
                      "day_bias": bias_status},
         "conclusion": {

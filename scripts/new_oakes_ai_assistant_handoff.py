@@ -231,13 +231,37 @@ def build_packet(prediction: dict[str, Any]) -> dict[str, Any]:
                 "status": "pending_chatgpt_judgment",
             },
         })
+    # Execution and evidence completion are deliberately separate. A stage
+    # is complete only when every race explicitly reports status="complete".
+    stage_status_by_race = {}
+    for race in prediction.get("races", []):
+        key = "|".join(str(race.get(k) or "") for k in ("date", "venue", "race_number"))
+        status_map = {
+            int(item.get("stage")): str(item.get("status") or "missing")
+            for item in (race.get("stage_status") or [])
+            if item.get("stage") is not None and 2 <= int(item.get("stage")) <= 9
+        }
+        stage_status_by_race[key] = {
+            str(stage): status_map.get(stage, "missing") for stage in range(2, 10)
+        }
+    all_stage_statuses = list(stage_status_by_race.values())
+    completed_stages = [
+        stage for stage in range(2, 10)
+        if all(statuses.get(str(stage)) == "complete" for statuses in all_stage_statuses)
+    ] if all_stage_statuses else []
+    partial_or_missing_stages = [
+        stage for stage in range(2, 10) if stage not in completed_stages
+    ]
     return {
         "schema_version": "1.0.0",
         "framework": "新オークスAI",
         "paid_api_used": False,
         "pipeline_timing": pipeline_timing,
         "stage1_policy": "immutable_input_only",
-        "machine_completed_stages": list(range(2, 10)),
+        "machine_attempted_stages": list(range(2, 10)),
+        "machine_completed_stages": completed_stages,
+        "machine_partial_or_missing_stages": partial_or_missing_stages,
+        "machine_stage_status_by_race": stage_status_by_race,
         "chatgpt_judgment_stages": [10, 11, 12],
         "race_count": len(races),
         "races": races,

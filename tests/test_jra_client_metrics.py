@@ -91,7 +91,7 @@ class JRARaceMetricsTests(unittest.TestCase):
         with TemporaryDirectory() as cache:
             client = JRAClient(delay_seconds=0, cache_dir=cache)
             response = MagicMock()
-            response.text = "<html><body><h1>出馬表</h1></body></html>"
+            response.text = """<html><body><h1>出馬表</h1><a href="/JRADB/accessU.html?CNAME=horse">馬</a></body></html>"""
             response.raise_for_status.return_value = None
             client.session.get = MagicMock(side_effect=[
                 requests.HTTPError("403 Forbidden"),

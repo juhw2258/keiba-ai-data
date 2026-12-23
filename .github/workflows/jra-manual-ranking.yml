@@ -262,6 +262,7 @@ jobs:
             jra_track_conditions.json
             jra_provisional_ranking.json
             jra_classic_prediction_final.json
+            new_oakes_ai_report.md
             data/jra_prediction_snapshots.json
             data/jra_probability_backtest.json
             data/jra_probability_calibration.json

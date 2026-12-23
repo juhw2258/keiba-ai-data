@@ -74,8 +74,14 @@ def validate(payload: dict) -> tuple[dict, dict, dict]:
             fail(f"Stage11 {role} に出走馬以外の馬番")
     stage12 = decision.get("stage12") or {}
     order = [str(x) for x in (stage12.get("purchase_order") or [])]
+    expected_integrated_order = [
+        str(row.get("horse_number"))
+        for row in sorted(integrated, key=lambda row: row["rank"])
+    ]
     if len(order) != len(source_numbers) or len(set(order)) != len(order) or set(order) != set(source_numbers):
         fail("Stage12 purchase_order は全出走馬を重複なく1回ずつ含める必要があります")
+    if order != expected_integrated_order:
+        fail("最終印の並びはStage10の全頭総合評価順位（1位〜全頭）と完全一致させる必要があります")
     cutoff = stage12.get("buy_cutoff_after")
     if not isinstance(cutoff, int) or cutoff < 0 or cutoff > min(6, len(source_numbers)):
         fail("buy_cutoff_after は0〜6頭")
@@ -117,6 +123,15 @@ def main():
     Path(a.output).write_text(json.dumps(final,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     s11=decision["stage11"]; s12=decision["stage12"]
     stage1 = final["stage1_immutable"].get("ability_ranking", [])
+    source_rows = final["stage1_immutable"].get("ranking_rows", [])
+    horse_names = {str(row.get("horse_number")): str(row.get("horse_name") or "馬名未取得") for row in source_rows}
+    role_tags = {
+        "軸": [str(x) for x in (s11.get("axis") or [])],
+        "期待値S": [str(s11.get("expected_value_s"))] if s11.get("expected_value_s") not in (None, "", []) else [],
+        "穴S": [str(s11.get("hole_s"))] if s11.get("hole_s") not in (None, "", []) else [],
+        "一変大穴": [str(s11.get("one_change_longshot"))] if s11.get("one_change_longshot") not in (None, "", []) else [],
+        "ピコ": [str(x) for x in (s11.get("pico") or [])],
+    }
     stage9 = next((item for item in final["machine_stages_2_to_9"] if item.get("stage") == 9), {})
     workout_rows = stage9.get("ranking", [])
     def role_text(value):
@@ -143,10 +158,19 @@ def main():
         lines.append(f"|{row.get('rank','')}|{row.get('horse_number','')}|{row.get('horse_name','')}|{row.get('score','')}|{row.get('confidence','')}|{row.get('evidence_status','')}|")
     lines += ["","## ピコ型","",role_text(s11.get("pico")),"",
               "## 穴S","",role_text(s11.get("hole_s")),"",
-              "## 12 最終印（実際の購入順）","",
-              "|購入順|馬番|印|購入|","|---:|---:|:---:|:---:|"]
+              f"- 紐頭数: {len(s11.get('secondary') or [])}頭","",
+              "## 12 最終印（全頭総合評価順）",""]
     for i,no in enumerate(s12["purchase_order"],1):
-        lines.append(f"|{i}|{no}|{s12['marks'][no]}|{'買い' if i<=s12['buy_cutoff_after'] else '見送り'}|")
+        tags = [tag for tag, horses in role_tags.items() if no in horses]
+        horse_text = f"{no} {horse_names.get(no, '馬名未取得')}"
+        if tags:
+            horse_text += "（" + "・".join(tags) + "）"
+        if i <= s12["buy_cutoff_after"]:
+            lines.append(f"__{horse_text}__")
+        else:
+            if i == s12["buy_cutoff_after"] + 1:
+                lines += ["", "────────────", ""]
+            lines.append(horse_text)
     lines += ["","## 一変大穴","",role_text(s11.get("one_change_longshot")),"",
               "## 結論","",s12["conclusion"],"","## 買いライン","",
               ", ".join(map(str,s12.get("buy_line",[]))) or "該当なし","",

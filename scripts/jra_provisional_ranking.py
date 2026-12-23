@@ -673,14 +673,13 @@ def past_run_eight_dimension_complete(run: dict) -> bool:
 past_run_six_dimension_complete = past_run_eight_dimension_complete
 
 
-def aggregate_past_run_scores(runs):
+def aggregate_past_run_scores(runs, use_peak_in_composite=True):
     """Aggregate the latest four starts while discounting weakly evidenced scores.
 
-    A fully evidenced run keeps weight 1.0. When the scorer reports evidence
-    coverage, that percentage becomes the run's reliability weight. The peak
-    remains visible, but only its evidence-supported share can lift the
-    75/25 average/peak composite. Legacy rows without evidence metadata retain
-    their historical full weight.
+    The peak is always retained as a separate field for role/contender review.
+    For two-year-old target races, callers disable peak weighting so the
+    ability input is the recent-four average only; other races retain the
+    historical evidence-adjusted 75/25 average/peak composite.
     """
     scored_rows = []
     for row in (runs or [])[:4]:
@@ -722,7 +721,8 @@ def aggregate_past_run_scores(runs):
     return {
         "average": round(average, 1),
         "peak": round(peak, 1),
-        "composite": round(0.75 * average + 0.25 * supported_peak, 1),
+        "composite": round(0.75 * average + 0.25 * supported_peak, 1) if use_peak_in_composite else round(average, 1),
+        "composite_method": "average_75_peak_25" if use_peak_in_composite else "average_only_peak_retained_separately",
         "latest": round(latest, 1),
         "trend": round(trend, 1) if trend is not None else None,
         "consistency": round(consistency, 1),
@@ -1277,7 +1277,8 @@ def main():
             ))
           )
           runs.append({"race_summary":past.get("race_summary"),"race_url":url,"score":val,"evidence":evidence})
-        past_summary=aggregate_past_run_scores(runs)
+        two_year_old_target=is_two_year_old_race(race)
+        past_summary=aggregate_past_run_scores(runs, use_peak_in_composite=not two_year_old_target)
         vals=[x["score"] for x in runs if x.get("score") is not None]
         avg=past_summary["average"]
         peak=past_summary["peak"]
@@ -1358,7 +1359,7 @@ def main():
           "horse_weight":h.get("horse_weight"),"horse_weight_change":h.get("horse_weight_change"),
           "jockey":h.get("jockey"),"carried_weight":h.get("carried_weight"),"trainer":h.get("trainer"),
           "ability_status":ability_status,
-          "ability_note":("2歳戦：過去走60%＋過去対戦レベル40%。両方の根拠が揃った場合のみ能力点を算出。調教・条件適性は能力点に混入させない" if two_year_old_target else "過去走評価を基礎に条件適性を補助。調教点は能力順位に不使用") if vals else "過去走の能力材料不足。調教点のみでは能力順位を作らない",
+          "ability_note":("2歳戦：過去走近4走平均点60%＋過去対戦レベル40%。最高点は別表示し、紐・穴候補の判断材料として保持。調教・条件適性は能力点に混入させない" if two_year_old_target else "過去走評価を基礎に条件適性を補助。調教点は能力順位に不使用") if vals else "過去走の能力材料不足。調教点のみでは能力順位を作らない",
           "ability_formula":"past_run_60_opponent_level_40" if two_year_old_target else "past_run_composite",
           "ability_score_components":{
             "past_run_composite":past_composite,
@@ -1371,6 +1372,8 @@ def main():
           "past_run_peak":round(peak,1) if peak is not None else None,
           "past_run_average":round(avg,1) if avg is not None else None,
           "past_run_composite":past_composite,
+          "past_run_composite_method":past_summary.get("composite_method", "average_75_peak_25"),
+          "past_run_peak_role_signal":peak,
           "past_run_score_count":past_summary["used"],
           "past_run_latest":past_summary["latest"],
           "past_run_trend":past_summary["trend"],

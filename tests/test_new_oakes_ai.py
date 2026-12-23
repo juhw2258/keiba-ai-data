@@ -1,6 +1,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import new_oakes_ai
@@ -236,7 +237,13 @@ class NewOakesPipelineTests(unittest.TestCase):
     def test_full_machine_handoff_decision_and_final_report_integration(self):
         machine_race = self.build()
         prediction = {"races": [machine_race]}
-        packet = build_packet(prediction)
+        with patch("new_oakes_ai_assistant_handoff.pipeline_timing_from_environment", return_value={
+            "started_at_utc": "2026-12-23T18:00:00+00:00",
+            "machine_handoff_created_at_utc": "2026-12-23T18:00:30+00:00",
+            "assistant_judgment_completed_at_utc": None,
+            "timing_source": "integration_test",
+        }):
+            packet = build_packet(prediction)
         packet_race = packet["races"][0]
         self.assertEqual(len(packet_race["stage1_immutable"]["ranking_rows"]), 3)
         self.assertEqual(packet["chatgpt_judgment_stages"], [10, 11, 12])
@@ -244,10 +251,8 @@ class NewOakesPipelineTests(unittest.TestCase):
         decision = {
             "race_key": "20261227|中山|9",
             "pipeline_timing": {
-                "started_at_utc": "2026-12-23T18:00:00+00:00",
-                "machine_handoff_created_at_utc": "2026-12-23T18:00:30+00:00",
+                **packet["pipeline_timing"],
                 "assistant_judgment_completed_at_utc": "2026-12-23T18:01:50+00:00",
-                "timing_source": "integration_test",
             },
             "stage10": {"integrated_ranking": [
                 {"horse_number": "1", "rank": 1, "score": 90, "reason": "能力と条件"},

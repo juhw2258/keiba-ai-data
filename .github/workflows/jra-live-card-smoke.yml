@@ -117,6 +117,38 @@ jobs:
           done
           echo "Live JRA official-card smoke test failed."
           exit 1
+      - name: Verify a real official JRA card and runner histories by exact CNAME
+        run: |
+          python scripts/jra_week_collector.py \
+            --cname 'sw01dde1007202604060720261220/33' \
+            --date 2026-12-20 --race-number 7 --history-limit 4 \
+            --delay 0.75 --workers 4 --cache-dir .cache/jra \
+            --output jra_known_card_smoke.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d = json.loads(Path("jra_known_card_smoke.json").read_text(encoding="utf-8"))
+          races = d.get("races") or []
+          runners = d.get("race", {}).get("runners") or []
+          valid = (
+              d.get("source") == "JRA official website"
+              and d.get("status") == "complete"
+              and len(races) == 1
+              and len(runners) == 16
+              and all(x.get("horse_number") and x.get("horse_name") for x in runners)
+              and all(str(x.get("horse_profile_url") or "").startswith("https://") for x in runners)
+          )
+          print(json.dumps({
+              "date": d.get("requested_date"),
+              "race_count": len(races),
+              "runner_count": len(runners),
+              "history_rows": d.get("history_rows"),
+              "profile_urls": sum(bool(x.get("horse_profile_url")) for x in runners),
+              "errors": d.get("errors"),
+              "validation_passed": valid,
+          }, ensure_ascii=False))
+          raise SystemExit(0 if valid else 1)
+          PY
       - name: Save live-card diagnostics
         if: always()
         uses: actions/upload-artifact@v4

@@ -48,6 +48,13 @@ class AssistantHandoffPacketTests(unittest.TestCase):
         self.assertIn("top3_probability >= 0.18", instructions)
         self.assertIn("secondary at most 6", instructions)
         self.assertIn("buy cutoff of at most 6", instructions)
+        visible = race["assistant_decision_request"]["required_visible_output_sections"]
+        self.assertEqual(len(visible), 13)
+        self.assertIn("⑥期待値ランキング", visible[4])
+        self.assertIn("⑧過去対戦レベルランキング", visible[5])
+        self.assertIn("⑨", visible[6])
+        self.assertIn("候補漏れ監査", instructions)
+        self.assertIn("13項目を指定順にすべて表示", instructions)
 
     def test_stage1_immutable_rows_exclude_all_workout_fields(self):
         packet = build_packet({"races": [{

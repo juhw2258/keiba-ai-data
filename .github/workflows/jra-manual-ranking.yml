@@ -451,7 +451,23 @@ jobs:
           git add data/independent_provisional_ranking.json data/independent_prediction_packet.json data/independent_opponent_levels.json
           if ! git diff --cached --quiet; then
             git commit -m "Publish independent prediction method Stage 1 ranking"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            # The next race input can be pushed while this run is publishing.
+            # Rebase generated outputs onto the latest branch head and retry.
+            for attempt in 1 2 3; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              if git rebase -X theirs "origin/${GITHUB_REF_NAME}"; then
+                if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                  break
+                fi
+              else
+                git rebase --abort || true
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Could not publish generated prediction outputs after 3 attempts." >&2
+                exit 1
+              fi
+              sleep 2
+            done
           fi
       - name: Save one-race ranking and audit
         if: always()

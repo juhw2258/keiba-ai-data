@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from jra_opponent_tracker import build_reference_index, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_target_cutoff
+from jra_opponent_tracker import build_reference_index, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_target_cutoff
 
 
 class OpponentTrackerDateCutoffTests(unittest.TestCase):
@@ -145,6 +145,57 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
             ["new", "mid", "old"],
         )
 
+
+
+    def test_prior_history_rows_are_enriched_with_official_race_class_and_finish(self):
+        horses = [{
+            "horse_name": "ABC ホース",
+            "prior_races": [{
+                "race_summary": "2026年9月20日 阪神",
+                "result_summary": "阪神",
+                "race_result_url": "https://jra.test/prior",
+            }],
+        }]
+        pages = {
+            "https://jra.test/prior": {
+                "race_summary": "2026年9月20日 阪神 2歳未勝利 ダート1200m",
+                "title": "JRA レース結果",
+                "runners": [{
+                    "horse_name": "ＡＢＣ 　ホース",
+                    "finish": "1",
+                    "result_detail": "1:12.0 / 36.5",
+                }],
+            }
+        }
+        verified = enrich_horse_runs_with_official_results(horses, "prior_races", pages)
+        self.assertEqual(verified, 1)
+        run = horses[0]["prior_races"][0]
+        self.assertIn("2歳未勝利", run["race_summary"])
+        self.assertTrue(run["result_summary"].startswith("1着"))
+        self.assertTrue(run["official_result_verified"])
+        self.assertEqual(run["official_result_status"], "verified")
+
+    def test_prior_history_enrichment_does_not_guess_when_result_is_missing_or_ambiguous(self):
+        horses = [{
+            "horse_name": "同名ホース",
+            "prior_races": [
+                {"race_result_url": "https://jra.test/missing"},
+                {"race_result_url": "https://jra.test/ambiguous"},
+            ],
+        }]
+        pages = {
+            "https://jra.test/ambiguous": {
+                "race_summary": "2026年9月20日 阪神 2歳未勝利",
+                "runners": [
+                    {"horse_name": "同名ホース", "finish": "1", "result_detail": "1:12.0"},
+                    {"horse_name": "同名ホース", "finish": "2", "result_detail": "1:12.1"},
+                ],
+            }
+        }
+        verified = enrich_horse_runs_with_official_results(horses, "prior_races", pages)
+        self.assertEqual(verified, 0)
+        self.assertNotIn("official_result_verified", horses[0]["prior_races"][0])
+        self.assertEqual(horses[0]["prior_races"][1]["official_result_status"], "horse_not_matched")
 
 
 if __name__ == "__main__":

@@ -356,5 +356,38 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(evidence["prior_race_count"], 4)
 
 
+    def test_field_pre_race_component_uses_officially_enriched_prior_results(self):
+        race = {
+            "race_summary": "2026年10月18日 京都 2歳未勝利",
+            "field": [
+                {
+                    "finish": "1",
+                    "horse_name": "A",
+                    "prior_races": [
+                        {
+                            "race_summary": "2026年9月20日 阪神 2歳新馬",
+                            "result_summary": "1着 1:12.0",
+                        }
+                    ],
+                },
+                {
+                    "finish": "2",
+                    "horse_name": "B",
+                    "prior_races": [
+                        {
+                            "race_summary": "2026年9月21日 阪神 2歳未勝利",
+                            "result_summary": "2着 1:12.1",
+                        }
+                    ],
+                },
+            ],
+            "top3_followup": [],
+        }
+        result = scoring.score_reference_race(race)
+        self.assertIsNotNone(result["component_raw_scores"]["field_pre_race_ability"])
+        self.assertEqual(result["evidence_coverage"]["field_prior_history"], 1.0)
+        self.assertEqual(len(result["field_pre_race_evidence"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

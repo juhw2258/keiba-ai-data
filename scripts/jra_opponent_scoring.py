@@ -287,6 +287,7 @@ def score_reference_race(race: dict) -> dict:
             "prior_form_races_used": prior_form["used"],
             "prior_form_evidence": prior_form["evidence"],
             "prior_race_count": min(4, len(horse.get("prior_races", []))),
+            "reference_race_verified_in_profile": horse.get("reference_race_verified_in_profile") is True,
             "evidence_status": "found" if prior_form["composite"] is not None else "insufficient_history",
             "_value": prior_form["composite"],
         })
@@ -294,7 +295,28 @@ def score_reference_race(race: dict) -> dict:
         (x["_value"], 1.0) for x in field_pre_rows if x["_value"] is not None
     ]
     field_pre_score, field_pre_count = weighted_average(tracked_prior_values)
-    field_pre_coverage = field_pre_count / len(field) if field else 0.0
+    # A horse with no starts before this reference race is not a missing
+    # profile: when its profile confirms the reference race, prior-form scoring
+    # is genuinely not applicable to that horse. Only applicable horses belong
+    # in the component-coverage denominator.
+    field_pre_not_applicable = [
+        row for row, horse in zip(field_pre_rows, field)
+        if row["prior_race_count"] == 0
+        and horse.get("reference_race_verified_in_profile") is True
+    ]
+    field_pre_eligible_count = len(field) - len(field_pre_not_applicable)
+    field_pre_coverage = (
+        field_pre_count / field_pre_eligible_count
+        if field_pre_eligible_count else 0.0
+    )
+    if not field:
+        field_pre_history_status = "no_field"
+    elif field_pre_eligible_count == 0:
+        field_pre_history_status = "not_applicable_no_prior_starts"
+    elif field_pre_count == field_pre_eligible_count:
+        field_pre_history_status = "complete"
+    else:
+        field_pre_history_status = "partial"
 
     top3 = race.get("top3_followup", []) or []
     top3_values = []
@@ -387,6 +409,9 @@ def score_reference_race(race: dict) -> dict:
     }
     coverage = {
         "field_prior_history": round(field_pre_coverage, 3) if field else 0.0,
+        "field_prior_history_status": field_pre_history_status,
+        "field_prior_history_eligible_horses": field_pre_eligible_count,
+        "field_prior_history_not_applicable_horses": len(field_pre_not_applicable),
         "top3_career": round(top3_count / len(top3), 3) if top3 else 0.0,
         "relevant_4_5_career": round(lower_count / len(lower_rows), 3) if lower_rows else 0.0,
         "race_content": content_score is not None,
@@ -420,6 +445,9 @@ def score_reference_race(race: dict) -> dict:
         "component_raw_scores": raw_components,
         "verified_component_weight": round(available_weight, 3),
         "evidence_coverage": coverage,
+        "field_pre_race_history_status": field_pre_history_status,
+        "field_pre_race_eligible_horse_count": field_pre_eligible_count,
+        "field_pre_race_not_applicable_horse_count": len(field_pre_not_applicable),
         "top3_career_evidence": top3_rows,
         "relevant_4_5_career_evidence": [
             {k: v for k, v in x.items() if not k.startswith("_")} for x in lower_rows
@@ -597,6 +625,7 @@ def main():
                     "race_strength_components": result["score_components"],
                     "race_strength_component_coverage": result["component_coverage"],
                     "race_strength_evidence_coverage": result["evidence_coverage"],
+                    "race_strength_field_prior_history_status": result["field_pre_race_history_status"],
                 })
 
     horses = []

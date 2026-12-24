@@ -162,7 +162,7 @@ jobs:
         run: |
           python - <<'PY'
           from concurrent.futures import ThreadPoolExecutor
-          import subprocess, sys
+          import os, subprocess, sys
 
           import json
           from pathlib import Path

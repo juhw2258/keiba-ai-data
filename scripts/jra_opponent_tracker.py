@@ -563,7 +563,9 @@ def main():
                     ):
                         later_runs.append({**run, "date": run_date.isoformat()})
             later_runs.sort(key=lambda x: x["date"])
-            next_starts = later_runs[:2]
+            # Keep up to eight verified later starts so later career progress
+            # is not discarded after an opponent's first follow-up race.
+            next_starts = later_runs[:8]
             if profile is None or (profile_url and any(
                 f.get("kind") == "horse_profile" and horse_profile_key(f.get("url")) == horse_profile_key(profile_url) for f in failures
             )):

@@ -90,6 +90,31 @@ def is_relevant_followup_horse(horse: dict, field: list[dict]) -> bool:
     return close_to_third or fast_closer
 
 
+def is_non_start_result(run: dict) -> bool:
+    """Exclude only scratched/withdrawn runners; DNF and disqualification remain starts."""
+    return bool(re.search(
+        r"除外|取消|発走除外",
+        str(run.get("race_summary", "")) + " " + str(run.get("result_summary", "")),
+    ))
+
+
+def trim_prior_history_to_actual_starts(horses: list[dict], limit: int = 4) -> int:
+    """After official result enrichment, remove non-starts and retain the latest actual starts."""
+    removed = 0
+    for horse in horses or []:
+        runs = sorted(
+            horse.get("prior_races", []) or [],
+            key=lambda item: str(item.get("date", "")),
+            reverse=True,
+        )
+        non_starts = [run for run in runs if is_non_start_result(run)]
+        actual_starts = [run for run in runs if not is_non_start_result(run)]
+        horse["prior_non_start_records"] = non_starts
+        horse["prior_races"] = actual_starts[:max(1, limit)]
+        removed += len(non_starts)
+    return removed
+
+
 def needs_followup_enrichment(run: dict) -> bool:
     """Fetch an official result page only when the JRA profile row lacks a scoreable class or placing."""
     result_text = str(run.get("result_summary", ""))
@@ -144,7 +169,7 @@ def parse_jra_date(value: str) -> date | None:
 def split_reference_horse_history(
     history: list[dict], race_date: date | None, target_cutoff: date | None
 ) -> tuple[list[dict], list[dict]]:
-    """Return up to four starts before the reference and two starts after it but before target."""
+    """Return extra pre-reference candidates for post-enrichment non-start filtering."""
     prior, subsequent = [], []
     if race_date is None:
         return prior, subsequent
@@ -158,8 +183,9 @@ def split_reference_horse_history(
             "race_result_url": run.get("race_result_url"),
             "date": run_date.isoformat(),
         }
-        if run_date < race_date:
-            prior.append(record)
+        if run_date < race_date and run.get("race_result_url"):
+            if not is_non_start_result(record):
+                prior.append(record)
         elif (
             run_date > race_date and target_cutoff is not None
             and run_date < target_cutoff and run.get("race_result_url")
@@ -167,7 +193,9 @@ def split_reference_horse_history(
             subsequent.append(record)
     prior.sort(key=lambda x: x["date"], reverse=True)
     subsequent.sort(key=lambda x: x["date"])
-    return prior[:4], subsequent[:2]
+    # Extra candidates allow a cancellation revealed only by the official
+    # result page to be skipped without losing the next actual start.
+    return prior[:8], subsequent[:2]
 
 def reference_target_cutoff(reference: dict, explicit_target_date: date | None) -> date | None:
     """Use the earliest target date among appearances to prevent future-result leakage."""
@@ -641,9 +669,17 @@ def main():
                     }, ensure_ascii=False), flush=True)
 
     prior_records_verified = 0
+    prior_non_start_records_removed = 0
+    prior_candidate_record_count = sum(
+        len(horse.get("prior_races", []))
+        for race_row in tracked for horse in race_row.get("field", [])
+    )
     for race_row in tracked:
         prior_records_verified += enrich_horse_runs_with_official_results(
             race_row.get("field", []), "prior_races", result_pages
+        )
+        prior_non_start_records_removed += trim_prior_history_to_actual_starts(
+            race_row.get("field", []), args.history_limit
         )
         enrich_horse_runs_with_official_results(
             race_row.get("top3_followup", []), "next_starts", result_pages
@@ -702,6 +738,8 @@ def main():
         "prior_race_records": prior_record_count,
         "prior_race_records_scoreable": prior_records_scoreable,
         "prior_race_records_officially_enriched": prior_records_verified,
+        "prior_candidate_records_before_non_start_filter": prior_candidate_record_count,
+        "prior_non_start_records_removed": prior_non_start_records_removed,
         "prior_race_result_pages_requested": len(prior_urls),
         "followup_result_pages_requested": len(followup_urls),
         "official_result_pages_parsed": len(result_pages),

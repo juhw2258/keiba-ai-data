@@ -310,6 +310,11 @@ def build_reference_index(runners: list[dict], target_date: date | None) -> dict
 
 
 
+def resolved_reference_race_summary(reference: dict, result: dict) -> str:
+    """Use the matching race reference as fallback; never leak another race's title."""
+    return result.get("race_summary") or reference.get("race_summary", "")
+
+
 def build_reference_profile_jobs(reference_results: list[dict]) -> dict[str, tuple[str, str]]:
     """Collect one deep-profile job for every horse in every reference-race field."""
     jobs = {}
@@ -437,7 +442,7 @@ def main():
             **row["reference"],
             "race_date": row["race_date"].isoformat() if row["race_date"] else None,
             "race_title": result.get("race_name") or result.get("title", ""),
-            "race_summary": result.get("race_summary") or reference.get("race_summary", ""),
+            "race_summary": resolved_reference_race_summary(row["reference"], result),
             "race_metrics": result.get("race_metrics", {}),
             "race_events_checked": result.get("race_events_checked", False),
             "race_events_status": result.get("race_events_status", "not_available"),
@@ -450,7 +455,7 @@ def main():
 
     print(json.dumps({"stage": "reference_field_profiles", "reference_races_fetched": len(reference_results), "unique_reference_field_profiles": len(profile_jobs), "reference_failures": len(failures)}, ensure_ascii=False), flush=True)
 
-    target_runner_profiles_deep_fetched = sum(1 for key in profile_jobs if key in target_profile_keys)
+    target_runner_profiles_scheduled = sum(1 for key in profile_jobs if key in target_profile_keys)
 
     # Save a durable intermediate result before the potentially long profile stage.
     # GitHub Actions can upload this file even if a later step times out.
@@ -466,7 +471,7 @@ def main():
         "unique_reference_field_horse_profiles": len(profile_jobs),
         "reference_field_horses_without_profile_url": sum(1 for race in reference_results for horse in race["runners"] if not horse.get("horse_profile_url")),
         "reused_target_runner_profiles": 0,
-        "target_runner_profiles_deep_fetched": target_runner_profiles_deep_fetched,
+        "target_runner_profiles_scheduled": target_runner_profiles_scheduled,
         "stage": "reference_races_complete_reference_field_profiles_pending",
         "failures": failures,
         "reference_races": reference_results,
@@ -520,6 +525,14 @@ def main():
                 print(json.dumps({"stage": "reference_field_profile_progress", "completed": completed, "total": len(futures), "checkpoint_saved": True}, ensure_ascii=False), flush=True)
 
     print(json.dumps({"stage": "profile_results", "profiles_fetched": len(profile_rows)}, ensure_ascii=False), flush=True)
+    target_runner_profiles_deep_fetched = sum(
+        1 for profile_key, _profile, error in profile_rows
+        if profile_key in target_profile_keys and error is None
+    )
+    target_runner_profiles_deep_fetch_failed = sum(
+        1 for profile_key, _profile, error in profile_rows
+        if profile_key in target_profile_keys and error is not None
+    )
     failed_profile_keys = {
         horse_profile_key(failure.get("url"))
         for failure in failures
@@ -746,7 +759,9 @@ def main():
             if not horse.get("horse_profile_url")
         ),
         "reused_target_runner_profiles": 0,
+        "target_runner_profiles_scheduled": target_runner_profiles_scheduled,
         "target_runner_profiles_deep_fetched": target_runner_profiles_deep_fetched,
+        "target_runner_profiles_deep_fetch_failed": target_runner_profiles_deep_fetch_failed,
         "reference_field_profiles_fetched": len(profile_rows),
         "reference_field_profiles_successfully_fetched": len(profile_rows) - sum(1 for failure in failures if failure.get("kind") == "horse_profile"),
         "horse_profile_failures": sum(1 for failure in failures if failure.get("kind") == "horse_profile"),
@@ -781,7 +796,7 @@ def main():
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: output[k] for k in [
         "target_runner_count", "target_history_count", "unique_reference_race_count",
-        "reference_races_fetched", "unique_reference_field_horse_profiles", "reference_field_profiles_fetched", "reference_field_horses_without_profile_url", "target_runner_profiles_deep_fetched", "top3_entries",
+        "reference_races_fetched", "unique_reference_field_horse_profiles", "reference_field_profiles_fetched", "reference_field_horses_without_profile_url", "target_runner_profiles_scheduled", "target_runner_profiles_deep_fetched", "target_runner_profiles_deep_fetch_failed", "top3_entries",
         "top3_entries_with_next_start", "top3_entries_without_later_start_in_profile_history",
         "top3_entries_with_profile_error", "relevant_4_5_entries",
         "relevant_4_5_entries_with_later_start", "next_start_records", "relevant_4_5_next_start_records", "prior_race_records", "prior_race_records_scoreable", "prior_candidate_record_count", "prior_non_start_records_removed", "horse_profile_failures", "cache_hits",

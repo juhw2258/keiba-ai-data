@@ -523,12 +523,23 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         float((reference.get("race_strength_evidence_coverage") or {}).get("field_prior_history", 0.0) or 0.0)
         for reference in reference_rows_by_url.values()
     ]
+    reference_scoring_coverages = [
+        float(reference.get("race_strength_coverage", 0.0) or 0.0)
+        for reference in reference_rows_by_url.values()
+    ]
     reference_field_prior_coverage = (
         sum(reference_field_prior_coverages) / len(reference_field_prior_coverages)
         if reference_field_prior_coverages else 0.0
     )
+    reference_scoring_coverage = (
+        sum(reference_scoring_coverages) / len(reference_scoring_coverages)
+        if reference_scoring_coverages else 0.0
+    )
     reference_field_prior_complete = bool(reference_field_prior_coverages) and all(
         value >= 1.0 for value in reference_field_prior_coverages
+    )
+    reference_scoring_complete = bool(reference_scoring_coverages) and all(
+        value >= 1.0 for value in reference_scoring_coverages
     )
     reference_available = race.get("opponent_level_coverage", 0) >= 1.0
     direct_h2h_horses = sum((h.get("direct_head_to_head_count") or 0) > 0 for h in rows)
@@ -545,11 +556,13 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         {"stage": 5, "name": "参考レース取得", "status": "not_applicable_newcomers" if is_newcomer_race else "complete" if reference_available else "partial", "opponent_level_coverage": race.get("opponent_level_coverage", 0)},
         {"stage": 6, "name": "参考レースで能力評価肉付け・修正", "status": "not_applicable_newcomers" if is_newcomer_race else "complete" if reference_available else "partial"},
         {"stage": 7, "name": "完全消し候補", "status": "complete", "candidates": [h.get("horse_name") for h in hard_eliminations], "rule": "能力下位25%かつピーク能力・対戦水準の裏付けが弱い馬のみ。デビュー馬・証拠不足馬は消さない"},
-        {"stage": 8, "name": "過去対戦レベル分析", "status": "not_applicable_newcomers" if is_newcomer_race else "complete" if reference_available and reference_field_prior_complete else "partial",
+        {"stage": 8, "name": "過去対戦レベル分析", "status": "not_applicable_newcomers" if is_newcomer_race else "complete" if reference_available and reference_field_prior_complete and reference_scoring_complete else "partial",
          "reference_race_count": len(reference_rows_by_url),
          "reference_field_prior_coverage": round(reference_field_prior_coverage, 3),
+         "reference_scoring_coverage": round(reference_scoring_coverage, 3),
          "reference_races_with_prior_ability_evidence": sum(value > 0 for value in reference_field_prior_coverages),
          "reference_races_with_complete_prior_ability_evidence": sum(value >= 1.0 for value in reference_field_prior_coverages),
+         "reference_races_with_complete_scoring_evidence": sum(value >= 1.0 for value in reference_scoring_coverages),
          "direct_head_to_head_horses": direct_h2h_horses,
          "direct_head_to_head_comparisons": direct_h2h_comparisons},
         {"stage": 9, "name": "最終能力ランキング", "status": "complete" if ability_coverage == 1 else "partial"},

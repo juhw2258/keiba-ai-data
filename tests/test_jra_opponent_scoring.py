@@ -389,5 +389,16 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(len(result["field_pre_race_evidence"]), 2)
 
 
+    def test_opponent_ranking_uses_average_only_and_preserves_tie_order(self):
+        horses = [
+            {"horse_name": "A", "opponent_level_average": 47.2, "opponent_level_peak": 47.2},
+            {"horse_name": "B", "opponent_level_average": 47.2, "opponent_level_peak": 55.0},
+            {"horse_name": "C", "opponent_level_average": 45.0, "opponent_level_peak": 60.0},
+        ]
+        ranked = scoring.rank_horse_opponent_levels(horses)
+        self.assertEqual([row["horse_name"] for row in ranked], ["A", "B", "C"])
+        self.assertEqual([row["rank"] for row in ranked], [1, 2, 3])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -541,6 +541,8 @@ def main():
                     "race_strength_confidence": result["score_confidence"],
                     "race_strength_coverage": result["verified_component_weight"],
                     "race_strength_components": result["score_components"],
+                    "race_strength_component_coverage": result["component_coverage"],
+                    "race_strength_evidence_coverage": result["evidence_coverage"],
                 })
 
     horses = []
@@ -584,7 +586,7 @@ def main():
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "JRA official race results and horse profiles",
-        "scoring_version": "1.8",
+        "scoring_version": "1.9",
         "target_date": source.get("requested_date"),
         "target_runner_entries": source.get("runner_entries", 0),
         "target_horse_count": len(horses),

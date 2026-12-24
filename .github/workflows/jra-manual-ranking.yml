@@ -425,6 +425,7 @@ jobs:
             jra_track_conditions.json
             jra_provisional_ranking.json
             independent_prediction_packet.json
+            independent_opponent_levels.json
             jra_pipeline_timing.json
           if-no-files-found: ignore
           retention-days: 30

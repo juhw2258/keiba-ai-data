@@ -417,6 +417,27 @@ def race_meta_from_result_cname(cname: str) -> dict | None:
     }
 
 
+def result_meeting_meta_from_cname(cname: str) -> dict | None:
+    """Decode an exact JRA-issued past-results meeting selector CNAME."""
+    if not cname or not cname.startswith(("sw01srl", "pw01srl")):
+        return None
+    date_key = date_from_cname(cname)
+    match = re.search(
+        r"(?:sw|pw)01srl(?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})20\d{6}",
+        cname,
+    )
+    if not date_key or not match:
+        return None
+    track_code, meeting_no, day_no = match.groups()
+    venue = next((name for name, code in TRACK_CODES.items() if code == track_code), None)
+    if not venue:
+        return None
+    return {
+        "date": date_key, "venue": venue, "track_code": track_code,
+        "meeting_no": int(meeting_no), "day_no": int(day_no),
+    }
+
+
 def official_result_matches_target(result: dict, race: dict, allow_identity_only: bool = False) -> bool:
     """Accept a JRA result only when its official CNAME or page identifies the exact target."""
     target_date = normalize_date(str(race.get("date") or ""))
@@ -570,118 +591,85 @@ def main() -> None:
     errors = []
 
     def calendar_race_cards(day):
-        """Recover exact, server-issued race-card CNAMEs from the official JRA date calendar."""
-        url = CALENDAR_BASE.format(
+        """Find exact JRA race-result CNAMEs through the official past-results archive."""
+        target_key = day.strftime("%Y%m%d")
+        cards = {}
+
+        # First accept any exact race/result links published directly on the
+        # official date calendar. No CNAME is generated locally.
+        calendar_url = CALENDAR_BASE.format(
             year=day.year, month=f"{day.month:02d}", date=f"{day.month:02d}{day.day:02d}"
         )
-        soup = main_client.get_soup(url)
-        cards = {}
-        calendar_diagnostics = {
-            "url": url,
-            "title": soup.title.get_text(" ", strip=True) if soup.title else None,
-            "text_prefix": soup.get_text(" ", strip=True)[:1800],
-            "links": [
-                {
-                    "tag": tag.name,
-                    "text": tag.get_text(" ", strip=True)[:80],
-                    "href": str(tag.get("href") or "")[:300],
-                    "onclick": str(tag.get("onclick") or "")[:300],
-                    "attrs": {key: str(value)[:180] for key, value in tag.attrs.items()
-                              if key in {"data-url", "data-cname", "value", "name", "id", "class"}},
-                }
-                for tag in soup.find_all(True)
-                if any(token in str(tag.attrs) for token in
-                       ("accessS", "accessD", "CNAME", "doAction", "race", "kaisai"))
-            ][:80],
-            "script_prefixes": [
-                script.get_text(" ", strip=True)[:1500]
-                for script in soup.find_all("script")
-                if any(token in script.get_text() for token in ("accessS", "accessD", "CNAME", "doAction"))
-            ][:8],
-        }
-        for tag in soup.find_all(True):
-            # Prefer an exact race-card link when JRA publishes one.
-            cname = cname_from_tag(tag)
-            meta = race_meta_from_cname(cname) if cname else None
-            if meta and meta["date"] == day.strftime("%Y%m%d"):
-                if args.venue and meta["venue"] != args.venue:
-                    continue
-                if args.race_number is not None and meta["race_number"] != args.race_number:
-                    continue
-                cards[cname] = {
-                    "cname": cname, "date": meta["date"], "venue": meta["venue"],
-                    "race_label": f"{meta['race_number']}R", "race_number": meta["race_number"],
-                    "url": card_url(cname), "schedule_source": "JRA_official_date_calendar",
-                }
-                continue
-
-            # Historical calendar pages may retain only the official result
-            # link. Keep its exact server-issued sde CNAME and use the result
-            # page solely to recover entrant identities; never score its result.
-            result_url = jra_action_url(tag, url, "accessS.html")
+        calendar_soup = main_client.get_soup(calendar_url)
+        for tag in calendar_soup.find_all(True):
+            result_url = jra_action_url(
+                tag, "https://sp.jra.jp/JRADB/accessS.html", "accessS.html"
+            )
             if not result_url:
                 continue
-            result_cname = parse_qs(urlparse(result_url).query).get("CNAME", [None])[0]
-            result_meta = race_meta_from_result_cname(result_cname or "")
-            if not result_meta or result_meta["date"] != day.strftime("%Y%m%d"):
+            cname = parse_qs(urlparse(result_url).query).get("CNAME", [None])[0]
+            meta = race_meta_from_result_cname(cname or "")
+            if not meta or meta["date"] != target_key:
                 continue
-            if args.venue and result_meta["venue"] != args.venue:
+            if args.venue and meta["venue"] != args.venue:
                 continue
-            if args.race_number is not None and result_meta["race_number"] != args.race_number:
+            if args.race_number is not None and meta["race_number"] != args.race_number:
                 continue
-            cards[result_cname] = {
-                "cname": result_cname, "date": result_meta["date"],
-                "venue": result_meta["venue"],
-                "race_label": f"{result_meta['race_number']}R",
-                "race_number": result_meta["race_number"],
+            cards[cname] = {
+                "cname": cname, "date": meta["date"], "venue": meta["venue"],
+                "race_label": f"{meta['race_number']}R", "race_number": meta["race_number"],
                 "url": result_url, "direct_result_url": result_url,
                 "schedule_source": "JRA_official_date_calendar_result_link",
             }
+
+        # JRA's historical calendar is a text-only timetable. The official
+        # result archive exposes exact date/meeting selector CNAMEs, which then
+        # expose exact per-race result CNAMEs. Both are server-issued links.
         if not cards:
             archive_cname = "pw01skl00999999/B3"
-            try:
-                archive = main_client.post_cname(archive_cname, endpoint="accessS.html")
-                archive_diagnostics = {
-                    "cname": archive_cname,
-                    "title": archive.title.get_text(" ", strip=True) if archive.title else None,
-                    "text": archive.get_text(" ", strip=True)[:6000],
-                    "actions": [
-                        {"tag": tag.name, "text": tag.get_text(" ", strip=True)[:100],
-                         "href": str(tag.get("href") or "")[:300],
-                         "onclick": str(tag.get("onclick") or "")[:300],
-                         "attrs": {key: str(value)[:160] for key, value in tag.attrs.items()
-                                   if key in {"name", "value", "id", "class", "type"}}}
-                        for tag in archive.find_all(True)
-                        if tag.name in {"a", "form", "input", "select", "option", "button"}
-                    ][:160],
-                    "scripts": [x.get_text(" ", strip=True)[:2000]
-                                for x in archive.find_all("script")][:8],
-                    "result_links": [
-                        {"text": tag.get_text(" ", strip=True)[:120],
-                         "href": str(tag.get("href") or "")[:240],
-                         "onclick": str(tag.get("onclick") or "")[:300],
-                         "resolved": jra_action_url(tag, "https://sp.jra.jp/JRADB/accessS.html", "accessS.html")}
-                        for tag in archive.find_all(True)
-                        if jra_action_url(tag, "https://sp.jra.jp/JRADB/accessS.html", "accessS.html")
-                    ][:120],
-                    "date_controls": [
-                        {"tag": tag.name, "text": tag.get_text(" ", strip=True)[:120],
-                         "attrs": {key: str(value)[:300] for key, value in tag.attrs.items()},
-                         "parent": str(tag.parent)[:1800] if tag.parent else ""}
-                        for tag in archive.find_all(True)
-                        if any(token in tag.get_text(" ", strip=True)
-                               for token in ("12月20日", "5回阪神6日", "2026年12月"))
-                    ][:40],
-                    "forms": [
-                        {"attrs": {key: str(value)[:300] for key, value in tag.attrs.items()},
-                         "html": str(tag)[:2500]}
-                        for tag in archive.find_all(["form", "select", "option", "input", "button"])
-                    ][:80],
-                }
-            except Exception as exc:
-                archive_diagnostics = {"cname": archive_cname, "error": str(exc)}
-            print("JRA_CALENDAR_DIAGNOSTICS=" + json.dumps(calendar_diagnostics, ensure_ascii=False))
-            print("JRA_RESULT_ARCHIVE_DIAGNOSTICS=" + json.dumps(archive_diagnostics, ensure_ascii=False))
+            archive = main_client.post_cname(archive_cname, endpoint="accessS.html")
+            meeting_links = {}
+            for tag in archive.find_all(True):
+                result_url = jra_action_url(
+                    tag, "https://sp.jra.jp/JRADB/accessS.html", "accessS.html"
+                )
+                if not result_url:
+                    continue
+                meeting_cname = parse_qs(urlparse(result_url).query).get("CNAME", [None])[0]
+                meeting_meta = result_meeting_meta_from_cname(meeting_cname or "")
+                if not meeting_meta or meeting_meta["date"] != target_key:
+                    continue
+                if args.venue and meeting_meta["venue"] != args.venue:
+                    continue
+                meeting_links[meeting_cname] = (result_url, meeting_meta)
+
+            for meeting_cname, (meeting_url, meeting_meta) in meeting_links.items():
+                result_page = main_client.post_cname(
+                    meeting_cname, endpoint="accessS.html"
+                )
+                for tag in result_page.find_all(True):
+                    result_url = jra_action_url(
+                        tag, "https://sp.jra.jp/JRADB/accessS.html", "accessS.html"
+                    )
+                    if not result_url:
+                        continue
+                    result_cname = parse_qs(urlparse(result_url).query).get("CNAME", [None])[0]
+                    race_meta = race_meta_from_result_cname(result_cname or "")
+                    if not race_meta or race_meta["date"] != target_key:
+                        continue
+                    if race_meta["venue"] != meeting_meta["venue"]:
+                        continue
+                    if args.race_number is not None and race_meta["race_number"] != args.race_number:
+                        continue
+                    cards[result_cname] = {
+                        "cname": result_cname, "date": race_meta["date"],
+                        "venue": race_meta["venue"],
+                        "race_label": f"{race_meta['race_number']}R",
+                        "race_number": race_meta["race_number"],
+                        "url": result_url, "direct_result_url": result_url,
+                        "schedule_source": "JRA_official_past_result_archive",
+                        "meeting_selector_cname": meeting_cname,
+                    }
         return cards
 
     def calendar_meetings(day):

@@ -530,7 +530,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
     reference_field_prior_complete = bool(reference_field_prior_coverages) and all(
         value >= 1.0 for value in reference_field_prior_coverages
     )
-    reference_available = race.get("opponent_level_coverage", 0) >= 0.8
+    reference_available = race.get("opponent_level_coverage", 0) >= 1.0
     direct_h2h_horses = sum((h.get("direct_head_to_head_count") or 0) > 0 for h in rows)
     direct_h2h_comparisons = sum(h.get("direct_head_to_head_count") or 0 for h in rows) // 2
     stage_rows = [

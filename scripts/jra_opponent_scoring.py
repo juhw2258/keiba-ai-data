@@ -505,6 +505,22 @@ def direct_head_to_head(reference_races: list[dict]) -> dict[tuple[str, str], di
 
 
 
+
+def expected_reference_urls_by_horse(source: dict) -> dict[tuple[str, object], set[str]]:
+    """Count every date-verified target-horse reference URL, including fetch failures."""
+    expected = defaultdict(set)
+    for target_race in source.get("races", []) or []:
+        for runner in target_race.get("runners", []) or []:
+            name, number = runner.get("horse_name"), runner.get("horse_number")
+            if not name:
+                continue
+            identity = (name, number)
+            for past in runner.get("recent_history", []) or []:
+                url = past.get("race_result_url") or past.get("url")
+                if url:
+                    expected[identity].add(str(url))
+    return expected
+
 def rank_horse_opponent_levels(horses: list[dict]) -> list[dict]:
     """Rank by average only; preserve source order for exact average ties."""
     horses.sort(
@@ -536,6 +552,7 @@ def main():
 
     scored = []
     by_horse = defaultdict(list)
+    expected_reference_urls = expected_reference_urls_by_horse(source)
     direct_records = direct_head_to_head(data.get("reference_races", []))
     # Include every target runner, even when no reference race can be scored.
     for target_race in source.get("races", []) or []:
@@ -575,11 +592,15 @@ def main():
         ]
         values = [value for value, _ in weighted_values]
         weight_sum = sum(weight for _, weight in weighted_values)
+        expected_count = len(expected_reference_urls.get((name, number), set()))
+        reference_count = expected_count if expected_count else len(rows)
         horses.append({
             "horse_name": name, "horse_number": number,
-            "reference_race_count": len(rows),
+            "reference_race_count": reference_count,
+            "expected_reference_race_count": reference_count,
             "scored_reference_race_count": len(values),
-            "opponent_level_coverage": round(len(values) / len(rows), 3) if rows else 0.0,
+            "missing_or_unscored_reference_race_count": max(0, reference_count - len(values)),
+            "opponent_level_coverage": round(len(values) / reference_count, 3) if reference_count else 0.0,
             "opponent_level_average": round(sum(value * weight for value, weight in weighted_values) / weight_sum, 1) if weight_sum else None,
             "opponent_level_peak": round(max(values), 1) if values else None,
             **direct_records.get((str(number or ""), str(name or "")), {

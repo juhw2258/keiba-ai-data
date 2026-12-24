@@ -222,6 +222,28 @@ def next_start_performance(next_starts: list[dict] | None) -> tuple[float | None
 
 
 
+def best_career_performance(runs: list[dict] | None) -> tuple[float | None, dict | None, str]:
+    """Use the strongest verified achievement across the tracked post-race career.
+
+    An immediate next start is a poor proxy for an opponent's level because
+    horses often improve over several starts. Score the best class-readable
+    official result within the tracker-provided target-date window.
+    """
+    candidates = []
+    for run in runs or []:
+        if re.search(r"除外|取消|発走除外|中止|失格|競走中止",
+                     str(run.get("result_summary", ""))):
+            continue
+        points = performance_points(run)
+        if points is not None:
+            candidates.append((points, run))
+    if not candidates:
+        return None, None, "next_start_result_unreadable" if runs else "no_next_start"
+    points, run = max(candidates, key=lambda item: (
+        item[0], str(item[1].get("date", ""))))
+    return points, run, "best_career_achievement"
+
+
 def followup_evidence_status(
     score: float | None,
     basis: str,
@@ -343,7 +365,7 @@ def score_reference_race(race: dict) -> dict:
     finish_weights = {1: 1.0, 2: 0.9, 3: 0.8}
     for horse in top3:
         next_starts = horse.get("next_starts", [])
-        best, best_run, followup_basis = next_start_performance(next_starts)
+        best, best_run, followup_basis = best_career_performance(next_starts)
         pos = finish_position(horse.get("finish"))
         weight = finish_weights.get(pos, 0.8)
         if best is not None:
@@ -384,7 +406,7 @@ def score_reference_race(race: dict) -> dict:
         if pos not in (4, 5) and not horse.get("followup_relevant"):
             continue
         later = horse.get("next_starts", [])[:2]
-        best, best_run, followup_basis = next_start_performance(later)
+        best, best_run, followup_basis = best_career_performance(later)
         weight = 1.0 / (1.0 + max(0, pos - 4) * 0.08)
         evidence_status = followup_evidence_status(
             best, followup_basis, horse.get("career_tracking_status")

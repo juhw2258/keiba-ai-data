@@ -35,7 +35,7 @@ def build(source):
             if not is_jra_result_url(url):
                 continue
             summary = str(row.get("race_summary") or "")
-            date_match = re.search(r"(20\\d{2})年\\s*(\\d{1,2})月\\s*(\\d{1,2})日", summary)
+            date_match = re.search(r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日", summary)
             if not date_match:
                 continue
             key = parse_qs(urlparse(url).query).get("CNAME", [""])[0]

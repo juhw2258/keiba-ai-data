@@ -11,6 +11,7 @@ on:
       - 'data/manual_race_input.json'
       - 'scripts/jra_qualitative_opponent_levels.py'
       - 'scripts/jra_week_collector.py'
+      - '.github/workflows/jra-manual-ranking.yml'
   workflow_dispatch:
     inputs:
       manual_input_path:

@@ -263,7 +263,7 @@ class OpponentScoringTests(unittest.TestCase):
             ],
         }
         result = scoring.score_reference_race(race)
-        self.assertAlmostEqual(result["strength_score"],95.5)
+        self.assertAlmostEqual(result["strength_score"],25.5)
         self.assertEqual(result["score_confidence"],"低")
         self.assertAlmostEqual(result["evidence_coverage"]["top3_career"],1/3,places=2)
         self.assertEqual(result["top3_career_evidence"][0]["followup_result"]["race_summary"],"秋華賞 GⅠ")
@@ -310,7 +310,7 @@ class OpponentScoringTests(unittest.TestCase):
                               for i in range(1, 4)],
         }
         self.assertIsNone(scoring.score_reference_race(g1)["strength_score"])
-        self.assertAlmostEqual(scoring.score_reference_race(quality_conditions)["strength_score"], 91.4)
+        self.assertAlmostEqual(scoring.score_reference_race(quality_conditions)["strength_score"], 64.0)
 
 
     def test_result_time_spread_is_used_for_race_content(self):

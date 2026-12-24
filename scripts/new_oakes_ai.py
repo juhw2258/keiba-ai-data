@@ -675,7 +675,7 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
         for reference in reference_rows_by_url.values()
     ]
     reference_scoring_coverages = [
-        float(reference.get("race_strength_coverage", 0.0) or 0.0)
+        float(reference.get("race_strength_coverage", 0.0) or 0.0) + float(reference.get("race_strength_not_applicable_weight", 0.0) or 0.0)
         for reference in reference_rows_by_url.values()
     ]
     reference_field_prior_statuses = [

@@ -103,6 +103,7 @@ class NewOakesPipelineTests(unittest.TestCase):
             horse["opponent_reference_races"] = [{
                 "race_url": "https://jra.test/shared-reference",
                 "race_strength_evidence_coverage": {"field_prior_history": 1.0},
+                "race_strength_coverage": 1.0,
             }]
         complete = self.build()
         stage8 = next(x for x in complete["stage_status"] if x["stage"] == 8)
@@ -113,6 +114,7 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.race["ranking"][2]["opponent_reference_races"].append({
             "race_url": "https://jra.test/second-reference",
             "race_strength_evidence_coverage": {"field_prior_history": 0.5},
+            "race_strength_coverage": 0.5,
         })
         partial = self.build()
         stage8 = next(x for x in partial["stage_status"] if x["stage"] == 8)
@@ -120,6 +122,19 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertEqual(stage8["reference_race_count"], 2)
         self.assertEqual(stage8["reference_field_prior_coverage"], 0.75)
         self.assertEqual(stage8["reference_races_with_complete_prior_ability_evidence"], 1)
+        self.assertEqual(stage8["reference_scoring_coverage"], 0.75)
+        self.assertEqual(stage8["reference_races_with_complete_scoring_evidence"], 1)
+
+
+
+    def test_opponent_stage_ties_use_average_only_and_preserve_target_order(self):
+        for horse, peak, h2h in zip(self.race["ranking"], (47.2, 60.0, 55.0), (1.0, 99.0, 50.0)):
+            horse["opponent_level_average"] = 47.2
+            horse["opponent_level_peak"] = peak
+            horse["direct_head_to_head_score"] = h2h
+        result = self.build()
+        stage8 = next(x for x in result["stage_status"] if x["stage"] == 8)
+        self.assertEqual([row["horse_number"] for row in stage8["ranking"]], [1, 2, 3])
 
 
     def test_uncalibrated_probabilities_do_not_create_ev_or_hole_s(self):

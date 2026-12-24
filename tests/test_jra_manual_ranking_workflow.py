@@ -41,7 +41,7 @@ class ManualRankingWorkflowTests(unittest.TestCase):
         score = workflow.index(
             "- name: Score supplied workout observations"
         )
-        self.assertIn("if: hashFiles('jra_workout_observations_selected.json') != ''",
+        self.assertIn("steps.mode.outputs.ranking_only != 'true' && hashFiles('jra_workout_observations_selected.json') != ''",
                       workflow[enrich:score])
         self.assertIn("--base-ranking jra_base_provisional_ranking.json", workflow)
 

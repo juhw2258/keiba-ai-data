@@ -2,7 +2,7 @@ name: Python regression tests
 
 on:
   push:
-    branches: [main, "fix/**", "feature/**"]
+    branches: [main, "fix/**", "feature/**", "systemize/new-oakes-12-stage-output"]
   pull_request:
     branches: [main]
 

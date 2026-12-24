@@ -240,7 +240,7 @@ jobs:
           if failures:
               raise SystemExit(f"必須タスク失敗: {failures}")
           PY
-      - name: Merge workouts and refresh opponent evidence concurrently
+      - name: Collect raw reference-race data and merge workouts concurrently
         env:
           RANKING_ONLY: ${{ steps.mode.outputs.ranking_only }}
         run: |
@@ -250,7 +250,7 @@ jobs:
 
           ranking_only = os.environ.get("RANKING_ONLY", "false").lower() == "true"
           tasks = {
-              "opponent_tracking": [
+              "raw_reference_race_collection": [
                   sys.executable, "scripts/jra_opponent_tracker.py",
                   "--source", "jra_week_data.json",
                   "--history-limit", "4",

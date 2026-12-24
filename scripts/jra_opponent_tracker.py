@@ -401,7 +401,6 @@ def main():
         "unique_reference_race_count": len(references),
         "reference_races_fetched": len(reference_results),
         "unique_reference_priority_horse_profiles": len(profile_jobs),
-                    "unique_reference_field_horse_profiles": len(profile_jobs),
         "unique_reference_field_horse_profiles": len(profile_jobs),
         "reference_field_horses_without_profile_url": sum(1 for race in reference_results for horse in race["runners"] if not horse.get("horse_profile_url")),
         "reused_target_runner_profiles": 0,

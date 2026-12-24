@@ -597,7 +597,7 @@ class OpponentScoringTests(unittest.TestCase):
         points, run, basis = scoring.best_career_performance(runs)
         self.assertEqual(basis, "best_career_achievement")
         self.assertEqual(run["date"], "2026-11-01")
-        self.assertEqual(points, scoring.performance_points(runs[2]))
+        self.assertEqual(points, scoring.stage2_performance_points(runs[2]))
         self.assertGreater(points, scoring.performance_points(runs[0]))
 
     def test_stage2_achievement_scale_recognizes_maiden_and_one_win_success(self):

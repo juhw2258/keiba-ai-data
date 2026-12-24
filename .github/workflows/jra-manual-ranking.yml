@@ -89,6 +89,20 @@ jobs:
             echo "手入力レースJSONがありません" >&2
             exit 1
           fi
+      - name: Resolve ranking-only mode
+        id: mode
+        env:
+          MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = json.loads(Path(os.environ["MANUAL_INPUT_PATH"]).read_text(encoding="utf-8"))
+          value = "true" if data.get("ranking_only") is True else "false"
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as f:
+              f.write(f"ranking_only={value}\\n")
+          print({"ranking_only": value})
+          PY
       - name: Collect official JRA histories for pasted target race
         env:
           MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
@@ -143,6 +157,8 @@ jobs:
           print(json.dumps({"manual_odds_count": len(horses)}, ensure_ascii=False))
           PY
       - name: Run independent preparation tasks concurrently
+        env:
+          RANKING_ONLY: ${{ steps.mode.outputs.ranking_only }}
         run: |
           python - <<'PY'
           from concurrent.futures import ThreadPoolExecutor
@@ -166,7 +182,8 @@ jobs:
           manual = json.loads(Path("jra_manual_workouts.json").read_text(encoding="utf-8"))
           manual_horses = {str(int(k)): v for k, v in (manual.get("horses") or {}).items()
                            if str(k).isdigit()}
-          manual_workout_complete = manual_scores_cover_field(runner_numbers, manual_horses)
+          ranking_only = os.environ.get("RANKING_ONLY", "false").lower() == "true"
+          manual_workout_complete = ranking_only or manual_scores_cover_field(runner_numbers, manual_horses)
 
           tasks = {
               "track": [
@@ -178,12 +195,14 @@ jobs:
           if manual_workout_complete:
               Path("jra_public_workout_observations.json").write_text(
                   json.dumps({"schema_version": "1.1.0", "format": "netkeiba_public",
-                              "source": "skipped: complete user-supplied workout coverage",
+                              "source": ("skipped: Stage 1 ranking-only run" if ranking_only
+                                         else "skipped: complete user-supplied workout coverage"),
                               "horses": {}, "cohort_records": []},
                              ensure_ascii=False, indent=2),
                   encoding="utf-8")
               print(json.dumps({"workout_public_fallback": "skipped",
-                                "manual_coverage": len(covered),
+                                "manual_coverage": len(manual_horses),
+                                "ranking_only": ranking_only,
                                 "runner_count": len(runner_numbers)}, ensure_ascii=False))
           else:
               tasks["workout"] = [
@@ -222,18 +241,15 @@ jobs:
               raise SystemExit(f"必須タスク失敗: {failures}")
           PY
       - name: Merge workouts and refresh opponent evidence concurrently
+        env:
+          RANKING_ONLY: ${{ steps.mode.outputs.ranking_only }}
         run: |
           python - <<'PY'
           from concurrent.futures import ThreadPoolExecutor
           import subprocess, sys
 
+          ranking_only = os.environ.get("RANKING_ONLY", "false").lower() == "true"
           tasks = {
-              "workout_merge": [
-                  sys.executable, "scripts/jra_workout_observation_merge.py",
-                  "--manual", "jra_manual_workout_observations.json",
-                  "--public", "jra_public_workout_observations.json",
-                  "--output", "jra_workout_observations_selected.json",
-              ],
               "opponent_tracking": [
                   sys.executable, "scripts/jra_opponent_tracker.py",
                   "--source", "jra_week_data.json",
@@ -244,6 +260,13 @@ jobs:
                   "--output", "jra_opponent_data.json",
               ],
           }
+          if not ranking_only:
+              tasks["workout_merge"] = [
+                  sys.executable, "scripts/jra_workout_observation_merge.py",
+                  "--manual", "jra_manual_workout_observations.json",
+                  "--public", "jra_public_workout_observations.json",
+                  "--output", "jra_workout_observations_selected.json",
+              ]
 
           def run_task(item):
               name, command = item
@@ -279,26 +302,27 @@ jobs:
           --track-conditions jra_track_conditions.json
           --output jra_base_provisional_ranking.json
       - name: Enrich supplied workout partners from base ability
-        if: hashFiles('jra_workout_observations_selected.json') != ''
+        if: steps.mode.outputs.ranking_only != 'true' && hashFiles('jra_workout_observations_selected.json') != ''
         run: >-
           python scripts/jra_workout_partner_enricher.py
           --input jra_workout_observations_selected.json
           --ranking jra_base_provisional_ranking.json
           --output jra_workout_observations_enriched.json
       - name: Score supplied workout observations
-        if: hashFiles('jra_workout_observations_enriched.json') != ''
+        if: steps.mode.outputs.ranking_only != 'true' && hashFiles('jra_workout_observations_enriched.json') != ''
         run: >-
           python scripts/jra_workout_scoring.py
           --input jra_workout_observations_enriched.json
           --output jra_workouts.json
       - name: Merge raw workout scores with manual fallback scores
-        if: hashFiles('jra_workouts.json') != '' && hashFiles('jra_manual_workouts.json') != ''
+        if: steps.mode.outputs.ranking_only != 'true' && hashFiles('jra_workouts.json') != '' && hashFiles('jra_manual_workouts.json') != ''
         run: >-
           python scripts/jra_workout_merge.py
           --raw jra_workouts.json
           --fallback jra_manual_workouts.json
           --output jra_merged_workouts.json
       - name: Build final provisional ability ranking
+        if: steps.mode.outputs.ranking_only != 'true'
         run: |
           # Stage 1 receives no workout file. Workout scoring remains a separate
           # Stage 2 input to jra_classic_prediction.py below.
@@ -313,6 +337,9 @@ jobs:
             --track-conditions jra_track_conditions.json \
             "${BASE_ARGS[@]}" \
             --output jra_provisional_ranking.json
+      - name: Reuse exact Stage 1 base ranking in ranking-only mode
+        if: steps.mode.outputs.ranking_only == 'true'
+        run: cp jra_base_provisional_ranking.json jra_provisional_ranking.json
       - name: Create immutable pre-race snapshot
         if: success() && github.event_name != 'push'
         run: python scripts/jra_prediction_snapshot.py --prediction jra_provisional_ranking.json --ranking jra_week_data.json --history data/jra_prediction_snapshots.json --output data/jra_prediction_snapshots.json
@@ -349,6 +376,7 @@ jobs:
             echo "校正サンプル不足のため今回はスキップ。ランキングは完成済みです。"
           fi
       - name: Run 新オークスAI stages 2-12 (stage 1 is reused unchanged)
+        if: steps.mode.outputs.ranking_only != 'true'
         run: |
           PREDICTION_ARGS=(--ranking jra_provisional_ranking.json --output jra_classic_prediction_final.json)
           if [ -f jra_manual_market.json ]; then
@@ -440,7 +468,7 @@ jobs:
             git push
           fi
       - name: Publish machine prediction and ChatGPT handoff to branch
-        if: success() && github.ref == 'refs/heads/systemize/new-oakes-12-stage-output' && hashFiles('jra_classic_prediction_final.json') != '' && hashFiles('new_oakes_ai_assistant_packet.json') != ''
+        if: success() && steps.mode.outputs.ranking_only != 'true' && github.ref == 'refs/heads/systemize/new-oakes-12-stage-output' && hashFiles('jra_classic_prediction_final.json') != '' && hashFiles('new_oakes_ai_assistant_packet.json') != ''
         run: |
           mkdir -p data
           cp new_oakes_ai_assistant_packet.json data/new_oakes_ai_assistant_packet.json

@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from jra_opponent_tracker import build_reference_index, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_target_cutoff, split_reference_horse_history
+from jra_opponent_tracker import build_reference_index, build_reference_profile_jobs, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_target_cutoff, split_reference_horse_history
 
 
 class OpponentTrackerProfileTests(unittest.TestCase):
@@ -220,6 +220,19 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
             [row["race_result_url"] for row in subsequent],
             ["after1", "target"],
         )
+
+
+    def test_profile_jobs_cover_every_reference_field_runner_and_deduplicate_profiles(self):
+        runners = [
+            {"horse_name": f"Horse{i}", "horse_profile_url": f"https://jra.test/horse/{i}"}
+            for i in range(1, 17)
+        ]
+        jobs = build_reference_profile_jobs([
+            {"runners": runners},
+            {"runners": [runners[0], {"horse_name": "No profile"}]},
+        ])
+        self.assertEqual(len(jobs), 16)
+        self.assertEqual(jobs["1"][1], "Horse1")
 
 
 if __name__ == "__main__":

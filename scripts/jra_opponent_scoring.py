@@ -375,15 +375,15 @@ def score_reference_race(race: dict) -> dict:
         for k in raw_components
     }
     available_weight = sum(effective_weights.values())
-    # Keep each component's configured share fixed. Missing evidence reduces
-    # coverage; it must never redistribute the missing 20% field-pre-race share
-    # to the other components and inflate a reference race's score.
+    # Preserve the user's specified rule: missing components are omitted,
+    # then the verified components are re-normalized. Coverage remains separate
+    # and Stage 8 stays partial unless the required evidence is complete.
     total = (
-        round(sum(raw_components[k] * effective_weights[k] for k in raw_components if raw_components[k] is not None), 1)
+        round(sum(raw_components[k] * effective_weights[k] for k in raw_components if raw_components[k] is not None) / available_weight, 1)
         if available_weight >= 0.25 else None
     )
     components = {
-        k: (round(value * effective_weights[k], 2) if value is not None and total is not None else None)
+        k: (round(value * effective_weights[k] / available_weight, 2) if value is not None and total is not None else None)
         for k, value in raw_components.items()
     }
     coverage = {
@@ -668,7 +668,7 @@ def main():
             "1〜3着馬の次走実績を最優先し、次走の結果が判定不能な場合だけ次々走で補完する。G1勝利はG1のクラス点と1着加点で強く評価する。",
             "4・5着馬に加え、3着馬とのタイム差が0.5秒以内または上がり3F上位3位の中団馬を補助対象にし、次走を評価する。判定不能時のみ次々走で補完する。",
             "レース内容は検証済みの上位馬タイム差がある場合だけ採点し、ラップ・ペース・コーナー位置は取得できた範囲を根拠として保存する。未取得項目は加点・減点しない。",
-            "データ不足は低評価や中立点に置き換えず、各項目の固定ウェイトを維持する。欠損ウェイトを他項目へ再配分せず、根拠カバレッジを別に記録する。",
+            "データ不足は低評価や中立点に置き換えず、確認済み項目だけで再正規化し、根拠カバレッジを別に記録する。",
             "算出したレース水準を、そのレースに出走した対象馬全員の過去対戦レベルに反映する。",
             "対象馬同士が同じ参考レースで直接対決した場合、公式着順から勝敗・引分・対戦数を別指標として集計する。直接対決は証拠がある場合のみ表示し、未対戦を負け扱いしない。",
         ],

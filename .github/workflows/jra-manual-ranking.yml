@@ -332,6 +332,21 @@ jobs:
       - name: Reuse exact Stage 1 base ranking in ranking-only mode
         if: steps.mode.outputs.ranking_only == 'true'
         run: cp jra_base_provisional_ranking.json jra_provisional_ranking.json
+      - name: Prepare independent 12-stage analysis packet
+        if: success()
+        run: |
+          HANDOFF_ARGS=(--ranking jra_provisional_ranking.json --reference-data jra_opponent_data.json --output independent_prediction_packet.json)
+          if [ -f jra_merged_workouts.json ]; then
+            HANDOFF_ARGS+=(--workouts jra_merged_workouts.json)
+          elif [ -f jra_workouts.json ]; then
+            HANDOFF_ARGS+=(--workouts jra_workouts.json)
+          elif [ -f jra_manual_workouts.json ]; then
+            HANDOFF_ARGS+=(--workouts jra_manual_workouts.json)
+          fi
+          if [ -f jra_manual_market.json ]; then HANDOFF_ARGS+=(--market jra_manual_market.json); fi
+          if [ -f jra_track_conditions.json ]; then HANDOFF_ARGS+=(--track-conditions jra_track_conditions.json); fi
+          if [ -f data/jra_track_bias.json ]; then HANDOFF_ARGS+=(--track-bias data/jra_track_bias.json); fi
+          python scripts/independent_prediction_handoff.py "${HANDOFF_ARGS[@]}"
       - name: Measure input-to-independent-Stage-1-ranking
         if: always()
         run: |
@@ -341,12 +356,14 @@ jobs:
           started = int(os.environ.get("JRA_PIPELINE_START_NS", "0") or 0)
           elapsed = round((time.time_ns() - started) / 1_000_000_000, 3) if started else None
           ranking_created = Path("jra_provisional_ranking.json").is_file()
+          packet_created = Path("independent_prediction_packet.json").is_file()
           result = {
               "system": "independent_prediction_method",
               "scope": "pasted race/workout input through GitHub-generated Stage 1 provisional ability ranking",
               "target_seconds": 156,
               "elapsed_seconds": elapsed,
               "stage1_ranking_created": ranking_created,
+              "independent_analysis_packet_created": packet_created,
               "legacy_opponent_numeric_ranking_used": False,
               "legacy_new_oakes_ai_invoked": False,
               "paid_api_used": False,
@@ -371,9 +388,10 @@ jobs:
         run: |
           mkdir -p data
           cp jra_provisional_ranking.json data/independent_provisional_ranking.json
+          cp independent_prediction_packet.json data/independent_prediction_packet.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/independent_provisional_ranking.json
+          git add data/independent_provisional_ranking.json data/independent_prediction_packet.json
           if ! git diff --cached --quiet; then
             git commit -m "Publish independent prediction method Stage 1 ranking"
             git push origin "HEAD:${GITHUB_REF_NAME}"
@@ -397,6 +415,7 @@ jobs:
             jra_opponent_data.json
             jra_track_conditions.json
             jra_provisional_ranking.json
+            independent_prediction_packet.json
             jra_pipeline_timing.json
           if-no-files-found: ignore
           retention-days: 30

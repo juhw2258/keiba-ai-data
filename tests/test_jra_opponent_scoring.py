@@ -391,6 +391,39 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(len(result["field_pre_race_evidence"]), 2)
 
 
+    def test_verified_no_prior_starts_are_not_misclassified_as_missing_field_history(self):
+        race = {
+            "race_summary": "2026年11月15日 東京 メイクデビュー東京 2歳 新馬",
+            "field": [
+                {"finish": "1", "horse_name": "A", "prior_races": [],
+                 "reference_race_verified_in_profile": True},
+                {"finish": "2", "horse_name": "B", "prior_races": [],
+                 "reference_race_verified_in_profile": True},
+            ],
+            "top3_followup": [],
+        }
+        result = scoring.score_reference_race(race)
+        self.assertEqual(result["field_pre_race_history_status"], "not_applicable_no_prior_starts")
+        self.assertEqual(result["field_pre_race_eligible_horse_count"], 0)
+        self.assertEqual(result["field_pre_race_not_applicable_horse_count"], 2)
+        self.assertEqual(result["component_coverage"]["field_pre_race_ability"], 0.0)
+
+    def test_verified_no_start_horses_do_not_reduce_applicable_field_prior_coverage(self):
+        race = {
+            "race_summary": "2026年10月18日 京都 2歳未勝利",
+            "field": [
+                {"finish": "1", "horse_name": "A", "prior_races": [
+                    {"race_summary": "2026年9月20日 阪神 2歳新馬", "result_summary": "1着"}]},
+                {"finish": "2", "horse_name": "B", "prior_races": [],
+                 "reference_race_verified_in_profile": True},
+            ],
+            "top3_followup": [],
+        }
+        result = scoring.score_reference_race(race)
+        self.assertEqual(result["field_pre_race_history_status"], "complete")
+        self.assertEqual(result["component_coverage"]["field_pre_race_ability"], 1.0)
+        self.assertEqual(result["field_pre_race_not_applicable_horse_count"], 1)
+
     def test_opponent_ranking_uses_average_only_and_preserves_tie_order(self):
         horses = [
             {"horse_name": "A", "opponent_level_average": 47.2, "opponent_level_peak": 47.2},

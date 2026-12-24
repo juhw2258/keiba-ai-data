@@ -28,7 +28,20 @@ CLASS_POINTS = {
 PERFORMANCE_CLASS_BASE = {
     "G1": 90.0, "G2": 82.0, "G3": 74.0, "LISTED": 66.0,
     "OPEN": 60.0, "3WIN": 54.0, "2WIN": 48.0, "1WIN": 42.0,
-    "MAIDEN": 36.0, "DEBUT": 32.0, 
+    "MAIDEN": 36.0, "DEBUT": 32.0,
+}
+# Stage 2 has its own achievement scale. A verified maiden win or a 1-win
+# class placing is meaningful evidence of opponent quality; the legacy scale
+# compressed these ordinary but relevant 2yo achievements into the 30s-40s.
+STAGE2_CLASS_POINTS = {
+    "G1": 98.0, "G2": 92.0, "G3": 86.0, "LISTED": 82.0,
+    "OPEN": 78.0, "3WIN": 74.0, "2WIN": 70.0, "1WIN": 66.0,
+    "MAIDEN": 58.0, "DEBUT": 54.0,
+}
+STAGE2_PERFORMANCE_CLASS_BASE = {
+    "G1": 94.0, "G2": 88.0, "G3": 82.0, "LISTED": 78.0,
+    "OPEN": 74.0, "3WIN": 70.0, "2WIN": 68.0, "1WIN": 64.0,
+    "MAIDEN": 56.0, "DEBUT": 52.0,
 }
 GRADE_WEIGHT = 0.15
 FIELD_PRE_WEIGHT = 0.20
@@ -162,18 +175,35 @@ def performance_points(run: dict) -> float | None:
     return round(clamp(base + placing), 1)
 
 
-def best_performance(runs: list[dict] | None) -> tuple[float | None, dict | None]:
-    scored = [(performance_points(x), x) for x in (runs or [])]
+def stage2_performance_points(run: dict) -> float | None:
+    """Stage-2-only 0-100 scale for verified career achievements."""
+    pos = finish_position(run.get("result_summary", ""))
+    if pos is None:
+        return None
+    tier = class_tier(run.get("race_summary", ""))
+    if tier == "UNKNOWN":
+        return None
+    base = STAGE2_PERFORMANCE_CLASS_BASE[tier]
+    placing = {1: 8.0, 2: 5.0, 3: 2.0, 4: 0.0, 5: -2.0}.get(pos, -6.0)
+    return round(clamp(base + placing), 1)
+
+
+def best_performance(
+    runs: list[dict] | None, scorer=performance_points
+) -> tuple[float | None, dict | None]:
+    scored = [(scorer(x), x) for x in (runs or [])]
     scored = [(p, r) for p, r in scored if p is not None]
     if not scored:
         return None, None
     return max(scored, key=lambda x: (x[0], str(x[1].get("date", ""))))
 
-def recent_form_performance(runs: list[dict] | None, limit: int = 4) -> dict:
+def recent_form_performance(
+    runs: list[dict] | None, limit: int = 4, scorer=performance_points
+) -> dict:
     """Use the latest four verified pre-race results; average leads, peak supports."""
     scored = []
     for run in (runs or [])[:limit]:
-        points = performance_points(run)
+        points = scorer(run)
         if points is not None:
             scored.append({"points": points, "run": run})
     if not scored:
@@ -234,7 +264,7 @@ def best_career_performance(runs: list[dict] | None) -> tuple[float | None, dict
         if re.search(r"除外|取消|発走除外|中止|失格|競走中止",
                      str(run.get("result_summary", ""))):
             continue
-        points = performance_points(run)
+        points = stage2_performance_points(run)
         if points is not None:
             candidates.append((points, run))
     if not candidates:
@@ -314,13 +344,19 @@ def race_content_points(race: dict) -> tuple[float | None, list]:
 
 def score_reference_race(race: dict, *, use_career_peak: bool = False) -> dict:
     tier = class_tier(race.get("race_summary", ""))
-    grade_value = CLASS_POINTS[tier] if tier != "UNKNOWN" else None
+    grade_scale = STAGE2_CLASS_POINTS if use_career_peak else CLASS_POINTS
+    grade_value = grade_scale[tier] if tier != "UNKNOWN" else None
+    field_scorer = stage2_performance_points if use_career_peak else performance_points
 
     field = race.get("field", []) or []
     field_pre_rows = []
     for horse in field:
-        prior_form = recent_form_performance(horse.get("prior_races", []), limit=4)
-        prior_best, prior_run = best_performance(horse.get("prior_races", [])[:4])
+        prior_form = recent_form_performance(
+            horse.get("prior_races", []), limit=4, scorer=field_scorer
+        )
+        prior_best, prior_run = best_performance(
+            horse.get("prior_races", [])[:4], scorer=field_scorer
+        )
         field_pre_rows.append({
             "horse_name": horse.get("horse_name"),
             "finish": finish_position(horse.get("finish")),
@@ -379,7 +415,10 @@ def score_reference_race(race: dict, *, use_career_peak: bool = False) -> dict:
             top3_values.append((best, weight))
         followup_tier = class_tier(best_run.get("race_summary", "")) if best_run else None
         followup_pos = finish_position(best_run.get("result_summary", "")) if best_run else None
-        followup_class_points = PERFORMANCE_CLASS_BASE.get(followup_tier) if followup_tier else None
+        followup_class_points = (
+            STAGE2_PERFORMANCE_CLASS_BASE.get(followup_tier)
+            if use_career_peak else PERFORMANCE_CLASS_BASE.get(followup_tier)
+        ) if followup_tier else None
         followup_placing_points = (
             {1: 10.0, 2: 7.0, 3: 4.0, 4: 1.0, 5: -1.0}.get(followup_pos, -7.0)
             if followup_pos is not None else None
@@ -445,7 +484,7 @@ def score_reference_race(race: dict, *, use_career_peak: bool = False) -> dict:
         "race_content": round(content_score, 1) if content_score is not None else None,
     }
     weights = {
-        "race_grade": GRADE_WEIGHT,
+        "race_grade": 0.05 if use_career_peak else GRADE_WEIGHT,
         "field_pre_race_ability": FIELD_PRE_WEIGHT,
         "top3_later_achievements": TOP3_CAREER_WEIGHT,
         "relevant_4_5_later_achievements": RELEVANT_4_5_WEIGHT,
@@ -466,18 +505,18 @@ def score_reference_race(race: dict, *, use_career_peak: bool = False) -> dict:
     }
     available_weight = sum(effective_weights.values())
     not_applicable_weight = (
-        FIELD_PRE_WEIGHT if field_pre_history_status == "not_applicable_no_prior_starts" else 0.0
+        weights["field_pre_race_ability"] if field_pre_history_status == "not_applicable_no_prior_starts" else 0.0
     )
     if top3 and top3_score is None and all(
         row["evidence_status"] in complete_followup_statuses for row in top3_rows
     ):
-        not_applicable_weight += TOP3_CAREER_WEIGHT
+        not_applicable_weight += weights["top3_later_achievements"]
     if not lower_rows or (
         lower_score is None and all(
             row["evidence_status"] in complete_followup_statuses for row in lower_rows
         )
     ):
-        not_applicable_weight += RELEVANT_4_5_WEIGHT
+        not_applicable_weight += weights["relevant_4_5_later_achievements"]
     # Preserve the documented rule: use confirmed components only and
     # re-normalize their configured weights. Missing evidence is not a zero.
     total = (

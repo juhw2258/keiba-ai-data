@@ -306,5 +306,18 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         self.assertEqual(len(only["appearances"]), 2)
 
 
+    def test_reference_index_deduplicates_duplicate_rows_for_same_horse(self):
+        runner = {
+            "horse_name": "A", "horse_number": 1, "race_date": "20261220",
+            "recent_history": [
+                {"race_summary": "2026年9月21日 阪神 2歳未勝利", "race_result_url": "raceA"},
+                {"race_summary": "2026年9月21日 阪神 2歳未勝利", "race_result_url": "raceA"},
+            ],
+        }
+        refs = build_reference_index([runner], date(2026, 12, 20))
+        self.assertEqual(len(refs), 1)
+        self.assertEqual(len(next(iter(refs.values()))["appearances"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

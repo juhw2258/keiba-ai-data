@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "system": "independent_prediction_stage2_qualitative_opponent_levels",
-  "generated_at": "2026-12-24T08:10:28.425620+00:00",
+  "generated_at": "2026-12-24T08:22:44.046605+00:00",
   "source": "GitHub repository JRA official-data collector output only",
   "numeric_scores": false,
   "averages_peaks_rankings": false,
@@ -94,7 +94,8 @@
                   "early_late_delta": 1.033,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.6,
-                  "confidence": "中"
+                  "confidence": "中",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -110,8 +111,8 @@
               "race_summary": "2026年10月12日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604050120261012/47",
               "opponent_level": {
-                "level": "とても低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が3項目確認された。 根拠充足度は高い。",
+                "level": "低い",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -153,14 +154,14 @@
                     {
                       "horse_name": "イトウカカリチョウ",
                       "reference_finish": 1,
-                      "next_race": "2026年10月31日（土曜） 4回東京10日 発走時刻： 14時20分 天候 晴 ダート 良 オキザリス賞 2歳 1勝クラス （混合）（特指） 馬齢 コース： 1,400 メートル （ダート・左）",
-                      "next_result": "9着 1:26.8 (ハナ) / 38.1"
+                      "next_race": "2026年11月15日（日曜） 3回福島4日 発走時刻： 14時00分 天候 雨 芝 稍重 福島2歳ステークス 2歳 オープン （国際）（特指） 別定 コース： 1,200 メートル （芝・右）",
+                      "next_result": "8着 1:12.1 (１／２) / 36.9"
                     },
                     {
                       "horse_name": "オーケーエース",
                       "reference_finish": 3,
-                      "next_race": "2026年10月24日（土曜） 4回東京8日 発走時刻： 10時05分 天候 小雨 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・左）",
-                      "next_result": "2着 1:25.4 (１) / 36.7"
+                      "next_race": "2026年11月15日（日曜） 5回東京4日 発走時刻： 9時45分 天候 曇 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,400 メートル （ダート・左）",
+                      "next_result": "1着 1:26.3 / 36.3"
                     }
                   ],
                   "relevant_4th_5th_followup_outcomes_verified": 3,
@@ -169,8 +170,8 @@
                     {
                       "horse_name": "ヤマニンスペッキオ",
                       "reference_finish": 4,
-                      "next_race": "2026年11月29日（日曜） 5回東京8日 発走時刻： 9時31分 天候 曇 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,600 メートル （ダート・左）",
-                      "next_result": "11着 1:40.7 (１ 1/2) / 39.0"
+                      "next_race": "2026年12月19日（土曜） 5回中山5日 発走時刻： 10時05分 天候 曇 ダート 重 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,200 メートル （ダート・右）",
+                      "next_result": "9着 1:14.3 (３／４) / 38.2"
                     },
                     {
                       "horse_name": "ルバルマン",
@@ -218,7 +219,8 @@
                   "early_late_delta": 0.314,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -271,14 +273,14 @@
                     {
                       "horse_name": "トゥザファイナル",
                       "reference_finish": 1,
-                      "next_race": "2026年11月8日（日曜） 5回京都2日 発走時刻： 14時30分 天候 晴 ダート 良 もちの木賞 2歳 1勝クラス （混合）（特指） 馬齢 コース： 1,800 メートル （ダート・右）",
-                      "next_result": "7着 1:53.2 (アタマ) / 37.4"
+                      "next_race": "2026年12月19日（土曜） 5回中山5日 発走時刻： 14時31分 天候 晴 芝 良 ひいらぎ賞 2歳 1勝クラス （混合）（特指） 馬齢 コース： 1,600 メートル （芝・右 外）",
+                      "next_result": "6着 1:35.7 (６) / 36.0"
                     },
                     {
                       "horse_name": "マーズエクレール",
                       "reference_finish": 2,
-                      "next_race": "2026年10月4日（日曜） 4回京都2日 発走時刻： 9時50分 天候 小雨 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,800 メートル （ダート・右）",
-                      "next_result": "1着 1:54.0 / 36.4"
+                      "next_race": "2026年11月8日（日曜） 5回京都2日 発走時刻： 14時30分 天候 晴 ダート 良 もちの木賞 2歳 1勝クラス （混合）（特指） 馬齢 コース： 1,800 メートル （ダート・右）",
+                      "next_result": "2着 1:52.8 (クビ) / 36.7"
                     },
                     {
                       "horse_name": "シンゼンノト",
@@ -340,7 +342,8 @@
                   "early_late_delta": 2.356,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -379,8 +382,8 @@
                     {
                       "horse_name": "アンバーバレット",
                       "reference_finish": 3,
-                      "next_race": "2026年8月22日（土曜） 2回札幌1日 発走時刻： 10時00分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,700 メートル （ダート・右）",
-                      "next_result": "4着 1:47.5 (２) / 40.0"
+                      "next_race": "2026年10月12日（月曜） 4回東京5日 発走時刻： 9時50分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・左）",
+                      "next_result": "2着 1:25.9 (２ 1/2) / 36.7"
                     }
                   ],
                   "relevant_4th_5th_followup_outcomes_verified": 2,
@@ -395,8 +398,8 @@
                     {
                       "horse_name": "ディアファザー",
                       "reference_finish": 5,
-                      "next_race": "2026年10月3日（土曜） 4回東京1日 発走時刻： 10時05分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,600 メートル （ダート・左）",
-                      "next_result": "13着 1:41.7 (クビ) / 38.9"
+                      "next_race": "2026年10月10日（土曜） 4回東京3日 発走時刻： 10時05分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,300 メートル （ダート・左）",
+                      "next_result": "14着 1:21.4 (３／４) / 38.2"
                     }
                   ],
                   "relevant_4th_5th_count": 2,
@@ -434,7 +437,8 @@
                   "early_late_delta": 1.711,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -522,7 +526,8 @@
                   "early_late_delta": 0.143,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -597,7 +602,8 @@
                   "early_late_delta": -0.543,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.6,
-                  "confidence": "中"
+                  "confidence": "中",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -688,7 +694,8 @@
                   "early_late_delta": 0.633,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.45,
-                  "confidence": "中"
+                  "confidence": "中",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -763,8 +770,8 @@
                     {
                       "horse_name": "ポッドエステラ",
                       "reference_finish": 4,
-                      "next_race": "2026年11月7日（土曜） 5回東京1日 発走時刻： 10時25分 天候 晴 ダート 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,300 メートル （ダート・左）",
-                      "next_result": "5着 1:20.4 (１ 1/4) / 38.5"
+                      "next_race": "2026年12月6日（日曜） 5回中山2日 発走時刻： 9時50分 天候 曇 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,200 メートル （ダート・右）",
+                      "next_result": "4着 1:12.8 (クビ) / 38.1"
                     }
                   ],
                   "relevant_4th_5th_count": 3,
@@ -800,7 +807,8 @@
                   "early_late_delta": 2.429,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -859,8 +867,8 @@
                     {
                       "horse_name": "ルスデルカミーノ",
                       "reference_finish": 2,
-                      "next_race": "2026年10月10日（土曜） 4回東京3日 発走時刻： 10時05分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,300 メートル （ダート・左）",
-                      "next_result": "13着 1:21.3 (クビ) / 38.5"
+                      "next_race": "2026年12月5日（土曜） 5回中山1日 発走時刻： 10時00分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,200 メートル （ダート・右）",
+                      "next_result": "5着 1:12.5 (アタマ) / 37.3"
                     },
                     {
                       "horse_name": "サリードゥ",
@@ -919,7 +927,8 @@
                   "early_late_delta": 1.333,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -980,20 +989,20 @@
                     {
                       "horse_name": "ウマッター",
                       "reference_finish": 6,
-                      "next_race": "2026年9月27日（日曜） 4回中山9日 発走時刻： 10時00分 天候 曇 ダート 稍重 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,200 メートル （ダート・右）",
-                      "next_result": "14着 1:15.6 (４) / 41.0"
+                      "next_race": "2026年10月24日（土曜） 4回東京8日 発走時刻： 11時05分 天候 雨 芝 良 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,600 メートル （芝・左）",
+                      "next_result": "10着 1:39.1 (５) / 37.1"
                     },
                     {
                       "horse_name": "ダンシングリリー",
                       "reference_finish": 7,
-                      "next_race": "2026年9月22日（火曜） 4回中山7日 発走時刻： 10時50分 天候 晴 ダート 重 2歳未勝利 2歳 未勝利 馬齢 コース： 1,200 メートル （ダート・右）",
-                      "next_result": "8着 1:14.3 (１／２) / 38.8"
+                      "next_race": "2026年12月12日（土曜） 5回中山3日 発走時刻： 9時55分 天候 曇 ダート 重 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,200 メートル （ダート・右）",
+                      "next_result": "11着 1:12.4 (１) / 37.1"
                     },
                     {
                       "horse_name": "ダイチマイスター",
                       "reference_finish": 8,
-                      "next_race": "2026年10月12日（月曜） 4回東京5日 発走時刻： 9時50分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・左）",
-                      "next_result": "7着 1:28.0 (クビ) / 37.0"
+                      "next_race": "2026年12月13日（日曜） 5回中山4日 発走時刻： 9時50分 天候 晴 ダート 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （ダート・右）",
+                      "next_result": "7着 1:12.4 (１ 1/2) / 37.7"
                     },
                     {
                       "horse_name": "ノアヴェルテ",
@@ -1037,7 +1046,8 @@
                   "early_late_delta": 1.433,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -1112,7 +1122,8 @@
                   "early_late_delta": -0.543,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.6,
-                  "confidence": "中"
+                  "confidence": "中",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -1203,7 +1214,8 @@
                   "early_late_delta": 1.0,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.45,
-                  "confidence": "中"
+                  "confidence": "中",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -1310,7 +1322,8 @@
                   "early_late_delta": 1.025,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -1424,7 +1437,8 @@
                   "early_late_delta": 2.022,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -1451,8 +1465,8 @@
                     {
                       "horse_name": "ランフェザー",
                       "reference_finish": 2,
-                      "next_race": "2026年10月31日（土曜） 4回東京10日 発走時刻： 9時50分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,600 メートル （ダート・左）",
-                      "next_result": "2着 1:38.9 (２ 1/2) / 38.3"
+                      "next_race": "2026年11月21日（土曜） 3回福島5日 発走時刻： 10時45分 天候 晴 ダート 不良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,700 メートル （ダート・右）",
+                      "next_result": "1着 1:43.9 (レコード) / 36.1"
                     }
                   ],
                   "relevant_4th_5th_followup_outcomes_verified": 1,
@@ -1501,7 +1515,8 @@
                   "early_late_delta": 0.425,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -1624,7 +1639,8 @@
                   "early_late_delta": 0.7,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -1683,8 +1699,8 @@
                     {
                       "horse_name": "ゴールドショーマン",
                       "reference_finish": 2,
-                      "next_race": "2026年11月8日（日曜） 3回福島2日 発走時刻： 10時15分 天候 晴 芝 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
-                      "next_result": "1着 1:10.7 / 36.1"
+                      "next_race": "2026年12月5日（土曜） 5回阪神1日 発走時刻： 13時45分 天候 晴 芝 良 さざんか賞 2歳 1勝クラス （混合）（特指） 馬齢 コース： 1,200 メートル （芝・右）",
+                      "next_result": "3着 1:08.8 (１ 1/4) / 33.9"
                     }
                   ],
                   "relevant_4th_5th_followup_outcomes_verified": 2,
@@ -1737,7 +1753,8 @@
                   "early_late_delta": 0.567,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -1806,14 +1823,14 @@
                     {
                       "horse_name": "ヒアカムズザサン",
                       "reference_finish": 4,
-                      "next_race": "2026年8月22日（土曜） 2回札幌1日 発走時刻： 10時30分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,800 メートル （芝・右）",
-                      "next_result": "1着 1:50.3 / 35.7"
+                      "next_race": "2026年11月14日（土曜） 5回京都3日 発走時刻： 15時45分 天候 曇 芝 良 第61回 デイリー杯2歳ステークス 2歳 オープン （国際）（指定） 馬齢 コース： 1,600 メートル （芝・右 外）",
+                      "next_result": "13着 1:35.4 (３) / 34.6"
                     },
                     {
                       "horse_name": "ブライトシーン",
                       "reference_finish": 5,
-                      "next_race": "2026年9月6日（日曜） 2回札幌6日 発走時刻： 10時20分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 2,000 メートル （芝・右）",
-                      "next_result": "6着 2:05.0 (３／４) / 36.7"
+                      "next_race": "2026年10月25日（日曜） 4回東京9日 発走時刻： 10時20分 天候 曇 芝 稍重 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 2,000 メートル （芝・左）",
+                      "next_result": "6着 2:02.9 (２) / 35.6"
                     }
                   ],
                   "relevant_4th_5th_count": 2,
@@ -1851,7 +1868,8 @@
                   "early_late_delta": -0.044,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -1861,8 +1879,8 @@
               "race_summary": "2026年7月12日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602060520260712/DD",
               "opponent_level": {
-                "level": "とても低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が3項目確認された。 根拠充足度は高い。",
+                "level": "低い",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -1878,20 +1896,20 @@
                     {
                       "horse_name": "リサナウト",
                       "reference_finish": 1,
-                      "next_race": "2026年9月27日（日曜） 4回中山9日 発走時刻： 14時25分 天候 曇 芝 稍重 サフラン賞 2歳 1勝クラス （混合）牝（特指） 馬齢 コース： 1,600 メートル （芝・右 外）",
-                      "next_result": "2着 1:36.1 (１ 1/2) / 35.6"
+                      "next_race": "2026年12月13日（日曜） 5回阪神4日 発走時刻： 15時40分 天候 曇 芝 良 第78回 阪神ジュベナイルフィリーズ 2歳 オープン （国際）牝（指定） 馬齢 コース： 1,600 メートル （芝・右 外）",
+                      "next_result": "10着 1:34.0 (クビ) / 33.8"
                     },
                     {
                       "horse_name": "ウィクフォード",
                       "reference_finish": 2,
-                      "next_race": "2026年10月3日（土曜） 4回京都1日 発走時刻： 10時30分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,800 メートル （芝・右 外）",
-                      "next_result": "5着 1:46.1 (クビ) / 35.1"
+                      "next_race": "2026年11月30日（月曜） 5回東京9日 発走時刻： 10時20分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 2,000 メートル （芝・左）",
+                      "next_result": "3着 2:02.4 (３／４) / 34.9"
                     },
                     {
                       "horse_name": "エクスマキナ",
                       "reference_finish": 3,
-                      "next_race": "2026年8月9日（日曜） 2回新潟6日 発走時刻： 9時40分 天候 曇 芝 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 2,000 メートル （芝・左）",
-                      "next_result": "4着 2:01.1 (１／２) / 34.6"
+                      "next_race": "2026年12月12日（土曜） 5回中山3日 発走時刻： 11時25分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 2,000 メートル （芝・右）",
+                      "next_result": "2着 2:01.6 (４) / 36.4"
                     }
                   ],
                   "relevant_4th_5th_followup_outcomes_verified": 2,
@@ -1900,8 +1918,8 @@
                     {
                       "horse_name": "ソラニワラエバ",
                       "reference_finish": 4,
-                      "next_race": "2026年7月25日（土曜） 2回新潟1日 発走時刻： 9時50分 天候 曇 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,800 メートル （芝・左 外）",
-                      "next_result": "7着 1:49.1 (１ 1/2) / 33.8"
+                      "next_race": "2026年9月12日（土曜） 4回中山3日 発走時刻： 9時45分 天候 曇 ダート 不良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,800 メートル （ダート・右）",
+                      "next_result": "6着 1:55.1 (３／４) / 40.2"
                     },
                     {
                       "horse_name": "エイシンウルクンデ",
@@ -1947,7 +1965,8 @@
                   "early_late_delta": -0.822,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -1963,8 +1982,8 @@
               "race_summary": "2026年9月20日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604060520260920/F3",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -1980,8 +1999,8 @@
                     {
                       "horse_name": "ラプチュラス",
                       "reference_finish": 1,
-                      "next_race": "2026年11月22日（日曜） 5回東京5日 発走時刻： 14時10分 天候 晴 芝 良 赤松賞 2歳 1勝クラス （混合）牝（特指） 馬齢 コース： 1,600 メートル （芝・左）",
-                      "next_result": "3着 1:34.9 (クビ) / 34.3"
+                      "next_race": "2026年12月13日（日曜） 5回阪神4日 発走時刻： 15時40分 天候 曇 芝 良 第78回 阪神ジュベナイルフィリーズ 2歳 オープン （国際）牝（指定） 馬齢 コース： 1,600 メートル （芝・右 外）",
+                      "next_result": "5着 1:33.8 (アタマ) / 33.5"
                     },
                     {
                       "horse_name": "ポストトゥルース",
@@ -2002,8 +2021,8 @@
                     {
                       "horse_name": "ジャストゴーイング",
                       "reference_finish": 4,
-                      "next_race": "2026年11月21日（土曜） 3回福島5日 発走時刻： 13時10分 天候 晴 芝 稍重 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,800 メートル （芝・右）",
-                      "next_result": "8着 1:52.9 (アタマ) / 37.8"
+                      "next_race": "2026年12月5日（土曜） 5回中山1日 発走時刻： 11時00分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,600 メートル （芝・右 外）",
+                      "next_result": "6着 1:34.4 (１／２) / 34.6"
                     },
                     {
                       "horse_name": "ドナフェリーチェ",
@@ -2014,8 +2033,8 @@
                     {
                       "horse_name": "ロードキャピタル",
                       "reference_finish": 7,
-                      "next_race": "2026年11月14日（土曜） 5回東京3日 発走時刻： 10時20分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,600 メートル （芝・左）",
-                      "next_result": "10着 1:35.8 (ハナ) / 35.9"
+                      "next_race": "2026年12月19日（土曜） 5回中山5日 発走時刻： 11時05分 天候 曇 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,800 メートル （芝・右）",
+                      "next_result": "12着 1:50.8 (１ 3/4) / 38.7"
                     }
                   ],
                   "relevant_4th_5th_count": 4,
@@ -2054,7 +2073,8 @@
                   "early_late_delta": -0.175,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -2109,14 +2129,14 @@
                     {
                       "horse_name": "コスモツクヨミ",
                       "reference_finish": 4,
-                      "next_race": "2026年11月15日（日曜） 5回東京4日 発走時刻： 9時45分 天候 曇 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,400 メートル （ダート・左）",
-                      "next_result": "6着 1:27.1 (１／２) / 36.9"
+                      "next_race": "2026年11月28日（土曜） 5回東京7日 発走時刻： 10時25分 天候 雨 ダート 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・左）",
+                      "next_result": "3着 1:25.9 (２) / 36.8"
                     },
                     {
                       "horse_name": "ケッパレ",
                       "reference_finish": 5,
-                      "next_race": "2026年11月15日（日曜） 5回東京4日 発走時刻： 9時45分 天候 曇 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,400 メートル （ダート・左）",
-                      "next_result": "2着 1:26.5 (１) / 36.2"
+                      "next_race": "2026年12月5日（土曜） 5回中山1日 発走時刻： 10時00分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,200 メートル （ダート・右）",
+                      "next_result": "1着 1:11.9 / 36.6"
                     },
                     {
                       "horse_name": "ココビスケット",
@@ -2161,7 +2181,8 @@
                   "early_late_delta": 0.486,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -2242,8 +2263,8 @@
                     {
                       "horse_name": "パレスラン",
                       "reference_finish": 4,
-                      "next_race": "2026年10月31日（土曜） 4回東京10日 発走時刻： 9時50分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,600 メートル （ダート・左）",
-                      "next_result": "6着 1:39.8 (２ 1/2) / 38.6"
+                      "next_race": "2026年11月23日（月曜） 5回東京6日 発走時刻： 10時00分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,600 メートル （ダート・左）",
+                      "next_result": "7着 1:39.9 (２) / 36.3"
                     },
                     {
                       "horse_name": "ヒゲキリ",
@@ -2289,7 +2310,8 @@
                   "early_late_delta": 0.225,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -2350,20 +2372,20 @@
                     {
                       "horse_name": "ウマッター",
                       "reference_finish": 6,
-                      "next_race": "2026年9月27日（日曜） 4回中山9日 発走時刻： 10時00分 天候 曇 ダート 稍重 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,200 メートル （ダート・右）",
-                      "next_result": "14着 1:15.6 (４) / 41.0"
+                      "next_race": "2026年10月24日（土曜） 4回東京8日 発走時刻： 11時05分 天候 雨 芝 良 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,600 メートル （芝・左）",
+                      "next_result": "10着 1:39.1 (５) / 37.1"
                     },
                     {
                       "horse_name": "ダンシングリリー",
                       "reference_finish": 7,
-                      "next_race": "2026年9月22日（火曜） 4回中山7日 発走時刻： 10時50分 天候 晴 ダート 重 2歳未勝利 2歳 未勝利 馬齢 コース： 1,200 メートル （ダート・右）",
-                      "next_result": "8着 1:14.3 (１／２) / 38.8"
+                      "next_race": "2026年12月12日（土曜） 5回中山3日 発走時刻： 9時55分 天候 曇 ダート 重 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,200 メートル （ダート・右）",
+                      "next_result": "11着 1:12.4 (１) / 37.1"
                     },
                     {
                       "horse_name": "ダイチマイスター",
                       "reference_finish": 8,
-                      "next_race": "2026年10月12日（月曜） 4回東京5日 発走時刻： 9時50分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・左）",
-                      "next_result": "7着 1:28.0 (クビ) / 37.0"
+                      "next_race": "2026年12月13日（日曜） 5回中山4日 発走時刻： 9時50分 天候 晴 ダート 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （ダート・右）",
+                      "next_result": "7着 1:12.4 (１ 1/2) / 37.7"
                     },
                     {
                       "horse_name": "ノアヴェルテ",
@@ -2407,7 +2429,8 @@
                   "early_late_delta": 1.433,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -2472,8 +2495,8 @@
                     {
                       "horse_name": "スペシャルサンクス",
                       "reference_finish": 2,
-                      "next_race": "2026年11月15日（日曜） 3回福島4日 発走時刻： 9時40分 天候 小雨 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,150 メートル （ダート・右）",
-                      "next_result": "9着 1:10.5 (クビ) / 38.5"
+                      "next_race": "2026年12月12日（土曜） 5回中山3日 発走時刻： 9時55分 天候 曇 ダート 重 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,200 メートル （ダート・右）",
+                      "next_result": "13着 1:13.2 (３) / 39.3"
                     },
                     {
                       "horse_name": "ニシノアトール",
@@ -2488,8 +2511,8 @@
                     {
                       "horse_name": "ナナレイ",
                       "reference_finish": 4,
-                      "next_race": "2026年10月18日（日曜） 4回新潟2日 発走時刻： 9時40分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・左）",
-                      "next_result": "9着 1:10.4 (１) / 36.1"
+                      "next_race": "2026年11月1日（日曜） 4回東京11日 発走時刻： 10時00分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,400 メートル （芝・左）",
+                      "next_result": "10着 1:23.5 (４) / 35.6"
                     },
                     {
                       "horse_name": "トーセンルルド",
@@ -2506,8 +2529,8 @@
                     {
                       "horse_name": "ダンシングアワー",
                       "reference_finish": 8,
-                      "next_race": "2026年10月18日（日曜） 4回東京7日 発走時刻： 10時15分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,600 メートル （芝・左）",
-                      "next_result": "2着 1:36.0 (１ 1/4) / 34.7"
+                      "next_race": "2026年11月8日（日曜） 5回東京2日 発走時刻： 10時25分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,600 メートル （芝・左）",
+                      "next_result": "2着 1:34.9 (１／２) / 33.8"
                     }
                   ],
                   "relevant_4th_5th_count": 4,
@@ -2542,7 +2565,8 @@
                   "early_late_delta": 0.333,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -2575,14 +2599,14 @@
                     {
                       "horse_name": "ジェイエルキール",
                       "reference_finish": 2,
-                      "next_race": "2026年9月20日（日曜） 4回中山6日 発走時刻： 10時35分 天候 雨 芝 重 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,600 メートル （芝・右 外）",
-                      "next_result": "7着 1:39.3 (３／４) / 38.5"
+                      "next_race": "2026年11月23日（月曜） 3回福島6日 発走時刻： 12時35分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
+                      "next_result": "14着 1:13.3 (１ 3/4) / 37.5"
                     },
                     {
                       "horse_name": "レッドアバンドーネ",
                       "reference_finish": 3,
-                      "next_race": "2026年10月24日（土曜） 4回東京8日 発走時刻： 10時05分 天候 小雨 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・左）",
-                      "next_result": "4着 1:25.9 (２) / 36.9"
+                      "next_race": "2026年11月7日（土曜） 3回福島1日 発走時刻： 10時45分 天候 小雨 ダート 稍重 2歳未勝利 2歳 未勝利 （混合） 馬齢 コース： 1,700 メートル （ダート・右）",
+                      "next_result": "1着 1:45.7 / 38.2"
                     }
                   ],
                   "relevant_4th_5th_followup_outcomes_verified": 4,
@@ -2591,8 +2615,8 @@
                     {
                       "horse_name": "ショウナンワンパク",
                       "reference_finish": 4,
-                      "next_race": "2026年9月19日（土曜） 4回中山5日 発走時刻： 11時00分 天候 曇 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,600 メートル （芝・右 外）",
-                      "next_result": "7着 1:36.0 (２) / 36.0"
+                      "next_race": "2026年11月15日（日曜） 5回東京4日 発走時刻： 10時45分 天候 曇 芝 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,400 メートル （芝・左）",
+                      "next_result": "7着 1:24.0 (クビ) / 35.4"
                     },
                     {
                       "horse_name": "セレスティナ",
@@ -2603,8 +2627,8 @@
                     {
                       "horse_name": "イントリー",
                       "reference_finish": 6,
-                      "next_race": "2026年11月8日（日曜） 5回東京2日 発走時刻： 10時25分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,600 メートル （芝・左）",
-                      "next_result": "5着 1:35.4 (１／２) / 34.6"
+                      "next_race": "2026年11月22日（日曜） 5回東京5日 発走時刻： 10時50分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,400 メートル （芝・左）",
+                      "next_result": "3着 1:23.3 (１ 1/2) / 33.4"
                     },
                     {
                       "horse_name": "ニシノムホウモノ",
@@ -2646,7 +2670,8 @@
                   "early_late_delta": 0.257,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -2662,8 +2687,8 @@
               "race_summary": "2026年10月25日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202604040520261025/EF",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "総合点は低めだが、相手水準の低さを裏付ける独立根拠が2項目未満のため、低評価には分類していない。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -2679,14 +2704,14 @@
                     {
                       "horse_name": "バックトゥザスター",
                       "reference_finish": 2,
-                      "next_race": "2026年11月14日（土曜） 3回福島3日 発走時刻： 10時40分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,200 メートル （芝・右）",
-                      "next_result": "3着 1:10.2 (１／２) / 35.9"
+                      "next_race": "2026年12月13日（日曜） 5回中山4日 発走時刻： 10時20分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右 外）",
+                      "next_result": "1着 1:08.8 / 34.7"
                     },
                     {
                       "horse_name": "アルジャンレオ",
                       "reference_finish": 3,
-                      "next_race": "2026年11月7日（土曜） 5回京都1日 発走時刻： 10時35分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （芝・右）",
-                      "next_result": "2着 1:21.7 (ハナ) / 34.5"
+                      "next_race": "2026年12月6日（日曜） 5回阪神2日 発走時刻： 10時40分 天候 雨 芝 重 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,400 メートル （芝・右）",
+                      "next_result": "2着 1:22.5 (１) / 35.7"
                     }
                   ],
                   "relevant_4th_5th_followup_outcomes_verified": 4,
@@ -2695,8 +2720,8 @@
                     {
                       "horse_name": "ミスターキリシマ",
                       "reference_finish": 4,
-                      "next_race": "2026年11月14日（土曜） 3回福島3日 発走時刻： 10時40分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,200 メートル （芝・右）",
-                      "next_result": "9着 1:10.8 (１ 3/4) / 35.8"
+                      "next_race": "2026年11月28日（土曜） 5回京都7日 発走時刻： 10時05分 天候 曇 ダート 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・右）",
+                      "next_result": "16着 1:28.3 (１) / 39.1"
                     },
                     {
                       "horse_name": "タケル",
@@ -2750,7 +2775,8 @@
                   "early_late_delta": 0.429,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -2766,8 +2792,8 @@
               "race_summary": "2026年10月25日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202604040320261025/85",
               "opponent_level": {
-                "level": "とても低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が3項目確認された。 根拠充足度は高い。",
+                "level": "低い",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -2825,8 +2851,8 @@
                     {
                       "horse_name": "ムーンパッセ",
                       "reference_finish": 4,
-                      "next_race": "2026年11月14日（土曜） 3回福島3日 発走時刻： 10時10分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 2,000 メートル （芝・右）",
-                      "next_result": "7着 2:02.7 (クビ) / 38.0"
+                      "next_race": "2026年11月28日（土曜） 5回京都7日 発走時刻： 10時05分 天候 曇 ダート 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・右）",
+                      "next_result": "3着 1:24.9 (２ 1/2) / 35.2"
                     },
                     {
                       "horse_name": "マイネルラビリンス",
@@ -2874,7 +2900,8 @@
                   "early_late_delta": -0.08,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -2884,8 +2911,8 @@
               "race_summary": "2026年8月22日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602010520260822/DF",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "総合点は低めだが、相手水準の低さを裏付ける独立根拠が2項目未満のため、低評価には分類していない。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -2907,8 +2934,8 @@
                     {
                       "horse_name": "グリーンアイランド",
                       "reference_finish": 2,
-                      "next_race": "2026年10月17日（土曜） 4回新潟1日 発走時刻： 9時45分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 馬齢 コース： 1,600 メートル （芝・左 外）",
-                      "next_result": "10着 1:35.4 (１ 1/4) / 34.7"
+                      "next_race": "2026年11月7日（土曜） 5回京都1日 発走時刻： 11時35分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,600 メートル （芝・右）",
+                      "next_result": "12着 1:35.7 (ハナ) / 35.9"
                     },
                     {
                       "horse_name": "フクノブルースカイ",
@@ -2923,14 +2950,14 @@
                     {
                       "horse_name": "タプティ",
                       "reference_finish": 5,
-                      "next_race": "2026年8月29日（土曜） 2回札幌3日 発走時刻： 10時30分 天候 晴 芝 稍重 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,500 メートル （芝・右）",
-                      "next_result": "1着 1:30.0 / 36.3"
+                      "next_race": "2026年10月24日（土曜） 4回東京8日 発走時刻： 15時45分 天候 雨 芝 稍重 第15回 アルテミスステークス 2歳 オープン （国際）牝（指定） 馬齢 コース： 1,600 メートル （芝・左）",
+                      "next_result": "5着 1:36.6 (３／４) / 34.3"
                     },
                     {
                       "horse_name": "マシュマロデイズ",
                       "reference_finish": 6,
-                      "next_race": "2026年8月29日（土曜） 2回札幌3日 発走時刻： 11時00分 天候 晴 芝 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,800 メートル （芝・右）",
-                      "next_result": "8着 1:54.0 (クビ) / 36.8"
+                      "next_race": "2026年11月7日（土曜） 5回京都1日 発走時刻： 10時05分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,800 メートル （ダート・右）",
+                      "next_result": "2着 1:54.7 (５) / 38.4"
                     },
                     {
                       "horse_name": "ロードリバイバル",
@@ -2973,7 +3000,8 @@
                   "early_late_delta": 1.8,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -3054,8 +3082,8 @@
                     {
                       "horse_name": "ドッグズノーズ",
                       "reference_finish": 4,
-                      "next_race": "2026年11月29日（日曜） 5回東京8日 発走時刻： 10時25分 天候 曇 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,400 メートル （ダート・左）",
-                      "next_result": "3着 1:25.8 (１) / 38.5"
+                      "next_race": "2026年12月13日（日曜） 5回中山4日 発走時刻： 9時50分 天候 晴 ダート 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （ダート・右）",
+                      "next_result": "3着 1:11.8 (１ 1/4) / 37.2"
                     },
                     {
                       "horse_name": "ヒミツヘイキ",
@@ -3099,7 +3127,8 @@
                   "early_late_delta": 0.857,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 1.0,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -3126,8 +3155,8 @@
                     {
                       "horse_name": "エコロヴォルグ",
                       "reference_finish": 2,
-                      "next_race": "2026年11月7日（土曜） 5回東京1日 発走時刻： 10時25分 天候 晴 ダート 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,300 メートル （ダート・左）",
-                      "next_result": "1着 1:18.7 / 36.6"
+                      "next_race": "2026年11月29日（日曜） 5回東京8日 発走時刻： 13時50分 天候 晴 ダート 良 カトレアステークス 2歳 オープン （国際）（特指） 別定 コース： 1,600 メートル （ダート・左）",
+                      "next_result": "14着 1:39.5 (３／４) / 38.7"
                     },
                     {
                       "horse_name": "ヴァーヴヴァーヴ",
@@ -3142,14 +3171,14 @@
                     {
                       "horse_name": "ポッドトリガー",
                       "reference_finish": 4,
-                      "next_race": "2026年11月14日（土曜） 5回東京3日 発走時刻： 10時50分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,600 メートル （ダート・左）",
-                      "next_result": "7着 1:40.0 (３／４) / 38.5"
+                      "next_race": "2026年12月6日（日曜） 4回中京2日 発走時刻： 11時30分 天候 雨 芝 稍重 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,200 メートル （芝・左）",
+                      "next_result": "17着 1:12.8 (１ 1/4) / 37.1"
                     },
                     {
                       "horse_name": "クールランナー",
                       "reference_finish": 5,
-                      "next_race": "2026年11月1日（日曜） 4回東京11日 発走時刻： 10時30分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,400 メートル （ダート・左）",
-                      "next_result": "4着 1:26.3 (２) / 36.4"
+                      "next_race": "2026年11月30日（月曜） 5回東京9日 発走時刻： 9時50分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,400 メートル （ダート・左）",
+                      "next_result": "2着 1:26.7 (５) / 36.9"
                     }
                   ],
                   "relevant_4th_5th_count": 2,
@@ -3187,7 +3216,8 @@
                   "early_late_delta": 0.343,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }
@@ -3220,8 +3250,8 @@
                     {
                       "horse_name": "インワンズブラッド",
                       "reference_finish": 2,
-                      "next_race": "2026年11月29日（日曜） 5回東京8日 発走時刻： 10時55分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （芝・左）",
-                      "next_result": "9着 1:23.1 (３／４) / 36.3"
+                      "next_race": "2026年12月19日（土曜） 5回阪神5日 発走時刻： 10時25分 天候 曇 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
+                      "next_result": "5着 1:10.1 (１) / 34.4"
                     },
                     {
                       "horse_name": "アルモワール",
@@ -3242,8 +3272,8 @@
                     {
                       "horse_name": "フレミングフラッグ",
                       "reference_finish": 5,
-                      "next_race": "2026年11月23日（月曜） 3回福島6日 発走時刻： 12時35分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
-                      "next_result": "10着 1:12.2 (ハナ) / 36.9"
+                      "next_race": "2026年12月12日（土曜） 5回中山3日 発走時刻： 9時55分 天候 曇 ダート 重 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,200 メートル （ダート・右）",
+                      "next_result": "14着 1:13.6 (２ 1/2) / 37.8"
                     },
                     {
                       "horse_name": "シエルフルール",
@@ -3285,7 +3315,8 @@
                   "early_late_delta": -0.543,
                   "corner_data_verified": true,
                   "weighted_evidence_coverage": 0.8,
-                  "confidence": "高"
+                  "confidence": "高",
+                  "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
               }

@@ -232,7 +232,7 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
             {"runners": [runners[0], {"horse_name": "No profile"}]},
         ])
         self.assertEqual(len(jobs), 16)
-        self.assertEqual(jobs["1"][1], "Horse1")
+        self.assertEqual(jobs["https://jra.test/horse/1"][1], "Horse1")
 
 
 if __name__ == "__main__":

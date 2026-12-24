@@ -1,10 +1,10 @@
 import unittest
 from datetime import date
 
-from jra_opponent_tracker import build_reference_index, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_target_cutoff
+from jra_opponent_tracker import build_reference_index, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_target_cutoff, split_reference_horse_history
 
 
-class OpponentTrackerDateCutoffTests(unittest.TestCase):
+class OpponentTrackerProfileTests(unittest.TestCase):
     def test_missing_later_start_requires_reference_race_in_profile_window(self):
         history = [{"race_result_url": "https://jra.test/reference"}]
         self.assertTrue(profile_contains_reference_race(history, "https://jra.test/reference"))
@@ -196,6 +196,30 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         self.assertEqual(verified, 0)
         self.assertNotIn("official_result_verified", horses[0]["prior_races"][0])
         self.assertEqual(horses[0]["prior_races"][1]["official_result_status"], "horse_not_matched")
+
+
+    def test_reference_field_profile_uses_deep_history_before_reference_and_cuts_off_future_leakage(self):
+        history = [
+            {"race_summary": "2026年12月1日 阪神 2歳未勝利", "result_summary": "1着", "race_result_url": "target"},
+            {"race_summary": "2026年11月20日 京都 2歳未勝利", "result_summary": "2着", "race_result_url": "after1"},
+            {"race_summary": "2026年10月18日 京都 2歳未勝利", "result_summary": "3着", "race_result_url": "reference"},
+            {"race_summary": "2026年10月4日 京都 2歳未勝利", "result_summary": "1着", "race_result_url": "prior1"},
+            {"race_summary": "2026年9月20日 阪神 2歳新馬", "result_summary": "4着", "race_result_url": "prior2"},
+            {"race_summary": "2026年9月6日 中京 2歳新馬", "result_summary": "5着", "race_result_url": "prior3"},
+            {"race_summary": "2026年8月23日 新潟 2歳新馬", "result_summary": "2着", "race_result_url": "prior4"},
+            {"race_summary": "2026年8月9日 新潟 2歳新馬", "result_summary": "1着", "race_result_url": "prior5"},
+        ]
+        prior, subsequent = split_reference_horse_history(
+            history, date(2026, 10, 18), date(2026, 12, 20)
+        )
+        self.assertEqual(
+            [row["race_result_url"] for row in prior],
+            ["prior1", "prior2", "prior3", "prior4"],
+        )
+        self.assertEqual(
+            [row["race_result_url"] for row in subsequent],
+            ["after1", "target"],
+        )
 
 
 if __name__ == "__main__":

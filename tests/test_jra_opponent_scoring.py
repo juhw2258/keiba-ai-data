@@ -427,6 +427,49 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(result["not_applicable_component_weight"], 0.4)
 
 
+
+    def test_all_verified_unscorable_top3_followups_are_not_applicable(self):
+        race = {
+            "race_summary": "2026年11月22日 京都 2歳未勝利",
+            "field": [
+                {"finish": "1", "horse_name": "A", "prior_races": [],
+                 "reference_race_verified_in_profile": True},
+                {"finish": "2", "horse_name": "B", "prior_races": [],
+                 "reference_race_verified_in_profile": True},
+                {"finish": "3", "horse_name": "C", "prior_races": [],
+                 "reference_race_verified_in_profile": True},
+                {"finish": "4", "horse_name": "D", "prior_races": [],
+                 "reference_race_verified_in_profile": True,
+                 "followup_relevant": True,
+                 "career_tracking_status": "no_later_start_in_profile_history",
+                 "next_starts": []},
+                {"finish": "5", "horse_name": "E", "prior_races": [],
+                 "reference_race_verified_in_profile": True,
+                 "followup_relevant": True,
+                 "career_tracking_status": "no_later_start_in_profile_history",
+                 "next_starts": []},
+            ],
+            "top3_followup": [
+                {"finish": "1", "horse_name": "A",
+                 "next_start_status": "no_later_start_in_profile_history",
+                 "next_starts": []},
+                {"finish": "2", "horse_name": "B", "next_start_status": "found",
+                 "next_starts": [{
+                     "race_summary": "2026年11月29日 京都 2歳未勝利",
+                     "result_summary": "競走中止",
+                 }]},
+                {"finish": "3", "horse_name": "C",
+                 "next_start_status": "no_later_start_in_profile_history",
+                 "next_starts": []},
+            ],
+        }
+        result = scoring.score_reference_race(race)
+        self.assertIsNone(result["component_raw_scores"]["top3_later_achievements"])
+        self.assertEqual(result["evidence_coverage"]["top3_career"], 1.0)
+        self.assertEqual(result["evidence_coverage"]["top3_career_status"], "complete")
+        self.assertGreaterEqual(result["not_applicable_component_weight"], 0.55)
+
+
     def test_field_pre_race_component_uses_officially_enriched_prior_results(self):
         race = {
             "race_summary": "2026年10月18日 京都 2歳未勝利",

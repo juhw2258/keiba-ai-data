@@ -1105,6 +1105,20 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIsNone(rows[2]["opponent_level_rank"])
         self.assertEqual(rows[1]["opponent_level_global_rank"], 340)
 
+
+    def test_opponent_level_ties_preserve_input_order_not_peak_or_head_to_head(self):
+        rows = [
+            {"horse_name": "A", "opponent_level_average": 47.2,
+             "opponent_level_peak": 47.2, "direct_head_to_head_score": 10.0},
+            {"horse_name": "B", "opponent_level_average": 47.2,
+             "opponent_level_peak": 60.0, "direct_head_to_head_score": 99.0},
+            {"horse_name": "C", "opponent_level_average": 48.0,
+             "opponent_level_peak": 48.0, "direct_head_to_head_score": 0.0},
+        ]
+        ranked = ranking.rank_opponent_levels(rows)
+        self.assertEqual([x["horse_name"] for x in ranked], ["C", "A", "B"])
+        self.assertEqual([x["opponent_level_rank"] for x in ranked], [2, 3, 1])
+
     def test_pipeline_joins_tracked_reference_race_schema(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

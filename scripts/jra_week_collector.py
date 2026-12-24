@@ -640,7 +640,7 @@ def main() -> None:
         if not cards:
             archive_cname = "pw01skl00999999/B3"
             try:
-                archive = main_client.post_cname(archive_cname)
+                archive = main_client.post_cname(archive_cname, endpoint="accessS.html")
                 archive_diagnostics = {
                     "cname": archive_cname,
                     "title": archive.title.get_text(" ", strip=True) if archive.title else None,

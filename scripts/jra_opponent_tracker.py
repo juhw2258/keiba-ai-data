@@ -138,6 +138,35 @@ def parse_jra_date(value: str) -> date | None:
         return None
 
 
+
+def split_reference_horse_history(
+    history: list[dict], race_date: date | None, target_cutoff: date | None
+) -> tuple[list[dict], list[dict]]:
+    """Return up to four starts before the reference and two starts after it but before target."""
+    prior, subsequent = [], []
+    if race_date is None:
+        return prior, subsequent
+    for run in history or []:
+        run_date = parse_jra_date(run.get("race_summary", ""))
+        if run_date is None:
+            continue
+        record = {
+            "race_summary": run.get("race_summary", ""),
+            "result_summary": run.get("result_summary", ""),
+            "race_result_url": run.get("race_result_url"),
+            "date": run_date.isoformat(),
+        }
+        if run_date < race_date:
+            prior.append(record)
+        elif (
+            run_date > race_date and target_cutoff is not None
+            and run_date < target_cutoff and run.get("race_result_url")
+        ):
+            subsequent.append(record)
+    prior.sort(key=lambda x: x["date"], reverse=True)
+    subsequent.sort(key=lambda x: x["date"])
+    return prior[:4], subsequent[:2]
+
 def reference_target_cutoff(reference: dict, explicit_target_date: date | None) -> date | None:
     """Use the earliest target date among appearances to prevent future-result leakage."""
     if explicit_target_date is not None:
@@ -255,13 +284,12 @@ def main():
     if not references:
         raise SystemExit("ERROR: no date-verified past reference races were found")
 
-    # Reuse target-runner histories already downloaded by the date collector.
-    target_profile_histories = {
-        horse_profile_key(runner.get("horse_profile_url")): {
-            "url": runner.get("horse_profile_url"),
-            "horse_name": runner.get("horse_name", ""),
-            "history": runner.get("recent_history", []),
-        }
+    # Target-runner recent_history is intentionally limited to the latest
+    # four starts for Stage 1. It cannot supply the starts BEFORE an older
+    # reference race. Every reference-field horse therefore needs a deep
+    # official profile history for Stage 8 prior-form and follow-up evidence.
+    target_profile_keys = {
+        horse_profile_key(runner.get("horse_profile_url"))
         for runner in runners if horse_profile_key(runner.get("horse_profile_url"))
     }
 
@@ -358,7 +386,7 @@ def main():
 
     print(json.dumps({"stage": "priority_profiles", "reference_races_fetched": len(reference_results), "unique_reference_priority_profiles": len(profile_jobs), "reference_failures": len(failures)}, ensure_ascii=False), flush=True)
 
-    reused_target_profiles = sum(1 for key in profile_jobs if key in target_profile_histories)
+    target_runner_profiles_deep_fetched = sum(1 for key in profile_jobs if key in target_profile_keys)
 
     # Save a durable intermediate result before the potentially long profile stage.
     # GitHub Actions can upload this file even if a later step times out.
@@ -372,7 +400,8 @@ def main():
         "unique_reference_race_count": len(references),
         "reference_races_fetched": len(reference_results),
         "unique_reference_priority_horse_profiles": len(profile_jobs),
-        "reused_target_runner_profiles": reused_target_profiles,
+        "reused_target_runner_profiles": 0,
+        "target_runner_profiles_deep_fetched": target_runner_profiles_deep_fetched,
         "stage": "reference_races_complete_priority_profiles_pending",
         "failures": failures,
         "reference_races": reference_results,
@@ -384,17 +413,10 @@ def main():
 
     def fetch_profile(item):
         profile_key, (profile_url, horse_name) = item
-        cached_target_profile = target_profile_histories.get(profile_key)
-        # For a target entrant, the collector already stores its latest four
-        # starts. Every reference race being scored is among those four, so
-        # those rows contain the immediate next start and next-next fallback.
-        # Reuse them; fetch a deep profile only for opponents outside the target
-        # field, where the reference race may be much older.
-        profile_history_limit = 100
-        if cached_target_profile and cached_target_profile.get("history"):
-            return profile_key, cached_target_profile, None
+        # Always fetch a deep profile. A target entrant's four-run Stage 1
+        # snapshot is not enough to reconstruct form BEFORE each reference race.
         try:
-            return profile_key, get_client().horse_history(profile_url, limit=profile_history_limit), None
+            return profile_key, get_client().horse_history(profile_url, limit=100), None
         except Exception as exc:
             return profile_key, {"history": []}, str(exc)
 
@@ -494,26 +516,11 @@ def main():
         for horse in reference["runners"]:
             profile_url = horse.get("horse_profile_url")
             profile = horse_profiles.get(horse_profile_key(profile_url))
-            prior = []
-            subsequent = []
-            if profile:
-                for run in profile.get("history", []):
-                    run_date = parse_jra_date(run.get("race_summary", ""))
-                    if not run_date or not race_date:
-                        continue
-                    record = {"race_summary": run.get("race_summary", ""),
-                              "result_summary": run.get("result_summary", ""),
-                              "race_result_url": run.get("race_result_url"),
-                              "date": run_date.isoformat()}
-                    if run_date < race_date:
-                        prior.append(record)
-                    elif (
-                        run_date > race_date
-                        and reference_cutoff is not None and run_date < reference_cutoff
-                        and run.get("race_result_url")
-                    ):
-                        subsequent.append(record)
-            subsequent.sort(key=lambda x: x["date"])
+            prior, subsequent = split_reference_horse_history(
+                profile.get("history", []) if profile else [],
+                race_date,
+                reference_cutoff,
+            )
             followup_relevant = is_relevant_followup_horse(horse, reference["runners"])
             reference_seen = profile_contains_reference_race(
                 profile.get("history", []) if profile else [], reference.get("url", "")
@@ -540,8 +547,8 @@ def main():
                 "corner_positions": horse.get("corner_positions", {}),
                 "final_3f": horse.get("final_3f"),
                 "race_time": horse.get("race_time"),
-                "prior_races": sorted(prior, key=lambda x: x["date"], reverse=True)[:4],
-                "next_starts": subsequent[:2],
+                "prior_races": prior,
+                "next_starts": subsequent,
                 "career_tracking_status": career_status,
                 "reference_race_verified_in_profile": reference_seen,
             })

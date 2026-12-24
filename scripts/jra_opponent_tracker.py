@@ -723,6 +723,10 @@ def main():
         "reused_target_runner_profiles": 0,
         "target_runner_profiles_deep_fetched": target_runner_profiles_deep_fetched,
         "reference_field_profiles_fetched": len(profile_rows),
+        "reference_field_profiles_successfully_fetched": len(profile_rows) - sum(1 for failure in failures if failure.get("kind") == "horse_profile"),
+        "horse_profile_failures": sum(1 for failure in failures if failure.get("kind") == "horse_profile"),
+        "prior_candidate_record_count": prior_candidate_record_count,
+        "prior_non_start_records_removed": prior_non_start_records_removed,
         "top3_entries": sum(len(x["top3"]) for x in reference_results),
         "top3_entries_with_next_start": next_start_counts["found"],
         "top3_entries_without_later_start_in_profile_history": next_start_counts["no_later_start_in_profile_history"],
@@ -736,6 +740,7 @@ def main():
             if horse.get("career_tracking_status") == "found"
         ),
         "next_start_records": sum(len(h["next_starts"]) for r in tracked for h in r["top3_followup"]),
+        "relevant_4_5_next_start_records": sum(len(h["next_starts"]) for r in tracked for h in r["relevant_4_5_followup"]),
         "prior_race_records": prior_record_count,
         "prior_race_records_scoreable": prior_records_scoreable,
         "prior_race_records_officially_enriched": prior_records_verified,

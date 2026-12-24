@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from jra_opponent_tracker import build_reference_index, build_reference_profile_jobs, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_target_cutoff, split_reference_horse_history
+from jra_opponent_tracker import build_reference_index, build_reference_profile_jobs, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_target_cutoff, split_reference_horse_history, trim_prior_history_to_actual_starts
 
 
 class OpponentTrackerProfileTests(unittest.TestCase):
@@ -214,12 +214,32 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         )
         self.assertEqual(
             [row["race_result_url"] for row in prior],
-            ["prior1", "prior2", "prior3", "prior4"],
+            ["prior1", "prior2", "prior3", "prior4", "prior5"],
         )
         self.assertEqual(
             [row["race_result_url"] for row in subsequent],
             ["after1", "target"],
         )
+
+
+    def test_officially_verified_cancellation_does_not_consume_one_of_four_prior_start_slots(self):
+        horses = [{
+            "horse_name": "Horse A",
+            "prior_races": [
+                {"date": "2026-10-18", "result_summary": "1着"},
+                {"date": "2026-10-11", "result_summary": "取消"},
+                {"date": "2026-10-04", "result_summary": "2着"},
+                {"date": "2026-09-27", "result_summary": "3着"},
+                {"date": "2026-09-20", "result_summary": "4着"},
+            ],
+        }]
+        removed = trim_prior_history_to_actual_starts(horses, 4)
+        self.assertEqual(removed, 1)
+        self.assertEqual(
+            [run["date"] for run in horses[0]["prior_races"]],
+            ["2026-10-18", "2026-10-04", "2026-09-27", "2026-09-20"],
+        )
+        self.assertEqual(len(horses[0]["prior_non_start_records"]), 1)
 
 
     def test_profile_jobs_cover_every_reference_field_runner_and_deduplicate_profiles(self):

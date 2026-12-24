@@ -1,10 +1,17 @@
 import unittest
 from datetime import date
 
-from jra_opponent_tracker import build_reference_index, build_reference_profile_jobs, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_race_key, reference_target_cutoff, split_reference_horse_history, trim_prior_history_to_actual_starts
+from jra_opponent_tracker import build_reference_index, build_reference_profile_jobs, resolved_reference_race_summary, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_race_key, reference_target_cutoff, split_reference_horse_history, trim_prior_history_to_actual_starts
 
 
 class OpponentTrackerProfileTests(unittest.TestCase):
+    def test_reference_summary_fallback_uses_its_own_reference_not_another_race(self):
+        first = {"race_summary": "2026年9月1日 阪神 2歳未勝利"}
+        second = {"race_summary": "2026年9月8日 中京 2歳新馬"}
+        self.assertEqual(resolved_reference_race_summary(first, {}), first["race_summary"])
+        self.assertEqual(resolved_reference_race_summary(second, {}), second["race_summary"])
+        self.assertEqual(resolved_reference_race_summary(first, {"race_summary": "official"}), "official")
+
     def test_missing_later_start_requires_reference_race_in_profile_window(self):
         history = [{"race_result_url": "https://jra.test/reference"}]
         self.assertTrue(profile_contains_reference_race(history, "https://jra.test/reference"))

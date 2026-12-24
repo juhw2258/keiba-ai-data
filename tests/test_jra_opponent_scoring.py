@@ -421,5 +421,22 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(1 / len(expected[("A", 6)]), 0.5)
 
 
+    def test_expected_reference_counts_deduplicate_jra_host_variants(self):
+        cname = "pw01sde1009202604070420260921/4C"
+        source = {
+            "races": [{
+                "runners": [{
+                    "horse_name": "A", "horse_number": 1,
+                    "recent_history": [
+                        {"race_result_url": f"https://www.jra.go.jp/JRADB/accessS.html?CNAME={cname}"},
+                        {"race_result_url": f"https://app.jra.jp/JRADB/accessS.html?CNAME={cname}"},
+                    ],
+                }]
+            }]
+        }
+        expected = scoring.expected_reference_urls_by_horse(source)
+        self.assertEqual(len(expected[("A", 1)]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

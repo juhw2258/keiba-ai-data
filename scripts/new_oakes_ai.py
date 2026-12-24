@@ -630,8 +630,32 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
                     assessments=[{"horse_number": horse_no(h), "horse_name": h.get("horse_name"),
                                   "assessment": h.get("win_bet_assessment"),
                                   "reason": h.get("win_bet_reason")} for h in rows])
-    stage8 = status(8, opponent_coverage == 1.0, coverage=round(opponent_coverage, 3),
-                    ranking=opponent_order, score_added_again=False)
+    reference_rows_by_url = {}
+    for horse in rows:
+        for reference in horse.get("opponent_reference_races", []) or []:
+            reference_key = reference.get("race_url") or reference.get("race_summary")
+            if reference_key:
+                reference_rows_by_url.setdefault(reference_key, reference)
+    reference_field_prior_coverages = [
+        float((reference.get("race_strength_evidence_coverage") or {}).get("field_prior_history", 0.0) or 0.0)
+        for reference in reference_rows_by_url.values()
+    ]
+    reference_field_prior_coverage = (
+        sum(reference_field_prior_coverages) / len(reference_field_prior_coverages)
+        if reference_field_prior_coverages else 0.0
+    )
+    reference_field_prior_complete = bool(reference_field_prior_coverages) and all(
+        value >= 1.0 for value in reference_field_prior_coverages
+    )
+    stage8 = status(
+        8, opponent_coverage == 1.0 and reference_field_prior_complete,
+        coverage=round(opponent_coverage, 3),
+        reference_race_count=len(reference_rows_by_url),
+        reference_field_prior_coverage=round(reference_field_prior_coverage, 3),
+        reference_races_with_prior_ability_evidence=sum(value > 0 for value in reference_field_prior_coverages),
+        reference_races_with_complete_prior_ability_evidence=sum(value >= 1.0 for value in reference_field_prior_coverages),
+        ranking=opponent_order, score_added_again=False
+    )
     workout_evidence_coverage = sum(
         (num(h.get("workout_confidence")) or 0.0) if num(h.get("workout_score")) is not None else 0.0
         for h in rows

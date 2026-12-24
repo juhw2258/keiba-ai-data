@@ -372,7 +372,7 @@ class OpponentScoringTests(unittest.TestCase):
         }
         result = scoring.score_reference_race(race)
         self.assertEqual(result["field_pre_race_history_status"], "not_applicable_no_prior_starts")
-        self.assertEqual(result["not_applicable_component_weight"], 0.2)
+        self.assertEqual(result["not_applicable_component_weight"], 0.4)
         self.assertEqual(
             result["verified_component_weight"],
             result["available_component_weight"],

@@ -98,6 +98,36 @@ def needs_followup_enrichment(run: dict) -> bool:
     return opponent.performance_points(run) is None
 
 
+
+
+def enrich_horse_runs_with_official_results(horses: list[dict], run_key: str, result_pages: dict) -> int:
+    """Attach official class and placing to profile-history rows used in scoring."""
+    verified = 0
+    for horse_row in horses or []:
+        horse_name = horse_row.get("horse_name")
+        for run in horse_row.get(run_key, []) or []:
+            if opponent.performance_points(run) is not None:
+                continue
+            url = run.get("race_result_url")
+            result_page = result_pages.get(url) if url else None
+            if not result_page:
+                continue
+            runner_result = match_followup_runner(result_page.get("runners", []), horse_name)
+            if not runner_result:
+                run["official_result_status"] = "horse_not_matched"
+                continue
+            run["race_summary"] = result_page.get("race_summary") or run.get("race_summary", "")
+            run["result_summary"] = (
+                f"{runner_result.get('finish', '')}着 "
+                f"{runner_result.get('result_detail', '')}"
+            ).strip()
+            run["official_result_verified"] = True
+            run["official_result_status"] = "verified"
+            run["official_race_title"] = result_page.get("title", "")
+            verified += 1
+    return verified
+
+
 def parse_jra_date(value: str) -> date | None:
     match = re.search(r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日", value)
     if not match:
@@ -534,12 +564,18 @@ def main():
             ],
         })
 
-    # Fetch each unique later-start result page once. Horse-profile rows often
-    # omit the race class (e.g. "1勝クラス"), so the official result page is
-    # needed to score the next start reliably. Only starts strictly before the
-    # target cutoff were selected above, preventing target-result leakage.
+    # Enrich both sides of each reference race with official result pages.
+    # Profile history summaries often contain only a date/venue and omit the
+    # race class and finish position. Without enrichment, the 20% field-pre-
+    # race-ability component silently becomes unavailable for every race.
+    prior_urls = {}
     followup_urls = {}
     for race_row in tracked:
+        for horse_row in race_row.get("field", []):
+            for run in horse_row.get("prior_races", []):
+                url = run.get("race_result_url")
+                if url and needs_followup_enrichment(run):
+                    prior_urls[url] = url
         for horse_row in (
             list(race_row.get("top3_followup", []))
             + list(race_row.get("relevant_4_5_followup", []))
@@ -549,53 +585,60 @@ def main():
                 if url and needs_followup_enrichment(run):
                     followup_urls[url] = url
 
-    def fetch_followup_result(url):
+    # A page shared by prior-form and follow-up evidence is fetched only once.
+    result_urls = {**prior_urls, **followup_urls}
+
+    def fetch_result_page(url):
         try:
             return url, get_client().race_result(url), None
         except Exception as exc:
             return url, None, str(exc)
 
-    followup_results = {}
-    if followup_urls:
+    result_pages = {}
+    if result_urls:
         with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 6))) as pool:
-            futures = [pool.submit(fetch_followup_result, url) for url in followup_urls]
+            futures = [pool.submit(fetch_result_page, url) for url in result_urls]
             for completed, future in enumerate(as_completed(futures), 1):
                 url, result, error = future.result()
                 if result:
-                    followup_results[url] = result
+                    result_pages[url] = result
                 if error:
-                    failures.append({"kind": "followup_race_result", "url": url, "error": error})
+                    kind = "prior_race_result" if url in prior_urls else "followup_race_result"
+                    failures.append({"kind": kind, "url": url, "error": error})
                 if completed % 50 == 0 or completed == len(futures):
                     print(json.dumps({
-                        "stage": "followup_result_pages",
+                        "stage": "official_result_enrichment",
                         "completed": completed,
                         "total": len(futures),
-                        "parsed": len(followup_results),
+                        "parsed": len(result_pages),
+                        "prior_pages": len(prior_urls),
+                        "followup_pages": len(followup_urls),
                     }, ensure_ascii=False), flush=True)
 
-    def enrich_followup_group(horses):
-        for horse_row in horses:
-            horse_name = horse_row.get("horse_name")
-            for run in horse_row.get("next_starts", []):
-                result_page = followup_results.get(run.get("race_result_url"))
-                if not result_page:
-                    continue
-                runner_result = match_followup_runner(
-                    result_page.get("runners", []), horse_name
-                )
-                if not runner_result:
-                    continue
-                run["race_summary"] = result_page.get("race_summary") or run.get("race_summary", "")
-                run["result_summary"] = (
-                    f"{runner_result.get('finish', '')}着 "
-                    f"{runner_result.get('result_detail', '')}"
-                ).strip()
-                run["official_result_verified"] = True
-                run["official_race_title"] = result_page.get("title", "")
-
+    prior_records_verified = 0
     for race_row in tracked:
-        enrich_followup_group(race_row.get("top3_followup", []))
-        enrich_followup_group(race_row.get("relevant_4_5_followup", []))
+        prior_records_verified += enrich_horse_runs_with_official_results(
+            race_row.get("field", []), "prior_races", result_pages
+        )
+        enrich_horse_runs_with_official_results(
+            race_row.get("top3_followup", []), "next_starts", result_pages
+        )
+        # These are references to the same field-row dictionaries, so the
+        # enrichment is reflected in race_row["field"] for scoring.
+        enrich_horse_runs_with_official_results(
+            race_row.get("relevant_4_5_followup", []), "next_starts", result_pages
+        )
+
+    prior_record_count = sum(
+        len(horse.get("prior_races", []))
+        for race_row in tracked for horse in race_row.get("field", [])
+    )
+    prior_records_scoreable = sum(
+        1
+        for race_row in tracked for horse in race_row.get("field", [])
+        for run in horse.get("prior_races", [])
+        if opponent.performance_points(run) is not None
+    )
 
     cache_hits = sum(c.cache_hits for c in clients)
     network_requests = sum(c.network_requests for c in clients)
@@ -624,6 +667,12 @@ def main():
             if horse.get("career_tracking_status") == "found"
         ),
         "next_start_records": sum(len(h["next_starts"]) for r in tracked for h in r["top3_followup"]),
+        "prior_race_records": prior_record_count,
+        "prior_race_records_scoreable": prior_records_scoreable,
+        "prior_race_records_officially_enriched": prior_records_verified,
+        "prior_race_result_pages_requested": len(prior_urls),
+        "followup_result_pages_requested": len(followup_urls),
+        "official_result_pages_parsed": len(result_pages),
         "cache_hits": cache_hits,
         "network_requests": network_requests,
         "elapsed_seconds": elapsed,

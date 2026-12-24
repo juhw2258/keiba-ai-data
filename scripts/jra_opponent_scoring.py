@@ -221,6 +221,25 @@ def next_start_performance(next_starts: list[dict] | None) -> tuple[float | None
     return None, None, "next_start_result_unreadable"
 
 
+
+def followup_evidence_status(
+    score: float | None,
+    basis: str,
+    tracker_status: str | None,
+) -> str:
+    """Distinguish verified absence from failed or unreadable follow-up evidence."""
+    if score is not None:
+        return "found"
+    if basis == "next_start_nonfinish":
+        return "verified_nonfinish"
+    if basis == "no_next_start" and tracker_status == "no_later_start_in_profile_history":
+        return "no_later_start_in_profile_history"
+    if basis == "next_start_result_unreadable":
+        return "unreadable_next_start"
+    if basis == "next_next_nonfinish_fallback":
+        return "partial_next_start_unreadable"
+    return tracker_status or "insufficient_history"
+
 def weighted_average(rows: list[tuple[float, float]]) -> tuple[float | None, int]:
     """Average verified values only; missing evidence is never assigned 50."""
     if not rows:
@@ -336,6 +355,9 @@ def score_reference_race(race: dict) -> dict:
             {1: 10.0, 2: 7.0, 3: 4.0, 4: 1.0, 5: -1.0}.get(followup_pos, -7.0)
             if followup_pos is not None else None
         )
+        evidence_status = followup_evidence_status(
+            best, followup_basis, horse.get("next_start_status")
+        )
         top3_rows.append({
             "horse_name": horse.get("horse_name"), "finish": pos,
             "followup_relevant": bool(horse.get("followup_relevant") or pos in (4, 5)),
@@ -344,9 +366,15 @@ def score_reference_race(race: dict) -> dict:
             "followup_class_tier": followup_tier,
             "followup_class_points": followup_class_points,
             "followup_placing_points": followup_placing_points,
-            "evidence_status": "found" if best is not None else horse.get("next_start_status", "insufficient_history"),
+            "evidence_status": evidence_status,
         })
-    top3_score, top3_count = weighted_average(top3_values)
+    top3_score, top3_scored_count = weighted_average(top3_values)
+    complete_followup_statuses = {
+        "found", "no_later_start_in_profile_history", "verified_nonfinish"
+    }
+    top3_count = sum(
+        row["evidence_status"] in complete_followup_statuses for row in top3_rows
+    )
 
     lower_rows = []
     for horse in field:
@@ -358,17 +386,23 @@ def score_reference_race(race: dict) -> dict:
         later = horse.get("next_starts", [])[:2]
         best, best_run, followup_basis = next_start_performance(later)
         weight = 1.0 / (1.0 + max(0, pos - 4) * 0.08)
+        evidence_status = followup_evidence_status(
+            best, followup_basis, horse.get("career_tracking_status")
+        )
         lower_rows.append({
             "horse_name": horse.get("horse_name"), "finish": pos,
             "followup_relevant": bool(horse.get("followup_relevant") or pos in (4, 5)),
             "followup_points": best, "followup_result": best_run,
             "followup_basis": followup_basis, "next_start_count": len(later),
-            "evidence_status": "found" if best is not None else horse.get("career_tracking_status", "insufficient_history"),
+            "evidence_status": evidence_status,
             "_value": best, "_weight": weight,
         })
-    lower_score, lower_count = weighted_average([
+    lower_score, lower_scored_count = weighted_average([
         (x["_value"], x["_weight"]) for x in lower_rows if x["_value"] is not None
     ])
+    lower_count = sum(
+        row["evidence_status"] in complete_followup_statuses for row in lower_rows
+    )
     content_score, content_evidence = race_content_points(race)
 
     raw_components = {
@@ -385,11 +419,13 @@ def score_reference_race(race: dict) -> dict:
         "relevant_4_5_later_achievements": RELEVANT_4_5_WEIGHT,
         "race_content": RACE_CONTENT_WEIGHT,
     }
+    top3_coverage = top3_count / len(top3) if top3 else 0.0
+    lower_coverage = lower_count / len(lower_rows) if lower_rows else 1.0
     component_coverage = {
         "race_grade": 1.0 if grade_value is not None else 0.0,
         "field_pre_race_ability": field_pre_coverage,
-        "top3_later_achievements": top3_count / len(top3) if top3 else 0.0,
-        "relevant_4_5_later_achievements": lower_count / len(lower_rows) if lower_rows else 0.0,
+        "top3_later_achievements": top3_coverage,
+        "relevant_4_5_later_achievements": lower_coverage,
         "race_content": 1.0 if content_score is not None else 0.0,
     }
     effective_weights = {
@@ -397,6 +433,19 @@ def score_reference_race(race: dict) -> dict:
         for k in raw_components
     }
     available_weight = sum(effective_weights.values())
+    not_applicable_weight = (
+        FIELD_PRE_WEIGHT if field_pre_history_status == "not_applicable_no_prior_starts" else 0.0
+    )
+    if top3 and top3_score is None and all(
+        row["evidence_status"] == "no_later_start_in_profile_history" for row in top3_rows
+    ):
+        not_applicable_weight += TOP3_CAREER_WEIGHT
+    if not lower_rows or (
+        lower_score is None and all(
+            row["evidence_status"] == "no_later_start_in_profile_history" for row in lower_rows
+        )
+    ):
+        not_applicable_weight += RELEVANT_4_5_WEIGHT
     # Preserve the documented rule: use confirmed components only and
     # re-normalize their configured weights. Missing evidence is not a zero.
     total = (
@@ -444,11 +493,16 @@ def score_reference_race(race: dict) -> dict:
         "component_coverage": component_coverage,
         "component_raw_scores": raw_components,
         "available_component_weight": round(available_weight, 3),
-        "not_applicable_component_weight": round(
-            FIELD_PRE_WEIGHT if field_pre_history_status == "not_applicable_no_prior_starts" else 0.0, 3
-        ),
+        "not_applicable_component_weight": round(not_applicable_weight, 3),
         "verified_component_weight": round(available_weight, 3),
-        "evidence_coverage": coverage,
+        "evidence_coverage": {
+            **coverage,
+            "top3_career_status": "complete" if top3 and top3_count == len(top3) else "partial",
+            "relevant_4_5_career_status": (
+                "not_applicable_no_relevant_horses" if not lower_rows else
+                "complete" if lower_count == len(lower_rows) else "partial"
+            ),
+        },
         "field_pre_race_history_status": field_pre_history_status,
         "field_pre_race_eligible_horse_count": field_pre_eligible_count,
         "field_pre_race_not_applicable_horse_count": len(field_pre_not_applicable),

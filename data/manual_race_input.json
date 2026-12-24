@@ -1,136 +1,134 @@
 {
   "date": "2026-12-20",
-  "venue": "阪神",
-  "race_number": 2,
+  "venue": "中山",
+  "race_number": 1,
   "race_title": "2歳未勝利",
   "conditions": {
     "surface": "ダート",
     "distance_m": 1200,
     "direction": "右",
-    "going": "稍重",
+    "going": "重",
     "class": "2歳未勝利"
   },
   "runners": [
     {
       "horse_number": 1,
-      "horse_name": "ニホンピロブルース"
+      "horse_name": "キーチパティーナ"
     },
     {
       "horse_number": 2,
-      "horse_name": "スターペスアサミ"
+      "horse_name": "ナバラ"
     },
     {
       "horse_number": 3,
-      "horse_name": "カツダルマ"
+      "horse_name": "アルノチャン"
     },
     {
       "horse_number": 4,
-      "horse_name": "ニドヅケキンシ"
+      "horse_name": "ブルーリボン"
     },
     {
       "horse_number": 5,
-      "horse_name": "タイガーストリート"
+      "horse_name": "ジャストピーチー"
     },
     {
       "horse_number": 6,
-      "horse_name": "キュウダイメ"
+      "horse_name": "メテオテソーロ"
     },
     {
       "horse_number": 7,
-      "horse_name": "トップエンドパワー"
+      "horse_name": "ヴェルデノヴァ"
     },
     {
       "horse_number": 8,
-      "horse_name": "タマコイファルコン"
+      "horse_name": "ミツカネブレイブ"
     },
     {
       "horse_number": 9,
-      "horse_name": "タイセイプリュム"
+      "horse_name": "ニシノムホウモノ"
     },
     {
       "horse_number": 10,
-      "horse_name": "ダルマレッド"
+      "horse_name": "ルスデルカミーノ"
     },
     {
       "horse_number": 11,
-      "horse_name": "ジャスコヒラリアス"
+      "horse_name": "パルジャニア"
     },
     {
       "horse_number": 12,
-      "horse_name": "ガリー"
+      "horse_name": "ファイティングボス"
     },
     {
       "horse_number": 13,
-      "horse_name": "カンソウシタイナ"
+      "horse_name": "クロノスフィア"
     },
     {
       "horse_number": 14,
-      "horse_name": "トラゲット"
+      "horse_name": "ノアヴェルテ"
     },
     {
       "horse_number": 15,
-      "horse_name": "ホーショプレート"
+      "horse_name": "オフピステ"
     },
     {
       "horse_number": 16,
-      "horse_name": "ナムラレーヴ"
+      "horse_name": "アンバーバレット"
     }
   ],
   "market": {
-    "source": "user_pasted_odds_2026-12-24",
+    "source": "user_pasted_race_card_pre_race_odds",
     "horses": {
       "1": {
-        "win_odds": 9.1
+        "win_odds": 76.1
       },
       "2": {
-        "win_odds": 254.5
+        "win_odds": 424.1
       },
       "3": {
-        "win_odds": 5.5
+        "win_odds": 323.6
       },
       "4": {
-        "win_odds": 408.4
+        "win_odds": 120.7
       },
       "5": {
-        "win_odds": 228.1
+        "win_odds": 420.7
       },
       "6": {
-        "win_odds": 2.4
+        "win_odds": 10.6
       },
       "7": {
-        "win_odds": 15.7
+        "win_odds": 6.1
       },
       "8": {
-        "win_odds": 206.9
+        "win_odds": 139.9
       },
       "9": {
-        "win_odds": 535.7
+        "win_odds": 26.7
       },
       "10": {
-        "win_odds": 132.1
+        "win_odds": 10.4
       },
       "11": {
-        "win_odds": 2.8
+        "win_odds": 35.1
       },
       "12": {
-        "win_odds": 319.2
+        "win_odds": 477.6
       },
       "13": {
-        "win_odds": 33.7
+        "win_odds": 21
       },
       "14": {
-        "win_odds": 19.8
+        "win_odds": 368.9
       },
       "15": {
-        "win_odds": 36.2
+        "win_odds": 201
       },
       "16": {
-        "win_odds": 373.5
+        "win_odds": 1.3
       }
     }
   },
-  "fixture_note": "ユーザー貼付の2026-12-20阪神2R・2歳未勝利ダート1200mの出馬表、過去走、単勝オッズ、調教情報。工程①暫定能力ランキングには過去走データのみを使用し、調教を混入させない。過去対戦レベルランキングは独立した単独ランキングとして出力する。レース結果は能力採点・過去対戦評価に使用せず、出走馬の照合と過去走取得のためだけに使用する。調教原文は今回の依頼ではランキング対象外のため入力から除外する。 JRAの開催日程から公式発行CNAMEを自動取得する。 CNAMEをJRA公式モバイル出馬表の正規値に修正。 JRA公式PC版出馬表CNAMEに切替。 JRA公式出馬表の別発行CNAMEを使用。 JRA公式の対象レース結果URLをentry identity専用として直接指定。結果由来の着順・走破時計等は採点に使わず、出走馬プロフィールリンク取得のみに使用する。 Retry after Stage 1-only workflow path correction. Retry after ranking-only preparation import correction. Opponent-scoring regression rerun: enrich reference-field prior race histories with official JRA result pages; audit all 16 runners and 28 deduplicated reference races. Final verification after Stage 8 coverage audit: verify all 16 target horses and 28 unique reference races with prior-history official-result enrichment and expose Stage 8 partial/complete evidence status. Re-run after opponent-ranking audit fixes: all reference-race runners receive deep JRA profile retrieval; prior-form rows are enriched from official result pages; average-only stable ranking; Stage 8 coverage audit. Final opponent audit rerun: full-field deep profiles, official prior-result enrichment, four actual starts after cancellation filtering, all 16 target horses / 28 unique reference races. Final full audit rerun after Stage 1/Stage 8 cross-check fixes; verify both rankings, all 16 runners, full reference-field profiles, and strict Stage 8 coverage. Full opponent-stage execution required: ranking_only=false; rerun full reference-race tracker, official prior histories, scoring and Stage 8 evidence audit. Final full execution on latest tested code: include complete reference-profile coverage, actual-start-only four-run history, non-start audit counts, and Stage 8 expected-reference coverage. Final canonical-reference audit: CNAME-based JRA reference-race deduplication enabled; rerun all 16 target runners, deep-profile every reference-field runner, verify prior actual starts and Stage 8 evidence completeness. Final verification rerun on regression-tested CNAME-normalized code: all reference URLs deduplicated by JRA CNAME; expected-reference denominator includes fetch failures; Stage 8 completion requires full scoring and field-history coverage. Final validated full run on stable code: CNAME canonical dedup, unique target appearances, all field profiles, actual-start filtering, user-specified evidence re-normalization, Stage 8 completeness audit. Final audit after average-only Stage 8 rank tie fix and JRA CNAME dedup regression tests; preserve user-defined re-normalization of available evidence. Final full 16-runner verification after per-horse expected-reference coverage, average-only Stage 8 ordering, verified no-prior-start handling, and separate not-applicable coverage. Final rerun after verified no-later-start follow-up coverage and not-applicable component accounting; retain average-only Stage 8 ranking and confirmed-component re-normalization. Final verification after all verified no-later and nonfinish outcomes are counted as complete evidence without assigning artificial scores. Final verification with Stage 7 corrected to list single-win odds only; no buy/no decision is made until later stages.",
-  "cname": "pw01dde1009202605060220261220/E2",
-  "official_result_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605060220261220/9E",
-  "ranking_only": false
+  "ranking_only": true,
+  "fixture_note": "ユーザー貼付の2026-12-20中山1R・2歳未勝利ダート1200mの出馬表を使用。工程1のシステム生成暫定能力ランキングのみ実行。調教データは工程1に混入させない。過去走・過去対戦データはJRA公式情報から取得し、対象レースの結果は採点根拠に使用しない。ranking_only=trueにより新オークスAIの工程2〜12は実行しない。"
 }

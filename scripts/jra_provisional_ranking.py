@@ -153,19 +153,6 @@ def parse_elapsed_seconds(value):
     return int(m.group(1)) * 60 + float(m.group(2)) if m else None
 
 
-def opponent_weight_for_race(summary):
-    """Return the agreed opponent-level share for the class of a past race."""
-    text = unicodedata.normalize("NFKC", str(summary or ""))
-    if "2歳" in text:
-        return 0.40
-    tier = opponent.class_tier(text)
-    if tier in {"MAIDEN", "1WIN"} and "3歳" in text:
-        return 0.30
-    if tier == "1WIN":
-        return 0.30
-    return 0.25
-
-
 def class_experience_score(history, target_race_summary):
     """Score proven class readiness; higher-class participation alone is insufficient."""
     target_tier = opponent.class_tier(target_race_summary)
@@ -758,85 +745,6 @@ def is_two_year_old_new_or_maiden(race):
     return bool(re.search(r"新馬|未勝利", text))
 
 
-def opponent_evidence_confidence(horse_strength, career_starts=None):
-    """Convert opponent-evidence completeness into the agreed 0.25/0.50/0.75/1.00 reliability.
-
-    A low opponent score is not treated as missing evidence: only coverage and
-    the confidence/verified coverage of the scored reference races affect r.
-    """
-    horse_strength = horse_strength or {}
-    try:
-        starts = int(career_starts) if career_starts is not None else int(
-            horse_strength.get("reference_race_count") or 0
-        )
-    except (TypeError, ValueError):
-        starts = int(horse_strength.get("reference_race_count") or 0)
-    try:
-        total = int(horse_strength.get("reference_race_count") or 0)
-        scored = int(horse_strength.get("scored_reference_race_count") or 0)
-    except (TypeError, ValueError):
-        total, scored = 0, 0
-    try:
-        coverage = float(horse_strength.get("opponent_level_coverage") or 0.0)
-    except (TypeError, ValueError):
-        coverage = 0.0
-    refs = horse_strength.get("reference_races") or []
-    confidence_values = {"高": 1.0, "中": 0.7, "低": 0.4}
-    confidences = [
-        confidence_values.get(item.get("race_strength_confidence"), 0.0)
-        for item in refs if item.get("race_strength_score") is not None
-    ]
-    component_coverages = []
-    for item in refs:
-        if item.get("race_strength_score") is None:
-            continue
-        try:
-            component_coverages.append(float(item.get("race_strength_coverage") or 0.0))
-        except (TypeError, ValueError):
-            component_coverages.append(0.0)
-    mean_confidence = sum(confidences) / len(confidences) if confidences else 0.0
-    mean_component_coverage = (
-        sum(component_coverages) / len(component_coverages)
-        if component_coverages else 0.0
-    )
-    if scored == 0 or coverage < 0.5:
-        reliability = 0.25
-    elif starts <= 1:
-        reliability = (
-            0.75 if coverage >= 1.0 and mean_confidence >= 0.7
-            and mean_component_coverage >= 0.5 else 0.50
-        )
-    elif coverage >= 1.0 and mean_confidence >= 0.7 and mean_component_coverage >= 0.5:
-        reliability = 1.0
-    elif (
-        coverage >= 0.75
-        and mean_confidence >= 0.7
-        and mean_component_coverage >= 0.5
-    ):
-        reliability = 0.75
-    else:
-        reliability = 0.50
-    return {
-        "reliability": reliability,
-        "career_starts": starts,
-        "reference_race_count": total,
-        "scored_reference_race_count": scored,
-        "coverage": round(coverage, 3),
-        "mean_reference_confidence": round(mean_confidence, 3),
-        "mean_verified_component_coverage": round(mean_component_coverage, 3),
-        "status": (
-            "insufficient_opponent_evidence" if reliability == 0.25 else
-            "partial_opponent_evidence" if reliability in (0.50, 0.75) else
-            "sufficient_opponent_evidence"
-        ),
-    }
-
-
-def combine_two_year_old_ability_score(past_run_score, opponent_level_score, reliability=1.0):
-    """Retain the past-run score only; opponent-level scores are not part of ability ranking."""
-    return round(float(past_run_score), 1) if past_run_score is not None else None
-
-
 def combine_ability_score(base, condition_fit, workout, strong_workout=False, workout_confidence=1.0):
     """Training is displayed independently and never changes the provisional ability score."""
     condition_weight = 0.05 if condition_fit is not None and base is not None else 0.0
@@ -1012,25 +920,6 @@ def forecast_pace(rows):
         "estimated_forward_runners":forward,
         "method":"過去走の公式3・4コーナー位置から脚質比率を算出。ペース想定と適性点は参考補正で、暫定能力点には混ぜない。",
     }
-
-
-def rank_opponent_levels(rows):
-    """Rank opponent-quality averages within each target race, retaining global rank separately."""
-    # Stage 8 rank is based on the system-generated average only.
-    # Peak and direct head-to-head remain separate evidence fields; they must
-    # not reorder horses with equal averages. Python's stable sort preserves
-    # the incoming target-card order for exact ties.
-    ranked = sorted(
-        [x for x in rows if x.get("opponent_level_average") is not None],
-        key=lambda x: x.get("opponent_level_average"),
-        reverse=True,
-    )
-    for index, horse in enumerate(ranked, 1):
-        horse["opponent_level_rank"] = index
-    for horse in rows:
-        if horse.get("opponent_level_average") is None:
-            horse["opponent_level_rank"] = None
-    return ranked
 
 
 def apply_track_bias_adjustment(base_score, adjustment):
@@ -1257,6 +1146,14 @@ def main():
           if cached is None:
             raise ValueError("基礎ランキングに対象馬がありません: "+str(h.get("horse_name")))
           horse=copy.deepcopy(cached)
+          for obsolete_key in (
+              "opponent_level_rank", "opponent_level_global_rank",
+              "opponent_level_average", "opponent_level_peak",
+              "opponent_level_coverage", "opponent_evidence_confidence",
+              "opponent_level_reference_races", "opponent_reference_races",
+              "direct_head_to_head_score", "direct_head_to_head_evidence",
+          ):
+              horse.pop(obsolete_key, None)
           workout=workouts.get(str(h.get("horse_number"))) or workouts.get(h.get("horse_name"))
           workout_score=workout.get("score") if isinstance(workout,dict) else None
           workout_confidence=workout.get("confidence",1.0) if isinstance(workout,dict) else (1.0 if workout_score is not None else 0.0)

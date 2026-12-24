@@ -74,6 +74,21 @@ class NewOakesPipelineTests(unittest.TestCase):
             for stage in result["stage_status"] if stage["stage"] in (10, 11, 12)
         ))
 
+    def test_stage8_uses_system_average_only_global_rank_not_ability_row_order(self):
+        rows = [
+            {"horse_number": 1, "horse_name": "A", "opponent_level_average": 47.2,
+             "opponent_level_peak": 47.2, "opponent_level_global_rank": 1},
+            {"horse_number": 15, "horse_name": "B", "opponent_level_average": 47.2,
+             "opponent_level_peak": 47.2, "opponent_level_global_rank": 3},
+            {"horse_number": 12, "horse_name": "C", "opponent_level_average": 47.2,
+             "opponent_level_peak": 60.0, "opponent_level_global_rank": 2},
+        ]
+        ranked = new_oakes_ai.opponent_evidence_ranking(rows)
+        self.assertEqual([x["horse_name"] for x in ranked], ["A", "C", "B"])
+        self.assertEqual([x["rank"] for x in ranked], [1, 2, 3])
+        self.assertEqual([x["score"] for x in ranked], [47.2, 47.2, 47.2])
+        self.assertEqual([x["global_rank"] for x in ranked], [1, 2, 3])
+
     def test_opponent_and_workout_reports_are_not_double_counted(self):
         result = self.build()
         stages = {x["stage"]: x for x in result["stage_status"]}

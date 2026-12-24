@@ -66,7 +66,7 @@ class ManualRankingWorkflowTests(unittest.TestCase):
         self.assertIn("jra-pages-${{ runner.os }}-manual-", workflow)
         self.assertIn("JRA_EVENT_TIMESTAMP: ${{ github.event.head_commit.timestamp || '' }}", workflow)
         self.assertIn("JRA_PIPELINE_START_SOURCE={source}", workflow)
-        self.assertIn("cancel-in-progress: true", workflow)
+        self.assertIn("cancel-in-progress: false", workflow)
         for step_name in (
             "Create immutable pre-race snapshot",
             "Collect outcomes for previously saved snapshots",

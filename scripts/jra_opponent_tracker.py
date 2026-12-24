@@ -18,6 +18,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 from jra_client import JRAClient
 import jra_opponent_scoring as opponent
@@ -33,11 +34,23 @@ def normalized_horse_name(value: object) -> str:
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
 
 
+def reference_race_key(url: str | None) -> str:
+    """Canonicalize JRA result URLs by official CNAME, independent of host variant."""
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    parsed = urlparse(raw)
+    cname = parse_qs(parsed.query).get("CNAME", [None])[0]
+    if cname:
+        return f"CNAME:{cname}"
+    return f"{parsed.path}?{parsed.query}" if parsed.path else raw
+
+
 def profile_contains_reference_race(history: list[dict], reference_url: str) -> bool:
     """A missing later start is conclusive only if the reference race is in the profile window."""
-    target = str(reference_url or "").strip()
+    target = reference_race_key(reference_url)
     return bool(target) and any(
-        str(row.get("race_result_url") or "").strip() == target
+        reference_race_key(row.get("race_result_url")) == target
         for row in history or []
     )
 
@@ -260,7 +273,8 @@ def build_reference_index(runners: list[dict], target_date: date | None) -> dict
         runner_target_date = parse_target_date(runner.get("race_date")) or target_date
         for past in runner.get("recent_history", []) or []:
             url = past.get("race_result_url") or past.get("url")
-            if not url:
+            reference_key = reference_race_key(url)
+            if not reference_key:
                 continue
             race_date = (
                 parse_target_date(past.get("race_date"))
@@ -268,7 +282,7 @@ def build_reference_index(runners: list[dict], target_date: date | None) -> dict
             )
             if race_date is None or runner_target_date is None or race_date >= runner_target_date:
                 continue
-            item = references.setdefault(url, {
+            item = references.setdefault(reference_key, {
                 "url": url,
                 "race_summary": past.get("race_summary", ""),
                 "race_date": race_date.isoformat(),
@@ -347,8 +361,8 @@ def main():
                 clients.append(thread_state.client)
         return thread_state.client
 
-    def fetch_race(item):
-        url, reference = item
+    def fetch_race(reference):
+        url = reference["url"]
         try:
             result = get_client().race_result(url)
             return {
@@ -363,7 +377,7 @@ def main():
     print(json.dumps({"stage": "reference_races", "unique_reference_races": len(references)}, ensure_ascii=False), flush=True)
     race_rows = []
     with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 6))) as pool:
-        futures = [pool.submit(fetch_race, item) for item in references.items()]
+        futures = [pool.submit(fetch_race, reference) for reference in references.values()]
         for completed, future in enumerate(as_completed(futures), 1):
             race_rows.append(future.result())
             if completed % 25 == 0 or completed == len(futures):

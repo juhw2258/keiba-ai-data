@@ -246,7 +246,7 @@ jobs:
         run: |
           python - <<'PY'
           from concurrent.futures import ThreadPoolExecutor
-          import subprocess, sys
+          import os, subprocess, sys
 
           ranking_only = os.environ.get("RANKING_ONLY", "false").lower() == "true"
           tasks = {

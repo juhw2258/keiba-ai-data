@@ -638,7 +638,29 @@ def main() -> None:
                 "schedule_source": "JRA_official_date_calendar_result_link",
             }
         if not cards:
+            archive_cname = "pw01skl00999999/B3"
+            try:
+                archive = main_client.post_cname(archive_cname)
+                archive_diagnostics = {
+                    "cname": archive_cname,
+                    "title": archive.title.get_text(" ", strip=True) if archive.title else None,
+                    "text": archive.get_text(" ", strip=True)[:6000],
+                    "actions": [
+                        {"tag": tag.name, "text": tag.get_text(" ", strip=True)[:100],
+                         "href": str(tag.get("href") or "")[:300],
+                         "onclick": str(tag.get("onclick") or "")[:300],
+                         "attrs": {key: str(value)[:160] for key, value in tag.attrs.items()
+                                   if key in {"name", "value", "id", "class", "type"}}}
+                        for tag in archive.find_all(True)
+                        if tag.name in {"a", "form", "input", "select", "option", "button"}
+                    ][:160],
+                    "scripts": [x.get_text(" ", strip=True)[:2000]
+                                for x in archive.find_all("script")][:8],
+                }
+            except Exception as exc:
+                archive_diagnostics = {"cname": archive_cname, "error": str(exc)}
             print("JRA_CALENDAR_DIAGNOSTICS=" + json.dumps(calendar_diagnostics, ensure_ascii=False))
+            print("JRA_RESULT_ARCHIVE_DIAGNOSTICS=" + json.dumps(archive_diagnostics, ensure_ascii=False))
         return cards
 
     def calendar_meetings(day):

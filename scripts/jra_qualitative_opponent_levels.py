@@ -106,19 +106,41 @@ def evidence_summary(reference: dict, scored: dict) -> dict:
     top3_verified = sum(row.get("evidence_status") in {
         "found", "no_later_start_in_profile_history", "verified_nonfinish"
     } for row in top3_rows)
-    top3_results = []
-    for row in top3_rows:
-        result = row.get("followup_result") or {}
-        if result:
-            top3_results.append({
-                "horse_name": row.get("horse_name"),
-                "reference_finish": row.get("finish"),
-                "next_race": result.get("race_summary"),
-                "next_result": result.get("result_summary"),
-            })
+    def followup_results(rows):
+        results = []
+        for row in rows:
+            result = row.get("followup_result") or {}
+            if result:
+                results.append({
+                    "horse_name": row.get("horse_name"),
+                    "reference_finish": row.get("finish"),
+                    "next_race": result.get("race_summary"),
+                    "next_result": result.get("result_summary"),
+                })
+        return results
+
+    top3_results = followup_results(top3_rows)
+    lower_results = followup_results(lower_rows)
+    top3_no_later = sum(
+        row.get("evidence_status") == "no_later_start_in_profile_history"
+        for row in top3_rows
+    )
+    lower_no_later = sum(
+        row.get("evidence_status") == "no_later_start_in_profile_history"
+        for row in lower_rows
+    )
     lower_verified = sum(row.get("evidence_status") in {
         "found", "no_later_start_in_profile_history", "verified_nonfinish"
     } for row in lower_rows)
+    prior_examples = []
+    for row in pre_rows:
+        prior = row.get("prior_best_race") or {}
+        if prior:
+            prior_examples.append({
+                "horse_name": row.get("horse_name"),
+                "best_prior_race": prior.get("race_summary"),
+                "best_prior_result": prior.get("result_summary"),
+            })
     top3 = sorted(
         [h for h in field if finish_position(h.get("finish")) in (1, 2, 3)],
         key=lambda h: finish_position(h.get("finish")),
@@ -133,10 +155,14 @@ def evidence_summary(reference: dict, scored: dict) -> dict:
         "field_size": len(field),
         "horses_with_prior_form": prior_known,
         "verified_prior_runs_used": prior_starts,
-        "top3_followup_verified": top3_verified,
+        "prior_best_performance_examples": prior_examples[:5],
+        "top3_followup_outcomes_verified": len(top3_results),
+        "top3_no_later_start_confirmed": top3_no_later,
         "top3_followup_count": len(top3_rows),
         "top3_followup_results": top3_results,
-        "relevant_4th_5th_followup_verified": lower_verified,
+        "relevant_4th_5th_followup_outcomes_verified": len(lower_results),
+        "relevant_4th_5th_no_later_start_confirmed": lower_no_later,
+        "relevant_4th_5th_followup_results": lower_results,
         "relevant_4th_5th_count": len(lower_rows),
         "top3_result_details": [
             {"horse_name": h.get("horse_name"), "finish": finish_position(h.get("finish"),
@@ -180,7 +206,7 @@ def classify_score(scored: dict) -> tuple[str, str]:
         level = "とても低い" if sum(weak_components) >= 3 else "低い"
 
     coverage_label = "高い" if coverage >= 0.70 else "中程度" if coverage >= 0.55 else "限定的"
-    return level, f"検証済みの相手実績・上位馬の次走成績・レース内容を統合。根拠充足度は{coverage_label}。"
+    return level, f"既存のJRA対戦評価基準で、相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合。根拠充足度は{coverage_label}。"
 
 
 def assess(reference: dict | None) -> dict:

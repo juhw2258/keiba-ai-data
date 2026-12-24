@@ -317,8 +317,8 @@ jobs:
       - name: Build final provisional ability ranking
         if: steps.mode.outputs.ranking_only != 'true'
         run: |
-          # Stage 1 receives no workout file. Workout scoring remains a separate
-          # Stage 2 analysis is performed independently from this Stage 1 artifact.
+          # Stage 1 does not use workout points. Workout evidence is kept separate
+          # for Stage 5 of the independent prediction method.
           BASE_ARGS=()
           if [ -f jra_base_provisional_ranking.json ]; then
             BASE_ARGS+=(--base-ranking jra_base_provisional_ranking.json)
@@ -355,11 +355,11 @@ jobs:
               json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
           )
           Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(
-              "## 独立予想法・工程① 暫定能力ランキング\\n"
-              f"- 生成: {'成功' if ranking_created else '未生成'}\\n"
-              f"- 実測秒数: {elapsed if elapsed is not None else '計測不能'}\\n"
-              "- 旧過去対戦数値ランキング: 不使用\\n"
-              "- 旧新オークスAI: 呼び出しなし\\n",
+              "## 独立予想法・工程① 暫定能力ランキング\n"
+              f"- 生成: {'成功' if ranking_created else '未生成'}\n"
+              f"- 実測秒数: {elapsed if elapsed is not None else '計測不能'}\n"
+              "- 旧過去対戦数値ランキング: 不使用\n"
+              "- 旧新オークスAI: 呼び出しなし\n",
               encoding="utf-8"
           )
           print(json.dumps(result, ensure_ascii=False))

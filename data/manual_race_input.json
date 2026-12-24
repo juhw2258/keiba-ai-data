@@ -8,6 +8,7 @@
     "distance_m": 1200,
     "direction": "右",
     "going": "重",
+    "weather": "雨",
     "class": "2歳未勝利"
   },
   "runners": [
@@ -130,7 +131,7 @@
     }
   },
   "ranking_only": true,
-  "fixture_note": "ユーザー貼付の2026-12-20中山1R・2歳未勝利ダート1200mの出馬表を使用。工程1のシステム生成暫定能力ランキングのみ実行。調教データは工程1に混入させない。過去走・過去対戦データはJRA公式情報から取得し、対象レースの結果は採点根拠に使用しない。ranking_only=trueにより新オークスAIの工程2〜12は実行しない。 Retry after correcting ranking_only output parsing; execute Stage 1 only.",
+  "fixture_note": "ユーザーが再提示した2026-12-20中山1R・2歳未勝利ダート1200m（雨・重）の16頭出馬表を対象に、独立予想法Stage1のみを新システムで再生成する。過去走データはGitHub Actions内のJRA公式コレクターで取得・検証する。旧方式の対戦相手数値・旧ランキング・確率補正は使用しない。調教データはStage1能力点に混入させない。ranking_only=trueによりStage2〜12は実行しない。",
   "official_result_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605060120261220/0B",
   "cname": "sw01ddd1006202605060120261220/16"
 }

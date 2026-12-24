@@ -11,13 +11,27 @@ on:
       - 'data/manual_race_input.json'
       - 'scripts/jra_qualitative_opponent_levels.py'
       - 'scripts/jra_week_collector.py'
+      - 'scripts/jra_build_auto_input.py'
       - '.github/workflows/jra-manual-ranking.yml'
   workflow_dispatch:
     inputs:
+      date:
+        description: "開催日（YYYY-MM-DD）"
+        required: true
+        type: string
+      venue:
+        description: "競馬場（例：中山、阪神）"
+        required: true
+        type: choice
+        options: [札幌, 函館, 福島, 新潟, 東京, 中山, 中京, 京都, 阪神, 小倉]
+      race_number:
+        description: "R番号（1〜12）"
+        required: true
+        type: number
       manual_input_path:
-        description: "出馬表・調教を貼り付けたJSONファイル"
+        description: "既存の入力JSONを使う場合のみ指定（通常は空欄）"
         required: false
-        default: "data/manual_race_input.json"
+        default: ""
         type: string
   workflow_call:
     inputs:
@@ -83,19 +97,38 @@ jobs:
         id: manual
         env:
           MANUAL_INPUT_PATH: ${{ inputs.manual_input_path || github.event.inputs.manual_input_path }}
+          TARGET_DATE: ${{ github.event.inputs.date }}
+          TARGET_VENUE: ${{ github.event.inputs.venue }}
+          TARGET_RACE_NUMBER: ${{ github.event.inputs.race_number }}
         run: |
           if [ -n "$MANUAL_INPUT_PATH" ] && [ -f "$MANUAL_INPUT_PATH" ]; then
             echo "path=$MANUAL_INPUT_PATH" >> "$GITHUB_OUTPUT"
           elif [ "$GITHUB_EVENT_NAME" = "push" ] && [ -f data/manual_race_input.json ]; then
             echo "path=data/manual_race_input.json" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ -n "$TARGET_DATE" ] && [ -n "$TARGET_VENUE" ] && [ -n "$TARGET_RACE_NUMBER" ]; then
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+          payload = {
+              "date": os.environ["TARGET_DATE"],
+              "venue": os.environ["TARGET_VENUE"],
+              "race_number": int(os.environ["TARGET_RACE_NUMBER"]),
+              "ranking_only": True,
+              "runners": [],
+          }
+          Path("data/auto_race_input_seed.json").write_text(
+              json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          PY
+            echo "path=data/auto_race_input_seed.json" >> "$GITHUB_OUTPUT"
           else
-            echo "手入力レースJSONがありません" >&2
+            echo "入力JSON、または日付・競馬場・Rの指定が必要です" >&2
             exit 1
           fi
       - name: Resolve ranking-only mode
         id: mode
         env:
-          MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
+          MANUAL_INPUT_PATH: ${{ steps.resolved_manual.outputs.path }}
         run: |
           python - <<'PY'
           import json, os
@@ -108,7 +141,7 @@ jobs:
           PY
       - name: Collect official JRA histories for pasted target race
         env:
-          MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
+          MANUAL_INPUT_PATH: ${{ steps.resolved_manual.outputs.path }}
         run: |
           python - <<'PY'
           import json, os, subprocess, sys
@@ -132,9 +165,28 @@ jobs:
               command.extend(["--official-result-url", str(data["official_result_url"])])
           subprocess.run(command, check=True)
           PY
+      - name: Build input automatically from official JRA runners when only date/venue/R were supplied
+        if: steps.manual.outputs.path == 'data/auto_race_input_seed.json'
+        run: |
+          python scripts/jra_build_auto_input.py \\
+            --source jra_week_data.json \\
+            --output data/auto_race_input.json \\
+            --date "${{ github.event.inputs.date }}" \\
+            --venue "${{ github.event.inputs.venue }}" \\
+            --race-number "${{ github.event.inputs.race_number }}"
+          echo "path=data/auto_race_input.json" >> "$GITHUB_OUTPUT"
+        id: auto_input
+      - name: Select resolved input path
+        id: resolved_manual
+        run: |
+          if [ -f data/auto_race_input.json ] && [ "${{ steps.manual.outputs.path }}" = "data/auto_race_input_seed.json" ]; then
+            echo "path=data/auto_race_input.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=${{ steps.manual.outputs.path }}" >> "$GITHUB_OUTPUT"
+          fi
       - name: Verify pasted race card and merge supplied workouts
         env:
-          MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
+          MANUAL_INPUT_PATH: ${{ steps.resolved_manual.outputs.path }}
         run: >-
           python scripts/jra_manual_input.py
           --source jra_week_data.json
@@ -144,7 +196,7 @@ jobs:
           --observations-output jra_manual_workout_observations.json
       - name: Export manually supplied win odds
         env:
-          MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
+          MANUAL_INPUT_PATH: ${{ steps.resolved_manual.outputs.path }}
         run: |
           python - <<'PY'
           import json, os

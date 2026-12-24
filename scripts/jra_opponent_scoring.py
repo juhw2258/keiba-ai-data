@@ -516,7 +516,7 @@ def canonical_reference_race_key(url: str) -> str:
     cname = parse_qs(parsed.query).get("CNAME", [None])[0]
     if cname:
         return f"CNAME:{cname}"
-    return f"{parsed.path}?{parsed.query}" if parsed.path and parsed.query else parsed.path or raw
+    return raw
 
 
 def expected_reference_urls_by_horse(source: dict) -> dict[tuple[str, object], set[str]]:

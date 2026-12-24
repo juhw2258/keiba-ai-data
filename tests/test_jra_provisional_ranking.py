@@ -1117,7 +1117,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         ]
         ranked = ranking.rank_opponent_levels(rows)
         self.assertEqual([x["horse_name"] for x in ranked], ["C", "A", "B"])
-        self.assertEqual([x["opponent_level_rank"] for x in ranked], [2, 3, 1])
+        self.assertEqual([x["opponent_level_rank"] for x in rows], [2, 3, 1])
 
     def test_pipeline_joins_tracked_reference_race_schema(self):
         with tempfile.TemporaryDirectory() as tmp:

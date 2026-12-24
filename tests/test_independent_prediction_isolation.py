@@ -12,9 +12,9 @@ class IndependentPredictionIsolationTests(unittest.TestCase):
         source = (ROOT / "scripts" / "jra_provisional_ranking.py").read_text(encoding="utf-8")
         self.assertNotIn("jra_opponent_scoring", source)
         self.assertNotIn("--opponents", source)
-        self.assertNotIn("opponent_level_average", source)
-        self.assertNotIn("opponent_level_peak", source)
         self.assertNotIn("strength_score", source)
+        self.assertIn("opponent_level_average", source)  # legacy cached fields are explicitly stripped
+        self.assertIn("obsolete_key", source)
         self.assertIn("jra_classification as classification", source)
 
     def test_classification_helper_contains_no_opponent_scoring(self):

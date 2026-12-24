@@ -56,7 +56,7 @@ def verified_tracking_status(row: dict) -> str:
         return "found"
     if row.get("next_starts"):
         return "unreadable_next_start"
-    status = str(row.get("career_tracking_status") or "")
+    status = str(row.get("next_start_status") or row.get("career_tracking_status") or "")
     if status in {"no_later_start_in_profile_history", "verified_no_later_start"}:
         return "no_later_start_in_profile_history"
     return "insufficient_history"
@@ -64,26 +64,28 @@ def verified_tracking_status(row: dict) -> str:
 
 def adapt_reference_for_scorer(reference: dict) -> dict:
     adapted = dict(reference)
-    field = list(reference.get("field") or [])
-    adapted["field"] = field
-    # The legacy scorer accepts a dedicated top-three collection. Build it
-    # from the same official field rows and retain only verified next starts.
-    adapted["top3_followup"] = []
-    for row in field:
-        pos = finish_position(row.get("finish"))
-        if pos not in (1, 2, 3):
-            continue
-        adapted["top3_followup"].append({
-            **row,
-            "next_starts": verified_next_starts(row),
-            "next_start_status": verified_tracking_status(row),
-        })
-    # Its relevant 4th/5th analysis reads the field rows directly.
-    for row in field:
-        row["next_starts"] = verified_next_starts(row)
-        row["career_tracking_status"] = verified_tracking_status(row)
-    return adapted
+    field = [dict(row) for row in (reference.get('field') or [])]
+    adapted['field'] = field
 
+    # The tracker separately enriches the top-three horses' next starts.
+    # Preserve that dedicated collection; field rows can contain only
+    # profile date stubs for these same horses.
+    source_top3 = reference.get('top3_followup')
+    if source_top3 is None:
+        source_top3 = [row for row in field if finish_position(row.get('finish')) in (1, 2, 3)]
+    adapted['top3_followup'] = []
+    for source_row in source_top3:
+        row = dict(source_row)
+        row['next_starts'] = verified_next_starts(source_row)
+        row['next_start_status'] = verified_tracking_status(source_row)
+        adapted['top3_followup'].append(row)
+
+    # Relevant 4th/5th and other flagged horses are enriched through references
+    # to field rows, so their verified next-start outcomes are on field.
+    for row in field:
+        row['next_starts'] = verified_next_starts(row)
+        row['career_tracking_status'] = verified_tracking_status(row)
+    return adapted
 
 def result_margin_seconds(detail: object) -> float | None:
     """Read official parenthesized winning margin when expressed in seconds."""

@@ -89,7 +89,7 @@ def prior_achievement(field: list[dict]) -> dict:
 def assess(reference: dict | None) -> dict:
     if not isinstance(reference, dict):
         return {"level": "評価材料不足", "reason": "参考レースの公式結果データを取得できていない。", "evidence_status": "missing"}
-    field = reference.get("field") or reference.get("runners") or []
+    field = reference.get("field") or []
     if not field:
         return {"level": "評価材料不足", "reason": "参考レースの出走馬一覧が確認できない。", "evidence_status": "missing"}
     evidence = prior_achievement(field)
@@ -99,7 +99,7 @@ def assess(reference: dict | None) -> dict:
     graded_wins = evidence["horses_with_prior_graded_win"]
     upper_wins = evidence["horses_with_prior_open_or_better_win"]
     any_wins = evidence["horses_with_any_prior_win"]
-    tier = class_tier(reference.get("race_summary") or reference.get("race_title"))
+    tier = class_tier(reference.get("race_title") or reference.get("race_summary"))
     tier_label = TIER_LABEL.get(tier, "格情報不明")
     # Evidence-led categorical rules. Race title/class alone cannot produce
     # either of the two highest labels.

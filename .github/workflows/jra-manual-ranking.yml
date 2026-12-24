@@ -100,7 +100,7 @@ jobs:
           data = json.loads(Path(os.environ["MANUAL_INPUT_PATH"]).read_text(encoding="utf-8"))
           value = "true" if data.get("ranking_only") is True else "false"
           with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as f:
-              f.write(f"ranking_only={value}\\n")
+              f.write(f"ranking_only={value}\n")
           print({"ranking_only": value})
           PY
       - name: Collect official JRA histories for pasted target race

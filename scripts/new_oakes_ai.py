@@ -524,8 +524,7 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
     ev_scored.sort(key=lambda h: (num(h.get("expected_value")), num(h.get("win_probability")) or 0), reverse=True)
     ev_order = ev_scored + sorted(ev_missing, key=lambda h: num(h.get("stage1_rank")) or 999)
     ev_rank = {horse_no(h): i + 1 for i, h in enumerate(ev_scored)}
-    opponent_order = evidence_ranking(rows, "opponent_level_average",
-                                      ("opponent_level_peak", "direct_head_to_head_score"))
+    opponent_order = evidence_ranking(rows, "opponent_level_average")
     workout_order = evidence_ranking(rows, "workout_score", ("workout_confidence",))
     rows_by_no = {horse_no(h): h for h in rows}
     for item in opponent_order:
@@ -640,20 +639,33 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
         float((reference.get("race_strength_evidence_coverage") or {}).get("field_prior_history", 0.0) or 0.0)
         for reference in reference_rows_by_url.values()
     ]
+    reference_scoring_coverages = [
+        float(reference.get("race_strength_coverage", 0.0) or 0.0)
+        for reference in reference_rows_by_url.values()
+    ]
     reference_field_prior_coverage = (
         sum(reference_field_prior_coverages) / len(reference_field_prior_coverages)
         if reference_field_prior_coverages else 0.0
     )
+    reference_scoring_coverage = (
+        sum(reference_scoring_coverages) / len(reference_scoring_coverages)
+        if reference_scoring_coverages else 0.0
+    )
     reference_field_prior_complete = bool(reference_field_prior_coverages) and all(
         value >= 1.0 for value in reference_field_prior_coverages
     )
+    reference_scoring_complete = bool(reference_scoring_coverages) and all(
+        value >= 1.0 for value in reference_scoring_coverages
+    )
     stage8 = status(
-        8, opponent_coverage == 1.0 and reference_field_prior_complete,
+        8, opponent_coverage == 1.0 and reference_field_prior_complete and reference_scoring_complete,
         coverage=round(opponent_coverage, 3),
         reference_race_count=len(reference_rows_by_url),
         reference_field_prior_coverage=round(reference_field_prior_coverage, 3),
+        reference_scoring_coverage=round(reference_scoring_coverage, 3),
         reference_races_with_prior_ability_evidence=sum(value > 0 for value in reference_field_prior_coverages),
         reference_races_with_complete_prior_ability_evidence=sum(value >= 1.0 for value in reference_field_prior_coverages),
+        reference_races_with_complete_scoring_evidence=sum(value >= 1.0 for value in reference_scoring_coverages),
         ranking=opponent_order, score_added_again=False
     )
     workout_evidence_coverage = sum(

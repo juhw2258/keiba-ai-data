@@ -269,7 +269,7 @@ class JRAClient:
             raise ValueError(f"Unsupported JRA CNAME endpoint: {endpoint}")
 
         is_result_menu = endpoint == "accessS.html" and any(
-            token in cname for token in ("sli", "skl")
+            token in cname for token in ("sli", "skl", "srl")
         )
         is_menu = any(token in cname for token in ("dli", "drl")) or is_result_menu
         expected_menu_prefix = (

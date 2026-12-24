@@ -238,6 +238,10 @@ def best_career_performance(runs: list[dict] | None) -> tuple[float | None, dict
         if points is not None:
             candidates.append((points, run))
     if not candidates:
+        nonfinish = next((run for run in (runs or []) if re.search(
+            r"中止|失格|競走中止", str(run.get("result_summary", "")))), None)
+        if nonfinish:
+            return None, nonfinish, "next_start_nonfinish"
         return None, None, "next_start_result_unreadable" if runs else "no_next_start"
     points, run = max(candidates, key=lambda item: (
         item[0], str(item[1].get("date", ""))))
@@ -308,7 +312,7 @@ def race_content_points(race: dict) -> tuple[float | None, list]:
     return raw, evidence
 
 
-def score_reference_race(race: dict) -> dict:
+def score_reference_race(race: dict, *, use_career_peak: bool = False) -> dict:
     tier = class_tier(race.get("race_summary", ""))
     grade_value = CLASS_POINTS[tier] if tier != "UNKNOWN" else None
 
@@ -365,7 +369,10 @@ def score_reference_race(race: dict) -> dict:
     finish_weights = {1: 1.0, 2: 0.9, 3: 0.8}
     for horse in top3:
         next_starts = horse.get("next_starts", [])
-        best, best_run, followup_basis = best_career_performance(next_starts)
+        best, best_run, followup_basis = (
+            best_career_performance(next_starts) if use_career_peak
+            else next_start_performance(next_starts)
+        )
         pos = finish_position(horse.get("finish"))
         weight = finish_weights.get(pos, 0.8)
         if best is not None:
@@ -406,7 +413,10 @@ def score_reference_race(race: dict) -> dict:
         if pos not in (4, 5) and not horse.get("followup_relevant"):
             continue
         later = horse.get("next_starts", [])[:2]
-        best, best_run, followup_basis = best_career_performance(later)
+        best, best_run, followup_basis = (
+            best_career_performance(later) if use_career_peak
+            else next_start_performance(later)
+        )
         weight = 1.0 / (1.0 + max(0, pos - 4) * 0.08)
         evidence_status = followup_evidence_status(
             best, followup_basis, horse.get("career_tracking_status")

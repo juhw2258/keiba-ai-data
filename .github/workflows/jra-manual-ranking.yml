@@ -1,4 +1,4 @@
-name: Build one pasted JRA provisional ranking
+name: Build independent prediction method Stage 1 ranking
 
 concurrency:
   group: jra-manual-paste-${{ github.ref }}
@@ -287,18 +287,11 @@ jobs:
           if failures:
               raise SystemExit(f"並列準備タスク失敗: {failures}")
           PY
-      - name: Score opponent and reference-race levels
-        run: >-
-          python scripts/jra_opponent_scoring.py
-          --input jra_opponent_data.json
-          --source jra_week_data.json
-          --output jra_opponent_scored.json
       - name: Build reusable base ability ranking before workout finalization
         run: >-
           python scripts/jra_provisional_ranking.py
           --source jra_week_data.json
           --opponent-data jra_opponent_data.json
-          --opponents jra_opponent_scored.json
           --track-conditions jra_track_conditions.json
           --output jra_base_provisional_ranking.json
       - name: Enrich supplied workout partners from base ability
@@ -325,7 +318,7 @@ jobs:
         if: steps.mode.outputs.ranking_only != 'true'
         run: |
           # Stage 1 receives no workout file. Workout scoring remains a separate
-          # Stage 2 input to jra_classic_prediction.py below.
+          # Stage 2 analysis is performed independently from this Stage 1 artifact.
           BASE_ARGS=()
           if [ -f jra_base_provisional_ranking.json ]; then
             BASE_ARGS+=(--base-ranking jra_base_provisional_ranking.json)
@@ -333,157 +326,63 @@ jobs:
           python scripts/jra_provisional_ranking.py \
             --source jra_week_data.json \
             --opponent-data jra_opponent_data.json \
-            --opponents jra_opponent_scored.json \
             --track-conditions jra_track_conditions.json \
             "${BASE_ARGS[@]}" \
             --output jra_provisional_ranking.json
       - name: Reuse exact Stage 1 base ranking in ranking-only mode
         if: steps.mode.outputs.ranking_only == 'true'
         run: cp jra_base_provisional_ranking.json jra_provisional_ranking.json
-      - name: Create immutable pre-race snapshot
-        if: success() && github.event_name != 'push'
-        run: python scripts/jra_prediction_snapshot.py --prediction jra_provisional_ranking.json --ranking jra_week_data.json --history data/jra_prediction_snapshots.json --output data/jra_prediction_snapshots.json
-      - name: Collect outcomes for previously saved snapshots
-        if: success() && github.event_name != 'push'
-        run: python scripts/jra_probability_backtest.py --source jra_week_data.json --prediction data/jra_prediction_snapshots.json --ranking jra_provisional_ranking.json --history data/jra_probability_backtest.json --output data/jra_probability_backtest.json
-      - name: Fit chronological probability calibration when sample threshold is met
-        if: success() && github.event_name != 'push'
-        continue-on-error: true
-        run: |
-          rm -f data/jra_probability_calibration.json
-          if python - <<'PY'
-          import json, sys
-          sys.path.insert(0, "scripts")
-          from jra_probability_calibration import valid_races
-          with open("data/jra_probability_backtest.json", encoding="utf-8") as f:
-              rows = valid_races(json.load(f))
-          if len(rows) < 100:
-              print(f"校正保留: 事前予測 {len(rows)}/100 レース。ランキング処理は完了しています。")
-              raise SystemExit(1)
-          dates = sorted({row["date"] for row in rows})
-          split = max(1, min(int(len(dates) * 0.8), len(dates) - 1))
-          holdout_dates = set(dates[split:])
-          holdout_count = sum(row["date"] in holdout_dates for row in rows)
-          if holdout_count < 20:
-              print(f"校正保留: 時系列検証 {holdout_count}/20 レース。ランキング処理は完了しています。")
-              raise SystemExit(1)
-          PY
-          then
-            python scripts/jra_probability_calibration.py \
-              --input data/jra_probability_backtest.json \
-              --output data/jra_probability_calibration.json
-          else
-            echo "校正サンプル不足のため今回はスキップ。ランキングは完成済みです。"
-          fi
-      - name: Run 新オークスAI stages 2-12 (stage 1 is reused unchanged)
-        if: steps.mode.outputs.ranking_only != 'true'
-        run: |
-          PREDICTION_ARGS=(--ranking jra_provisional_ranking.json --output jra_classic_prediction_final.json)
-          if [ -f jra_manual_market.json ]; then
-            PREDICTION_ARGS+=(--market jra_manual_market.json)
-          fi
-          if [ -f jra_merged_workouts.json ]; then
-            PREDICTION_ARGS+=(--workouts jra_merged_workouts.json)
-          elif [ -f jra_workouts.json ]; then
-            PREDICTION_ARGS+=(--workouts jra_workouts.json)
-          elif [ -f jra_manual_workouts.json ]; then
-            PREDICTION_ARGS+=(--workouts jra_manual_workouts.json)
-          fi
-          if [ -f jra_track_conditions.json ]; then
-            PREDICTION_ARGS+=(--track-conditions jra_track_conditions.json)
-          fi
-          if [ -f data/jra_track_bias.json ]; then
-            PREDICTION_ARGS+=(--track-bias data/jra_track_bias.json)
-          fi
-          if [ -f data/jra_probability_calibration.json ]; then
-            PREDICTION_ARGS+=(--calibration data/jra_probability_calibration.json)
-          fi
-          python scripts/new_oakes_ai.py "${PREDICTION_ARGS[@]}"
-          python scripts/new_oakes_ai_assistant_handoff.py --prediction jra_classic_prediction_final.json --output new_oakes_ai_assistant_packet.json
-      - name: Measure paste-to-ChatGPT-handoff machine pipeline (final judgment timestamp added by ChatGPT)
+      - name: Measure input-to-independent-Stage-1-ranking
         if: always()
         run: |
           python - <<'PY'
           import json, os, time
-          from datetime import datetime, timezone
           from pathlib import Path
           started = int(os.environ.get("JRA_PIPELINE_START_NS", "0") or 0)
           elapsed = round((time.time_ns() - started) / 1_000_000_000, 3) if started else None
-          packet_created = Path("new_oakes_ai_assistant_packet.json").is_file()
-          packet_timing = {}
-          if packet_created:
-              packet = json.loads(Path("new_oakes_ai_assistant_packet.json").read_text(encoding="utf-8"))
-              packet_timing = packet.get("pipeline_timing") or {}
-          started_at = packet_timing.get("started_at_utc")
-          handoff_at = packet_timing.get("machine_handoff_created_at_utc")
-          machine_elapsed = None
-          if started_at and handoff_at:
-              machine_elapsed = round((
-                  datetime.fromisoformat(handoff_at.replace("Z", "+00:00"))
-                  - datetime.fromisoformat(started_at.replace("Z", "+00:00"))
-              ).total_seconds(), 3)
+          ranking_created = Path("jra_provisional_ranking.json").is_file()
           result = {
-              "scope": "GitHub commit timestamp for pasted card/workout input through machine-generated stages 1-9 and ChatGPT handoff packet; excludes ChatGPT stages 10-12 final judgment",
+              "system": "independent_prediction_method",
+              "scope": "pasted race/workout input through GitHub-generated Stage 1 provisional ability ranking",
               "target_seconds": 156,
-              "started_at_utc": started_at,
-              "machine_handoff_created_at_utc": handoff_at,
-              "machine_elapsed_seconds": machine_elapsed,
               "elapsed_seconds": elapsed,
-              "machine_handoff_within_120_seconds": bool(packet_created and machine_elapsed is not None and machine_elapsed <= 120),
-              "machine_handoff_within_156_seconds": bool(packet_created and machine_elapsed is not None and machine_elapsed <= 156),
-              "full_process_within_120_seconds": None,
-              "full_process_within_156_seconds": None,
-              "full_process_timing_status": "not_measured_chatgpt_judgment_excluded",
-              "handoff_packet_created": packet_created,
+              "stage1_ranking_created": ranking_created,
+              "legacy_opponent_numeric_ranking_used": False,
+              "legacy_new_oakes_ai_invoked": False,
               "paid_api_used": False,
-              "note": "Includes GitHub Actions queue time, checkout, Python setup and dependency installation; excludes artifact upload and background calibration-history persistence."
           }
           Path("jra_pipeline_timing.json").write_text(
               json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
           )
-          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
-          summary.write_text(
-              "## 新オークスAI 156秒計測\n"
-              f"- 実測秒数: {elapsed if elapsed is not None else '計測不能'}\n"
-              f"- 機械処理＋引継ぎパケット156秒以内: {'達成' if result['machine_handoff_within_156_seconds'] else '未達成'}\n"
-              f"- 旧120秒基準: {'達成' if result['machine_handoff_within_120_seconds'] else '未達成'}\n"
-              "- ChatGPT最終判断を含む全工程156秒達成: 未計測（最終Artifact生成時に別計測）\n"
-              f"- ChatGPT判断用パケット: {'生成済み' if packet_created else '未生成'}\n"
-              "- 計測範囲: 貼付入力コミット時刻〜①〜⑨とChatGPT引き継ぎパケット生成（Actions待ち時間を含む）\n",
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(
+              "## 独立予想法・工程① 暫定能力ランキング\\n"
+              f"- 生成: {'成功' if ranking_created else '未生成'}\\n"
+              f"- 実測秒数: {elapsed if elapsed is not None else '計測不能'}\\n"
+              "- 旧過去対戦数値ランキング: 不使用\\n"
+              "- 旧新オークスAI: 呼び出しなし\\n",
               encoding="utf-8"
           )
           print(json.dumps(result, ensure_ascii=False))
-          if packet_created and elapsed is not None and elapsed > 156:
-              print("::warning::新オークスAIの機械処理が156秒を超過しました。工程を削らず、遅延箇所を調査してください。")
+          if ranking_created and elapsed is not None and elapsed > 156:
+              print("::warning::工程①の生成が156秒を超過しました。")
           PY
-      - name: Persist prediction calibration history
-        if: success() && github.event_name != 'push'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/jra_prediction_snapshots.json data/jra_probability_backtest.json
-          if [ -f data/jra_probability_calibration.json ]; then git add data/jra_probability_calibration.json; fi
-          if ! git diff --cached --quiet; then
-            git commit -m "Persist JRA pre-race prediction calibration history"
-            git push
-          fi
-      - name: Publish machine prediction and ChatGPT handoff to branch
-        if: success() && steps.mode.outputs.ranking_only != 'true' && github.ref == 'refs/heads/systemize/new-oakes-12-stage-output' && hashFiles('jra_classic_prediction_final.json') != '' && hashFiles('new_oakes_ai_assistant_packet.json') != ''
+      - name: Publish independent Stage 1 ranking
+        if: success() && github.ref == 'refs/heads/systemize/new-oakes-12-stage-output' && hashFiles('jra_provisional_ranking.json') != ''
         run: |
           mkdir -p data
-          cp new_oakes_ai_assistant_packet.json data/new_oakes_ai_assistant_packet.json
+          cp jra_provisional_ranking.json data/independent_provisional_ranking.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add jra_classic_prediction_final.json data/new_oakes_ai_assistant_packet.json
+          git add data/independent_provisional_ranking.json
           if ! git diff --cached --quiet; then
-            git commit -m "Publish New Oakes AI machine handoff packet"
+            git commit -m "Publish independent prediction method Stage 1 ranking"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
       - name: Save one-race ranking and audit
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jra-manual-ranking-${{ github.run_id }}
+          name: independent-stage1-ranking-${{ github.run_id }}
           path: |
             jra_week_data.json
             jra_manual_workouts.json
@@ -496,15 +395,8 @@ jobs:
             jra_workouts.json
             jra_merged_workouts.json
             jra_opponent_data.json
-            jra_opponent_scored.json
             jra_track_conditions.json
             jra_provisional_ranking.json
-            jra_classic_prediction_final.json
-            new_oakes_ai_assistant_packet.json
             jra_pipeline_timing.json
-            new_oakes_ai_report.md
-            data/jra_prediction_snapshots.json
-            data/jra_probability_backtest.json
-            data/jra_probability_calibration.json
           if-no-files-found: ignore
           retention-days: 30

@@ -154,7 +154,7 @@ class NewOakesPipelineTests(unittest.TestCase):
             horse["direct_head_to_head_score"] = h2h
         result = self.build()
         stage8 = next(x for x in result["stage_status"] if x["stage"] == 8)
-        self.assertEqual([row["horse_number"] for row in stage8["ranking"]], [1, 2, 3])
+        self.assertEqual([row["horse_number"] for row in stage8["ranking"]], ["1", "2", "3"])
 
 
     def test_stage8_accepts_verified_no_prior_start_reference_races(self):

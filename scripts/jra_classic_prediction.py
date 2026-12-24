@@ -524,7 +524,7 @@ def build_race(race, race_index, market, workouts, workout_videos, bias_data, tr
         for reference in reference_rows_by_url.values()
     ]
     reference_scoring_coverages = [
-        float(reference.get("race_strength_coverage", 0.0) or 0.0)
+        float(reference.get("race_strength_coverage", 0.0) or 0.0) + float(reference.get("race_strength_not_applicable_weight", 0.0) or 0.0)
         for reference in reference_rows_by_url.values()
     ]
     reference_field_prior_coverage = (

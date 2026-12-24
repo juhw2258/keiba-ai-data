@@ -117,9 +117,11 @@ def enrich_horse_runs_with_official_results(horses: list[dict], run_key: str, re
                 run["official_result_status"] = "horse_not_matched"
                 continue
             run["race_summary"] = result_page.get("race_summary") or run.get("race_summary", "")
+            finish_text = str(runner_result.get("finish", "")).strip()
+            if re.fullmatch(r"\d+", finish_text):
+                finish_text = f"{finish_text}着"
             run["result_summary"] = (
-                f"{runner_result.get('finish', '')}着 "
-                f"{runner_result.get('result_detail', '')}"
+                f"{finish_text} {runner_result.get('result_detail', '')}"
             ).strip()
             run["official_result_verified"] = True
             run["official_result_status"] = "verified"
@@ -458,6 +460,11 @@ def main():
                 print(json.dumps({"stage": "top3_profile_progress", "completed": completed, "total": len(futures), "checkpoint_saved": True}, ensure_ascii=False), flush=True)
 
     print(json.dumps({"stage": "profile_results", "profiles_fetched": len(profile_rows)}, ensure_ascii=False), flush=True)
+    failed_profile_keys = {
+        horse_profile_key(failure.get("url"))
+        for failure in failures
+        if failure.get("kind") == "horse_profile" and horse_profile_key(failure.get("url"))
+    }
 
     tracked = []
     next_start_counts = Counter()
@@ -528,9 +535,12 @@ def main():
             reference_seen = profile_contains_reference_race(
                 profile.get("history", []) if profile else [], reference.get("url", "")
             )
+            profile_key = horse_profile_key(profile_url)
             if not followup_relevant:
                 career_status = "not_priority"
-            elif profile is None:
+            elif not profile_url:
+                career_status = "profile_url_missing"
+            elif profile is None or profile_key in failed_profile_keys:
                 career_status = "profile_fetch_failed"
             elif reference_cutoff is None:
                 career_status = "target_date_cutoff_missing"

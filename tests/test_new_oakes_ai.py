@@ -82,6 +82,31 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertEqual(len(stages[8]["ranking"]), 3)
         self.assertEqual(len(stages[9]["ranking"]), 3)
 
+
+    def test_opponent_stage_requires_complete_unique_reference_field_prior_coverage(self):
+        for horse in self.race["ranking"]:
+            horse["opponent_reference_races"] = [{
+                "race_url": "https://jra.test/shared-reference",
+                "race_strength_evidence_coverage": {"field_prior_history": 1.0},
+            }]
+        complete = self.build()
+        stage8 = next(x for x in complete["stage_status"] if x["stage"] == 8)
+        self.assertEqual(stage8["status"], "complete")
+        self.assertEqual(stage8["reference_race_count"], 1)
+        self.assertEqual(stage8["reference_field_prior_coverage"], 1.0)
+
+        self.race["ranking"][2]["opponent_reference_races"].append({
+            "race_url": "https://jra.test/second-reference",
+            "race_strength_evidence_coverage": {"field_prior_history": 0.5},
+        })
+        partial = self.build()
+        stage8 = next(x for x in partial["stage_status"] if x["stage"] == 8)
+        self.assertEqual(stage8["status"], "partial")
+        self.assertEqual(stage8["reference_race_count"], 2)
+        self.assertEqual(stage8["reference_field_prior_coverage"], 0.75)
+        self.assertEqual(stage8["reference_races_with_complete_prior_ability_evidence"], 1)
+
+
     def test_uncalibrated_probabilities_do_not_create_ev_or_hole_s(self):
         result = self.build()
         self.assertFalse(result["probability_calibrated"])

@@ -643,10 +643,34 @@ def main() -> None:
                     continue
                 meeting_links[meeting_cname] = (result_url, meeting_meta)
 
+            archive_debug = {
+                "archive_title": archive.title.get_text(" ", strip=True) if archive.title else None,
+                "meeting_links_found": len(meeting_links),
+                "meeting_cnames": list(meeting_links)[:12],
+                "target_date": target_key,
+                "venue_filter": args.venue,
+            }
             for meeting_cname, (meeting_url, meeting_meta) in meeting_links.items():
                 result_page = main_client.post_cname(
                     meeting_cname, endpoint="accessS.html"
                 )
+                result_candidates = []
+                for tag in result_page.find_all(True):
+                    candidate_url = jra_action_url(
+                        tag, "https://sp.jra.jp/JRADB/accessS.html", "accessS.html"
+                    )
+                    if candidate_url:
+                        candidate_cname = parse_qs(urlparse(candidate_url).query).get("CNAME", [None])[0]
+                        result_candidates.append({
+                            "cname": candidate_cname,
+                            "meta": race_meta_from_result_cname(candidate_cname or ""),
+                            "text": tag.get_text(" ", strip=True)[:60],
+                        })
+                archive_debug.setdefault("meeting_pages", []).append({
+                    "cname": meeting_cname,
+                    "title": result_page.title.get_text(" ", strip=True) if result_page.title else None,
+                    "result_candidates": result_candidates[:20],
+                })
                 for tag in result_page.find_all(True):
                     result_url = jra_action_url(
                         tag, "https://sp.jra.jp/JRADB/accessS.html", "accessS.html"
@@ -670,6 +694,8 @@ def main() -> None:
                         "schedule_source": "JRA_official_past_result_archive",
                         "meeting_selector_cname": meeting_cname,
                     }
+        if not cards and "archive_debug" in locals():
+            print("JRA_PAST_ARCHIVE_DEBUG=" + json.dumps(archive_debug, ensure_ascii=False))
         return cards
 
     def calendar_meetings(day):

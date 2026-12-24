@@ -248,7 +248,7 @@ def assess(reference: dict | None) -> dict:
     adapted = adapt_reference_for_scorer(reference)
     # The career-peak mode and calibrated achievement scale are Stage-2-only;
     # Stage 1 continues to use its original scoring path and values.
-    scored = score_reference_race(adapted, use_career_peak=True)
+    scored = score_reference_race(adapted, use_career_peak=True)  # Stage 2-only calibrated opponent evidence
     level, reason = classify_score(scored)
     evidence = evidence_summary(reference, scored)
     evidence["weighted_evidence_coverage"] = scored.get("available_component_weight")

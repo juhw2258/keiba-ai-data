@@ -443,7 +443,15 @@ def score_reference_race(race: dict) -> dict:
         "score_components": components,
         "component_coverage": component_coverage,
         "component_raw_scores": raw_components,
-        "verified_component_weight": round(available_weight, 3),
+        "available_component_weight": round(available_weight, 3),
+        "not_applicable_component_weight": round(
+            FIELD_PRE_WEIGHT if field_pre_history_status == "not_applicable_no_prior_starts" else 0.0, 3
+        ),
+        "verified_component_weight": round(
+            available_weight + (
+                FIELD_PRE_WEIGHT if field_pre_history_status == "not_applicable_no_prior_starts" else 0.0
+            ), 3
+        ),
         "evidence_coverage": coverage,
         "field_pre_race_history_status": field_pre_history_status,
         "field_pre_race_eligible_horse_count": field_pre_eligible_count,
@@ -622,6 +630,8 @@ def main():
                     "race_strength_band": result["strength_band"],
                     "race_strength_confidence": result["score_confidence"],
                     "race_strength_coverage": result["verified_component_weight"],
+                    "race_strength_available_component_weight": result["available_component_weight"],
+                    "race_strength_not_applicable_weight": result["not_applicable_component_weight"],
                     "race_strength_components": result["score_components"],
                     "race_strength_component_coverage": result["component_coverage"],
                     "race_strength_evidence_coverage": result["evidence_coverage"],

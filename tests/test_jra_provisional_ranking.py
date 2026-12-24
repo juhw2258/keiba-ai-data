@@ -7,8 +7,6 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import jra_provisional_ranking as ranking
 import jra_week_collector as collector
-import jra_opponent_scoring as opponent
-import jra_opponent_tracker as tracker
 from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):
@@ -38,16 +36,6 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertEqual(score, 90.0)
         self.assertEqual(evidence["status"], "scored")
         self.assertTrue(evidence["run_evidence"][0]["same_going"])
-
-    def test_agreed_opponent_weights_by_past_race_class(self):
-        self.assertEqual(ranking.opponent_weight_for_race("2025年 2歳新馬"), 0.40)
-        self.assertEqual(ranking.opponent_weight_for_race("2025年 2歳1勝クラス"), 0.40)
-        self.assertEqual(ranking.opponent_weight_for_race("2025年 3歳未勝利"), 0.30)
-        self.assertEqual(ranking.opponent_weight_for_race("2025年 3歳1勝クラス"), 0.30)
-        self.assertEqual(ranking.opponent_weight_for_race("2025年 3歳以上1勝クラス"), 0.30)
-        self.assertEqual(ranking.opponent_weight_for_race("2025年 2勝クラス"), 0.25)
-        self.assertEqual(ranking.opponent_weight_for_race("2025年 3勝クラス"), 0.25)
-        self.assertEqual(ranking.opponent_weight_for_race("2025年 G2"), 0.25)
 
     def test_class_experience_rewards_higher_class_good_results_for_first_time_promotee(self):
         score, evidence = ranking.class_experience_score(
@@ -135,36 +123,6 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertTrue(ranking.is_two_year_old_race({"race_title": "2歳1勝クラス"}))
         self.assertTrue(ranking.is_two_year_old_race({"conditions": {"age_class": "２歳"}}))
         self.assertFalse(ranking.is_two_year_old_race({"race_title": "3歳未勝利"}))
-
-    def test_two_year_old_ability_is_strict_60_40_and_requires_both_components(self):
-        self.assertEqual(ranking.combine_two_year_old_ability_score(80.0, 90.0), 84.0)
-        self.assertIsNone(ranking.combine_two_year_old_ability_score(80.0, None))
-        self.assertIsNone(ranking.combine_two_year_old_ability_score(None, 90.0))
-
-    def test_two_year_old_past_run_scoring_keeps_opponent_level_separate(self):
-        race = {
-            "race_summary": "2026年 2歳未勝利",
-            "race_events_checked": True,
-            "race_events_status": "published_empty",
-            "race_events": [],
-            "race_metrics": {"lap_data_verified": True, "pace_shape": "平均"},
-            "runners": [
-                {"finish": "1", "result_detail": "1:34.0 / 34.0"},
-                {"finish": "2", "result_detail": "1:34.2 (１) / 34.2"},
-                {"finish": "3", "result_detail": "1:34.5 (１ 1/2) / 34.5"},
-            ],
-        }
-        score, evidence = ranking.score_past_run(
-            {"finish": "1", "horse_name": "対象馬", "horse_number": 1,
-             "result_detail": "1:34.0 / 34.0",
-             "corner_positions": {"3": 1, "4": 1}, "final_3f": 34.0},
-            race, race_level=95.0, race_level_coverage=1.0,
-            separate_opponent_level=True,
-        )
-        self.assertIsNotNone(score)
-        self.assertEqual(evidence["opponent_level_weight"], 0.0)
-        self.assertTrue(evidence["opponent_level_separate_component"])
-        self.assertEqual(score, evidence["own_performance_score"])
 
     def test_missing_historical_draw_comparison_does_not_block_condition_stage(self):
         self.assertFalse(ranking.condition_stage_requires_partial(1.0))
@@ -272,36 +230,6 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (1/2) / 34.0"), 0.5)
         self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (クビ) / 34.0"), 0.15)
 
-    def test_stage_five_requires_complete_own_run_evidence(self):
-        run = {"score": 80.0, "evidence": {
-            "dimension_raw_scores": {
-                "走破内容": 80, "着差": 75, "位置取り": 70, "ペース・展開": 65,
-            },
-            "effort_evidence": {"final_3f": 34.2},
-            "trouble_evidence": {"status": "official_adverse_event_found", "official_incident_text": "接触"},
-        }}
-        self.assertTrue(ranking.past_run_self_analysis_complete(run))
-        run["evidence"]["trouble_evidence"] = {"status": "official_section_checked_no_specific_adverse_record"}
-        self.assertTrue(ranking.past_run_self_analysis_complete(run))
-        run["evidence"]["trouble_evidence"] = {"status": "official_section_not_available"}
-        self.assertFalse(ranking.past_run_self_analysis_complete(run))
-
-    def test_stage_five_accepts_explicitly_reviewed_unavailable_margin(self):
-        run = {"race_summary": "3歳以上1勝クラス ダ2100", "score": 36.6, "evidence": {
-            "dimension_raw_scores": {
-                "走破内容": 20.3, "着差": None, "位置取り": 58.3,
-                "ペース・展開": 50.0,
-            },
-            "missing_evidence": ["着差", "不利・条件面"],
-            "effort_evidence": {"final_3f": 42.1},
-            "trouble_evidence": {
-                "status": "official_section_checked_no_specific_adverse_record"
-            },
-        }}
-        self.assertTrue(ranking.past_run_self_analysis_complete(run))
-        run["evidence"]["missing_evidence"] = ["不利・条件面"]
-        self.assertFalse(ranking.past_run_self_analysis_complete(run))
-
     def test_obstacle_run_does_not_require_flat_race_pace_or_final_3f(self):
         run = {"race_summary": "障害3歳以上未勝利", "score": 55.0, "evidence": {
             "dimension_raw_scores": {
@@ -316,23 +244,6 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertTrue(ranking.past_run_self_analysis_complete(run))
         run["race_summary"] = "3歳以上1勝クラス ダ1800"
         self.assertFalse(ranking.past_run_self_analysis_complete(run))
-
-    def test_stage_eight_accepts_weighted_score_when_adversity_is_unknown(self):
-        run = {"score": 80.0, "evidence": {
-            "scoring_status": "scored",
-            "verified_weight": 85,
-            "minimum_verified_weight": 40,
-            "dimension_raw_scores": {
-                "走破内容": 80, "着差": 75, "位置取り": 70, "ペース・展開": 65,
-                "相手レベル・走りの質": 72, "不利・条件面": None,
-            },
-        }}
-        self.assertTrue(ranking.past_run_six_dimension_complete(run))
-        run["evidence"]["verified_weight"] = 39
-        self.assertFalse(ranking.past_run_six_dimension_complete(run))
-        run["evidence"]["verified_weight"] = 85
-        run["evidence"]["scoring_status"] = "incomplete_run"
-        self.assertFalse(ranking.past_run_six_dimension_complete(run))
 
     def test_stage_four_does_not_count_missing_pace_data_as_verified(self):
         run = {"evidence": {
@@ -360,92 +271,6 @@ class ProvisionalRankingTests(unittest.TestCase):
         absent = parse_race_events("完全なJRA結果ページ 着順 払戻金", result_page_valid=True)
         self.assertTrue(absent["checked"])
         self.assertEqual(absent["status"], "no_events_reported")
-
-    def test_official_jra_event_identifies_the_victim_horse(self):
-        race = {
-            "race_summary": "2026年12月1日 2勝クラス",
-            "race_events_checked": True,
-            "race_events": ["加害馬号の騎手が斜行。（被害馬：１１番）"],
-            "runners": [{"finish": "1"}, {"finish": "2"}, {"finish": "3"}, {"finish": "4"}],
-        }
-        row = {
-            "finish": "4", "horse_name": "被害馬", "horse_number": 11,
-            "result_detail": "1:34.5 (１) / 34.0",
-        }
-        _, evidence = ranking.score_past_run(row, race)
-        self.assertEqual(evidence["trouble_evidence"]["status"], "official_adverse_event_found")
-        self.assertEqual(evidence["dimension_raw_scores"]["不利・条件面"], 65.0)
-
-    def test_checked_no_specific_adverse_record_remains_unknown(self):
-        race = {
-            "race_summary": "2026年12月1日 2勝クラス",
-            "race_events_checked": True,
-            "race_events_status": "published_empty",
-            "race_events": [],
-            "runners": [{"finish": "1"}, {"finish": "2"}, {"finish": "3"}],
-        }
-        _, evidence = ranking.score_past_run(
-            {"finish": "1", "horse_name": "対象馬", "horse_number": 1,
-             "result_detail": "1:34.5 (クビ) / 34.0"},
-            race,
-        )
-        self.assertIsNone(evidence["dimension_raw_scores"]["不利・条件面"])
-        self.assertEqual(
-            evidence["trouble_evidence"]["status"],
-            "official_section_checked_no_specific_adverse_record",
-        )
-        self.assertIn("不明", evidence["trouble_evidence"]["score_interpretation"])
-
-    def test_valid_result_page_without_event_heading_keeps_adversity_unknown(self):
-        race = {
-            "race_summary": "2025年10月12日 2歳新馬",
-            "race_events_checked": True,
-            "race_events_status": "no_events_reported",
-            "race_events": [],
-            "runners": [{"finish": "1"}, {"finish": "2"}, {"finish": "3"}],
-        }
-        _, evidence = ranking.score_past_run(
-            {"finish": "1", "horse_name": "対象馬", "horse_number": 1,
-             "result_detail": "1:34.5 / 34.0"},
-            race,
-        )
-        self.assertIsNone(evidence["dimension_raw_scores"]["不利・条件面"])
-        self.assertEqual(
-            evidence["trouble_evidence"]["status"],
-            "official_section_checked_no_specific_adverse_record",
-        )
-        self.assertIn("不明", evidence["trouble_evidence"]["score_interpretation"])
-
-    def test_unpublished_event_section_remains_unscored_for_adversity(self):
-        race = {
-            "race_summary": "2026年12月1日 2勝クラス",
-            "race_events_checked": True,
-            "race_events_status": "not_published",
-            "race_events": [],
-            "runners": [{"finish": "1"}, {"finish": "2"}, {"finish": "3"}],
-        }
-        _, evidence = ranking.score_past_run(
-            {"finish": "1", "horse_name": "対象馬", "horse_number": 1,
-             "result_detail": "1:34.5 (クビ) / 34.0"},
-            race,
-        )
-        self.assertIsNone(evidence["dimension_raw_scores"]["不利・条件面"])
-        self.assertIn("不利・条件面", evidence["missing_evidence"])
-
-    def test_checked_official_event_section_is_distinct_from_unchecked(self):
-        checked = {"score": 80.0, "evidence": {
-            "dimension_raw_scores": {
-                "走破内容": 80, "着差": 75, "位置取り": 70, "ペース・展開": 65,
-            },
-            "effort_evidence": {"final_3f": 34.2},
-            "trouble_evidence": {"status": "official_section_not_published"},
-        }}
-        unchecked = {"score": 80.0, "evidence": {
-            **checked["evidence"],
-            "trouble_evidence": {"status": "official_section_not_available"},
-        }}
-        self.assertTrue(ranking.past_run_self_analysis_complete(checked))
-        self.assertFalse(ranking.past_run_self_analysis_complete(unchecked))
 
     def test_relevant_midpack_followups_use_time_gap_or_top_three_closing_speed(self):
         field = [
@@ -691,25 +516,6 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIsNone(unknown)
         self.assertIn("補正保留", note)
 
-    def test_opponent_scoring_includes_selected_midpack_followup(self):
-        race = {
-            "race_summary": "3歳以上2勝クラス",
-            "field": [
-                {"horse_name": "1着馬", "finish": "1"},
-                {"horse_name": "2着馬", "finish": "2"},
-                {"horse_name": "3着馬", "finish": "3"},
-                {"horse_name": "4着馬", "finish": "4"},
-                {"horse_name": "5着馬", "finish": "5"},
-                {"horse_name": "中団馬", "finish": "6", "followup_relevant": True,
-                 "next_starts": [{"race_summary": "3歳以上1勝クラス", "result_summary": "1着"}]},
-            ],
-            "top3_followup": [],
-        }
-        scored = opponent.score_reference_race(race)
-        lower = scored["relevant_4_5_career_evidence"]
-        self.assertIn("中団馬", [row["horse_name"] for row in lower])
-        self.assertTrue(next(row for row in lower if row["horse_name"] == "中団馬")["followup_relevant"])
-
     def test_top3_followup_uses_next_start_and_rewards_g1_win(self):
         race = {
             "race_summary": "ローズS",
@@ -791,18 +597,6 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (クビ) / 34.0"),0.15)
         self.assertAlmostEqual(ranking.gap_lengths("1:34.5 (１ 1/2) / 34.0"),1.5)
         self.assertIsNone(ranking.gap_lengths("1:34.5"))
-
-    def test_run_score_uses_field_size_and_opponent_level(self):
-        race={"race_summary":"ローズS GⅡ","race_metrics":{"lap_data_verified":True,"pace_shape":"前傾"},"runners":[
-          {"finish":"1","result_detail":"1:46.0 / 34.0"},
-          {"finish":"2","result_detail":"1:46.1 / 34.1"},
-          {"finish":"3","result_detail":"1:46.3 / 34.3"},
-          {"finish":"4","result_detail":"1:46.5 / 34.5"}]}
-        winner={"finish":"1","result_detail":"1:46.0 / 34.0","corner_positions":{"3":1,"4":1}}
-        fourth={"finish":"4","result_detail":"1:46.5 / 34.5","corner_positions":{"3":4,"4":4}}
-        win_score,_=ranking.score_past_run(winner,race,72.0)
-        fourth_score,_=ranking.score_past_run(fourth,race,72.0)
-        self.assertGreater(win_score,fourth_score)
 
     def test_abbreviated_exclusion_is_not_scored(self):
         score, evidence = ranking.score_past_run(
@@ -898,49 +692,6 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIsNone(evidence["dimension_raw_scores"]["位置取り"])
         self.assertIsNone(evidence["dimension_raw_scores"]["不利・条件面"])
         self.assertEqual(evidence["verified_weight"],20)
-
-    def test_opponent_level_adjustment_is_scaled_by_evidence_coverage(self):
-        race = {"race_summary":"2026年12月20日 中山 GⅡ", "race_metrics":{"lap_data_verified":True,"pace_shape":"平均"}, "runners":[
-            {"finish":"1","result_detail":"1:34.0"},
-            {"finish":"2","result_detail":"1:34.1 (クビ)"},
-            {"finish":"3","result_detail":"1:34.3"},
-            {"finish":"4","result_detail":"1:34.6"}]}
-        row = {"finish":"1", "result_detail":"1:34.0", "corner_positions":{"3":2,"4":1}}
-        full, full_evidence = ranking.score_past_run(row, race, 90.0, race_level_coverage=1.0)
-        partial, partial_evidence = ranking.score_past_run(row, race, 90.0, race_level_coverage=0.25)
-        self.assertGreater(full, partial)
-        self.assertEqual(full_evidence["race_level_confidence_scale"],1.0)
-        self.assertEqual(partial_evidence["race_level_confidence_scale"],0.5)
-
-    def test_opponent_race_strength_is_a_real_15_point_dimension(self):
-        race = {"race_summary":"2026年12月20日 中山 GⅡ", "race_metrics":{"lap_data_verified":True,"pace_shape":"平均"}, "runners":[
-            {"finish":"1","result_detail":"1:34.0"},
-            {"finish":"2","result_detail":"1:34.1 (クビ)"},
-            {"finish":"3","result_detail":"1:34.3"},
-            {"finish":"4","result_detail":"1:34.6"}]}
-        row = {"finish":"1", "result_detail":"1:34.0", "corner_positions":{"3":2,"4":1}}
-        strong, strong_evidence = ranking.score_past_run(
-            row, race, 90.0, race_level_coverage=1.0
-        )
-        neutral, neutral_evidence = ranking.score_past_run(
-            row, race, 50.0, race_level_coverage=1.0
-        )
-        self.assertGreater(strong-neutral, 5.0)
-        self.assertEqual(strong_evidence["opponent_level_weight"],0.25)
-        self.assertEqual(strong_evidence["confidence_adjusted_race_level"],90.0)
-        self.assertEqual(neutral_evidence["confidence_adjusted_race_level"],50.0)
-
-    def test_opponent_weight_is_class_specific_and_all_two_year_old_classes_match(self):
-        self.assertEqual(ranking.opponent_weight_for_race("2歳新馬"),0.40)
-        self.assertEqual(ranking.opponent_weight_for_race("2歳未勝利"),0.40)
-        self.assertEqual(ranking.opponent_weight_for_race("2歳1勝クラス"),0.40)
-        self.assertEqual(ranking.opponent_weight_for_race("2歳GⅡ"),0.40)
-        self.assertEqual(ranking.opponent_weight_for_race("3歳未勝利"),0.30)
-        self.assertEqual(ranking.opponent_weight_for_race("3歳1勝クラス"),0.30)
-        self.assertEqual(ranking.opponent_weight_for_race("3歳以上1勝クラス"),0.30)
-        self.assertEqual(ranking.opponent_weight_for_race("2勝クラス"),0.25)
-        self.assertEqual(ranking.opponent_weight_for_race("3勝クラス"),0.25)
-        self.assertEqual(ranking.opponent_weight_for_race("GⅡ"),0.25)
 
     def test_class_experience_rewards_proven_higher_class_form_before_promotion(self):
         history = [
@@ -1088,36 +839,6 @@ class ProvisionalRankingTests(unittest.TestCase):
                 [(x["venue"],x["race_number"],x["runner_count"]) for x in result["races"]],
                 [("中山",1,1),("阪神",2,1)]
             )
-
-    def test_opponent_level_rank_is_local_to_each_race(self):
-        rows = [
-            {"horse_name": "A", "opponent_level_average": 70.0,
-             "opponent_level_peak": 95.0, "opponent_level_global_rank": 120},
-            {"horse_name": "B", "opponent_level_average": 80.0,
-             "opponent_level_peak": 85.0, "opponent_level_global_rank": 340},
-            {"horse_name": "C", "opponent_level_average": None,
-             "opponent_level_peak": None, "opponent_level_global_rank": None},
-        ]
-        ranked = ranking.rank_opponent_levels(rows)
-        self.assertEqual([x["horse_name"] for x in ranked], ["B", "A"])
-        self.assertEqual(rows[1]["opponent_level_rank"], 1)
-        self.assertEqual(rows[0]["opponent_level_rank"], 2)
-        self.assertIsNone(rows[2]["opponent_level_rank"])
-        self.assertEqual(rows[1]["opponent_level_global_rank"], 340)
-
-
-    def test_opponent_level_ties_preserve_input_order_not_peak_or_head_to_head(self):
-        rows = [
-            {"horse_name": "A", "opponent_level_average": 47.2,
-             "opponent_level_peak": 47.2, "direct_head_to_head_score": 10.0},
-            {"horse_name": "B", "opponent_level_average": 47.2,
-             "opponent_level_peak": 60.0, "direct_head_to_head_score": 99.0},
-            {"horse_name": "C", "opponent_level_average": 48.0,
-             "opponent_level_peak": 48.0, "direct_head_to_head_score": 0.0},
-        ]
-        ranked = ranking.rank_opponent_levels(rows)
-        self.assertEqual([x["horse_name"] for x in ranked], ["C", "A", "B"])
-        self.assertEqual([x["opponent_level_rank"] for x in rows], [2, 3, 1])
 
     def test_pipeline_joins_tracked_reference_race_schema(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1299,65 +1020,6 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIn("BASE_ARGS+=(--base-ranking jra_base_provisional_ranking.json)", final_step)
         self.assertIn(chr(34) + "${BASE_ARGS[@]}" + chr(34), final_step)
 
-    def test_two_year_old_opponent_confidence_preserves_one_start_peak(self):
-        horse_strength = {
-            "reference_race_count": 1,
-            "scored_reference_race_count": 0,
-            "opponent_level_coverage": 0.0,
-            "reference_races": [],
-        }
-        confidence = ranking.opponent_evidence_confidence(horse_strength, 1)
-        self.assertEqual(confidence["reliability"], 0.25)
-        self.assertEqual(
-            ranking.combine_two_year_old_ability_score(78.0, 58.0, confidence["reliability"]),
-            76.0,
-        )
-
-    def test_two_year_old_opponent_confidence_one_start_with_some_evidence(self):
-        horse_strength = {
-            "reference_race_count": 1,
-            "scored_reference_race_count": 1,
-            "opponent_level_coverage": 0.8,
-            "reference_races": [{
-                "race_strength_score": 58.0,
-                "race_strength_confidence": "中",
-                "race_strength_coverage": 0.6,
-            }],
-        }
-        confidence = ranking.opponent_evidence_confidence(horse_strength, 1)
-        self.assertEqual(confidence["reliability"], 0.50)
-        self.assertEqual(
-            ranking.combine_two_year_old_ability_score(78.0, 58.0, confidence["reliability"]),
-            74.0,
-        )
-
-    def test_two_year_old_opponent_confidence_multi_start_complete_evidence(self):
-        horse_strength = {
-            "reference_race_count": 3,
-            "scored_reference_race_count": 3,
-            "opponent_level_coverage": 1.0,
-            "reference_races": [
-                {"race_strength_score": 60.0, "race_strength_confidence": "高", "race_strength_coverage": 0.8},
-                {"race_strength_score": 70.0, "race_strength_confidence": "高", "race_strength_coverage": 0.9},
-                {"race_strength_score": 80.0, "race_strength_confidence": "中", "race_strength_coverage": 0.7},
-            ],
-        }
-        confidence = ranking.opponent_evidence_confidence(horse_strength, 3)
-        self.assertEqual(confidence["reliability"], 1.0)
-        self.assertEqual(
-            ranking.combine_two_year_old_ability_score(78.0, 58.0, confidence["reliability"]),
-            70.0,
-        )
-
-    def test_two_year_old_confidence_weights_match_all_four_tiers(self):
-        expected = {0.25: 76.0, 0.50: 74.0, 0.75: 72.0, 1.00: 70.0}
-        for reliability, score in expected.items():
-            with self.subTest(reliability=reliability):
-                self.assertEqual(
-                    ranking.combine_two_year_old_ability_score(78.0, 58.0, reliability),
-                    score,
-                )
-
     def test_multi_start_partial_coverage_requires_verified_components(self):
         horse_strength = {
             "reference_race_count": 4,
@@ -1386,24 +1048,6 @@ class ProvisionalRankingTests(unittest.TestCase):
         confidence = ranking.opponent_evidence_confidence(horse_strength, 4)
         self.assertEqual(confidence["reliability"], 0.75)
 
-    def test_low_opponent_score_is_not_itself_treated_as_missing_evidence(self):
-        horse_strength = {
-            "reference_race_count": 1,
-            "scored_reference_race_count": 1,
-            "opponent_level_coverage": 1.0,
-            "reference_races": [{
-                "race_strength_score": 35.0,
-                "race_strength_confidence": "高",
-                "race_strength_coverage": 0.8,
-            }],
-        }
-        confidence = ranking.opponent_evidence_confidence(horse_strength, 1)
-        self.assertEqual(confidence["reliability"], 0.75)
-        self.assertEqual(
-            ranking.combine_two_year_old_ability_score(85.0, 35.0, confidence["reliability"]),
-            70.0,
-        )
-
     def test_complete_field_ranking_assigns_system_position_without_fabricating_missing_score(self):
         rows = [
             {"horse_number": 1, "horse_name": "未採点A", "provisional_score": None},
@@ -1424,3 +1068,50 @@ class ProvisionalRankingTests(unittest.TestCase):
         self.assertIsNone(result[3]["provisional_score"])
 
 if __name__=="__main__": unittest.main()
+
+
+class RevisedSixDimensionSpecTests(unittest.TestCase):
+    def test_scoring_dimensions_are_exactly_the_six_user_selected_items(self):
+        race = {
+            "race_summary": "2026年 2歳未勝利",
+            "race_events_checked": True,
+            "race_events_status": "published_empty",
+            "race_events": [],
+            "race_metrics": {"lap_data_verified": True, "pace_shape": "平均"},
+            "runners": [
+                {"finish": "1", "result_detail": "1:34.0 / 34.0"},
+                {"finish": "2", "result_detail": "1:34.2 (１) / 34.2"},
+                {"finish": "3", "result_detail": "1:34.5 (１ 1/2) / 34.5"},
+            ],
+        }
+        _, evidence = ranking.score_past_run(
+            {"finish": "1", "horse_name": "対象馬", "horse_number": 1,
+             "result_detail": "1:34.0 / 34.0",
+             "corner_positions": {"3": 1, "4": 1}, "final_3f": 34.0},
+            race,
+        )
+        expected = {"走破内容", "走破タイム", "着差", "位置取り", "ペース・展開", "クラス実績"}
+        self.assertEqual(set(evidence["dimension_raw_scores"]), expected)
+        self.assertEqual(set(evidence["dimension_points"]), expected)
+
+    def test_video_dependent_dimensions_are_not_scored(self):
+        race = {
+            "race_summary": "2026年 2歳未勝利",
+            "race_events_checked": True,
+            "race_events_status": "published_empty",
+            "race_events": [],
+            "race_metrics": {"lap_data_verified": True, "pace_shape": "平均"},
+            "runners": [
+                {"finish": "1", "result_detail": "1:34.0 / 34.0"},
+                {"finish": "2", "result_detail": "1:34.2 (１) / 34.2"},
+                {"finish": "3", "result_detail": "1:34.5 (１ 1/2) / 34.5"},
+            ],
+        }
+        _, evidence = ranking.score_past_run(
+            {"finish": "1", "horse_name": "対象馬", "horse_number": 1,
+             "result_detail": "1:34.0 / 34.0",
+             "corner_positions": {"3": 1, "4": 1}, "final_3f": 34.0},
+            race,
+        )
+        self.assertNotIn("走りの質・余力", evidence["dimension_raw_scores"])
+        self.assertNotIn("不利・条件面", evidence["dimension_raw_scores"])

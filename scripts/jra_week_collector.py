@@ -447,8 +447,7 @@ def official_result_matches_target(result: dict, race: dict, allow_identity_only
         return False
     if str(race.get("venue") or "") not in text:
         return False
-    observed_number = result.get("race_number")
-    if observed_number is None:
+    observed_number = result.get("race_number")    if observed_number is None:
         match = re.search(rf"(?<![0-9]){number}\s*(?:R|レース)(?![0-9])", text)
         observed_number = number if match else None
     if number < 1 or (observed_number != number and not allow_identity_only):
@@ -577,20 +576,42 @@ def main() -> None:
         soup = main_client.get_soup(url)
         cards = {}
         for tag in soup.find_all(True):
+            # Prefer an exact race-card link when JRA publishes one.
             cname = cname_from_tag(tag)
-            if not cname or not cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd")):
+            meta = race_meta_from_cname(cname) if cname else None
+            if meta and meta["date"] == day.strftime("%Y%m%d"):
+                if args.venue and meta["venue"] != args.venue:
+                    continue
+                if args.race_number is not None and meta["race_number"] != args.race_number:
+                    continue
+                cards[cname] = {
+                    "cname": cname, "date": meta["date"], "venue": meta["venue"],
+                    "race_label": f"{meta['race_number']}R", "race_number": meta["race_number"],
+                    "url": card_url(cname), "schedule_source": "JRA_official_date_calendar",
+                }
                 continue
-            meta = race_meta_from_cname(cname)
-            if not meta or meta["date"] != day.strftime("%Y%m%d"):
+
+            # Historical calendar pages may retain only the official result
+            # link. Keep its exact server-issued sde CNAME and use the result
+            # page solely to recover entrant identities; never score its result.
+            result_url = jra_action_url(tag, url, "accessS.html")
+            if not result_url:
                 continue
-            if args.venue and meta["venue"] != args.venue:
+            result_cname = parse_qs(urlparse(result_url).query).get("CNAME", [None])[0]
+            result_meta = race_meta_from_result_cname(result_cname or "")
+            if not result_meta or result_meta["date"] != day.strftime("%Y%m%d"):
                 continue
-            if args.race_number is not None and meta["race_number"] != args.race_number:
+            if args.venue and result_meta["venue"] != args.venue:
                 continue
-            cards[cname] = {
-                "cname": cname, "date": meta["date"], "venue": meta["venue"],
-                "race_label": f"{meta['race_number']}R", "race_number": meta["race_number"],
-                "url": card_url(cname), "schedule_source": "JRA_official_date_calendar",
+            if args.race_number is not None and result_meta["race_number"] != args.race_number:
+                continue
+            cards[result_cname] = {
+                "cname": result_cname, "date": result_meta["date"],
+                "venue": result_meta["venue"],
+                "race_label": f"{result_meta['race_number']}R",
+                "race_number": result_meta["race_number"],
+                "url": result_url, "direct_result_url": result_url,
+                "schedule_source": "JRA_official_date_calendar_result_link",
             }
         return cards
 
@@ -897,8 +918,7 @@ def main() -> None:
                         del races[old_cname]
                 races[first_race_cname] = {
                     "cname": first_race_cname, "date": meeting["date"],
-                    "venue": meeting["label"], "race_label": "1R",
-                    "race_number": 1, "url": card_url(first_race_cname),
+                    "venue": meeting["label"], "race_label": "1R",                    "race_number": 1, "url": card_url(first_race_cname),
                 }
         except Exception as exc:
             errors.append({
@@ -930,33 +950,48 @@ def main() -> None:
     for race in sorted(races.values(), key=lambda item: (item["date"], TRACK_CODES.get(item["venue"], "99"), item["race_number"] or 0)):
         try:
             result_url = None
-            try:
-                page = main_client.post_cname(race["cname"])
-                runners = parse_runners(page, race["url"])
-            except Exception as card_error:
-                # Historical entry-card URLs can be blocked or retired even
-                # while JRA's official result endpoint remains available.
-                # When an exact result URL is supplied, use it only to recover
-                # horse identities; result-derived performance is discarded.
-                if not args.official_result_url:
-                    raise
-                official_result = main_client.race_result(args.official_result_url)
-                if not official_result_matches_target(
-                    official_result, race, allow_identity_only=True
-                ):
-                    raise RuntimeError(
-                        "JRA公式結果ページの日付・競馬場・Rが対象と一致しません"
-                    ) from card_error
+            if race.get("direct_result_url"):
+                # The date calendar supplied an exact JRA result link for this
+                # historical race. Use it only for entrant identities.
+                official_result = main_client.race_result(race["direct_result_url"])
+                if not official_result_matches_target(official_result, race):
+                    raise RuntimeError("JRA公式カレンダーの結果リンクが対象日・競馬場・Rと一致しません")
                 runners = runners_from_official_result_identity(official_result)
                 if not runners:
-                    raise RuntimeError(
-                        "JRA公式結果ページから出走馬プロフィールリンクを取得できません"
-                    ) from card_error
-                result_url = args.official_result_url
+                    raise RuntimeError("JRA公式結果ページから出走馬プロフィールリンクを取得できません")
+                result_url = race["direct_result_url"]
                 page = BeautifulSoup(
-                    "<html><head><title>JRA official result identity fallback</title></head><body></body></html>",
+                    "<html><head><title>JRA official result identity only</title></head><body></body></html>",
                     "html.parser",
                 )
+            else:
+                try:
+                    page = main_client.post_cname(race["cname"])
+                    runners = parse_runners(page, race["url"])
+                except Exception as card_error:
+                    # Historical entry-card URLs can be blocked or retired even
+                    # while JRA's official result endpoint remains available.
+                    # When an exact result URL is supplied, use it only to recover
+                    # horse identities; result-derived performance is discarded.
+                    if not args.official_result_url:
+                        raise
+                    official_result = main_client.race_result(args.official_result_url)
+                    if not official_result_matches_target(
+                        official_result, race, allow_identity_only=True
+                    ):
+                        raise RuntimeError(
+                            "JRA公式結果ページの日付・競馬場・Rが対象と一致しません"
+                        ) from card_error
+                    runners = runners_from_official_result_identity(official_result)
+                    if not runners:
+                        raise RuntimeError(
+                            "JRA公式結果ページから出走馬プロフィールリンクを取得できません"
+                        ) from card_error
+                    result_url = args.official_result_url
+                    page = BeautifulSoup(
+                        "<html><head><title>JRA official result identity fallback</title></head><body></body></html>",
+                        "html.parser",
+                    )
             # JRA removes the entry table after race day but retains the official
             # result link. Use that page only to recover the entrant identities;
             # all result-derived performance fields are discarded before scoring.

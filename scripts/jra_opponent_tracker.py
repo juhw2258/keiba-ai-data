@@ -744,8 +744,6 @@ def main():
         "prior_race_records": prior_record_count,
         "prior_race_records_scoreable": prior_records_scoreable,
         "prior_race_records_officially_enriched": prior_records_verified,
-        "prior_candidate_records_before_non_start_filter": prior_candidate_record_count,
-        "prior_non_start_records_removed": prior_non_start_records_removed,
         "prior_race_result_pages_requested": len(prior_urls),
         "followup_result_pages_requested": len(followup_urls),
         "official_result_pages_parsed": len(result_pages),
@@ -761,7 +759,7 @@ def main():
         "reference_races_fetched", "unique_reference_field_horse_profiles", "reference_field_profiles_fetched", "reference_field_horses_without_profile_url", "target_runner_profiles_deep_fetched", "top3_entries",
         "top3_entries_with_next_start", "top3_entries_without_later_start_in_profile_history",
         "top3_entries_with_profile_error", "relevant_4_5_entries",
-        "relevant_4_5_entries_with_later_start", "next_start_records", "cache_hits",
+        "relevant_4_5_entries_with_later_start", "next_start_records", "relevant_4_5_next_start_records", "prior_race_records", "prior_race_records_scoreable", "prior_candidate_record_count", "prior_non_start_records_removed", "horse_profile_failures", "cache_hits",
         "network_requests", "elapsed_seconds"
     ]} | {"failures": len(failures), "output": args.output}, ensure_ascii=False, indent=2))
 

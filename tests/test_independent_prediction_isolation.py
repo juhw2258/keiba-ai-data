@@ -36,6 +36,8 @@ class IndependentPredictionIsolationTests(unittest.TestCase):
             self.assertNotIn(legacy, workflow)
         self.assertIn("independent_prediction_method", workflow)
         self.assertIn("jra_provisional_ranking.json", workflow)
+        self.assertIn("independent_prediction_handoff.py", workflow)
+        self.assertIn("independent_prediction_packet.json", workflow)
 
     def test_canonical_spec_uses_qualitative_opponent_levels_only(self):
         spec = (ROOT / "docs" / "INDEPENDENT_PREDICTION_METHOD_2026-12-24.md").read_text(encoding="utf-8")

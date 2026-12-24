@@ -68,36 +68,8 @@
           "execution_status": "complete",
           "day_bias_status": "verified_override",
           "day_bias_note": "12/20当日観測：フラット。",
-          "official_track_condition_status": "matched_external_official_data",
-          "official_track_condition": {
-            "venue": "阪神",
-            "meeting_title": "第5回阪神競馬第6日 （2026年12月20日（日曜））",
-            "meeting_date": "2026-12-20",
-            "course_usage_code": "B",
-            "course_usage_text": "A コース（内柵を最内に設置）",
-            "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-            "cushion_value": null,
-            "cushion_measurement_time": null,
-            "moisture": {
-              "turf": {
-                "goal": 14.0,
-                "fourth_corner": 15.0
-              },
-              "dirt": {
-                "goal": 9.8,
-                "fourth_corner": 8.1
-              }
-            },
-            "moisture_measurement_time": null,
-            "declared_going": {
-              "turf": "稍重",
-              "dirt": "稍重"
-            },
-            "weather": "晴",
-            "source_url": "https://www.jra.go.jp/keiba/baba/index2.html",
-            "status": "matched_date",
-            "matches_target_date": true
-          },
+          "official_track_condition_status": "missing_or_stale",
+          "official_track_condition": null,
           "condition_fit_coverage": 1.0,
           "draw_fit_coverage": 0.0,
           "per_horse": [
@@ -2104,7 +2076,7 @@
         {
           "stage": 8,
           "name": "過去対戦レベルランキング",
-          "status": "partial",
+          "status": "complete",
           "execution_status": "complete",
           "coverage": 1.0,
           "reference_race_count": 28,
@@ -2112,12 +2084,12 @@
           "horses_with_complete_reference_coverage": 16,
           "horses_with_reference_history": 16,
           "reference_field_prior_coverage": 1.0,
-          "reference_scoring_coverage": 0.987,
+          "reference_scoring_coverage": 1.0,
           "reference_races_with_prior_ability_evidence": 16,
           "reference_races_with_complete_prior_ability_evidence": 16,
           "reference_races_with_no_prior_starts": 12,
           "reference_races_with_partial_prior_ability_evidence": 0,
-          "reference_races_with_complete_scoring_evidence": 27,
+          "reference_races_with_complete_scoring_evidence": 28,
           "ranking": [
             {
               "rank": 1,
@@ -2287,360 +2259,152 @@
           "name": "調教ランキング",
           "status": "partial",
           "execution_status": "complete",
-          "coverage": 1.0,
-          "evidence_coverage": 0.4,
+          "coverage": 0.0,
+          "evidence_coverage": 0.0,
           "ranking": [
             {
-              "rank": 1,
+              "rank": null,
               "horse_number": "1",
               "horse_name": "ニホンピロブルース",
-              "score": 75.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "B",
-                  "mapped_ordinal_score": 75.0,
-                  "provider_comment": "出来安定",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
             },
             {
-              "rank": 2,
-              "horse_number": "3",
-              "horse_name": "カツダルマ",
-              "score": 75.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "B",
-                  "mapped_ordinal_score": 75.0,
-                  "provider_comment": "好調子",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
-            },
-            {
-              "rank": 3,
-              "horse_number": "11",
-              "horse_name": "ジャスコヒラリアス",
-              "score": 75.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "B",
-                  "mapped_ordinal_score": 75.0,
-                  "provider_comment": "好調持続",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
-            },
-            {
-              "rank": 4,
-              "horse_number": "16",
-              "horse_name": "ナムラレーヴ",
-              "score": 75.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "B",
-                  "mapped_ordinal_score": 75.0,
-                  "provider_comment": "気配上々",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
-            },
-            {
-              "rank": 5,
-              "horse_number": "5",
-              "horse_name": "タイガーストリート",
-              "score": 75.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "B",
-                  "mapped_ordinal_score": 75.0,
-                  "provider_comment": "余力十分",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
-            },
-            {
-              "rank": 6,
-              "horse_number": "13",
-              "horse_name": "カンソウシタイナ",
-              "score": 75.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "B",
-                  "mapped_ordinal_score": 75.0,
-                  "provider_comment": "動き上々",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
-            },
-            {
-              "rank": 7,
+              "rank": null,
               "horse_number": "6",
               "horse_name": "キュウダイメ",
-              "score": 60.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "C",
-                  "mapped_ordinal_score": 60.0,
-                  "provider_comment": "乗込入念",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
             },
             {
-              "rank": 8,
+              "rank": null,
+              "horse_number": "3",
+              "horse_name": "カツダルマ",
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
+            },
+            {
+              "rank": null,
               "horse_number": "15",
               "horse_name": "ホーショプレート",
-              "score": 60.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "C",
-                  "mapped_ordinal_score": 60.0,
-                  "provider_comment": "やや良化",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
             },
             {
-              "rank": 9,
+              "rank": null,
+              "horse_number": "11",
+              "horse_name": "ジャスコヒラリアス",
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
+            },
+            {
+              "rank": null,
               "horse_number": "12",
               "horse_name": "ガリー",
-              "score": 60.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "C",
-                  "mapped_ordinal_score": 60.0,
-                  "provider_comment": "手応劣る",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
             },
             {
-              "rank": 10,
+              "rank": null,
               "horse_number": "14",
               "horse_name": "トラゲット",
-              "score": 60.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "C",
-                  "mapped_ordinal_score": 60.0,
-                  "provider_comment": "軽め順調",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
             },
             {
-              "rank": 11,
+              "rank": null,
+              "horse_number": "16",
+              "horse_name": "ナムラレーヴ",
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
+            },
+            {
+              "rank": null,
               "horse_number": "2",
               "horse_name": "スターペスアサミ",
-              "score": 60.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "C",
-                  "mapped_ordinal_score": 60.0,
-                  "provider_comment": "気配平凡",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
             },
             {
-              "rank": 12,
+              "rank": null,
               "horse_number": "7",
               "horse_name": "トップエンドパワー",
-              "score": 60.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "C",
-                  "mapped_ordinal_score": 60.0,
-                  "provider_comment": "反応平凡",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
             },
             {
-              "rank": 13,
+              "rank": null,
+              "horse_number": "5",
+              "horse_name": "タイガーストリート",
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
+            },
+            {
+              "rank": null,
               "horse_number": "9",
               "horse_name": "タイセイプリュム",
-              "score": 60.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "C",
-                  "mapped_ordinal_score": 60.0,
-                  "provider_comment": "まずまず",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
             },
             {
-              "rank": 14,
+              "rank": null,
+              "horse_number": "13",
+              "horse_name": "カンソウシタイナ",
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
+            },
+            {
+              "rank": null,
               "horse_number": "4",
               "horse_name": "ニドヅケキンシ",
-              "score": 60.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "C",
-                  "mapped_ordinal_score": 60.0,
-                  "provider_comment": "まずまず",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
             },
             {
-              "rank": 15,
+              "rank": null,
               "horse_number": "10",
               "horse_name": "ダルマレッド",
-              "score": 60.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "C",
-                  "mapped_ordinal_score": 60.0,
-                  "provider_comment": "反応平凡",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
             },
             {
-              "rank": 16,
+              "rank": null,
               "horse_number": "8",
               "horse_name": "タマコイファルコン",
-              "score": 60.0,
-              "evidence_status": "available",
-              "evidence": [
-                {
-                  "status": "provider_grade_only",
-                  "provider_rating": "C",
-                  "mapped_ordinal_score": 60.0,
-                  "provider_comment": "仕上十分",
-                  "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-                  "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-                  "provider_flags": null,
-                  "provider_pre_race_only": false,
-                  "secondary_provider_evidence": [],
-                  "confidence": 0.4
-                }
-              ],
-              "confidence": 0.4
+              "score": null,
+              "evidence_status": "not_available",
+              "evidence": [],
+              "confidence": 0.0
             }
           ],
           "score_added_to_ability_again": false
@@ -2660,8 +2424,7 @@
               "context_adjustment": 0.0,
               "integrated_score": 70.8,
               "reasons": [
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2673,8 +2436,7 @@
               "integrated_score": 66.55,
               "reasons": [
                 "想定ペースとの相性が高い",
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2685,8 +2447,7 @@
               "context_adjustment": 0.0,
               "integrated_score": 62.6,
               "reasons": [
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2698,8 +2459,7 @@
               "integrated_score": 53.85,
               "reasons": [
                 "想定ペースとの相性が高い",
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2710,8 +2470,7 @@
               "context_adjustment": 0.0,
               "integrated_score": 52.9,
               "reasons": [
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2722,8 +2481,7 @@
               "context_adjustment": 0.0,
               "integrated_score": 45.4,
               "reasons": [
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2735,8 +2493,7 @@
               "integrated_score": 44.25,
               "reasons": [
                 "想定ペースとの相性が低い",
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2747,8 +2504,7 @@
               "context_adjustment": 0.0,
               "integrated_score": 39.6,
               "reasons": [
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2759,8 +2515,7 @@
               "context_adjustment": 0.0,
               "integrated_score": 38.2,
               "reasons": [
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2772,8 +2527,7 @@
               "integrated_score": 37.45,
               "reasons": [
                 "想定ペースとの相性が低い",
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2785,8 +2539,7 @@
               "integrated_score": 36.95,
               "reasons": [
                 "想定ペースとの相性が高い",
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2797,8 +2550,7 @@
               "context_adjustment": 0.0,
               "integrated_score": 36.5,
               "reasons": [
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2810,8 +2562,7 @@
               "integrated_score": 36.25,
               "reasons": [
                 "想定ペースとの相性が低い",
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2823,8 +2574,7 @@
               "integrated_score": 35.95,
               "reasons": [
                 "想定ペースとの相性が高い",
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2836,8 +2586,7 @@
               "integrated_score": 31.15,
               "reasons": [
                 "想定ペースとの相性が高い",
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             },
             {
@@ -2848,8 +2597,7 @@
               "context_adjustment": 0.0,
               "integrated_score": 30.3,
               "reasons": [
-                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-                "調教点はあるが根拠信頼度が低く総合補正には不使用"
+                "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
               ]
             }
           ],
@@ -3321,8 +3069,7 @@
             "context_adjustment": 0.0,
             "integrated_score": 70.8,
             "reasons": [
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3334,8 +3081,7 @@
             "integrated_score": 66.55,
             "reasons": [
               "想定ペースとの相性が高い",
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3346,8 +3092,7 @@
             "context_adjustment": 0.0,
             "integrated_score": 62.6,
             "reasons": [
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3359,8 +3104,7 @@
             "integrated_score": 53.85,
             "reasons": [
               "想定ペースとの相性が高い",
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3371,8 +3115,7 @@
             "context_adjustment": 0.0,
             "integrated_score": 52.9,
             "reasons": [
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3383,8 +3126,7 @@
             "context_adjustment": 0.0,
             "integrated_score": 45.4,
             "reasons": [
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3396,8 +3138,7 @@
             "integrated_score": 44.25,
             "reasons": [
               "想定ペースとの相性が低い",
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3408,8 +3149,7 @@
             "context_adjustment": 0.0,
             "integrated_score": 39.6,
             "reasons": [
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3420,8 +3160,7 @@
             "context_adjustment": 0.0,
             "integrated_score": 38.2,
             "reasons": [
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3433,8 +3172,7 @@
             "integrated_score": 37.45,
             "reasons": [
               "想定ペースとの相性が低い",
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3446,8 +3184,7 @@
             "integrated_score": 36.95,
             "reasons": [
               "想定ペースとの相性が高い",
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3458,8 +3195,7 @@
             "context_adjustment": 0.0,
             "integrated_score": 36.5,
             "reasons": [
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3471,8 +3207,7 @@
             "integrated_score": 36.25,
             "reasons": [
               "想定ペースとの相性が低い",
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3484,8 +3219,7 @@
             "integrated_score": 35.95,
             "reasons": [
               "想定ペースとの相性が高い",
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3497,8 +3231,7 @@
             "integrated_score": 31.15,
             "reasons": [
               "想定ペースとの相性が高い",
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           },
           {
@@ -3509,8 +3242,7 @@
             "context_adjustment": 0.0,
             "integrated_score": 30.3,
             "reasons": [
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
             ]
           }
         ],
@@ -4098,26 +3830,13 @@
             "mean_verified_component_coverage": 0.25,
             "status": "partial_opponent_evidence"
           },
-          "workout_score": 75.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "B",
-              "mapped_ordinal_score": 75.0,
-              "provider_comment": "出来安定",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 90.0,
@@ -4145,14 +3864,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 70.8,
@@ -4290,8 +4009,7 @@
           "today_adjustment": 0.0,
           "today_integrated_score": 70.8,
           "today_fit_reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "roles": {
             "axis": true,
@@ -4414,26 +4132,13 @@
             "mean_verified_component_coverage": 1.0,
             "status": "partial_opponent_evidence"
           },
-          "workout_score": 60.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "乗込入念",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 60.0,
@@ -4461,14 +4166,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 65.8,
@@ -4607,8 +4312,7 @@
           "today_integrated_score": 66.55,
           "today_fit_reasons": [
             "想定ペースとの相性が高い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "roles": {
             "axis": true,
@@ -4682,6 +4386,45 @@
           "opponent_scored_reference_race_count": 4,
           "opponent_reference_races": [
             {
+              "race_summary": "2026年11月21日（土曜） 5回京都5日 発走時刻： 11時00分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605050320261121/D8",
+              "finish": 4,
+              "race_strength_score": 42.4,
+              "race_strength_band": "低め",
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 1.0,
+              "race_strength_available_component_weight": 1.0,
+              "race_strength_not_applicable_weight": 0.0,
+              "race_strength_components": {
+                "race_grade": 6.9,
+                "field_pre_race_ability": 6.6,
+                "top3_later_achievements": 14.35,
+                "relevant_4_5_later_achievements": 7.06,
+                "race_content": 7.5
+              },
+              "race_strength_component_coverage": {
+                "race_grade": 1.0,
+                "field_pre_race_ability": 1.0,
+                "top3_later_achievements": 1.0,
+                "relevant_4_5_later_achievements": 1.0,
+                "race_content": 1.0
+              },
+              "race_strength_evidence_coverage": {
+                "field_prior_history": 1.0,
+                "field_prior_history_status": "complete",
+                "field_prior_history_eligible_horses": 18,
+                "field_prior_history_not_applicable_horses": 0,
+                "top3_career": 1.0,
+                "relevant_4_5_career": 1.0,
+                "race_content": true,
+                "weighted_component_coverage": 1.0,
+                "scored": true,
+                "top3_career_status": "complete",
+                "relevant_4_5_career_status": "complete"
+              },
+              "race_strength_field_prior_history_status": "complete"
+            },
+            {
               "race_summary": "2026年12月6日（日曜） 4回中京2日 発走時刻： 11時30分 天候 雨 芝 稍重 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,200 メートル （芝・左）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604020420261206/31",
               "finish": 5,
@@ -4709,45 +4452,6 @@
                 "field_prior_history": 1.0,
                 "field_prior_history_status": "complete",
                 "field_prior_history_eligible_horses": 18,
-                "field_prior_history_not_applicable_horses": 0,
-                "top3_career": 1.0,
-                "relevant_4_5_career": 1.0,
-                "race_content": true,
-                "weighted_component_coverage": 1.0,
-                "scored": true,
-                "top3_career_status": "complete",
-                "relevant_4_5_career_status": "complete"
-              },
-              "race_strength_field_prior_history_status": "complete"
-            },
-            {
-              "race_summary": "2026年9月21日（月曜） 4回阪神7日 発走時刻： 11時05分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604070320260921/97",
-              "finish": 2,
-              "race_strength_score": 41.3,
-              "race_strength_band": "低め",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 1.0,
-              "race_strength_available_component_weight": 1.0,
-              "race_strength_not_applicable_weight": 0.0,
-              "race_strength_components": {
-                "race_grade": 6.9,
-                "field_pre_race_ability": 5.86,
-                "top3_later_achievements": 17.01,
-                "relevant_4_5_later_achievements": 6.54,
-                "race_content": 5.0
-              },
-              "race_strength_component_coverage": {
-                "race_grade": 1.0,
-                "field_pre_race_ability": 1.0,
-                "top3_later_achievements": 1.0,
-                "relevant_4_5_later_achievements": 1.0,
-                "race_content": 1.0
-              },
-              "race_strength_evidence_coverage": {
-                "field_prior_history": 1.0,
-                "field_prior_history_status": "complete",
-                "field_prior_history_eligible_horses": 13,
                 "field_prior_history_not_applicable_horses": 0,
                 "top3_career": 1.0,
                 "relevant_4_5_career": 1.0,
@@ -4799,10 +4503,10 @@
               "race_strength_field_prior_history_status": "complete"
             },
             {
-              "race_summary": "2026年11月21日（土曜） 5回京都5日 発走時刻： 11時00分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605050320261121/D8",
-              "finish": 4,
-              "race_strength_score": 42.4,
+              "race_summary": "2026年9月21日（月曜） 4回阪神7日 発走時刻： 11時05分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604070320260921/97",
+              "finish": 2,
+              "race_strength_score": 41.3,
               "race_strength_band": "低め",
               "race_strength_confidence": "高",
               "race_strength_coverage": 1.0,
@@ -4810,10 +4514,10 @@
               "race_strength_not_applicable_weight": 0.0,
               "race_strength_components": {
                 "race_grade": 6.9,
-                "field_pre_race_ability": 6.6,
-                "top3_later_achievements": 14.35,
-                "relevant_4_5_later_achievements": 7.06,
-                "race_content": 7.5
+                "field_pre_race_ability": 5.86,
+                "top3_later_achievements": 17.01,
+                "relevant_4_5_later_achievements": 6.54,
+                "race_content": 5.0
               },
               "race_strength_component_coverage": {
                 "race_grade": 1.0,
@@ -4825,7 +4529,7 @@
               "race_strength_evidence_coverage": {
                 "field_prior_history": 1.0,
                 "field_prior_history_status": "complete",
-                "field_prior_history_eligible_horses": 18,
+                "field_prior_history_eligible_horses": 13,
                 "field_prior_history_not_applicable_horses": 0,
                 "top3_career": 1.0,
                 "relevant_4_5_career": 1.0,
@@ -4848,26 +4552,13 @@
             "mean_verified_component_coverage": 1.0,
             "status": "sufficient_opponent_evidence"
           },
-          "workout_score": 75.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "B",
-              "mapped_ordinal_score": 75.0,
-              "provider_comment": "好調子",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 37.5,
@@ -4928,14 +4619,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 62.6,
@@ -5310,8 +5001,7 @@
           "today_adjustment": 0.0,
           "today_integrated_score": 62.6,
           "today_fit_reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "roles": {
             "axis": true,
@@ -5455,26 +5145,13 @@
             "mean_verified_component_coverage": 0.25,
             "status": "partial_opponent_evidence"
           },
-          "workout_score": 60.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "やや良化",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 90.0,
@@ -5502,14 +5179,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 53.1,
@@ -5648,8 +5325,7 @@
           "today_integrated_score": 53.85,
           "today_fit_reasons": [
             "想定ペースとの相性が高い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "secondary_signal_count": 6,
           "secondary_signals": {
@@ -5782,45 +5458,6 @@
               "race_strength_field_prior_history_status": "complete"
             },
             {
-              "race_summary": "2026年10月31日（土曜） 4回京都10日 発走時刻： 10時05分 天候 晴 ダート 重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604100120261031/ED",
-              "finish": 2,
-              "race_strength_score": 32.9,
-              "race_strength_band": "低め",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 1.0,
-              "race_strength_available_component_weight": 1.0,
-              "race_strength_not_applicable_weight": 0.0,
-              "race_strength_components": {
-                "race_grade": 6.9,
-                "field_pre_race_ability": 6.06,
-                "top3_later_achievements": 10.15,
-                "relevant_4_5_later_achievements": 5.8,
-                "race_content": 4.0
-              },
-              "race_strength_component_coverage": {
-                "race_grade": 1.0,
-                "field_pre_race_ability": 1.0,
-                "top3_later_achievements": 1.0,
-                "relevant_4_5_later_achievements": 1.0,
-                "race_content": 1.0
-              },
-              "race_strength_evidence_coverage": {
-                "field_prior_history": 1.0,
-                "field_prior_history_status": "complete",
-                "field_prior_history_eligible_horses": 16,
-                "field_prior_history_not_applicable_horses": 0,
-                "top3_career": 1.0,
-                "relevant_4_5_career": 1.0,
-                "race_content": true,
-                "weighted_component_coverage": 1.0,
-                "scored": true,
-                "top3_career_status": "complete",
-                "relevant_4_5_career_status": "complete"
-              },
-              "race_strength_field_prior_history_status": "complete"
-            },
-            {
               "race_summary": "2026年9月5日（土曜） 2回札幌5日 発走時刻： 12時10分 天候 晴 芝 稍重 メイクデビュー札幌 2歳 新馬 （混合）［指定］ 馬齢 コース： 1,500 メートル （芝・右）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602050520260905/A9",
               "finish": 9,
@@ -5858,6 +5495,45 @@
                 "relevant_4_5_career_status": "complete"
               },
               "race_strength_field_prior_history_status": "not_applicable_no_prior_starts"
+            },
+            {
+              "race_summary": "2026年10月31日（土曜） 4回京都10日 発走時刻： 10時05分 天候 晴 ダート 重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604100120261031/ED",
+              "finish": 2,
+              "race_strength_score": 32.9,
+              "race_strength_band": "低め",
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 1.0,
+              "race_strength_available_component_weight": 1.0,
+              "race_strength_not_applicable_weight": 0.0,
+              "race_strength_components": {
+                "race_grade": 6.9,
+                "field_pre_race_ability": 6.06,
+                "top3_later_achievements": 10.15,
+                "relevant_4_5_later_achievements": 5.8,
+                "race_content": 4.0
+              },
+              "race_strength_component_coverage": {
+                "race_grade": 1.0,
+                "field_pre_race_ability": 1.0,
+                "top3_later_achievements": 1.0,
+                "relevant_4_5_later_achievements": 1.0,
+                "race_content": 1.0
+              },
+              "race_strength_evidence_coverage": {
+                "field_prior_history": 1.0,
+                "field_prior_history_status": "complete",
+                "field_prior_history_eligible_horses": 16,
+                "field_prior_history_not_applicable_horses": 0,
+                "top3_career": 1.0,
+                "relevant_4_5_career": 1.0,
+                "race_content": true,
+                "weighted_component_coverage": 1.0,
+                "scored": true,
+                "top3_career_status": "complete",
+                "relevant_4_5_career_status": "complete"
+              },
+              "race_strength_field_prior_history_status": "complete"
             }
           ],
           "opponent_evidence_confidence": {
@@ -5870,26 +5546,13 @@
             "mean_verified_component_coverage": 0.933,
             "status": "sufficient_opponent_evidence"
           },
-          "workout_score": 75.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "B",
-              "mapped_ordinal_score": 75.0,
-              "provider_comment": "好調持続",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 50.0,
@@ -5939,14 +5602,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 52.9,
@@ -6242,8 +5905,7 @@
           "today_adjustment": 0.0,
           "today_integrated_score": 52.9,
           "today_fit_reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "secondary_signal_count": 4,
           "secondary_signals": {
@@ -6396,26 +6058,13 @@
             "mean_verified_component_coverage": 0.25,
             "status": "partial_opponent_evidence"
           },
-          "workout_score": 60.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "手応劣る",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 90.0,
@@ -6443,14 +6092,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 45.4,
@@ -6588,8 +6237,7 @@
           "today_adjustment": 0.0,
           "today_integrated_score": 45.4,
           "today_fit_reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "secondary_signal_count": 4,
           "secondary_signals": {
@@ -6760,26 +6408,13 @@
             "mean_verified_component_coverage": 0.625,
             "status": "sufficient_opponent_evidence"
           },
-          "workout_score": 60.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "軽め順調",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 65.0,
@@ -6818,14 +6453,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 45.0,
@@ -7043,8 +6678,7 @@
           "today_integrated_score": 44.25,
           "today_fit_reasons": [
             "想定ペースとの相性が低い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "secondary_signal_count": 3,
           "secondary_signals": {
@@ -7174,7 +6808,7 @@
               "race_strength_confidence": "中",
               "race_strength_coverage": 0.65,
               "race_strength_available_component_weight": 0.65,
-              "race_strength_not_applicable_weight": 0.0,
+              "race_strength_not_applicable_weight": 0.35,
               "race_strength_components": {
                 "race_grade": 10.62,
                 "field_pre_race_ability": 8.58,
@@ -7215,26 +6849,13 @@
             "mean_verified_component_coverage": 0.725,
             "status": "sufficient_opponent_evidence"
           },
-          "workout_score": 75.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "B",
-              "mapped_ordinal_score": 75.0,
-              "provider_comment": "気配上々",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 45.0,
@@ -7273,14 +6894,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 39.6,
@@ -7497,8 +7118,7 @@
           "today_adjustment": 0.0,
           "today_integrated_score": 39.6,
           "today_fit_reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "secondary_signal_count": 2,
           "secondary_signals": {
@@ -7581,45 +7201,6 @@
           "opponent_scored_reference_race_count": 2,
           "opponent_reference_races": [
             {
-              "race_summary": "2026年12月5日（土曜） 4回中京1日 発走時刻： 9時40分 天候 晴 ダート 稍重 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,400 メートル （ダート・左）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604010120261205/E2",
-              "finish": 14,
-              "race_strength_score": 36.8,
-              "race_strength_band": "低め",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 0.8,
-              "race_strength_available_component_weight": 0.8,
-              "race_strength_not_applicable_weight": 0.2,
-              "race_strength_components": {
-                "race_grade": 8.62,
-                "field_pre_race_ability": 7.4,
-                "top3_later_achievements": 12.69,
-                "relevant_4_5_later_achievements": null,
-                "race_content": 8.12
-              },
-              "race_strength_component_coverage": {
-                "race_grade": 1.0,
-                "field_pre_race_ability": 1.0,
-                "top3_later_achievements": 1.0,
-                "relevant_4_5_later_achievements": 1.0,
-                "race_content": 1.0
-              },
-              "race_strength_evidence_coverage": {
-                "field_prior_history": 1.0,
-                "field_prior_history_status": "complete",
-                "field_prior_history_eligible_horses": 15,
-                "field_prior_history_not_applicable_horses": 0,
-                "top3_career": 1.0,
-                "relevant_4_5_career": 1.0,
-                "race_content": true,
-                "weighted_component_coverage": 0.8,
-                "scored": true,
-                "top3_career_status": "complete",
-                "relevant_4_5_career_status": "complete"
-              },
-              "race_strength_field_prior_history_status": "complete"
-            },
-            {
               "race_summary": "2026年11月15日（日曜） 5回京都4日 発走時刻： 11時25分 天候 雨 ダート 不良 メイクデビュー京都 2歳 新馬 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・右）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040420261115/B4",
               "finish": 7,
@@ -7657,6 +7238,45 @@
                 "relevant_4_5_career_status": "complete"
               },
               "race_strength_field_prior_history_status": "not_applicable_no_prior_starts"
+            },
+            {
+              "race_summary": "2026年12月5日（土曜） 4回中京1日 発走時刻： 9時40分 天候 晴 ダート 稍重 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,400 メートル （ダート・左）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604010120261205/E2",
+              "finish": 14,
+              "race_strength_score": 36.8,
+              "race_strength_band": "低め",
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 0.8,
+              "race_strength_available_component_weight": 0.8,
+              "race_strength_not_applicable_weight": 0.2,
+              "race_strength_components": {
+                "race_grade": 8.62,
+                "field_pre_race_ability": 7.4,
+                "top3_later_achievements": 12.69,
+                "relevant_4_5_later_achievements": null,
+                "race_content": 8.12
+              },
+              "race_strength_component_coverage": {
+                "race_grade": 1.0,
+                "field_pre_race_ability": 1.0,
+                "top3_later_achievements": 1.0,
+                "relevant_4_5_later_achievements": 1.0,
+                "race_content": 1.0
+              },
+              "race_strength_evidence_coverage": {
+                "field_prior_history": 1.0,
+                "field_prior_history_status": "complete",
+                "field_prior_history_eligible_horses": 15,
+                "field_prior_history_not_applicable_horses": 0,
+                "top3_career": 1.0,
+                "relevant_4_5_career": 1.0,
+                "race_content": true,
+                "weighted_component_coverage": 0.8,
+                "scored": true,
+                "top3_career_status": "complete",
+                "relevant_4_5_career_status": "complete"
+              },
+              "race_strength_field_prior_history_status": "complete"
             }
           ],
           "opponent_evidence_confidence": {
@@ -7669,26 +7289,13 @@
             "mean_verified_component_coverage": 0.8,
             "status": "sufficient_opponent_evidence"
           },
-          "workout_score": 60.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "気配平凡",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 65.0,
@@ -7727,14 +7334,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 38.2,
@@ -7951,8 +7558,7 @@
           "today_adjustment": 0.0,
           "today_integrated_score": 38.2,
           "today_fit_reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "secondary_signal_count": 2,
           "secondary_signals": {
@@ -8084,26 +7690,13 @@
             "mean_verified_component_coverage": 0.8,
             "status": "partial_opponent_evidence"
           },
-          "workout_score": 60.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "反応平凡",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 60.0,
@@ -8131,14 +7724,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 38.2,
@@ -8277,8 +7870,7 @@
           "today_integrated_score": 37.45,
           "today_fit_reasons": [
             "想定ペースとの相性が低い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "roles": {
             "axis": false,
@@ -8479,26 +8071,13 @@
             "mean_verified_component_coverage": 0.933,
             "status": "sufficient_opponent_evidence"
           },
-          "workout_score": 75.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "B",
-              "mapped_ordinal_score": 75.0,
-              "provider_comment": "余力十分",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 53.3,
@@ -8548,14 +8127,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 37.0,
@@ -8852,8 +8431,7 @@
           "today_integrated_score": 36.25,
           "today_fit_reasons": [
             "想定ペースとの相性が低い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "secondary_signal_count": 2,
           "secondary_signals": {
@@ -9024,26 +8602,13 @@
             "mean_verified_component_coverage": 0.725,
             "status": "sufficient_opponent_evidence"
           },
-          "workout_score": 60.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "まずまず",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 45.0,
@@ -9082,14 +8647,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 36.5,
@@ -9306,8 +8871,7 @@
           "today_adjustment": 0.0,
           "today_integrated_score": 36.5,
           "today_fit_reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "secondary_signal_count": 2,
           "secondary_signals": {
@@ -9439,26 +9003,13 @@
             "mean_verified_component_coverage": 0.8,
             "status": "partial_opponent_evidence"
           },
-          "workout_score": 75.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "B",
-              "mapped_ordinal_score": 75.0,
-              "provider_comment": "動き上々",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 60.0,
@@ -9486,14 +9037,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 36.2,
@@ -9632,8 +9183,7 @@
           "today_integrated_score": 36.95,
           "today_fit_reasons": [
             "想定ペースとの相性が高い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "roles": {
             "axis": false,
@@ -9796,45 +9346,6 @@
               "race_strength_field_prior_history_status": "complete"
             },
             {
-              "race_summary": "2026年6月27日（土曜） 2回小倉1日 発走時刻： 9時55分 天候 曇 芝 重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
-              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602010120260627/A5",
-              "finish": 5,
-              "race_strength_score": 39.7,
-              "race_strength_band": "低め",
-              "race_strength_confidence": "高",
-              "race_strength_coverage": 1.0,
-              "race_strength_available_component_weight": 1.0,
-              "race_strength_not_applicable_weight": 0.0,
-              "race_strength_components": {
-                "race_grade": 6.9,
-                "field_pre_race_ability": 5.46,
-                "top3_later_achievements": 15.99,
-                "relevant_4_5_later_achievements": 5.8,
-                "race_content": 5.5
-              },
-              "race_strength_component_coverage": {
-                "race_grade": 1.0,
-                "field_pre_race_ability": 1.0,
-                "top3_later_achievements": 1.0,
-                "relevant_4_5_later_achievements": 1.0,
-                "race_content": 1.0
-              },
-              "race_strength_evidence_coverage": {
-                "field_prior_history": 1.0,
-                "field_prior_history_status": "complete",
-                "field_prior_history_eligible_horses": 6,
-                "field_prior_history_not_applicable_horses": 0,
-                "top3_career": 1.0,
-                "relevant_4_5_career": 1.0,
-                "race_content": true,
-                "weighted_component_coverage": 1.0,
-                "scored": true,
-                "top3_career_status": "complete",
-                "relevant_4_5_career_status": "complete"
-              },
-              "race_strength_field_prior_history_status": "complete"
-            },
-            {
               "race_summary": "2026年6月13日（土曜） 3回阪神3日 発走時刻： 12時10分 天候 晴 芝 良 メイクデビュー阪神 2歳 新馬 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202603030520260613/B3",
               "finish": 10,
@@ -9872,6 +9383,45 @@
                 "relevant_4_5_career_status": "complete"
               },
               "race_strength_field_prior_history_status": "not_applicable_no_prior_starts"
+            },
+            {
+              "race_summary": "2026年6月27日（土曜） 2回小倉1日 発走時刻： 9時55分 天候 曇 芝 重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
+              "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602010120260627/A5",
+              "finish": 5,
+              "race_strength_score": 39.7,
+              "race_strength_band": "低め",
+              "race_strength_confidence": "高",
+              "race_strength_coverage": 1.0,
+              "race_strength_available_component_weight": 1.0,
+              "race_strength_not_applicable_weight": 0.0,
+              "race_strength_components": {
+                "race_grade": 6.9,
+                "field_pre_race_ability": 5.46,
+                "top3_later_achievements": 15.99,
+                "relevant_4_5_later_achievements": 5.8,
+                "race_content": 5.5
+              },
+              "race_strength_component_coverage": {
+                "race_grade": 1.0,
+                "field_pre_race_ability": 1.0,
+                "top3_later_achievements": 1.0,
+                "relevant_4_5_later_achievements": 1.0,
+                "race_content": 1.0
+              },
+              "race_strength_evidence_coverage": {
+                "field_prior_history": 1.0,
+                "field_prior_history_status": "complete",
+                "field_prior_history_eligible_horses": 6,
+                "field_prior_history_not_applicable_horses": 0,
+                "top3_career": 1.0,
+                "relevant_4_5_career": 1.0,
+                "race_content": true,
+                "weighted_component_coverage": 1.0,
+                "scored": true,
+                "top3_career_status": "complete",
+                "relevant_4_5_career_status": "complete"
+              },
+              "race_strength_field_prior_history_status": "complete"
             }
           ],
           "opponent_evidence_confidence": {
@@ -9884,26 +9434,13 @@
             "mean_verified_component_coverage": 0.95,
             "status": "sufficient_opponent_evidence"
           },
-          "workout_score": 60.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "まずまず",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 55.0,
@@ -9964,14 +9501,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 35.2,
@@ -10347,8 +9884,7 @@
           "today_integrated_score": 35.95,
           "today_fit_reasons": [
             "想定ペースとの相性が高い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "secondary_signal_count": 2,
           "secondary_signals": {
@@ -10480,26 +10016,13 @@
             "mean_verified_component_coverage": 0.8,
             "status": "partial_opponent_evidence"
           },
-          "workout_score": 60.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "反応平凡",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 40.0,
@@ -10527,14 +10050,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 30.4,
@@ -10673,8 +10196,7 @@
           "today_integrated_score": 31.15,
           "today_fit_reasons": [
             "想定ペースとの相性が高い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "secondary_signal_count": 2,
           "secondary_signals": {
@@ -10845,26 +10367,13 @@
             "mean_verified_component_coverage": 0.725,
             "status": "sufficient_opponent_evidence"
           },
-          "workout_score": 60.0,
-          "workout_confidence": 0.4,
-          "workout_status": "provider_grade_only",
+          "workout_score": null,
+          "workout_confidence": 0.0,
+          "workout_status": "not_available",
           "workout_verified_sessions": 0,
           "workout_provider_rating": null,
           "workout_provider_comment": null,
-          "workout_evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "仕上十分",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
+          "workout_evidence": [],
           "workout_weight_applied": 0.0,
           "workout_context": "2歳新馬・未勝利（強め）",
           "condition_fit_score": 70.0,
@@ -10903,14 +10412,14 @@
               "class": "2歳未勝利"
             },
             "official_track_condition": {
-              "status": "matched_date",
-              "declared_going": "稍重",
+              "status": "missing_or_stale",
+              "declared_going": null,
               "race_specific_going": "稍重",
               "going_conflict": false,
-              "course_usage_text": "A コース（内柵を最内に設置）",
-              "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-              "weather": "晴",
-              "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              "course_usage_text": null,
+              "turf_condition": null,
+              "weather": null,
+              "source_url": null
             }
           },
           "provisional_score": 30.3,
@@ -11127,8 +10636,7 @@
           "today_adjustment": 0.0,
           "today_integrated_score": 30.3,
           "today_fit_reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ],
           "secondary_signal_count": 2,
           "secondary_signals": {
@@ -11413,356 +10921,148 @@
       ],
       "workout_ranking": [
         {
-          "rank": 1,
+          "rank": null,
           "horse_number": "1",
           "horse_name": "ニホンピロブルース",
-          "score": 75.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "B",
-              "mapped_ordinal_score": 75.0,
-              "provider_comment": "出来安定",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
         },
         {
-          "rank": 2,
-          "horse_number": "3",
-          "horse_name": "カツダルマ",
-          "score": 75.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "B",
-              "mapped_ordinal_score": 75.0,
-              "provider_comment": "好調子",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
-        },
-        {
-          "rank": 3,
-          "horse_number": "11",
-          "horse_name": "ジャスコヒラリアス",
-          "score": 75.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "B",
-              "mapped_ordinal_score": 75.0,
-              "provider_comment": "好調持続",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
-        },
-        {
-          "rank": 4,
-          "horse_number": "16",
-          "horse_name": "ナムラレーヴ",
-          "score": 75.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "B",
-              "mapped_ordinal_score": 75.0,
-              "provider_comment": "気配上々",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
-        },
-        {
-          "rank": 5,
-          "horse_number": "5",
-          "horse_name": "タイガーストリート",
-          "score": 75.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "B",
-              "mapped_ordinal_score": 75.0,
-              "provider_comment": "余力十分",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
-        },
-        {
-          "rank": 6,
-          "horse_number": "13",
-          "horse_name": "カンソウシタイナ",
-          "score": 75.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "B",
-              "mapped_ordinal_score": 75.0,
-              "provider_comment": "動き上々",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
-        },
-        {
-          "rank": 7,
+          "rank": null,
           "horse_number": "6",
           "horse_name": "キュウダイメ",
-          "score": 60.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "乗込入念",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
         },
         {
-          "rank": 8,
+          "rank": null,
+          "horse_number": "3",
+          "horse_name": "カツダルマ",
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
+        },
+        {
+          "rank": null,
           "horse_number": "15",
           "horse_name": "ホーショプレート",
-          "score": 60.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "やや良化",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
         },
         {
-          "rank": 9,
+          "rank": null,
+          "horse_number": "11",
+          "horse_name": "ジャスコヒラリアス",
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
+        },
+        {
+          "rank": null,
           "horse_number": "12",
           "horse_name": "ガリー",
-          "score": 60.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "手応劣る",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
         },
         {
-          "rank": 10,
+          "rank": null,
           "horse_number": "14",
           "horse_name": "トラゲット",
-          "score": 60.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "軽め順調",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
         },
         {
-          "rank": 11,
+          "rank": null,
+          "horse_number": "16",
+          "horse_name": "ナムラレーヴ",
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
+        },
+        {
+          "rank": null,
           "horse_number": "2",
           "horse_name": "スターペスアサミ",
-          "score": 60.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "気配平凡",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
         },
         {
-          "rank": 12,
+          "rank": null,
           "horse_number": "7",
           "horse_name": "トップエンドパワー",
-          "score": 60.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "反応平凡",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
         },
         {
-          "rank": 13,
+          "rank": null,
+          "horse_number": "5",
+          "horse_name": "タイガーストリート",
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
+        },
+        {
+          "rank": null,
           "horse_number": "9",
           "horse_name": "タイセイプリュム",
-          "score": 60.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "まずまず",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
         },
         {
-          "rank": 14,
+          "rank": null,
+          "horse_number": "13",
+          "horse_name": "カンソウシタイナ",
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
+        },
+        {
+          "rank": null,
           "horse_number": "4",
           "horse_name": "ニドヅケキンシ",
-          "score": 60.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "まずまず",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
         },
         {
-          "rank": 15,
+          "rank": null,
           "horse_number": "10",
           "horse_name": "ダルマレッド",
-          "score": 60.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "反応平凡",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
         },
         {
-          "rank": 16,
+          "rank": null,
           "horse_number": "8",
           "horse_name": "タマコイファルコン",
-          "score": 60.0,
-          "evidence_status": "available",
-          "evidence": [
-            {
-              "status": "provider_grade_only",
-              "provider_rating": "C",
-              "mapped_ordinal_score": 60.0,
-              "provider_comment": "仕上十分",
-              "provider_name": "デイリースポーツ提供（netkeiba公開調教評価）",
-              "source_url": "https://race.netkeiba.com/race/oikiri.html?race_id=202609050602&type=3",
-              "provider_flags": null,
-              "provider_pre_race_only": false,
-              "secondary_provider_evidence": [],
-              "confidence": 0.4
-            }
-          ],
-          "confidence": 0.4
+          "score": null,
+          "evidence_status": "not_available",
+          "evidence": [],
+          "confidence": 0.0
         }
       ],
       "integrated_ranking": [
@@ -11774,8 +11074,7 @@
           "context_adjustment": 0.0,
           "integrated_score": 70.8,
           "reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11787,8 +11086,7 @@
           "integrated_score": 66.55,
           "reasons": [
             "想定ペースとの相性が高い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11799,8 +11097,7 @@
           "context_adjustment": 0.0,
           "integrated_score": 62.6,
           "reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11812,8 +11109,7 @@
           "integrated_score": 53.85,
           "reasons": [
             "想定ペースとの相性が高い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11824,8 +11120,7 @@
           "context_adjustment": 0.0,
           "integrated_score": 52.9,
           "reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11836,8 +11131,7 @@
           "context_adjustment": 0.0,
           "integrated_score": 45.4,
           "reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11849,8 +11143,7 @@
           "integrated_score": 44.25,
           "reasons": [
             "想定ペースとの相性が低い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11861,8 +11154,7 @@
           "context_adjustment": 0.0,
           "integrated_score": 39.6,
           "reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11873,8 +11165,7 @@
           "context_adjustment": 0.0,
           "integrated_score": 38.2,
           "reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11886,8 +11177,7 @@
           "integrated_score": 37.45,
           "reasons": [
             "想定ペースとの相性が低い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11899,8 +11189,7 @@
           "integrated_score": 36.95,
           "reasons": [
             "想定ペースとの相性が高い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11911,8 +11200,7 @@
           "context_adjustment": 0.0,
           "integrated_score": 36.5,
           "reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11924,8 +11212,7 @@
           "integrated_score": 36.25,
           "reasons": [
             "想定ペースとの相性が低い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11937,8 +11224,7 @@
           "integrated_score": 35.95,
           "reasons": [
             "想定ペースとの相性が高い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11950,8 +11236,7 @@
           "integrated_score": 31.15,
           "reasons": [
             "想定ペースとの相性が高い",
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         },
         {
@@ -11962,8 +11247,7 @@
           "context_adjustment": 0.0,
           "integrated_score": 30.3,
           "reasons": [
-            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-            "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            "過去対戦水準を確認（能力点に反映済みのため二重加点しない）"
           ]
         }
       ],
@@ -12624,7 +11908,7 @@
       "buy_line": [],
       "race_shape": "ハイペース想定",
       "race_confidence_grade": "B",
-      "race_confidence_score": 0.8,
+      "race_confidence_score": 0.75,
       "probability_calibrated": false,
       "decision_engine": "free_local_analysis_plus_chatgpt_handoff",
       "assistant_judgment_status": "pending_chatgpt_judgment",
@@ -12635,8 +11919,8 @@
         "ability": 1.0,
         "condition_fit": 1.0,
         "draw_fit": 0.0,
-        "workout": 1.0,
-        "workout_evidence": 0.4,
+        "workout": 0.0,
+        "workout_evidence": 0.0,
         "odds": 1.0,
         "opponent_level": 1.0,
         "pace": 1.0,

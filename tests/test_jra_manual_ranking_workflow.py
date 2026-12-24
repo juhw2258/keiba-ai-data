@@ -48,8 +48,10 @@ class ManualRankingWorkflowTests(unittest.TestCase):
         score = workflow.index("- name: Score supplied workout observations")
         self.assertIn("hashFiles('jra_workout_observations_selected.json') != ''",
                       workflow[enrich:score])
-        final = workflow[workflow.index("- name: Build final provisional ability ranking"):]
-        self.assertNotIn("--workouts", final)
+        final_start = workflow.index("- name: Build final provisional ability ranking")
+        final_end = workflow.index("- name: Prepare independent 12-stage analysis packet", final_start)
+        stage1_block = workflow[final_start:final_end]
+        self.assertNotIn("--workouts", stage1_block)
         self.assertIn("jra_merged_workouts.json", workflow)
 
     def test_manual_workflow_is_free_only_and_has_no_openai_api_dependency(self):

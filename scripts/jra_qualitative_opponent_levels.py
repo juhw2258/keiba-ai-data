@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-"""Build independent-method Stage 2 qualitative opponent-level assessments.
+"""Build Stage 2 opponent levels with independent categorical evidence rules.
 
-The JRA scorer supplies verified field and career evidence.
-For each reference race, later opponent performance is assessed using the
-best verified achievement across the tracked post-race career window, rather
-than stopping at the immediate next start. Numeric values remain internal;
-only the seven requested qualitative levels are emitted. No ranking, average,
-or peak is produced.
+Each target horse is assessed against the verified career evidence of its
+actual rivals, then adjusted for its own result in that reference race.
+No legacy numeric scorer, aggregate score, average, peak, or ranking is used.
 """
 from __future__ import annotations
 
@@ -123,7 +120,16 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
             "evidence_status": "missing",
         }
 
-    field = reference.get("field") or []
+    field = [dict(row) for row in (reference.get("field") or [])]
+    # Top-three and relevant 4th/5th career results are collected in dedicated
+    # official-result sections; merge them by exact horse identity before
+    # assessing rival quality so profile date stubs cannot hide verified form.
+    followup_rows = list(reference.get("top3_followup") or []) + list(reference.get("relevant_4_5_followup") or [])
+    for followup in followup_rows:
+        name = normalized_name(followup.get("horse_name"))
+        matches = [row for row in field if normalized_name(row.get("horse_name")) == name]
+        if len(matches) == 1:
+            matches[0]["next_starts"] = verified_results(followup)
     target = normalized_name(target_horse_name)
     matched = [h for h in field if normalized_name(h.get("horse_name")) == target]
     if not target or len(matched) != 1:

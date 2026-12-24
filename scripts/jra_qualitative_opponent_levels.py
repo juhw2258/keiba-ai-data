@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Build independent-method Stage 2 qualitative opponent-level assessments.
 
-The legacy JRA opponent scorer is reused as an evidence engine only. Its
-numeric values are kept internal; this module emits only the requested six
-ordered qualitative levels plus evidence-insufficient. No ranking, average,
+The JRA scorer supplies verified field and career evidence.
+For each reference race, later opponent performance is assessed using the
+best verified achievement across the tracked post-race career window, rather
+than stopping at the immediate next start. Numeric values remain internal;
+only the seven requested qualitative levels are emitted. No ranking, average,
 or peak is produced.
 """
 from __future__ import annotations
@@ -249,6 +251,7 @@ def assess(reference: dict | None) -> dict:
     evidence = evidence_summary(reference, scored)
     evidence["weighted_evidence_coverage"] = scored.get("available_component_weight")
     evidence["confidence"] = scored.get("score_confidence")
+    evidence["career_evaluation"] = "best_verified_result_within_tracked_post_race_window"
     return {
         "level": level,
         "reason": reason,

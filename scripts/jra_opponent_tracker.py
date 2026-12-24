@@ -463,12 +463,12 @@ def main():
         "target_history_count": sum(len(x.get("recent_history", [])) for x in runners),
         "unique_reference_race_count": len(references),
         "reference_races_fetched": len(reference_results),
-        "unique_reference_priority_horse_profiles": len(profile_jobs),
+        "unique_reference_field_horse_profiles": len(profile_jobs),
         "unique_reference_field_horse_profiles": len(profile_jobs),
         "reference_field_horses_without_profile_url": sum(1 for race in reference_results for horse in race["runners"] if not horse.get("horse_profile_url")),
         "reused_target_runner_profiles": 0,
         "target_runner_profiles_deep_fetched": target_runner_profiles_deep_fetched,
-        "stage": "reference_races_complete_priority_profiles_pending",
+        "stage": "reference_races_complete_reference_field_profiles_pending",
         "failures": failures,
         "reference_races": reference_results,
     }
@@ -507,10 +507,10 @@ def main():
                     "target_runner_count": len(runners),
                     "unique_reference_race_count": len(references),
                     "reference_races_fetched": len(reference_results),
-                    "unique_reference_priority_horse_profiles": len(profile_jobs),
+                    "unique_reference_field_horse_profiles": len(profile_jobs),
                     "profiles_completed": completed,
                     "profiles_pending": len(futures) - completed,
-                    "stage": "priority_profile_tracking_in_progress",
+                    "stage": "reference_field_profiles_in_progress",
                     "failures": failures,
                     "reference_races": reference_results,
                     "horse_profiles": horse_profiles,
@@ -518,7 +518,7 @@ def main():
                 Path(args.output).write_text(
                     json.dumps(progress, ensure_ascii=False, indent=2), encoding="utf-8"
                 )
-                print(json.dumps({"stage": "top3_profile_progress", "completed": completed, "total": len(futures), "checkpoint_saved": True}, ensure_ascii=False), flush=True)
+                print(json.dumps({"stage": "reference_field_profile_progress", "completed": completed, "total": len(futures), "checkpoint_saved": True}, ensure_ascii=False), flush=True)
 
     print(json.dumps({"stage": "profile_results", "profiles_fetched": len(profile_rows)}, ensure_ascii=False), flush=True)
     failed_profile_keys = {

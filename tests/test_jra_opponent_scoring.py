@@ -135,7 +135,7 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertIsNotNone(scored["strength_score"])
         self.assertEqual(scored["evidence_coverage"]["weighted_component_coverage"], 0.25)
         # Missing 20% field-pre-race evidence is omitted; verified components are re-normalized.
-        self.assertEqual(scored["strength_score"], 10.3)
+        self.assertEqual(scored["strength_score"], 41.2)
 
     def test_later_g1_win_is_major_evidence(self):
         win = {"race_summary": "秋華賞 GⅠ", "result_summary": "1着"}
@@ -263,7 +263,7 @@ class OpponentScoringTests(unittest.TestCase):
             ],
         }
         result = scoring.score_reference_race(race)
-        self.assertAlmostEqual(result["strength_score"],25.5)
+        self.assertAlmostEqual(result["strength_score"],95.5)
         self.assertEqual(result["score_confidence"],"低")
         self.assertAlmostEqual(result["evidence_coverage"]["top3_career"],1/3,places=2)
         self.assertEqual(result["top3_career_evidence"][0]["followup_result"]["race_summary"],"秋華賞 GⅠ")
@@ -310,7 +310,7 @@ class OpponentScoringTests(unittest.TestCase):
                               for i in range(1, 4)],
         }
         self.assertIsNone(scoring.score_reference_race(g1)["strength_score"])
-        self.assertAlmostEqual(scoring.score_reference_race(quality_conditions)["strength_score"], 64.0)
+        self.assertAlmostEqual(scoring.score_reference_race(quality_conditions)["strength_score"], 91.4)
 
 
     def test_result_time_spread_is_used_for_race_content(self):

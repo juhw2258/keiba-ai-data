@@ -795,15 +795,13 @@ class ProvisionalRankingTests(unittest.TestCase):
                 horse for race in races for horse in race["runners"]
             ]}}
             tracked = {"reference_races":[]}
-            scored = {"horses":[]}
-            for name, data in [("source.json",source),("tracked.json",tracked),("scored.json",scored)]:
+            for name, data in [("source.json",source),("tracked.json",tracked)]:
                 (root/name).write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
             subprocess.run([
                 sys.executable,
                 str(Path(__file__).resolve().parents[1]/"scripts"/"jra_provisional_ranking.py"),
                 "--source",str(root/"source.json"),
                 "--opponent-data",str(root/"tracked.json"),
-                "--opponents",str(root/"scored.json"),
                 "--output",str(root/"out.json")
             ],check=True,capture_output=True,text=True)
             result=json.loads((root/"out.json").read_text(encoding="utf-8"))
@@ -824,19 +822,14 @@ class ProvisionalRankingTests(unittest.TestCase):
             tracked={"reference_races":[{"race_url":"https://sp.jra.jp/test","race_summary":"2026年12月1日 ローズS",
               "race_metrics":{"lap_data_verified":True,"pace_shape":"平均"},
               "field":[{"horse_name":"テスト馬","finish":"2","result_detail":"1:46.0 (クビ)","corner_positions":{"3":1,"4":1}}]}]}
-            scored={"horses":[{"horse_number":1,"horse_name":"テスト馬","rank":1,
-              "opponent_level_average":78.0,"opponent_level_peak":82.0,
-              "opponent_level_coverage":1.0,"reference_race_count":4,
-              "scored_reference_race_count":4,
-              "reference_races":[{"race_url":"https://sp.jra.jp/test","race_strength_score":78.0}]}]}
             track_conditions={"target_date":"2026-12-22","venues":{"中山":{
               "meeting_date":"2026-12-22","matches_target_date":True,
               "declared_going":{"turf":"稍重"},"course_usage_text":"Aコース"}}}
-            for name,data in [("source.json",source),("tracked.json",tracked),("scored.json",scored),("track.json",track_conditions)]:
+            for name,data in [("source.json",source),("tracked.json",tracked),("track.json",track_conditions)]:
                 (root/name).write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
             run=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/"scripts"/"jra_provisional_ranking.py"),
               "--source",str(root/"source.json"),"--opponent-data",str(root/"tracked.json"),
-              "--opponents",str(root/"scored.json"),"--track-conditions",str(root/"track.json"),
+              "--track-conditions",str(root/"track.json"),
               "--output",str(root/"out.json")],check=False,capture_output=True,text=True)
             self.assertEqual(run.returncode,0,run.stderr)
             result=json.loads((root/"out.json").read_text(encoding="utf-8"))
@@ -942,22 +935,15 @@ class ProvisionalRankingTests(unittest.TestCase):
                 "runners":[{"horse_number":1,"horse_name":"テスト馬","finish":"2",
                     "result_detail":"1:46.0 (クビ) / 34.0","corner_positions":{"3":3,"4":2},
                     "final_3f":34.0}]}]}
-            scored={"horses":[{"horse_number":1,"horse_name":"テスト馬","rank":1,
-                "opponent_level_average":78.0,"opponent_level_peak":82.0,
-                "opponent_level_coverage":1.0,"reference_race_count":1,
-                "scored_reference_race_count":1,
-                "reference_races":[{"race_url":race_url,"race_strength_score":78.0,
-                    "race_strength_coverage":1.0}]}],"reference_races":[
-                {"race_url":race_url,"race_strength_score":78.0,"race_strength_coverage":1.0}]}
             track={"target_date":"2026-12-22","venues":{}}
             workouts={"horses":{"1":{"score":90,"confidence":0.8,"status":"scored",
                 "verified_sessions":2,"evidence":["時計照合"]}}}
             for name,data in [("source.json",source),("tracked.json",tracked),
-                              ("scored.json",scored),("track.json",track),("workouts.json",workouts)]:
+                              ("track.json",track),("workouts.json",workouts)]:
                 (root/name).write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
             script=str(Path(__file__).resolve().parents[1]/"scripts"/"jra_provisional_ranking.py")
             common=["--source",str(root/"source.json"),"--opponent-data",str(root/"tracked.json"),
-                    "--opponents",str(root/"scored.json"),"--track-conditions",str(root/"track.json")]
+                    "--track-conditions",str(root/"track.json")]
             subprocess.run([sys.executable,script,*common,"--output",str(root/"base.json")],
                            check=True,capture_output=True,text=True)
             cached_run=subprocess.run([sys.executable,script,*common,"--workouts",str(root/"workouts.json"),

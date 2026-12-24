@@ -168,13 +168,7 @@ jobs:
       - name: Build input automatically from official JRA runners when only date/venue/R were supplied
         if: steps.manual.outputs.path == 'data/auto_race_input_seed.json'
         run: |
-          python scripts/jra_build_auto_input.py \\
-            --source jra_week_data.json \\
-            --output data/auto_race_input.json \\
-            --date "${{ github.event.inputs.date }}" \\
-            --venue "${{ github.event.inputs.venue }}" \\
-            --race-number "${{ github.event.inputs.race_number }}"
-          echo "path=data/auto_race_input.json" >> "$GITHUB_OUTPUT"
+          python scripts/jra_build_auto_input.py --source jra_week_data.json --output data/auto_race_input.json --date "${{ github.event.inputs.date }}" --venue "${{ github.event.inputs.venue }}" --race-number "${{ github.event.inputs.race_number }}"
         id: auto_input
       - name: Select resolved input path
         id: resolved_manual

@@ -306,6 +306,41 @@ def opponent_grade(value: float | None) -> str:
     return "低め"
 
 
+def opponent_evidence_ranking(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Use the opponent scorer's average-only global rank as the Stage 8 order."""
+    ranked = [
+        h for h in rows
+        if num(h.get("opponent_level_average")) is not None
+        and num(h.get("opponent_level_global_rank")) is not None
+    ]
+    ranked.sort(key=lambda h: num(h.get("opponent_level_global_rank")))
+    result = [
+        {
+            "rank": int(num(h.get("opponent_level_global_rank"))),
+            "horse_number": horse_no(h),
+            "horse_name": h.get("horse_name"),
+            "score": num(h.get("opponent_level_average")),
+            "evidence_status": "available",
+            "global_rank": int(num(h.get("opponent_level_global_rank"))),
+        }
+        for h in ranked
+    ]
+    ranked_ids = {id(h) for h in ranked}
+    for h in rows:
+        if id(h) in ranked_ids:
+            continue
+        average = num(h.get("opponent_level_average"))
+        result.append({
+            "rank": None,
+            "horse_number": horse_no(h),
+            "horse_name": h.get("horse_name"),
+            "score": average,
+            "evidence_status": "rank_missing" if average is not None else "not_available",
+            "global_rank": None,
+        })
+    return result
+
+
 def evidence_ranking(rows: list[dict[str, Any]], key: str,
                      tie_keys: tuple[str, ...] = ()) -> list[dict[str, Any]]:
     valid = [h for h in rows if num(h.get(key)) is not None]
@@ -524,7 +559,7 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
     ev_scored.sort(key=lambda h: (num(h.get("expected_value")), num(h.get("win_probability")) or 0), reverse=True)
     ev_order = ev_scored + sorted(ev_missing, key=lambda h: num(h.get("stage1_rank")) or 999)
     ev_rank = {horse_no(h): i + 1 for i, h in enumerate(ev_scored)}
-    opponent_order = evidence_ranking(rows, "opponent_level_average")
+    opponent_order = opponent_evidence_ranking(rows)
     workout_order = evidence_ranking(rows, "workout_score", ("workout_confidence",))
     rows_by_no = {horse_no(h): h for h in rows}
     for item in opponent_order:

@@ -61,6 +61,23 @@ class IndependentQualitativeOpponentLevelsTests(unittest.TestCase):
         self.assertEqual(last["level"], "標準")
         self.assertNotEqual(winner["level"], last["level"])
 
+    def test_poor_subject_finish_alone_cannot_create_very_low(self):
+        field = [
+            {"horse_name": f"W{i}", "finish": str(i), "result_detail": "1:10.0"}
+            for i in range(1, 9)
+        ]
+        # Only one rival has a verified career result; evidence is too sparse
+        # to label the whole field "very low", even for the last-place horse.
+        field[0]["next_starts"] = [self.make_verified_win()]
+        result = levels.assess({"race_summary": "2歳未勝利", "field": field}, "W8")
+        self.assertNotEqual(result["level"], "とても低い")
+
+    def test_close_top_three_margin_is_reflected(self):
+        subject = {"horse_name": "A", "finish": "3", "result_detail": "1:10.2 (0.1)"}
+        self.assertEqual(levels.own_performance_adjustment(subject), 1)
+        subject["result_detail"] = "1:10.2 (0.8)"
+        self.assertEqual(levels.own_performance_adjustment(subject), 0)
+
     def test_full_width_name_matches_normalized_official_name(self):
         field = [
             {"horse_name": "ＡＢＣ ホース", "finish": "1", "next_starts": [self.make_verified_win()]},

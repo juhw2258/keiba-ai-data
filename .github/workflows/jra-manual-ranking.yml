@@ -2,7 +2,7 @@ name: Build one pasted JRA provisional ranking
 
 concurrency:
   group: jra-manual-paste-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 on:
   push:

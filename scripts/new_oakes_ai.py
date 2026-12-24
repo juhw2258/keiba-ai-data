@@ -678,16 +678,27 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
         float(reference.get("race_strength_coverage", 0.0) or 0.0)
         for reference in reference_rows_by_url.values()
     ]
+    reference_field_prior_statuses = [
+        reference.get("race_strength_field_prior_history_status")
+        or (reference.get("race_strength_evidence_coverage") or {}).get("field_prior_history_status")
+        for reference in reference_rows_by_url.values()
+    ]
+    applicable_prior_coverages = [
+        value for value, status_value in zip(reference_field_prior_coverages, reference_field_prior_statuses)
+        if status_value != "not_applicable_no_prior_starts"
+    ]
     reference_field_prior_coverage = (
-        sum(reference_field_prior_coverages) / len(reference_field_prior_coverages)
-        if reference_field_prior_coverages else 0.0
+        sum(applicable_prior_coverages) / len(applicable_prior_coverages)
+        if applicable_prior_coverages else (1.0 if reference_field_prior_coverages else 0.0)
     )
     reference_scoring_coverage = (
         sum(reference_scoring_coverages) / len(reference_scoring_coverages)
         if reference_scoring_coverages else 0.0
     )
     reference_field_prior_complete = bool(reference_field_prior_coverages) and all(
-        value >= 1.0 for value in reference_field_prior_coverages
+        status_value in ("complete", "not_applicable_no_prior_starts")
+        or (status_value is None and value >= 1.0)
+        for value, status_value in zip(reference_field_prior_coverages, reference_field_prior_statuses)
     )
     reference_scoring_complete = bool(reference_scoring_coverages) and all(
         value >= 1.0 for value in reference_scoring_coverages
@@ -717,8 +728,20 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
         horses_with_reference_history=len(horse_reference_coverages),
         reference_field_prior_coverage=round(reference_field_prior_coverage, 3),
         reference_scoring_coverage=round(reference_scoring_coverage, 3),
-        reference_races_with_prior_ability_evidence=sum(value > 0 for value in reference_field_prior_coverages),
-        reference_races_with_complete_prior_ability_evidence=sum(value >= 1.0 for value in reference_field_prior_coverages),
+        reference_races_with_prior_ability_evidence=sum(
+            status_value == "complete" for status_value in reference_field_prior_statuses
+        ),
+        reference_races_with_complete_prior_ability_evidence=sum(
+            status_value == "complete" for status_value in reference_field_prior_statuses
+        ),
+        reference_races_with_no_prior_starts=sum(
+            status_value == "not_applicable_no_prior_starts" for status_value in reference_field_prior_statuses
+        ),
+        reference_races_with_partial_prior_ability_evidence=sum(
+            status_value not in ("complete", "not_applicable_no_prior_starts")
+            and not (status_value is None and value >= 1.0)
+            for value, status_value in zip(reference_field_prior_coverages, reference_field_prior_statuses)
+        ),
         reference_races_with_complete_scoring_evidence=sum(value >= 1.0 for value in reference_scoring_coverages),
         ranking=opponent_order, score_added_again=False
     )

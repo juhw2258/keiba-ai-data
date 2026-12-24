@@ -729,7 +729,7 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
         reference_field_prior_coverage=round(reference_field_prior_coverage, 3),
         reference_scoring_coverage=round(reference_scoring_coverage, 3),
         reference_races_with_prior_ability_evidence=sum(
-            status_value == "complete" or (status_value is None and value > 0)
+            status_value in ("complete", "partial") or (status_value is None and value > 0)
             for value, status_value in zip(reference_field_prior_coverages, reference_field_prior_statuses)
         ),
         reference_races_with_complete_prior_ability_evidence=sum(

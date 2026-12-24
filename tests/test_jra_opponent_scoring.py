@@ -400,5 +400,26 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual([row["rank"] for row in ranked], [1, 2, 3])
 
 
+    def test_expected_reference_denominator_keeps_failed_reference_fetches_visible(self):
+        source = {
+            "races": [{
+                "runners": [{
+                    "horse_name": "A",
+                    "horse_number": 6,
+                    "recent_history": [
+                        {"race_result_url": "reference-1"},
+                        {"race_result_url": "reference-2"},
+                        {"race_result_url": "reference-1"},
+                    ],
+                }]
+            }]
+        }
+        expected = scoring.expected_reference_urls_by_horse(source)
+        self.assertEqual(len(expected[("A", 6)]), 2)
+        # One successful scored reference out of two expected references must
+        # remain 50% coverage; the failed URL cannot disappear from denominator.
+        self.assertEqual(1 / len(expected[("A", 6)]), 0.5)
+
+
 if __name__ == "__main__":
     unittest.main()

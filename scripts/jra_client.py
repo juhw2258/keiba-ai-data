@@ -261,12 +261,21 @@ class JRAClient:
             pass
         return BeautifulSoup(html, "html.parser")
 
-    def post_cname(self, cname: str) -> BeautifulSoup:
-        """Navigate JRA menus/cards using official CNAMEs and GET/POST fallbacks."""
+    def post_cname(self, cname: str, endpoint: str = "accessD.html") -> BeautifulSoup:
+        """Navigate JRA menus/cards/results using official CNAMEs and GET/POST fallbacks."""
         if not re.fullmatch(r"[A-Za-z0-9/]+", cname):
             raise ValueError(f"Invalid JRA CNAME: {cname}")
+        if endpoint not in {"accessD.html", "accessS.html"}:
+            raise ValueError(f"Unsupported JRA CNAME endpoint: {endpoint}")
 
-        is_menu = any(token in cname for token in ("dli", "drl"))
+        is_result_menu = endpoint == "accessS.html" and any(
+            token in cname for token in ("sli", "skl")
+        )
+        is_menu = any(token in cname for token in ("dli", "drl")) or is_result_menu
+        expected_menu_prefix = (
+            r"(?:sw|pw)01sde[A-Za-z0-9/]+"
+            if is_result_menu else r"(?:sw|pw)01drl[A-Za-z0-9/]+"
+        )
         hosts = (
             ("www.jra.go.jp", "sp.jra.jp", "app.jra.jp")
             if is_menu else
@@ -278,7 +287,7 @@ class JRAClient:
         host_errors = False
 
         for host in hosts:
-            base_url = f"https://{host}/JRADB/accessD.html"
+            base_url = f"https://{host}/JRADB/{endpoint}"
             url = base_url if is_menu else base_url + "?CNAME=" + quote(cname, safe="/")
             cache_key = base_url + "?POST_CNAME=" + quote(cname, safe="/") if is_menu else url
             cache_path = self._cache_path(cache_key)
@@ -290,8 +299,8 @@ class JRAClient:
                     if age <= ttl_seconds and cached.get("html"):
                         html = cached["html"]
                         has_expected_links = bool(re.search(r"access[US]\.html", html))
-                        has_meetings = bool(re.search(r"(?:sw|pw)01drl[A-Za-z0-9/]+", html))
-                        if (is_menu and has_meetings) or (not is_menu and has_expected_links):
+                        has_menu_items = bool(re.search(expected_menu_prefix, html))
+                        if (is_menu and has_menu_items) or (not is_menu and has_expected_links):
                             self.cache_hits += 1
                             return BeautifulSoup(html, "html.parser")
                         attempted.append(f"{host}: ignored cached shell without official race/horse links")
@@ -347,7 +356,7 @@ class JRAClient:
                     continue
 
                 if is_menu:
-                    valid = bool(re.search(r"(?:sw|pw)01drl[A-Za-z0-9/]+", html))
+                    valid = bool(re.search(expected_menu_prefix, html))
                 else:
                     # A historical or current race page must expose a horse
                     # profile/result link; a generic JRA navigation shell is

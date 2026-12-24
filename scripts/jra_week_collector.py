@@ -576,6 +576,29 @@ def main() -> None:
         )
         soup = main_client.get_soup(url)
         cards = {}
+        calendar_diagnostics = {
+            "url": url,
+            "title": soup.title.get_text(" ", strip=True) if soup.title else None,
+            "text_prefix": soup.get_text(" ", strip=True)[:1800],
+            "links": [
+                {
+                    "tag": tag.name,
+                    "text": tag.get_text(" ", strip=True)[:80],
+                    "href": str(tag.get("href") or "")[:300],
+                    "onclick": str(tag.get("onclick") or "")[:300],
+                    "attrs": {key: str(value)[:180] for key, value in tag.attrs.items()
+                              if key in {"data-url", "data-cname", "value", "name", "id", "class"}},
+                }
+                for tag in soup.find_all(True)
+                if any(token in str(tag.attrs) for token in
+                       ("accessS", "accessD", "CNAME", "doAction", "race", "kaisai"))
+            ][:80],
+            "script_prefixes": [
+                script.get_text(" ", strip=True)[:1500]
+                for script in soup.find_all("script")
+                if any(token in script.get_text() for token in ("accessS", "accessD", "CNAME", "doAction"))
+            ][:8],
+        }
         for tag in soup.find_all(True):
             # Prefer an exact race-card link when JRA publishes one.
             cname = cname_from_tag(tag)
@@ -614,6 +637,8 @@ def main() -> None:
                 "url": result_url, "direct_result_url": result_url,
                 "schedule_source": "JRA_official_date_calendar_result_link",
             }
+        if not cards:
+            print("JRA_CALENDAR_DIAGNOSTICS=" + json.dumps(calendar_diagnostics, ensure_ascii=False))
         return cards
 
     def calendar_meetings(day):

@@ -163,7 +163,8 @@ class NewOakesPipelineTests(unittest.TestCase):
             horse["opponent_reference_race_count"] = 1
             horse["opponent_reference_races"] = [{
                 "race_url": "https://jra.test/debut-reference",
-                "race_strength_coverage": 1.0,
+                "race_strength_coverage": 0.8,
+                "race_strength_not_applicable_weight": 0.2,
                 "race_strength_evidence_coverage": {"field_prior_history": 0.0},
                 "race_strength_field_prior_history_status": "not_applicable_no_prior_starts",
             }]
@@ -172,6 +173,7 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertEqual(stage8["status"], "complete")
         self.assertEqual(stage8["reference_races_with_no_prior_starts"], 1)
         self.assertEqual(stage8["reference_field_prior_coverage"], 1.0)
+        self.assertEqual(stage8["reference_scoring_coverage"], 1.0)
 
     def test_uncalibrated_probabilities_do_not_create_ev_or_hole_s(self):
         result = self.build()

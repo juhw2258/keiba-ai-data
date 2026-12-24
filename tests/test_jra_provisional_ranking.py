@@ -7,6 +7,8 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import jra_provisional_ranking as ranking
 import jra_week_collector as collector
+import jra_opponent_scoring as opponent
+import jra_opponent_tracker as tracker
 from jra_client import parse_race_events
 
 class ProvisionalRankingTests(unittest.TestCase):

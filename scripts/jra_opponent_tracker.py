@@ -253,6 +253,18 @@ def build_reference_index(runners: list[dict], target_date: date | None) -> dict
     return references
 
 
+
+def build_reference_profile_jobs(reference_results: list[dict]) -> dict[str, tuple[str, str]]:
+    """Collect one deep-profile job for every horse in every reference-race field."""
+    jobs = {}
+    for reference in reference_results or []:
+        for horse in reference.get("runners", []) or []:
+            profile_url = horse.get("horse_profile_url")
+            profile_key = horse_profile_key(profile_url)
+            if profile_key:
+                jobs.setdefault(profile_key, (profile_url, horse.get("horse_name", "")))
+    return jobs
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", required=True)
@@ -360,7 +372,6 @@ def main():
 
     reference_results = []
     failures = []
-    profile_jobs = {}
     for row in race_rows:
         if row["error"]:
             failures.append({"kind": "reference_race", "url": row["reference"]["url"], "error": row["error"]})
@@ -378,16 +389,10 @@ def main():
             "top3": result["top3"],
             "runners": result["runners"],
         })
-        # Every runner contributes to the reference race's field pre-race
-        # ability component. Do not restrict profile collection to top finishers
-        # or follow-up-priority horses; that silently biases race strength.
-        for horse in result["runners"]:
-            profile_url = horse.get("horse_profile_url")
-            profile_key = horse_profile_key(profile_url)
-            if profile_key:
-                profile_jobs.setdefault(profile_key, (profile_url, horse.get("horse_name", "")))
+    # Include every runner from every successfully fetched reference race.
+    profile_jobs = build_reference_profile_jobs(reference_results)
 
-    print(json.dumps({"stage": "priority_profiles", "reference_races_fetched": len(reference_results), "unique_reference_priority_profiles": len(profile_jobs), "reference_failures": len(failures)}, ensure_ascii=False), flush=True)
+    print(json.dumps({"stage": "reference_field_profiles", "reference_races_fetched": len(reference_results), "unique_reference_field_profiles": len(profile_jobs), "reference_failures": len(failures)}, ensure_ascii=False), flush=True)
 
     target_runner_profiles_deep_fetched = sum(1 for key in profile_jobs if key in target_profile_keys)
 

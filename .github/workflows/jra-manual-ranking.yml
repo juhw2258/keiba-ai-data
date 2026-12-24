@@ -128,7 +128,7 @@ jobs:
       - name: Resolve ranking-only mode
         id: mode
         env:
-          MANUAL_INPUT_PATH: ${{ steps.resolved_manual.outputs.path }}
+          MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
         run: |
           python - <<'PY'
           import json, os
@@ -141,7 +141,7 @@ jobs:
           PY
       - name: Collect official JRA histories for pasted target race
         env:
-          MANUAL_INPUT_PATH: ${{ steps.resolved_manual.outputs.path }}
+          MANUAL_INPUT_PATH: ${{ steps.manual.outputs.path }}
         run: |
           python - <<'PY'
           import json, os, subprocess, sys

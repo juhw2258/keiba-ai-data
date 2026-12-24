@@ -13,6 +13,7 @@ import re
 import unicodedata
 from collections import defaultdict
 from datetime import datetime, timezone
+from urllib.parse import parse_qs, urlparse
 from pathlib import Path
 
 # Class strength is an input, not the final answer. These values are normalized
@@ -506,6 +507,18 @@ def direct_head_to_head(reference_races: list[dict]) -> dict[tuple[str, str], di
 
 
 
+def canonical_reference_race_key(url: str) -> str:
+    """Use JRA CNAME as race identity so www/app/sp host variants deduplicate."""
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    parsed = urlparse(raw)
+    cname = parse_qs(parsed.query).get("CNAME", [None])[0]
+    if cname:
+        return f"CNAME:{cname}"
+    return f"{parsed.path}?{parsed.query}" if parsed.path else raw
+
+
 def expected_reference_urls_by_horse(source: dict) -> dict[tuple[str, object], set[str]]:
     """Count every date-verified target-horse reference URL, including fetch failures."""
     expected = defaultdict(set)
@@ -517,8 +530,9 @@ def expected_reference_urls_by_horse(source: dict) -> dict[tuple[str, object], s
             identity = (name, number)
             for past in runner.get("recent_history", []) or []:
                 url = past.get("race_result_url") or past.get("url")
-                if url:
-                    expected[identity].add(str(url))
+                key = canonical_reference_race_key(url)
+                if key:
+                    expected[identity].add(key)
     return expected
 
 def rank_horse_opponent_levels(horses: list[dict]) -> list[dict]:

@@ -775,7 +775,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         score,evidence=ranking.score_past_run({"finish":"1","result_detail":"1:34.0"},race,None)
         self.assertTrue(evidence["missing_evidence"])
         self.assertIsNone(score)
-        self.assertEqual(evidence["verified_weight"],20)
+        self.assertEqual(evidence["verified_weight"],25)
         self.assertEqual(evidence["scoring_status"],"insufficient_verified_evidence")
 
 

@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from jra_opponent_tracker import build_reference_index, build_reference_profile_jobs, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_target_cutoff, split_reference_horse_history, trim_prior_history_to_actual_starts
+from jra_opponent_tracker import build_reference_index, build_reference_profile_jobs, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_race_key, reference_target_cutoff, split_reference_horse_history, trim_prior_history_to_actual_starts
 
 
 class OpponentTrackerProfileTests(unittest.TestCase):
@@ -270,6 +270,40 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
             [row["race_result_url"] for row in subsequent],
             ["next1", "next2", "next3"],
         )
+
+
+    def test_reference_identity_uses_cname_across_jra_host_variants(self):
+        cname = "pw01sde1009202604070420260921/4C"
+        history = [{
+            "race_result_url": f"https://app.jra.jp/JRADB/accessS.html?CNAME={cname}"
+        }]
+        target = f"https://www.jra.go.jp/JRADB/accessS.html?CNAME={cname}"
+        different = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=other"
+        self.assertTrue(profile_contains_reference_race(history, target))
+        self.assertNotEqual(reference_race_key(target), reference_race_key(different))
+
+    def test_reference_index_deduplicates_same_cname_across_host_variants(self):
+        cname = "pw01sde1009202604070420260921/4C"
+        runners = [
+            {
+                "horse_name": "A", "horse_number": 1, "race_date": "20261220",
+                "recent_history": [{
+                    "race_summary": "2026年9月21日 阪神 2歳未勝利",
+                    "race_result_url": f"https://www.jra.go.jp/JRADB/accessS.html?CNAME={cname}",
+                }],
+            },
+            {
+                "horse_name": "B", "horse_number": 2, "race_date": "20261220",
+                "recent_history": [{
+                    "race_summary": "2026年9月21日 阪神 2歳未勝利",
+                    "race_result_url": f"https://app.jra.jp/JRADB/accessS.html?CNAME={cname}",
+                }],
+            },
+        ]
+        refs = build_reference_index(runners, date(2026, 12, 20))
+        self.assertEqual(len(refs), 1)
+        only = next(iter(refs.values()))
+        self.assertEqual(len(only["appearances"]), 2)
 
 
 if __name__ == "__main__":

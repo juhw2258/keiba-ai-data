@@ -376,9 +376,10 @@ def main():
             "top3": result["top3"],
             "runners": result["runners"],
         })
+        # Every runner contributes to the reference race's field pre-race
+        # ability component. Do not restrict profile collection to top finishers
+        # or follow-up-priority horses; that silently biases race strength.
         for horse in result["runners"]:
-            if not is_relevant_followup_horse(horse, result["runners"]):
-                continue
             profile_url = horse.get("horse_profile_url")
             profile_key = horse_profile_key(profile_url)
             if profile_key:
@@ -400,6 +401,9 @@ def main():
         "unique_reference_race_count": len(references),
         "reference_races_fetched": len(reference_results),
         "unique_reference_priority_horse_profiles": len(profile_jobs),
+                    "unique_reference_field_horse_profiles": len(profile_jobs),
+        "unique_reference_field_horse_profiles": len(profile_jobs),
+        "reference_field_horses_without_profile_url": sum(1 for race in reference_results for horse in race["runners"] if not horse.get("horse_profile_url")),
         "reused_target_runner_profiles": 0,
         "target_runner_profiles_deep_fetched": target_runner_profiles_deep_fetched,
         "stage": "reference_races_complete_priority_profiles_pending",

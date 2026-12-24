@@ -847,6 +847,24 @@ class ProvisionalRankingTests(unittest.TestCase):
             self.assertEqual(result["races"][0]["entry_card_conditions"]["going"],"良")
             self.assertEqual(horse["condition_fit_evidence"]["target"]["going"],"良")
             self.assertTrue(horse["condition_fit_evidence"]["official_track_condition"]["going_conflict"])
+            legacy_scores={"horses":[{"horse_number":1,"horse_name":"テスト馬","rank":1,
+                "opponent_level_average":100.0,"opponent_level_peak":100.0,
+                "opponent_level_coverage":1.0,"reference_race_count":99,
+                "scored_reference_race_count":99}],"reference_races":[
+                {"race_url":"https://sp.jra.jp/test","strength_score":100.0}]}
+            (root/"legacy-opponents.json").write_text(
+                json.dumps(legacy_scores,ensure_ascii=False),encoding="utf-8")
+            ignored=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/"scripts"/"jra_provisional_ranking.py"),
+                "--source",str(root/"source.json"),"--opponent-data",str(root/"tracked.json"),
+                "--opponents",str(root/"legacy-opponents.json"),
+                "--track-conditions",str(root/"track.json"),
+                "--output",str(root/"with-legacy-file.json")],check=False,capture_output=True,text=True)
+            self.assertEqual(ignored.returncode,0,ignored.stderr)
+            ignored_result=json.loads((root/"with-legacy-file.json").read_text(encoding="utf-8"))
+            ignored_horse=ignored_result["races"][0]["ranking"][0]
+            self.assertEqual(ignored_horse["provisional_score"],horse["provisional_score"])
+            self.assertEqual(ignored_horse["rank"],horse["rank"])
+            self.assertFalse(ignored_result["legacy_opponent_numeric_scores_loaded"])
 
 
     def test_two_year_old_debut_maiden_workout_is_stronger(self):

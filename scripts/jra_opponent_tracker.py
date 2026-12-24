@@ -190,12 +190,13 @@ def split_reference_horse_history(
             run_date > race_date and target_cutoff is not None
             and run_date < target_cutoff and run.get("race_result_url")
         ):
-            subsequent.append(record)
+            if not is_non_start_result(record):
+                subsequent.append(record)
     prior.sort(key=lambda x: x["date"], reverse=True)
     subsequent.sort(key=lambda x: x["date"])
-    # Extra candidates allow a cancellation revealed only by the official
-    # result page to be skipped without losing the next actual start.
-    return prior[:8], subsequent[:2]
+    # Keep extra later-start candidates: official enrichment may reveal a
+    # scratched result that the profile summary did not identify.
+    return prior[:8], subsequent[:8]
 
 def reference_target_cutoff(reference: dict, explicit_target_date: date | None) -> date | None:
     """Use the earliest target date among appearances to prevent future-result leakage."""

@@ -375,16 +375,14 @@ def score_reference_race(race: dict) -> dict:
         for k in raw_components
     }
     available_weight = sum(effective_weights.values())
-    # Component weights are fixed. A missing 20% field-pre-race component
-    # must not be redistributed to other components and inflate the race score.
-    # Coverage reduces that component's contribution proportionally; the score
-    # remains on the same 0-100 scale for every reference race.
+    # Preserve the documented rule: use confirmed components only and
+    # re-normalize their configured weights. Missing evidence is not a zero.
     total = (
-        round(sum(raw_components[k] * effective_weights[k] for k in raw_components if raw_components[k] is not None), 1)
+        round(sum(raw_components[k] * effective_weights[k] for k in raw_components if raw_components[k] is not None) / available_weight, 1)
         if available_weight >= 0.25 else None
     )
     components = {
-        k: (round(value * effective_weights[k], 2) if value is not None and total is not None else None)
+        k: (round(value * effective_weights[k] / available_weight, 2) if value is not None and total is not None else None)
         for k, value in raw_components.items()
     }
     coverage = {

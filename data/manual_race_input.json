@@ -1,135 +1,135 @@
 {
   "date": "2026-12-20",
-  "venue": "中山",
+  "venue": "阪神",
   "race_number": 2,
   "race_title": "2歳未勝利",
   "conditions": {
     "surface": "ダート",
-    "distance_m": 1800,
+    "distance_m": 1200,
     "direction": "右",
-    "going": "重",
+    "going": "稍重",
     "class": "2歳未勝利"
   },
   "runners": [
     {
       "horse_number": 1,
-      "horse_name": "フェデュデスタン"
+      "horse_name": "ニホンピロブルース"
     },
     {
       "horse_number": 2,
-      "horse_name": "スペシャルブレンド"
+      "horse_name": "スターペスアサミ"
     },
     {
       "horse_number": 3,
-      "horse_name": "サンプラザマツモト"
+      "horse_name": "カツダルマ"
     },
     {
       "horse_number": 4,
-      "horse_name": "クリムゾンペタル"
+      "horse_name": "ニドヅケキンシ"
     },
     {
       "horse_number": 5,
-      "horse_name": "ロジグローリー"
+      "horse_name": "タイガーストリート"
     },
     {
       "horse_number": 6,
-      "horse_name": "ルミエールノット"
+      "horse_name": "キュウダイメ"
     },
     {
       "horse_number": 7,
-      "horse_name": "タカシーズ"
+      "horse_name": "トップエンドパワー"
     },
     {
       "horse_number": 8,
-      "horse_name": "コスモセイント"
+      "horse_name": "タマコイファルコン"
     },
     {
       "horse_number": 9,
-      "horse_name": "フレンドクール"
+      "horse_name": "タイセイプリュム"
     },
     {
       "horse_number": 10,
-      "horse_name": "グランレーヴ"
+      "horse_name": "ダルマレッド"
     },
     {
       "horse_number": 11,
-      "horse_name": "アニマルセンス"
+      "horse_name": "ジャスコヒラリアス"
     },
     {
       "horse_number": 12,
-      "horse_name": "リキマル"
+      "horse_name": "ガリー"
     },
     {
       "horse_number": 13,
-      "horse_name": "セレスタイト"
+      "horse_name": "カンソウシタイナ"
     },
     {
       "horse_number": 14,
-      "horse_name": "アークレイリ"
+      "horse_name": "トラゲット"
     },
     {
       "horse_number": 15,
-      "horse_name": "ハワイミソロジー"
+      "horse_name": "ホーショプレート"
     },
     {
       "horse_number": 16,
-      "horse_name": "プロテウス"
+      "horse_name": "ナムラレーヴ"
     }
   ],
   "market": {
     "source": "user_pasted_odds_2026-12-24",
     "horses": {
       "1": {
-        "win_odds": 134.5
+        "win_odds": 9.1
       },
       "2": {
-        "win_odds": 2.3
+        "win_odds": 254.5
       },
       "3": {
-        "win_odds": 104.7
+        "win_odds": 5.5
       },
       "4": {
-        "win_odds": 113.3
+        "win_odds": 408.4
       },
       "5": {
-        "win_odds": 95.3
+        "win_odds": 228.1
       },
       "6": {
-        "win_odds": 192.9
+        "win_odds": 2.4
       },
       "7": {
-        "win_odds": 659.8
+        "win_odds": 15.7
       },
       "8": {
-        "win_odds": 11.1
+        "win_odds": 206.9
       },
       "9": {
-        "win_odds": 347.4
+        "win_odds": 535.7
       },
       "10": {
-        "win_odds": 19.6
+        "win_odds": 132.1
       },
       "11": {
-        "win_odds": 690.2
+        "win_odds": 2.8
       },
       "12": {
-        "win_odds": 16.7
+        "win_odds": 319.2
       },
       "13": {
-        "win_odds": 15.8
+        "win_odds": 33.7
       },
       "14": {
-        "win_odds": 3.7
+        "win_odds": 19.8
       },
       "15": {
-        "win_odds": 166.6
+        "win_odds": 36.2
       },
       "16": {
-        "win_odds": 4
+        "win_odds": 373.5
       }
     }
   },
-  "fixture_note": "ユーザー貼付の2026-12-20中山2R・2歳未勝利ダート1800mの出馬表・過去走・単勝オッズ・調教情報。JRA公式出馬表CNAMEを確認して取得対象を修正。工程①暫定能力ランキングには過去走データのみを使用し、調教を混入させない。レース結果は予想材料に使用しない。 JRA公式出馬表の掲載終了後のため、JRA公式成績ページを出走馬一覧の照合元として指定。現在のレース結果は能力採点・予想材料に使用せず、出走馬の特定と過去走取得のためだけに使用。 調教原文はこの会話のユーザー貼付データを後段で独立評価するため、工程①の入力から除外（暫定能力点に調教を混入させない）。",
-  "cname": "pw01dde1006202605060220261220/04",
-  "official_result_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605060220261220/C0"
+  "fixture_note": "ユーザー貼付の2026-12-20阪神2R・2歳未勝利ダート1200mの出馬表、過去走、単勝オッズ、調教情報。工程①暫定能力ランキングには過去走データのみを使用し、調教を混入させない。過去対戦レベルランキングは独立した単独ランキングとして出力する。レース結果は能力採点・過去対戦評価に使用せず、出走馬の照合と過去走取得のためだけに使用する。調教原文は今回の依頼ではランキング対象外のため入力から除外する。",
+  "cname": "pw01dde1009202605060220261220/A9",
+  "official_result_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605060220261220/C0"
 }

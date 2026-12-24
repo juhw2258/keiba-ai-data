@@ -288,11 +288,24 @@ def build_reference_index(runners: list[dict], target_date: date | None) -> dict
                 "race_date": race_date.isoformat(),
                 "appearances": [],
             })
-            item["appearances"].append({
+            appearance = {
                 "horse_name": runner.get("horse_name"),
                 "horse_number": runner.get("horse_number"),
                 "target_date": runner_target_date.isoformat(),
-            })
+            }
+            appearance_identity = (
+                str(appearance.get("horse_number") or ""),
+                normalized_horse_name(appearance.get("horse_name")),
+            )
+            existing_identities = {
+                (
+                    str(existing.get("horse_number") or ""),
+                    normalized_horse_name(existing.get("horse_name")),
+                )
+                for existing in item["appearances"]
+            }
+            if appearance_identity not in existing_identities:
+                item["appearances"].append(appearance)
     return references
 
 

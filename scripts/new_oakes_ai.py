@@ -660,10 +660,19 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
                               "expected_value": h.get("expected_value"),
                               "status": "calculated" if horse_no(h) in ev_rank else "odds_missing"}
                              for h in ev_order])
-    stage7 = status(7, odds_count == n and calibrated,
-                    assessments=[{"horse_number": horse_no(h), "horse_name": h.get("horse_name"),
-                                  "assessment": h.get("win_bet_assessment"),
-                                  "reason": h.get("win_bet_reason")} for h in rows])
+    stage7 = status(
+        7, odds_count == n,
+        odds_coverage=round(odds_count / n, 3),
+        source=(data.get("market") or {}).get("source"),
+        assessments=[{
+            "horse_number": horse_no(h),
+            "horse_name": h.get("horse_name"),
+            "win_odds": h.get("win_odds"),
+            "assessment": "取得済み" if num(h.get("win_odds")) is not None else "未取得",
+            "reason": "単勝オッズ取得済み。勝率・期待値は後工程で評価"
+                      if num(h.get("win_odds")) is not None else "単勝オッズ未取得",
+        } for h in rows]
+    )
     reference_rows_by_url = {}
     for horse in rows:
         for reference in horse.get("opponent_reference_races", []) or []:
@@ -866,8 +875,10 @@ def render_markdown(race: dict[str, Any]) -> str:
     confidence_text = f"{race.get('race_confidence_grade', '保留')}（{race.get('race_confidence_score', '未算出')}・{confidence_label}）"
     axis_text = "ChatGPT判断待ち" if assistant_pending else "・".join(race.get("conclusion", {}).get("axis", [])) or "該当なし"
     ev_text = "ChatGPT判断待ち" if assistant_pending else race.get("conclusion", {}).get("expected_value_s") or "該当なし"
-    win_text = ("ChatGPT判断待ち" if assistant_pending
-                else (race.get("conclusion", {}).get("win_bet") or race.get("conclusion", {}).get("win_bet_status", "不可")))
+    stage7 = status_by_stage.get(7, {})
+    stage7_assessments = stage7.get("assessments", [])
+    odds_complete = stage7.get("status") == "complete"
+    win_text = "全頭の単勝オッズ取得済み" if odds_complete else "単勝オッズ一部未取得"
     pace_text = (f"ChatGPT判断待ち（機械暫定：{race.get('race_shape')}）"
                  if assistant_pending else race.get("race_shape", "材料不足"))
     lines = [
@@ -876,12 +887,20 @@ def render_markdown(race: dict[str, Any]) -> str:
         "## 2 ペース", pace_text,
         "## 3 軸", axis_text,
         "## 4 期待値S", "ChatGPT判断待ち" if assistant_pending else ev_text,
-        "## 5 単勝評価", f"- 単勝評価：{win_text}",
+        "## 5 単勝評価", f"- 単勝オッズ：{win_text}",
+        "|馬番|馬名|単勝オッズ|取得状況|",
+        "|---:|---|---:|---|",
     ]
+    for item in stage7_assessments:
+        lines.append(
+            f"|{item.get('horse_number', '-')}|{item.get('horse_name', '-')}|"
+            f"{item.get('win_odds') if item.get('win_odds') is not None else '-'}|"
+            f"{item.get('assessment', '未取得')}|"
+        )
     if not assistant_pending:
         lines += [
-            "勝率・3着以内率・期待値ランキング：全頭比較",
-            "|期待値順|馬番|馬名|単勝オッズ|勝率|3着以内率|期待値|単勝|",
+            "勝率・3着以内率・期待値ランキング（後工程評価）：全頭比較",
+            "|期待値順|馬番|馬名|単勝オッズ|勝率|3着以内率|期待値|後工程単勝判断|",
             "|---:|---:|---|---:|---:|---:|---:|---|",
         ]
         for item in status_by_stage.get(6, {}).get("ranking", []):

@@ -246,7 +246,7 @@ def assess(reference: dict | None) -> dict:
         }
 
     adapted = adapt_reference_for_scorer(reference)
-    scored = score_reference_race(adapted)
+    scored = score_reference_race(adapted, use_career_peak=True)
     level, reason = classify_score(scored)
     evidence = evidence_summary(reference, scored)
     evidence["weighted_evidence_coverage"] = scored.get("available_component_weight")

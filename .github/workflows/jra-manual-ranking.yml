@@ -381,6 +381,13 @@ jobs:
       - name: Reuse exact Stage 1 base ranking in ranking-only mode
         if: steps.mode.outputs.ranking_only == 'true'
         run: cp jra_base_provisional_ranking.json jra_provisional_ranking.json
+      - name: Build independent qualitative Stage 2 opponent-level table
+        if: success()
+        run: >-
+          python scripts/jra_qualitative_opponent_levels.py
+          --ranking jra_provisional_ranking.json
+          --opponent-data jra_opponent_data.json
+          --output independent_opponent_levels.json
       - name: Prepare independent 12-stage analysis packet
         if: success()
         run: |
@@ -396,13 +403,6 @@ jobs:
           if [ -f jra_track_conditions.json ]; then HANDOFF_ARGS+=(--track-conditions jra_track_conditions.json); fi
           if [ -f data/jra_track_bias.json ]; then HANDOFF_ARGS+=(--track-bias data/jra_track_bias.json); fi
           python scripts/independent_prediction_handoff.py "${HANDOFF_ARGS[@]}"
-      - name: Build independent qualitative Stage 2 opponent-level table
-        if: success()
-        run: >-
-          python scripts/jra_qualitative_opponent_levels.py
-          --ranking jra_provisional_ranking.json
-          --opponent-data jra_opponent_data.json
-          --output independent_opponent_levels.json
       - name: Measure input-to-independent-Stage-1-ranking
         if: always()
         run: |

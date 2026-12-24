@@ -100,6 +100,8 @@ class NewOakesPipelineTests(unittest.TestCase):
 
     def test_opponent_stage_requires_complete_unique_reference_field_prior_coverage(self):
         for horse in self.race["ranking"]:
+            horse["opponent_reference_race_count"] = 1
+            horse["opponent_level_coverage"] = 1.0
             horse["opponent_reference_races"] = [{
                 "race_url": "https://jra.test/shared-reference",
                 "race_strength_evidence_coverage": {"field_prior_history": 1.0},
@@ -125,6 +127,24 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertEqual(stage8["reference_scoring_coverage"], 0.75)
         self.assertEqual(stage8["reference_races_with_complete_scoring_evidence"], 1)
 
+
+
+
+    def test_opponent_stage_is_partial_when_any_horse_has_unfetched_reference_races(self):
+        for horse in self.race["ranking"]:
+            horse["opponent_reference_race_count"] = 2
+            horse["opponent_level_coverage"] = 1.0
+            horse["opponent_reference_races"] = [{
+                "race_url": "https://jra.test/shared-reference",
+                "race_strength_evidence_coverage": {"field_prior_history": 1.0},
+                "race_strength_coverage": 1.0,
+            }]
+        self.race["ranking"][0]["opponent_level_coverage"] = 0.5
+        result = self.build()
+        stage8 = next(x for x in result["stage_status"] if x["stage"] == 8)
+        self.assertEqual(stage8["status"], "partial")
+        self.assertEqual(stage8["horse_reference_coverage"], 0.833)
+        self.assertEqual(stage8["horses_with_complete_reference_coverage"], 2)
 
 
     def test_opponent_stage_ties_use_average_only_and_preserve_target_order(self):

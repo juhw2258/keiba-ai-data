@@ -569,6 +569,31 @@ def main() -> None:
     main_client = JRAClient(delay_seconds=args.delay, cache_dir=args.cache_dir)
     errors = []
 
+    def calendar_race_cards(day):
+        """Recover exact, server-issued race-card CNAMEs from the official JRA date calendar."""
+        url = CALENDAR_BASE.format(
+            year=day.year, month=f"{day.month:02d}", date=f"{day.month:02d}{day.day:02d}"
+        )
+        soup = main_client.get_soup(url)
+        cards = {}
+        for tag in soup.find_all(True):
+            cname = cname_from_tag(tag)
+            if not cname or not cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd")):
+                continue
+            meta = race_meta_from_cname(cname)
+            if not meta or meta["date"] != day.strftime("%Y%m%d"):
+                continue
+            if args.venue and meta["venue"] != args.venue:
+                continue
+            if args.race_number is not None and meta["race_number"] != args.race_number:
+                continue
+            cards[cname] = {
+                "cname": cname, "date": meta["date"], "venue": meta["venue"],
+                "race_label": f"{meta['race_number']}R", "race_number": meta["race_number"],
+                "url": card_url(cname), "schedule_source": "JRA_official_date_calendar",
+            }
+        return cards
+
     def calendar_meetings(day):
         url = CALENDAR_BASE.format(
             year=day.year, month=f"{day.month:02d}", date=f"{day.month:02d}{day.day:02d}"
@@ -803,6 +828,29 @@ def main() -> None:
                 "kind": "official_schedule_json",
                 "error": str(exc),
                 "requested_date": schedule_date,
+            })
+
+    # Historical-date startup fallback: the live meeting menu is volatile and
+    # may omit completed meetings. Retry against JRA's official date calendar,
+    # accepting only exact race-card CNAMEs present in official page links.
+    if not races and target_date:
+        try:
+            from datetime import datetime as _datetime
+            target_day = _datetime.strptime(target_date, "%Y%m%d").date()
+            calendar_cards = calendar_race_cards(target_day)
+            races.update(calendar_cards)
+            selector_debug.append({
+                "source": "JRA_official_date_calendar",
+                "target_date": target_date,
+                "race_cards_found": len(calendar_cards),
+            })
+            if calendar_cards:
+                errors = [item for item in errors if item.get("kind") != "meeting_discovery"]
+        except Exception as exc:
+            errors.append({
+                "kind": "official_date_calendar_fallback",
+                "error": str(exc),
+                "requested_date": target_date,
             })
 
     # A venue's initial selector CNAME can be a menu shell rather than the

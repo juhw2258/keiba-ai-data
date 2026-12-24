@@ -134,6 +134,8 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(scored["component_raw_scores"]["race_content"], 40.0)
         self.assertIsNotNone(scored["strength_score"])
         self.assertEqual(scored["evidence_coverage"]["weighted_component_coverage"], 0.25)
+        # Missing 20% field-pre-race evidence must not be redistributed.
+        self.assertEqual(scored["strength_score"], 10.3)
 
     def test_later_g1_win_is_major_evidence(self):
         win = {"race_summary": "秋華賞 GⅠ", "result_summary": "1着"}

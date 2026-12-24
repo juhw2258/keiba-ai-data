@@ -187,9 +187,20 @@ def classify_score(scored: dict) -> tuple[str, str]:
         return "評価材料不足", "相手水準を判定するための検証済み根拠が不足している。未取得情報を低評価には置き換えていない。"
 
     raw = scored.get("component_raw_scores") or {}
-    # The established legacy score bands provide the high/standard boundaries.
-    # Very-low is reserved for convergent weak evidence across class, field
-    # history and follow-up results; a maiden/debut label alone never triggers it.
+    # Race class is contextual information, not evidence that the opponents
+    # themselves were weak. In particular, DEBUT/MAIDEN class baselines must
+    # never count toward the independent weak-evidence threshold.
+    weak_keys = (
+        "field_pre_race_ability",
+        "top3_later_achievements",
+        "relevant_4_5_later_achievements",
+        "race_content",
+    )
+    weak_count = sum(
+        raw.get(key) is not None and float(raw[key]) <= 42
+        for key in weak_keys
+    )
+
     if value >= 85:
         level = "最上位"
     elif value >= 72:
@@ -198,17 +209,24 @@ def classify_score(scored: dict) -> tuple[str, str]:
         level = "高い"
     elif value >= 47:
         level = "標準"
+    elif weak_count >= 3:
+        level = "とても低い"
+    elif weak_count >= 2:
+        level = "低い"
     else:
-        weak_components = [
-            raw.get("race_grade") is not None and raw["race_grade"] <= 52,
-            raw.get("field_pre_race_ability") is not None and raw["field_pre_race_ability"] <= 42,
-            raw.get("top3_later_achievements") is not None and raw["top3_later_achievements"] <= 42,
-            raw.get("relevant_4_5_later_achievements") is not None and raw["relevant_4_5_later_achievements"] <= 42,
-        ]
-        level = "とても低い" if sum(weak_components) >= 3 else "低い"
+        # A low absolute score can be caused by a low class baseline or
+        # immature 2yo evidence. Without at least two independent weak
+        # opponent-quality signals, do not label the race low.
+        level = "標準"
 
     coverage_label = "高い" if coverage >= 0.70 else "中程度" if coverage >= 0.55 else "限定的"
-    return level, f"既存のJRA対戦評価基準で、相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合。根拠充足度は{coverage_label}。"
+    if value < 47 and weak_count < 2:
+        detail = "総合点は低めだが、相手水準の低さを裏付ける独立根拠が2項目未満のため、低評価には分類していない。"
+    elif value < 47:
+        detail = f"相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が{weak_count}項目確認された。"
+    else:
+        detail = "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。"
+    return level, f"{detail} 根拠充足度は{coverage_label}。";
 
 
 def assess(reference: dict | None) -> dict:

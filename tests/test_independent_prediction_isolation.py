@@ -11,7 +11,7 @@ class IndependentPredictionIsolationTests(unittest.TestCase):
     def test_stage1_has_no_legacy_numeric_opponent_dependency(self):
         source = (ROOT / "scripts" / "jra_provisional_ranking.py").read_text(encoding="utf-8")
         self.assertNotIn("jra_opponent_scoring", source)
-        self.assertNotIn("--opponents", source)
+        self.assertIn('p.add_argument("--opponents",default=None,help="Legacy compatibility only; ignored and never loaded")', source)
         self.assertNotIn("strength_score", source)
         self.assertIn("opponent_level_average", source)  # legacy cached fields are explicitly stripped
         self.assertIn("obsolete_key", source)

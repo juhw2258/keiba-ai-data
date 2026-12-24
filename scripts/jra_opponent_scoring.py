@@ -504,6 +504,27 @@ def direct_head_to_head(reference_races: list[dict]) -> dict[tuple[str, str], di
     return output
 
 
+
+def rank_horse_opponent_levels(horses: list[dict]) -> list[dict]:
+    """Rank by average only; preserve source order for exact average ties."""
+    horses.sort(
+        key=lambda row: (
+            row["opponent_level_average"]
+            if row["opponent_level_average"] is not None else -1
+        ),
+        reverse=True,
+    )
+    rank = 0
+    for horse in horses:
+        if horse["opponent_level_average"] is not None:
+            rank += 1
+            horse["rank"] = rank
+            horse["opponent_level_status"] = "scored"
+        else:
+            horse["rank"] = None
+            horse["opponent_level_status"] = "evidence_insufficient"
+    return horses
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", default="jra_opponent_data.json")
@@ -569,19 +590,7 @@ def main():
             }),
             "reference_races": rows,
         })
-    horses.sort(key=lambda x: (
-        x["opponent_level_average"] if x["opponent_level_average"] is not None else -1,
-        x["opponent_level_peak"] if x["opponent_level_peak"] is not None else -1
-    ), reverse=True)
-    rank = 0
-    for horse in horses:
-        if horse["opponent_level_average"] is not None:
-            rank += 1
-            horse["rank"] = rank
-            horse["opponent_level_status"] = "scored"
-        else:
-            horse["rank"] = None
-            horse["opponent_level_status"] = "evidence_insufficient"
+    rank_horse_opponent_levels(horses)
 
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),

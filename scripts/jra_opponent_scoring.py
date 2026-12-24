@@ -637,6 +637,18 @@ def main():
         "unique_reference_races": len(scored),
         "horse_count_with_reference_scores": sum(1 for h in horses if h["opponent_level_average"] is not None),
         "reference_races_with_scores": sum(1 for r in scored if r["strength_score"] is not None),
+        "reference_races_with_complete_field_prior_history": sum(
+            1 for r in scored if (r.get("evidence_coverage") or {}).get("field_prior_history", 0) >= 1.0
+        ),
+        "average_field_prior_history_coverage": round(
+            sum((r.get("evidence_coverage") or {}).get("field_prior_history", 0) for r in scored) / len(scored), 3
+        ) if scored else 0.0,
+        "reference_races_with_complete_scoring_evidence": sum(
+            1 for r in scored if r.get("verified_component_weight", 0) >= 1.0
+        ),
+        "average_verified_component_weight": round(
+            sum(r.get("verified_component_weight", 0) for r in scored) / len(scored), 3
+        ) if scored else 0.0,
         "reference_races": scored,
         "horses": horses,
         "scoring_weights": {
@@ -668,9 +680,13 @@ def main():
         "scoring_version": output["scoring_version"],
         "unique_reference_races": len(scored),
         "horse_count": len(horses),
-        "full_field_career_coverage": sum(
+        "reference_races_with_4_5_followup_evidence": sum(
             x.get("evidence_coverage", {}).get("relevant_4_5_career", 0) > 0 for x in scored
         ),
+        "reference_races_with_complete_field_prior_history": output["reference_races_with_complete_field_prior_history"],
+        "average_field_prior_history_coverage": output["average_field_prior_history_coverage"],
+        "reference_races_with_complete_scoring_evidence": output["reference_races_with_complete_scoring_evidence"],
+        "average_verified_component_weight": output["average_verified_component_weight"],
         "output": args.output,
     }, ensure_ascii=False, indent=2))
 

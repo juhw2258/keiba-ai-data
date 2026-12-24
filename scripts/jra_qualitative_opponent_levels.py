@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from jra_opponent_scoring import class_tier, finish_position, score_reference_race
+import unicodedata
 
 LEVELS = ["最上位", "かなり高い", "高い", "標準", "低い", "とても低い", "評価材料不足"]
 TIER_LABEL = {
@@ -88,6 +88,157 @@ def adapt_reference_for_scorer(reference: dict) -> dict:
         row['next_starts'] = verified_next_starts(row)
         row['career_tracking_status'] = verified_tracking_status(row)
     return adapted
+
+def normalized_name(value: object) -> str:
+    return re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
+
+
+def finish_position(value: object) -> int | None:
+    match = re.search(r"(\\d+)着?", str(value or ""))
+    return int(match.group(1)) if match else None
+
+
+def race_tier(summary: object) -> str:
+    text = str(summary or "")
+    patterns = [
+        (("GⅠ", "G1"), "G1"), (("GⅡ", "G2"), "G2"),
+        (("GⅢ", "G3"), "G3"), (("リステッド", "L競走"), "LISTED"),
+        (("オープン", "OP"), "OPEN"), (("3勝クラス", "3勝"), "3WIN"),
+        (("2勝クラス", "2勝"), "2WIN"), (("1勝クラス", "1勝"), "1WIN"),
+        (("未勝利",), "MAIDEN"), (("新馬", "メイクデビュー"), "DEBUT"),
+    ]
+    for tokens, tier in patterns:
+        if any(token in text for token in tokens):
+            return tier
+    return "UNKNOWN"
+
+
+def verified_results(row: dict) -> list[dict]:
+    return [
+        item for item in (row.get("next_starts") or [])
+        if item.get("official_result_verified") is True
+        or item.get("official_result_status") == "verified"
+    ]
+
+
+def verified_prior_results(row: dict) -> list[dict]:
+    # Prior results were collected from JRA horse profiles and official result pages.
+    return [x for x in (row.get("prior_races") or []) if x.get("result_summary")]
+
+
+def opponent_achievement(row: dict) -> tuple[int, int, int]:
+    """Return counts of elite, strong and ordinary verified achievements."""
+    elite = strong = ordinary = 0
+    for item in verified_prior_results(row) + verified_results(row):
+        pos = finish_position(item.get("result_summary"))
+        tier = race_tier(item.get("race_summary"))
+        if pos is None:
+            continue
+        if tier in {"G1", "G2", "G3"} and pos <= 3:
+            elite += 1
+        elif tier in {"LISTED", "OPEN", "3WIN", "2WIN", "1WIN"} and pos <= 3:
+            strong += 1
+        elif pos == 1 or (pos <= 3 and tier in {"MAIDEN", "DEBUT"}):
+            ordinary += 1
+    return elite, strong, ordinary
+
+
+def own_performance_adjustment(subject: dict) -> int:
+    """Adjust opponent level for how the subject performed against that field."""
+    pos = finish_position(subject.get("finish"))
+    detail = str(subject.get("result_detail") or "")
+    if pos is None:
+        return 0
+    if pos == 1:
+        return 1
+    if pos <= 3:
+        return 1 if not re.search(r"大差|１０馬身|二桁馬身", detail) else 0
+    if pos <= 5:
+        return 0
+    if pos >= 10 or re.search(r"大差|１０馬身|二桁馬身", detail):
+        return -2
+    return -1
+
+
+def assess(reference: dict | None, target_horse_name: object = None) -> dict:
+    if not isinstance(reference, dict) or not reference.get("field"):
+        return {
+            "level": "評価材料不足",
+            "reason": "JRA公式の参考レース結果・出走馬情報を確認できていない。",
+            "evidence_status": "missing",
+        }
+
+    field = reference.get("field") or []
+    target = normalized_name(target_horse_name)
+    matched = [h for h in field if normalized_name(h.get("horse_name")) == target]
+    if not target or len(matched) != 1:
+        return {
+            "level": "評価材料不足",
+            "reason": "対象馬と参考レース公式結果の馬名を一意に照合できない。",
+            "evidence_status": "identity_unverified",
+        }
+    subject = matched[0]
+    rivals = [h for h in field if normalized_name(h.get("horse_name")) != target]
+    rival_evidence = [opponent_achievement(h) for h in rivals]
+    elite = sum(x[0] for x in rival_evidence)
+    strong = sum(x[1] for x in rival_evidence)
+    ordinary = sum(x[2] for x in rival_evidence)
+    verified_rivals = sum(bool(verified_prior_results(h) or verified_results(h)) for h in rivals)
+    if verified_rivals == 0:
+        return {
+            "level": "評価材料不足",
+            "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+            "evidence_status": "insufficient_opponent_evidence",
+            "subject_finish": finish_position(subject.get("finish")),
+        }
+
+    # Ordinal evidence rules: no numeric composite score and no race-class shortcut.
+    if elite >= 2 or (elite >= 1 and strong >= 2):
+        base = 0
+        basis = "相手に重賞上位実績馬が複数、または重賞実績馬と上級条件上位馬が確認できる。"
+    elif elite >= 1 or strong >= 3:
+        base = 1
+        basis = "相手に重賞上位実績馬、または上級条件で複数の上位実績馬が確認できる。"
+    elif strong >= 1 or ordinary >= 3:
+        base = 2
+        basis = "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。"
+    elif ordinary >= 1 or verified_rivals >= max(3, len(rivals) // 3):
+        base = 3
+        basis = "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。"
+    else:
+        base = 4
+        basis = "確認できた相手の上位実績が少なく、相手水準は低め。"
+
+    adjustment = own_performance_adjustment(subject)
+    level_index = max(0, min(5, base - adjustment))
+    # Do not call a field "very low" from absence of evidence; require broad,
+    # independently verified weak career records among the opponents.
+    if base == 4 and verified_rivals >= max(5, len(rivals) // 2) and elite == 0 and strong == 0 and ordinary == 0:
+        level_index = 5
+    level = LEVELS[level_index]
+    pos = finish_position(subject.get("finish"))
+    own_text = (
+        f"対象馬は{pos}着で、相手に対する実戦結果を反映した。"
+        if pos is not None else "対象馬の着順が確認できず、本人の走りによる補正は行っていない。"
+    )
+    return {
+        "level": level,
+        "reason": f"{basis} {own_text}",
+        "evidence_status": "assessed",
+        "reference_race_class": race_tier(reference.get("race_summary")),
+        "evidence": {
+            "opponents_checked": len(rivals),
+            "opponents_with_verified_career_results": verified_rivals,
+            "opponent_elite_achievements": elite,
+            "opponent_strong_achievements": strong,
+            "opponent_ordinary_achievements": ordinary,
+            "subject_finish": pos,
+            "subject_result_detail": subject.get("result_detail"),
+            "subject_performance_adjustment": adjustment,
+        },
+        "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。",
+    }
+
 
 def result_margin_seconds(detail: object) -> float | None:
     """Read official parenthesized winning margin when expressed in seconds."""
@@ -275,7 +426,7 @@ def build(ranking: dict, opponent_data: dict) -> dict:
             runs_out = []
             for index, run in enumerate((horse.get("past_runs") or [])[:4]):
                 key = canonical_race_key(run.get("race_url"))
-                assessment = assess(references.get(key) if key else None)
+                assessment = assess(references.get(key) if key else None, horse.get("horse_name"))
                 if assessment["level"] == "評価材料不足":
                     insufficient += 1
                 total_runs += 1

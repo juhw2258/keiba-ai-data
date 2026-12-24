@@ -600,5 +600,20 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(points, scoring.performance_points(runs[2]))
         self.assertGreater(points, scoring.performance_points(runs[0]))
 
+    def test_stage2_achievement_scale_recognizes_maiden_and_one_win_success(self):
+        maiden_win = scoring.stage2_performance_points({
+            "race_summary": "2歳未勝利", "result_summary": "1着"
+        })
+        one_win_win = scoring.stage2_performance_points({
+            "race_summary": "2歳1勝クラス", "result_summary": "1着"
+        })
+        one_win_third = scoring.stage2_performance_points({
+            "race_summary": "2歳1勝クラス", "result_summary": "3着"
+        })
+        self.assertEqual(maiden_win, 64.0)
+        self.assertEqual(one_win_win, 72.0)
+        self.assertEqual(one_win_third, 66.0)
+        self.assertGreater(one_win_win, maiden_win)
+
 if __name__ == "__main__":
     unittest.main()

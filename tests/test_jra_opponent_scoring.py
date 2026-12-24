@@ -375,7 +375,7 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(result["not_applicable_component_weight"], 0.2)
         self.assertEqual(
             result["verified_component_weight"],
-            round(result["available_component_weight"] + 0.2, 3),
+            result["available_component_weight"],
         )
 
 

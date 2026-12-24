@@ -121,6 +121,10 @@ class JRARaceMetricsTests(unittest.TestCase):
                 requests.HTTPError("403 Forbidden"),
                 response,
             ])
+            client.session.post = MagicMock(side_effect=[
+                requests.HTTPError("403 Forbidden"),
+                requests.HTTPError("403 Forbidden"),
+            ])
             page = client.post_cname("sw01dde1006202605080120261227/BB")
             self.assertIn("出馬表", page.get_text())
             self.assertEqual(client.session.get.call_count, 2)

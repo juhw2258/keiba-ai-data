@@ -447,11 +447,7 @@ def score_reference_race(race: dict) -> dict:
         "not_applicable_component_weight": round(
             FIELD_PRE_WEIGHT if field_pre_history_status == "not_applicable_no_prior_starts" else 0.0, 3
         ),
-        "verified_component_weight": round(
-            available_weight + (
-                FIELD_PRE_WEIGHT if field_pre_history_status == "not_applicable_no_prior_starts" else 0.0
-            ), 3
-        ),
+        "verified_component_weight": round(available_weight, 3),
         "evidence_coverage": coverage,
         "field_pre_race_history_status": field_pre_history_status,
         "field_pre_race_eligible_horse_count": field_pre_eligible_count,

@@ -9,6 +9,7 @@ on:
     branches: [main, systemize/new-oakes-12-stage-output]
     paths:
       - 'data/manual_race_input.json'
+      - 'scripts/jra_qualitative_opponent_levels.py'
   workflow_dispatch:
     inputs:
       manual_input_path:

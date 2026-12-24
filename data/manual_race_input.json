@@ -129,7 +129,7 @@
       }
     }
   },
-  "fixture_note": "ユーザー貼付の2026-12-20阪神2R・2歳未勝利ダート1200mの出馬表、過去走、単勝オッズ、調教情報。工程①暫定能力ランキングには過去走データのみを使用し、調教を混入させない。過去対戦レベルランキングは独立した単独ランキングとして出力する。レース結果は能力採点・過去対戦評価に使用せず、出走馬の照合と過去走取得のためだけに使用する。調教原文は今回の依頼ではランキング対象外のため入力から除外する。 JRAの開催日程から公式発行CNAMEを自動取得する。 CNAMEをJRA公式モバイル出馬表の正規値に修正。 JRA公式PC版出馬表CNAMEに切替。 JRA公式出馬表の別発行CNAMEを使用。 JRA公式の対象レース結果URLをentry identity専用として直接指定。結果由来の着順・走破時計等は採点に使わず、出走馬プロフィールリンク取得のみに使用する。 Retry after Stage 1-only workflow path correction.",
+  "fixture_note": "ユーザー貼付の2026-12-20阪神2R・2歳未勝利ダート1200mの出馬表、過去走、単勝オッズ、調教情報。工程①暫定能力ランキングには過去走データのみを使用し、調教を混入させない。過去対戦レベルランキングは独立した単独ランキングとして出力する。レース結果は能力採点・過去対戦評価に使用せず、出走馬の照合と過去走取得のためだけに使用する。調教原文は今回の依頼ではランキング対象外のため入力から除外する。 JRAの開催日程から公式発行CNAMEを自動取得する。 CNAMEをJRA公式モバイル出馬表の正規値に修正。 JRA公式PC版出馬表CNAMEに切替。 JRA公式出馬表の別発行CNAMEを使用。 JRA公式の対象レース結果URLをentry identity専用として直接指定。結果由来の着順・走破時計等は採点に使わず、出走馬プロフィールリンク取得のみに使用する。 Retry after Stage 1-only workflow path correction. Retry after ranking-only preparation import correction.",
   "cname": "pw01dde1009202605060220261220/E2",
   "official_result_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605060220261220/9E",
   "ranking_only": true

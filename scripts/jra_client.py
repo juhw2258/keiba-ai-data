@@ -273,7 +273,7 @@ class JRAClient:
         )
         is_menu = any(token in cname for token in ("dli", "drl")) or is_result_menu
         expected_menu_prefix = (
-            r"(?:sw|pw)01sde[A-Za-z0-9/]+"
+            r"(?:sw|pw)01s(?:de|rl)[A-Za-z0-9/]+"
             if is_result_menu else r"(?:sw|pw)01drl[A-Za-z0-9/]+"
         )
         hosts = (

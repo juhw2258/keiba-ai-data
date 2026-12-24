@@ -22,7 +22,7 @@ from jra_client import JRAClient, jra_action_url, parse_final_3f
 
 BASE = "https://sp.jra.jp/JRADB/accessD.html"
 HOME = "https://www.jra.go.jp/"
-CALENDAR_BASE = "https://www.jra.go.jp/keiba/calendar/{year}/{month}/{date}.html"
+CALENDAR_BASE = "https://www.jra.go.jp/keiba/calendar{year}/{year}/{month}/{date}.html"
 TRACK_CODES = {"札幌":"01","函館":"02","福島":"03","新潟":"04","東京":"05","中山":"06","中京":"07","京都":"08","阪神":"09","小倉":"10"}
 
 

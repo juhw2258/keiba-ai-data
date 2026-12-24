@@ -51,6 +51,17 @@ def verified_next_starts(row: dict) -> list[dict]:
     ]
 
 
+def verified_tracking_status(row: dict) -> str:
+    if verified_next_starts(row):
+        return "found"
+    if row.get("next_starts"):
+        return "unreadable_next_start"
+    status = str(row.get("career_tracking_status") or "")
+    if status in {"no_later_start_in_profile_history", "verified_no_later_start"}:
+        return "no_later_start_in_profile_history"
+    return "insufficient_history"
+
+
 def adapt_reference_for_scorer(reference: dict) -> dict:
     adapted = dict(reference)
     field = list(reference.get("field") or [])
@@ -65,11 +76,12 @@ def adapt_reference_for_scorer(reference: dict) -> dict:
         adapted["top3_followup"].append({
             **row,
             "next_starts": verified_next_starts(row),
-            "next_start_status": row.get("career_tracking_status"),
+            "next_start_status": verified_tracking_status(row),
         })
     # Its relevant 4th/5th analysis reads the field rows directly.
     for row in field:
         row["next_starts"] = verified_next_starts(row)
+        row["career_tracking_status"] = verified_tracking_status(row)
     return adapted
 
 

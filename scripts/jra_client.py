@@ -329,6 +329,12 @@ class JRAClient:
                     )
                     message = str(exc).lower()
                     if "403" in message or "forbidden" in message or "401" in message:
+                        # Some JRA hosts reject query-string GETs from cloud
+                        # runners but still accept the site's original form POST.
+                        # Do not abandon the host until both POST field spellings
+                        # have been attempted.
+                        if method == "GET":
+                            continue
                         break
                     continue
 
@@ -473,9 +479,39 @@ class JRAClient:
             try:
                 candidate_soup = self.get_soup(candidate_url)
             except requests.RequestException as exc:
-                # A transient 403/429/5xx on one official JRA host must not
-                # prevent trying the equivalent official hosts below.
+                # JRA sometimes blocks query-string GETs from cloud runners while
+                # accepting the equivalent official form POST. Try POST on the
+                # same host before moving to another official host.
                 attempted.append(f"{candidate_url} -> {type(exc).__name__}: {exc}")
+                message = str(exc).lower()
+                if cname and ("403" in message or "forbidden" in message or "401" in message):
+                    for field_name in ("cname", "CNAME"):
+                        attempted.append(f"POST https://{host}/JRADB/accessS.html [{field_name}] after GET block")
+                        try:
+                            posted = self.post_endpoint_soup("accessS.html", cname, host, field_name)
+                        except requests.RequestException as post_exc:
+                            attempted.append(f"POST {host} [{field_name}] -> {type(post_exc).__name__}: {post_exc}")
+                            continue
+                        posted_tables = posted.find_all("table")
+                        posted_table = max(
+                            posted_tables,
+                            key=lambda t: sum(
+                                1 for a in t.find_all("a")
+                                if jra_action_url(a, f"https://{host}/JRADB/accessS.html?CNAME={cname}", "accessU.html")
+                            ),
+                            default=None,
+                        )
+                        if posted_table is not None and any(
+                            jra_action_url(a, f"https://{host}/JRADB/accessS.html?CNAME={cname}", "accessU.html")
+                            for a in posted_table.find_all("a")
+                        ):
+                            url, soup, table = (
+                                f"https://{host}/JRADB/accessS.html?CNAME={cname}",
+                                posted, posted_table,
+                            )
+                            break
+                    if table is not None:
+                        break
                 continue
             candidate_tables = candidate_soup.find_all("table")
             candidate_table = max(

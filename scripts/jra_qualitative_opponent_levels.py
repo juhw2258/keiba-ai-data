@@ -45,11 +45,11 @@ def race_url_map(payload: dict) -> dict:
 
 
 def normalized_name(value: object) -> str:
-    return re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
 
 
 def finish_position(value: object) -> int | None:
-    match = re.search(r"(\\d+)着?", str(value or ""))
+    match = re.search(r"(\d+)着?", str(value or ""))
     return int(match.group(1)) if match else None
 
 

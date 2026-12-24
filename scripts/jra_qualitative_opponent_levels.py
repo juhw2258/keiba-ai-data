@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Build the independent method's qualitative Stage 2 opponent-level table.
 
+Workflow-triggered validation enabled for this standalone Stage 2 module.
+
 Uses only the JRA-derived race-field and pre-race history evidence already
 collected by jra_opponent_tracker.py. It does not import the legacy numeric
 opponent scorer and never emits scores, averages, peaks, or rankings.

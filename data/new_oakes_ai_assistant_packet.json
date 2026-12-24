@@ -3,8 +3,8 @@
   "framework": "新オークスAI",
   "paid_api_used": false,
   "pipeline_timing": {
-    "started_at_utc": "2026-12-24T00:43:00+00:00",
-    "machine_handoff_created_at_utc": "2026-12-24T00:44:17.706901+00:00",
+    "started_at_utc": "2026-12-24T01:24:20+00:00",
+    "machine_handoff_created_at_utc": "2026-12-24T01:25:20.121890+00:00",
     "assistant_judgment_completed_at_utc": null,
     "timing_source": "chat_paste_commit_timestamp"
   },
@@ -84,19 +84,19 @@
             "rank": 2,
             "horse_number": "6",
             "horse_name": "キュウダイメ",
-            "score": 66.6
+            "score": 66.2
           },
           {
             "rank": 3,
             "horse_number": "3",
             "horse_name": "カツダルマ",
-            "score": 64.0
+            "score": 63.0
           },
           {
             "rank": 4,
             "horse_number": "11",
             "horse_name": "ジャスコヒラリアス",
-            "score": 53.9
+            "score": 53.6
           },
           {
             "rank": 5,
@@ -108,7 +108,7 @@
             "rank": 6,
             "horse_number": "14",
             "horse_name": "トラゲット",
-            "score": 47.6
+            "score": 47.0
           },
           {
             "rank": 7,
@@ -120,13 +120,13 @@
             "rank": 8,
             "horse_number": "16",
             "horse_name": "ナムラレーヴ",
-            "score": 40.8
+            "score": 40.1
           },
           {
             "rank": 9,
             "horse_number": "2",
             "horse_name": "スターペスアサミ",
-            "score": 38.5
+            "score": 38.2
           },
           {
             "rank": 10,
@@ -136,15 +136,15 @@
           },
           {
             "rank": 11,
-            "horse_number": "9",
-            "horse_name": "タイセイプリュム",
-            "score": 37.9
+            "horse_number": "5",
+            "horse_name": "タイガーストリート",
+            "score": 37.3
           },
           {
             "rank": 12,
-            "horse_number": "5",
-            "horse_name": "タイガーストリート",
-            "score": 37.6
+            "horse_number": "9",
+            "horse_name": "タイセイプリュム",
+            "score": 37.3
           },
           {
             "rank": 13,
@@ -156,13 +156,13 @@
             "rank": 14,
             "horse_number": "4",
             "horse_name": "ニドヅケキンシ",
-            "score": 36.2
+            "score": 35.5
           },
           {
             "rank": 15,
             "horse_number": "8",
             "horse_name": "タマコイファルコン",
-            "score": 31.1
+            "score": 30.8
           },
           {
             "rank": 16,
@@ -217,8 +217,8 @@
             "past_run_consistency": 100.0,
             "recent_score": 76.7,
             "trend": null,
-            "opponent_level_rank": 3,
-            "opponent_level_global_rank": 3,
+            "opponent_level_rank": 1,
+            "opponent_level_global_rank": 1,
             "opponent_level_average": 47.2,
             "opponent_level_peak": 47.2,
             "direct_head_to_head_score": 100.0,
@@ -267,6 +267,21 @@
                   "top3_later_achievements": null,
                   "relevant_4_5_later_achievements": null,
                   "race_content": 22.0
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 0.0,
+                  "relevant_4_5_later_achievements": 0.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 0.0,
+                  "relevant_4_5_career": 0.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.25,
+                  "scored": true
                 }
               }
             ],
@@ -440,10 +455,10 @@
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
             "probability_basis_score": 70.8,
-            "win_probability": 0.507,
-            "top3_probability": 0.9644,
+            "win_probability": 0.5302,
+            "top3_probability": 0.9693,
             "win_probability_band": "高",
-            "expected_value": 4.614,
+            "expected_value": 4.825,
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": 0.0,
@@ -482,7 +497,7 @@
             "ability_score_components": {
               "past_run_composite": 76.7,
               "past_run_weight": 0.7,
-              "opponent_level_average": 43.0,
+              "opponent_level_average": 41.7,
               "opponent_level_weight": 0.3,
               "opponent_evidence_confidence": {
                 "reliability": 0.75,
@@ -490,11 +505,11 @@
                 "reference_race_count": 1,
                 "scored_reference_race_count": 1,
                 "coverage": 1.0,
-                "mean_reference_confidence": 0.7,
-                "mean_verified_component_coverage": 0.683,
+                "mean_reference_confidence": 1.0,
+                "mean_verified_component_coverage": 0.791,
                 "status": "partial_opponent_evidence"
               },
-              "calculated_score": 66.6,
+              "calculated_score": 66.2,
               "complete": true
             },
             "past_run_peak": 76.7,
@@ -508,10 +523,10 @@
             "past_run_consistency": 100.0,
             "recent_score": 76.7,
             "trend": null,
-            "opponent_level_rank": 11,
-            "opponent_level_global_rank": 11,
-            "opponent_level_average": 43.0,
-            "opponent_level_peak": 43.0,
+            "opponent_level_rank": 12,
+            "opponent_level_global_rank": 12,
+            "opponent_level_average": 41.7,
+            "opponent_level_peak": 41.7,
             "direct_head_to_head_score": null,
             "direct_head_to_head_count": 0,
             "direct_head_to_head_wins": 0,
@@ -527,16 +542,31 @@
                 "race_summary": "2026年10月18日（日曜） 4回京都7日 発走時刻： 9時55分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （ダート・右）",
                 "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604070120261018/79",
                 "finish": 2,
-                "race_strength_score": 43.0,
+                "race_strength_score": 41.7,
                 "race_strength_band": "低め",
-                "race_strength_confidence": "中",
-                "race_strength_coverage": 0.683,
+                "race_strength_confidence": "高",
+                "race_strength_coverage": 0.791,
                 "race_strength_components": {
-                  "race_grade": 10.1,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 13.62,
-                  "relevant_4_5_later_achievements": 9.72,
-                  "race_content": 9.51
+                  "race_grade": 8.72,
+                  "field_pre_race_ability": 4.55,
+                  "top3_later_achievements": 11.77,
+                  "relevant_4_5_later_achievements": 8.39,
+                  "race_content": 8.22
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.5384615384615384,
+                  "top3_later_achievements": 0.6666666666666666,
+                  "relevant_4_5_later_achievements": 1.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.538,
+                  "top3_career": 0.667,
+                  "relevant_4_5_career": 1.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.791,
+                  "scored": true
                 }
               }
             ],
@@ -546,8 +576,8 @@
               "reference_race_count": 1,
               "scored_reference_race_count": 1,
               "coverage": 1.0,
-              "mean_reference_confidence": 0.7,
-              "mean_verified_component_coverage": 0.683,
+              "mean_reference_confidence": 1.0,
+              "mean_verified_component_coverage": 0.791,
               "status": "partial_opponent_evidence"
             },
             "condition_fit_score": 60.0,
@@ -585,7 +615,7 @@
                 "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
               }
             },
-            "provisional_score": 66.6,
+            "provisional_score": 66.2,
             "past_runs": [
               {
                 "race_summary": "2026年10月18日",
@@ -595,7 +625,7 @@
                   "finish": 2,
                   "field_size": 13,
                   "gap_lengths": 2.5,
-                  "race_level": 43.0,
+                  "race_level": 41.7,
                   "own_performance_score": 76.7,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -628,9 +658,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.683,
+                  "race_level_coverage": 0.791,
                   "race_level_confidence_scale": 1.0,
-                  "confidence_adjusted_race_level": 43.0,
+                  "confidence_adjusted_race_level": 41.7,
                   "time_evidence": {
                     "elapsed_seconds": 72.9,
                     "field_time_count": 13,
@@ -692,32 +722,32 @@
             "draw_fit_evidence": {
               "status": "target_draw_conditions_missing"
             },
-            "base_provisional_score": 66.6,
+            "base_provisional_score": 66.2,
             "track_bias_adjustment": 0.0,
             "track_bias_evidence": "阪神ダート：フラット",
             "combined_condition_adjustment": 0.0,
-            "condition_adjusted_score": 66.6,
+            "condition_adjusted_score": 66.2,
             "condition_adjusted_rank": 2,
             "condition_rank": 7,
             "rank": 2,
             "ranking_score_status": "scored",
-            "stage1_score": 66.6,
+            "stage1_score": 66.2,
             "stage1_rank": 2,
-            "final_score": 66.6,
+            "final_score": 66.2,
             "stage1_score_preserved": true,
             "market_implied_probability": 0.416667,
             "verified_day_bias_signal": 0.0,
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
-            "probability_basis_score": 67.35,
-            "win_probability": 0.2713,
-            "top3_probability": 0.8906,
+            "probability_basis_score": 66.95,
+            "win_probability": 0.2652,
+            "top3_probability": 0.891,
             "win_probability_band": "高",
-            "expected_value": 0.651,
+            "expected_value": 0.636,
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": 0.75,
-            "today_integrated_score": 67.35,
+            "today_integrated_score": 66.95,
             "today_fit_reasons": [
               "想定ペースとの相性が高い",
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
@@ -753,7 +783,7 @@
             "ability_score_components": {
               "past_run_composite": 74.4,
               "past_run_weight": 0.6,
-              "opponent_level_average": 48.3,
+              "opponent_level_average": 46.0,
               "opponent_level_weight": 0.4,
               "opponent_evidence_confidence": {
                 "reliability": 1.0,
@@ -761,11 +791,11 @@
                 "reference_race_count": 4,
                 "scored_reference_race_count": 4,
                 "coverage": 1.0,
-                "mean_reference_confidence": 0.7,
-                "mean_verified_component_coverage": 0.585,
+                "mean_reference_confidence": 0.85,
+                "mean_verified_component_coverage": 0.72,
                 "status": "sufficient_opponent_evidence"
               },
-              "calculated_score": 64.0,
+              "calculated_score": 63.0,
               "complete": true
             },
             "past_run_peak": 80.9,
@@ -779,10 +809,10 @@
             "past_run_consistency": 89.4,
             "recent_score": 72.0,
             "trend": -8.9,
-            "opponent_level_rank": 1,
-            "opponent_level_global_rank": 1,
-            "opponent_level_average": 48.3,
-            "opponent_level_peak": 56.0,
+            "opponent_level_rank": 4,
+            "opponent_level_global_rank": 4,
+            "opponent_level_average": 46.0,
+            "opponent_level_peak": 51.0,
             "direct_head_to_head_score": null,
             "direct_head_to_head_count": 0,
             "direct_head_to_head_wins": 0,
@@ -795,67 +825,127 @@
             "opponent_scored_reference_race_count": 4,
             "opponent_reference_races": [
               {
-                "race_summary": "2026年12月6日（日曜） 4回中京2日 発走時刻： 11時30分 天候 雨 芝 稍重 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,200 メートル （芝・左）",
-                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604020420261206/31",
-                "finish": 5,
-                "race_strength_score": 56.0,
-                "race_strength_band": "標準上位",
-                "race_strength_confidence": "低",
-                "race_strength_coverage": 0.407,
+                "race_summary": "2026年11月21日（土曜） 5回京都5日 発走時刻： 11時00分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
+                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605050320261121/D8",
+                "finish": 4,
+                "race_strength_score": 45.7,
+                "race_strength_band": "低め",
+                "race_strength_confidence": "中",
+                "race_strength_coverage": 0.571,
                 "race_strength_components": {
-                  "race_grade": 16.97,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 13.2,
-                  "relevant_4_5_later_achievements": 7.38,
-                  "race_content": 18.44
+                  "race_grade": 12.08,
+                  "field_pre_race_ability": 8.37,
+                  "top3_later_achievements": 8.38,
+                  "relevant_4_5_later_achievements": 3.71,
+                  "race_content": 13.13
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.7222222222222222,
+                  "top3_later_achievements": 0.3333333333333333,
+                  "relevant_4_5_later_achievements": 0.3,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.722,
+                  "top3_career": 0.333,
+                  "relevant_4_5_career": 0.3,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.571,
+                  "scored": true
                 }
               },
               {
                 "race_summary": "2026年9月21日（月曜） 4回阪神7日 発走時刻： 11時05分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
                 "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604070320260921/97",
                 "finish": 2,
-                "race_strength_score": 44.7,
+                "race_strength_score": 42.4,
                 "race_strength_band": "低め",
                 "race_strength_confidence": "高",
-                "race_strength_coverage": 0.771,
+                "race_strength_coverage": 0.925,
                 "race_strength_components": {
-                  "race_grade": 8.94,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 22.05,
-                  "relevant_4_5_later_achievements": 7.27,
-                  "race_content": 6.48
-                }
-              },
-              {
-                "race_summary": "2026年11月21日（土曜） 5回京都5日 発走時刻： 11時00分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
-                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605050320261121/D8",
-                "finish": 4,
-                "race_strength_score": 49.9,
-                "race_strength_band": "標準",
-                "race_strength_confidence": "低",
-                "race_strength_coverage": 0.427,
-                "race_strength_components": {
-                  "race_grade": 16.17,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 11.21,
-                  "relevant_4_5_later_achievements": 4.96,
-                  "race_content": 17.58
+                  "race_grade": 7.46,
+                  "field_pre_race_ability": 5.1,
+                  "top3_later_achievements": 18.38,
+                  "relevant_4_5_later_achievements": 6.06,
+                  "race_content": 5.4
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.7692307692307693,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 0.8571428571428571,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.769,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 0.857,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.925,
+                  "scored": true
                 }
               },
               {
                 "race_summary": "2026年8月16日（日曜） 2回中京8日 発走時刻： 9時50分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・左）",
                 "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202602080120260816/86",
                 "finish": 3,
-                "race_strength_score": 48.1,
-                "race_strength_band": "標準",
+                "race_strength_score": 46.2,
+                "race_strength_band": "低め",
                 "race_strength_confidence": "高",
-                "race_strength_coverage": 0.733,
+                "race_strength_coverage": 0.853,
                 "race_strength_components": {
-                  "race_grade": 9.41,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 22.62,
-                  "relevant_4_5_later_achievements": 5.85,
-                  "race_content": 10.23
+                  "race_grade": 8.09,
+                  "field_pre_race_ability": 4.85,
+                  "top3_later_achievements": 19.44,
+                  "relevant_4_5_later_achievements": 5.03,
+                  "race_content": 8.79
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.6,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 0.6666666666666666,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.6,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 0.667,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.853,
+                  "scored": true
+                }
+              },
+              {
+                "race_summary": "2026年12月6日（日曜） 4回中京2日 発走時刻： 11時30分 天候 雨 芝 稍重 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,200 メートル （芝・左）",
+                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604020420261206/31",
+                "finish": 5,
+                "race_strength_score": 51.0,
+                "race_strength_band": "標準",
+                "race_strength_confidence": "中",
+                "race_strength_coverage": 0.529,
+                "race_strength_components": {
+                  "race_grade": 13.05,
+                  "field_pre_race_ability": 7.97,
+                  "top3_later_achievements": 10.15,
+                  "relevant_4_5_later_achievements": 5.67,
+                  "race_content": 14.18
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.6111111111111112,
+                  "top3_later_achievements": 0.3333333333333333,
+                  "relevant_4_5_later_achievements": 0.2,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.611,
+                  "top3_career": 0.333,
+                  "relevant_4_5_career": 0.2,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.529,
+                  "scored": true
                 }
               }
             ],
@@ -865,8 +955,8 @@
               "reference_race_count": 4,
               "scored_reference_race_count": 4,
               "coverage": 1.0,
-              "mean_reference_confidence": 0.7,
-              "mean_verified_component_coverage": 0.585,
+              "mean_reference_confidence": 0.85,
+              "mean_verified_component_coverage": 0.72,
               "status": "sufficient_opponent_evidence"
             },
             "condition_fit_score": 37.5,
@@ -937,7 +1027,7 @@
                 "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
               }
             },
-            "provisional_score": 64.0,
+            "provisional_score": 63.0,
             "past_runs": [
               {
                 "race_summary": "2026年12月6日",
@@ -947,7 +1037,7 @@
                   "finish": 5,
                   "field_size": 18,
                   "gap_lengths": 1.55,
-                  "race_level": 56.0,
+                  "race_level": 51.0,
                   "own_performance_score": 72.0,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -980,9 +1070,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.407,
-                  "race_level_confidence_scale": 0.814,
-                  "confidence_adjusted_race_level": 54.9,
+                  "race_level_coverage": 0.529,
+                  "race_level_confidence_scale": 1.0,
+                  "confidence_adjusted_race_level": 51.0,
                   "time_evidence": {
                     "elapsed_seconds": 70.9,
                     "field_time_count": 18,
@@ -1026,7 +1116,7 @@
                   "finish": 4,
                   "field_size": 18,
                   "gap_lengths": 0.3,
-                  "race_level": 49.9,
+                  "race_level": 45.7,
                   "own_performance_score": 77.7,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -1059,9 +1149,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.427,
-                  "race_level_confidence_scale": 0.854,
-                  "confidence_adjusted_race_level": 49.9,
+                  "race_level_coverage": 0.571,
+                  "race_level_confidence_scale": 1.0,
+                  "confidence_adjusted_race_level": 45.7,
                   "time_evidence": {
                     "elapsed_seconds": 69.3,
                     "field_time_count": 17,
@@ -1105,7 +1195,7 @@
                   "finish": 2,
                   "field_size": 13,
                   "gap_lengths": 5.0,
-                  "race_level": 44.7,
+                  "race_level": 42.4,
                   "own_performance_score": 67.1,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -1138,9 +1228,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.771,
+                  "race_level_coverage": 0.925,
                   "race_level_confidence_scale": 1.0,
-                  "confidence_adjusted_race_level": 44.7,
+                  "confidence_adjusted_race_level": 42.4,
                   "time_evidence": {
                     "elapsed_seconds": 69.5,
                     "field_time_count": 13,
@@ -1184,7 +1274,7 @@
                   "finish": 3,
                   "field_size": 10,
                   "gap_lengths": 0.2,
-                  "race_level": 48.1,
+                  "race_level": 46.2,
                   "own_performance_score": 80.9,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -1217,9 +1307,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.733,
+                  "race_level_coverage": 0.853,
                   "race_level_confidence_scale": 1.0,
-                  "confidence_adjusted_race_level": 48.1,
+                  "confidence_adjusted_race_level": 46.2,
                   "time_evidence": {
                     "elapsed_seconds": 68.4,
                     "field_time_count": 10,
@@ -1281,32 +1371,32 @@
             "draw_fit_evidence": {
               "status": "target_draw_conditions_missing"
             },
-            "base_provisional_score": 64.0,
+            "base_provisional_score": 63.0,
             "track_bias_adjustment": 0.0,
             "track_bias_evidence": "阪神ダート：フラット",
             "combined_condition_adjustment": 0.0,
-            "condition_adjusted_score": 64.0,
+            "condition_adjusted_score": 63.0,
             "condition_adjusted_rank": 3,
             "condition_rank": 16,
             "rank": 3,
             "ranking_score_status": "scored",
-            "stage1_score": 64.0,
+            "stage1_score": 63.0,
             "stage1_rank": 3,
-            "final_score": 64.0,
+            "final_score": 63.0,
             "stage1_score_preserved": true,
             "market_implied_probability": 0.181818,
             "verified_day_bias_signal": 0.0,
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
-            "probability_basis_score": 64.0,
-            "win_probability": 0.1526,
-            "top3_probability": 0.7343,
+            "probability_basis_score": 63.0,
+            "win_probability": 0.1347,
+            "top3_probability": 0.7,
             "win_probability_band": "中",
-            "expected_value": 0.839,
+            "expected_value": 0.741,
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": 0.0,
-            "today_integrated_score": 64.0,
+            "today_integrated_score": 63.0,
             "today_fit_reasons": [
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
               "調教点はあるが根拠信頼度が低く総合補正には不使用"
@@ -1341,7 +1431,7 @@
             "ability_score_components": {
               "past_run_composite": 61.7,
               "past_run_weight": 0.6,
-              "opponent_level_average": 42.1,
+              "opponent_level_average": 41.5,
               "opponent_level_weight": 0.4,
               "opponent_evidence_confidence": {
                 "reliability": 1.0,
@@ -1349,11 +1439,11 @@
                 "reference_race_count": 3,
                 "scored_reference_race_count": 3,
                 "coverage": 1.0,
-                "mean_reference_confidence": 0.8,
-                "mean_verified_component_coverage": 0.611,
+                "mean_reference_confidence": 0.9,
+                "mean_verified_component_coverage": 0.692,
                 "status": "sufficient_opponent_evidence"
               },
-              "calculated_score": 53.9,
+              "calculated_score": 53.6,
               "complete": true
             },
             "past_run_peak": 84.9,
@@ -1367,10 +1457,10 @@
             "past_run_consistency": 62.3,
             "recent_score": 84.9,
             "trend": 46.2,
-            "opponent_level_rank": 14,
-            "opponent_level_global_rank": 14,
-            "opponent_level_average": 42.1,
-            "opponent_level_peak": 45.8,
+            "opponent_level_rank": 13,
+            "opponent_level_global_rank": 13,
+            "opponent_level_average": 41.5,
+            "opponent_level_peak": 43.8,
             "direct_head_to_head_score": 100.0,
             "direct_head_to_head_count": 1,
             "direct_head_to_head_wins": 1,
@@ -1397,16 +1487,62 @@
                 "race_summary": "2026年10月3日（土曜） 4回京都1日 発走時刻： 9時50分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・右）",
                 "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604010120261003/BC",
                 "finish": 4,
-                "race_strength_score": 45.8,
+                "race_strength_score": 43.6,
+                "race_strength_band": "低め",
+                "race_strength_confidence": "高",
+                "race_strength_coverage": 0.723,
+                "race_strength_components": {
+                  "race_grade": 9.54,
+                  "field_pre_race_ability": 4.56,
+                  "top3_later_achievements": 15.35,
+                  "relevant_4_5_later_achievements": 7.23,
+                  "race_content": 6.91
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.5333333333333333,
+                  "top3_later_achievements": 0.6666666666666666,
+                  "relevant_4_5_later_achievements": 0.6666666666666666,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.533,
+                  "top3_career": 0.667,
+                  "relevant_4_5_career": 0.667,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.723,
+                  "scored": true
+                }
+              },
+              {
+                "race_summary": "2026年10月31日（土曜） 4回京都10日 発走時刻： 10時05分 天候 晴 ダート 重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・右）",
+                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604100120261031/ED",
+                "finish": 2,
+                "race_strength_score": 35.1,
                 "race_strength_band": "低め",
                 "race_strength_confidence": "中",
-                "race_strength_coverage": 0.617,
+                "race_strength_coverage": 0.654,
                 "race_strength_components": {
-                  "race_grade": 11.19,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 18.01,
-                  "relevant_4_5_later_achievements": 8.48,
-                  "race_content": 8.11
+                  "race_grade": 10.55,
+                  "field_pre_race_ability": 6.64,
+                  "top3_later_achievements": 5.17,
+                  "relevant_4_5_later_achievements": 6.65,
+                  "race_content": 6.11
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.6875,
+                  "top3_later_achievements": 0.3333333333333333,
+                  "relevant_4_5_later_achievements": 0.75,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.688,
+                  "top3_career": 0.333,
+                  "relevant_4_5_career": 0.75,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.654,
+                  "scored": true
                 }
               },
               {
@@ -1423,22 +1559,21 @@
                   "top3_later_achievements": 18.95,
                   "relevant_4_5_later_achievements": 6.57,
                   "race_content": 9.29
-                }
-              },
-              {
-                "race_summary": "2026年10月31日（土曜） 4回京都10日 発走時刻： 10時05分 天候 晴 ダート 重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・右）",
-                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604100120261031/ED",
-                "finish": 2,
-                "race_strength_score": 36.1,
-                "race_strength_band": "低め",
-                "race_strength_confidence": "中",
-                "race_strength_coverage": 0.517,
-                "race_strength_components": {
-                  "race_grade": 13.35,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 6.55,
-                  "relevant_4_5_later_achievements": 8.42,
-                  "race_content": 7.74
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 0.5,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 0.5,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.7,
+                  "scored": true
                 }
               }
             ],
@@ -1448,8 +1583,8 @@
               "reference_race_count": 3,
               "scored_reference_race_count": 3,
               "coverage": 1.0,
-              "mean_reference_confidence": 0.8,
-              "mean_verified_component_coverage": 0.611,
+              "mean_reference_confidence": 0.9,
+              "mean_verified_component_coverage": 0.692,
               "status": "sufficient_opponent_evidence"
             },
             "condition_fit_score": 50.0,
@@ -1509,7 +1644,7 @@
                 "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
               }
             },
-            "provisional_score": 53.9,
+            "provisional_score": 53.6,
             "past_runs": [
               {
                 "race_summary": "2026年10月31日",
@@ -1519,7 +1654,7 @@
                   "finish": 2,
                   "field_size": 16,
                   "gap_lengths": 1.0,
-                  "race_level": 36.1,
+                  "race_level": 35.1,
                   "own_performance_score": 84.9,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -1552,9 +1687,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.517,
+                  "race_level_coverage": 0.654,
                   "race_level_confidence_scale": 1.0,
-                  "confidence_adjusted_race_level": 36.1,
+                  "confidence_adjusted_race_level": 35.1,
                   "time_evidence": {
                     "elapsed_seconds": 84.3,
                     "field_time_count": 16,
@@ -1598,7 +1733,7 @@
                   "finish": 4,
                   "field_size": 15,
                   "gap_lengths": 8.5,
-                  "race_level": 45.8,
+                  "race_level": 43.6,
                   "own_performance_score": 61.6,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -1631,9 +1766,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.617,
+                  "race_level_coverage": 0.723,
                   "race_level_confidence_scale": 1.0,
-                  "confidence_adjusted_race_level": 45.8,
+                  "confidence_adjusted_race_level": 43.6,
                   "time_evidence": {
                     "elapsed_seconds": 86.3,
                     "field_time_count": 15,
@@ -1774,32 +1909,32 @@
             "draw_fit_evidence": {
               "status": "target_draw_conditions_missing"
             },
-            "base_provisional_score": 53.9,
+            "base_provisional_score": 53.6,
             "track_bias_adjustment": 0.0,
             "track_bias_evidence": "阪神ダート：フラット",
             "combined_condition_adjustment": 0.0,
-            "condition_adjusted_score": 53.9,
+            "condition_adjusted_score": 53.6,
             "condition_adjusted_rank": 4,
             "condition_rank": 12,
             "rank": 4,
             "ranking_score_status": "scored",
-            "stage1_score": 53.9,
+            "stage1_score": 53.6,
             "stage1_rank": 4,
-            "final_score": 53.9,
+            "final_score": 53.6,
             "stage1_score_preserved": true,
             "market_implied_probability": 0.357143,
             "verified_day_bias_signal": 0.0,
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
-            "probability_basis_score": 53.9,
+            "probability_basis_score": 53.6,
             "win_probability": 0.0244,
-            "top3_probability": 0.1414,
+            "top3_probability": 0.1477,
             "win_probability_band": "低",
             "expected_value": 0.068,
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": 0.0,
-            "today_integrated_score": 53.9,
+            "today_integrated_score": 53.6,
             "today_fit_reasons": [
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
               "調教点はあるが根拠信頼度が低く総合補正には不使用"
@@ -1822,7 +1957,7 @@
               "secondary": true
             },
             "final_mark": "△",
-            "integrated_rank": 4
+            "integrated_rank": 5
           },
           {
             "horse_number": 15,
@@ -1869,8 +2004,8 @@
             "past_run_consistency": 100.0,
             "recent_score": 54.6,
             "trend": null,
-            "opponent_level_rank": 4,
-            "opponent_level_global_rank": 5,
+            "opponent_level_rank": 2,
+            "opponent_level_global_rank": 3,
             "opponent_level_average": 47.2,
             "opponent_level_peak": 47.2,
             "direct_head_to_head_score": 50.0,
@@ -1919,6 +2054,21 @@
                   "top3_later_achievements": null,
                   "relevant_4_5_later_achievements": null,
                   "race_content": 22.0
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 0.0,
+                  "relevant_4_5_later_achievements": 0.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 0.0,
+                  "relevant_4_5_career": 0.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.25,
+                  "scored": true
                 }
               }
             ],
@@ -2092,10 +2242,10 @@
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
             "probability_basis_score": 53.85,
-            "win_probability": 0.0247,
-            "top3_probability": 0.1382,
+            "win_probability": 0.026,
+            "top3_probability": 0.1562,
             "win_probability_band": "低",
-            "expected_value": 0.894,
+            "expected_value": 0.941,
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": 0.75,
@@ -2123,7 +2273,7 @@
               "secondary": true
             },
             "final_mark": "△",
-            "integrated_rank": 5
+            "integrated_rank": 4
           },
           {
             "horse_number": 14,
@@ -2144,7 +2294,7 @@
             "ability_score_components": {
               "past_run_composite": 48.6,
               "past_run_weight": 0.8,
-              "opponent_level_average": 43.7,
+              "opponent_level_average": 40.8,
               "opponent_level_weight": 0.2,
               "opponent_evidence_confidence": {
                 "reliability": 0.5,
@@ -2153,10 +2303,10 @@
                 "scored_reference_race_count": 2,
                 "coverage": 1.0,
                 "mean_reference_confidence": 0.55,
-                "mean_verified_component_coverage": 0.384,
+                "mean_verified_component_coverage": 0.45,
                 "status": "partial_opponent_evidence"
               },
-              "calculated_score": 47.6,
+              "calculated_score": 47.0,
               "complete": true
             },
             "past_run_peak": 64.0,
@@ -2170,10 +2320,10 @@
             "past_run_consistency": 69.2,
             "recent_score": 64.0,
             "trend": 30.8,
-            "opponent_level_rank": 9,
-            "opponent_level_global_rank": 9,
-            "opponent_level_average": 43.7,
-            "opponent_level_peak": 53.6,
+            "opponent_level_rank": 15,
+            "opponent_level_global_rank": 15,
+            "opponent_level_average": 40.8,
+            "opponent_level_peak": 45.5,
             "direct_head_to_head_score": null,
             "direct_head_to_head_count": 0,
             "direct_head_to_head_wins": 0,
@@ -2189,16 +2339,31 @@
                 "race_summary": "2026年12月6日（日曜） 5回阪神2日 発走時刻： 10時10分 天候 雨 ダート 不良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （ダート・右）",
                 "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020220261206/8C",
                 "finish": 4,
-                "race_strength_score": 53.6,
-                "race_strength_band": "標準上位",
+                "race_strength_score": 45.5,
+                "race_strength_band": "低め",
                 "race_strength_confidence": "低",
-                "race_strength_coverage": 0.25,
+                "race_strength_coverage": 0.383,
                 "race_strength_components": {
-                  "race_grade": 27.6,
-                  "field_pre_race_ability": null,
+                  "race_grade": 18.0,
+                  "field_pre_race_ability": 10.54,
                   "top3_later_achievements": null,
                   "relevant_4_5_later_achievements": null,
-                  "race_content": 26.0
+                  "race_content": 16.96
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.6666666666666666,
+                  "top3_later_achievements": 0.0,
+                  "relevant_4_5_later_achievements": 0.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.667,
+                  "top3_career": 0.0,
+                  "relevant_4_5_career": 0.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.383,
+                  "scored": true
                 }
               },
               {
@@ -2215,6 +2380,21 @@
                   "top3_later_achievements": 7.9,
                   "relevant_4_5_later_achievements": 10.31,
                   "race_content": 7.74
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 0.3333333333333333,
+                  "relevant_4_5_later_achievements": 0.75,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 0.333,
+                  "relevant_4_5_career": 0.75,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.517,
+                  "scored": true
                 }
               }
             ],
@@ -2225,7 +2405,7 @@
               "scored_reference_race_count": 2,
               "coverage": 1.0,
               "mean_reference_confidence": 0.55,
-              "mean_verified_component_coverage": 0.384,
+              "mean_verified_component_coverage": 0.45,
               "status": "partial_opponent_evidence"
             },
             "condition_fit_score": 65.0,
@@ -2274,7 +2454,7 @@
                 "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
               }
             },
-            "provisional_score": 47.6,
+            "provisional_score": 47.0,
             "past_runs": [
               {
                 "race_summary": "2026年12月6日",
@@ -2284,7 +2464,7 @@
                   "finish": 4,
                   "field_size": 12,
                   "gap_lengths": 2.5,
-                  "race_level": 53.6,
+                  "race_level": 45.5,
                   "own_performance_score": 64.0,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -2317,9 +2497,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.25,
-                  "race_level_confidence_scale": 0.5,
-                  "confidence_adjusted_race_level": 51.8,
+                  "race_level_coverage": 0.383,
+                  "race_level_confidence_scale": 0.766,
+                  "confidence_adjusted_race_level": 46.6,
                   "time_evidence": {
                     "elapsed_seconds": 73.4,
                     "field_time_count": 12,
@@ -2460,32 +2640,32 @@
             "draw_fit_evidence": {
               "status": "target_draw_conditions_missing"
             },
-            "base_provisional_score": 47.6,
+            "base_provisional_score": 47.0,
             "track_bias_adjustment": 0.0,
             "track_bias_evidence": "阪神ダート：フラット",
             "combined_condition_adjustment": 0.0,
-            "condition_adjusted_score": 47.6,
+            "condition_adjusted_score": 47.0,
             "condition_adjusted_rank": 6,
             "condition_rank": 6,
             "rank": 6,
             "ranking_score_status": "scored",
-            "stage1_score": 47.6,
+            "stage1_score": 47.0,
             "stage1_rank": 6,
-            "final_score": 47.6,
+            "final_score": 47.0,
             "stage1_score_preserved": true,
             "market_implied_probability": 0.050505,
             "verified_day_bias_signal": 0.0,
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
-            "probability_basis_score": 46.85,
-            "win_probability": 0.0062,
-            "top3_probability": 0.0398,
+            "probability_basis_score": 46.25,
+            "win_probability": 0.0056,
+            "top3_probability": 0.0401,
             "win_probability_band": "低",
-            "expected_value": 0.123,
+            "expected_value": 0.111,
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": -0.75,
-            "today_integrated_score": 46.85,
+            "today_integrated_score": 46.25,
             "today_fit_reasons": [
               "想定ペースとの相性が低い",
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
@@ -2556,8 +2736,8 @@
             "past_run_consistency": 100.0,
             "recent_score": 44.9,
             "trend": null,
-            "opponent_level_rank": 5,
-            "opponent_level_global_rank": 4,
+            "opponent_level_rank": 3,
+            "opponent_level_global_rank": 2,
             "opponent_level_average": 47.2,
             "opponent_level_peak": 47.2,
             "direct_head_to_head_score": 0.0,
@@ -2606,6 +2786,21 @@
                   "top3_later_achievements": null,
                   "relevant_4_5_later_achievements": null,
                   "race_content": 22.0
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 0.0,
+                  "relevant_4_5_later_achievements": 0.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 0.0,
+                  "relevant_4_5_career": 0.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.25,
+                  "scored": true
                 }
               }
             ],
@@ -2779,10 +2974,10 @@
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
             "probability_basis_score": 45.4,
-            "win_probability": 0.0053,
-            "top3_probability": 0.0322,
+            "win_probability": 0.0057,
+            "top3_probability": 0.0348,
             "win_probability_band": "低",
-            "expected_value": 1.692,
+            "expected_value": 1.819,
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": 0.0,
@@ -2830,7 +3025,7 @@
             "ability_score_components": {
               "past_run_composite": 37.2,
               "past_run_weight": 0.6,
-              "opponent_level_average": 46.1,
+              "opponent_level_average": 44.4,
               "opponent_level_weight": 0.4,
               "opponent_evidence_confidence": {
                 "reliability": 1.0,
@@ -2838,11 +3033,11 @@
                 "reference_race_count": 2,
                 "scored_reference_race_count": 2,
                 "coverage": 1.0,
-                "mean_reference_confidence": 0.7,
-                "mean_verified_component_coverage": 0.592,
+                "mean_reference_confidence": 0.85,
+                "mean_verified_component_coverage": 0.653,
                 "status": "sufficient_opponent_evidence"
               },
-              "calculated_score": 40.8,
+              "calculated_score": 40.1,
               "complete": true
             },
             "past_run_peak": 44.1,
@@ -2858,7 +3053,7 @@
             "trend": 13.7,
             "opponent_level_rank": 6,
             "opponent_level_global_rank": 6,
-            "opponent_level_average": 46.1,
+            "opponent_level_average": 44.4,
             "opponent_level_peak": 46.6,
             "direct_head_to_head_score": null,
             "direct_head_to_head_count": 0,
@@ -2871,22 +3066,6 @@
             "opponent_reference_race_count": 2,
             "opponent_scored_reference_race_count": 2,
             "opponent_reference_races": [
-              {
-                "race_summary": "2026年11月22日（日曜） 5回京都6日 発走時刻： 10時35分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,200 メートル （ダート・右）",
-                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605060220261122/53",
-                "finish": 8,
-                "race_strength_score": 45.0,
-                "race_strength_band": "低め",
-                "race_strength_confidence": "低",
-                "race_strength_coverage": 0.383,
-                "race_strength_components": {
-                  "race_grade": 18.0,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": null,
-                  "relevant_4_5_later_achievements": 10.09,
-                  "race_content": 16.96
-                }
-              },
               {
                 "race_summary": "2026年10月12日（月曜） 4回京都5日 発走時刻： 12時55分 天候 晴 芝 良 メイクデビュー京都 2歳 新馬 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
                 "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604050620261012/AE",
@@ -2901,6 +3080,52 @@
                   "top3_later_achievements": 22.09,
                   "relevant_4_5_later_achievements": 7.25,
                   "race_content": 9.38
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 1.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 1.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.8,
+                  "scored": true
+                }
+              },
+              {
+                "race_summary": "2026年11月22日（日曜） 5回京都6日 発走時刻： 10時35分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,200 メートル （ダート・右）",
+                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605060220261122/53",
+                "finish": 8,
+                "race_strength_score": 41.3,
+                "race_strength_band": "低め",
+                "race_strength_confidence": "中",
+                "race_strength_coverage": 0.506,
+                "race_strength_components": {
+                  "race_grade": 13.63,
+                  "field_pre_race_ability": 7.19,
+                  "top3_later_achievements": null,
+                  "relevant_4_5_later_achievements": 7.64,
+                  "race_content": 12.84
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.6153846153846154,
+                  "top3_later_achievements": 0.0,
+                  "relevant_4_5_later_achievements": 0.6666666666666666,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.615,
+                  "top3_career": 0.0,
+                  "relevant_4_5_career": 0.667,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.506,
+                  "scored": true
                 }
               }
             ],
@@ -2910,8 +3135,8 @@
               "reference_race_count": 2,
               "scored_reference_race_count": 2,
               "coverage": 1.0,
-              "mean_reference_confidence": 0.7,
-              "mean_verified_component_coverage": 0.592,
+              "mean_reference_confidence": 0.85,
+              "mean_verified_component_coverage": 0.653,
               "status": "sufficient_opponent_evidence"
             },
             "condition_fit_score": 45.0,
@@ -2960,7 +3185,7 @@
                 "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
               }
             },
-            "provisional_score": 40.8,
+            "provisional_score": 40.1,
             "past_runs": [
               {
                 "race_summary": "2026年11月22日",
@@ -2970,7 +3195,7 @@
                   "finish": 8,
                   "field_size": 13,
                   "gap_lengths": 6.5,
-                  "race_level": 45.0,
+                  "race_level": 41.3,
                   "own_performance_score": 44.1,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -3003,9 +3228,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.383,
-                  "race_level_confidence_scale": 0.766,
-                  "confidence_adjusted_race_level": 46.2,
+                  "race_level_coverage": 0.506,
+                  "race_level_confidence_scale": 1.0,
+                  "confidence_adjusted_race_level": 41.3,
                   "time_evidence": {
                     "elapsed_seconds": 75.1,
                     "field_time_count": 13,
@@ -3146,32 +3371,32 @@
             "draw_fit_evidence": {
               "status": "target_draw_conditions_missing"
             },
-            "base_provisional_score": 40.8,
+            "base_provisional_score": 40.1,
             "track_bias_adjustment": 0.0,
             "track_bias_evidence": "阪神ダート：フラット",
             "combined_condition_adjustment": 0.0,
-            "condition_adjusted_score": 40.8,
+            "condition_adjusted_score": 40.1,
             "condition_adjusted_rank": 8,
             "condition_rank": 14,
             "rank": 8,
             "ranking_score_status": "scored",
-            "stage1_score": 40.8,
+            "stage1_score": 40.1,
             "stage1_rank": 8,
-            "final_score": 40.8,
+            "final_score": 40.1,
             "stage1_score_preserved": true,
             "market_implied_probability": 0.002677,
             "verified_day_bias_signal": 0.0,
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
-            "probability_basis_score": 40.8,
-            "win_probability": 0.0019,
-            "top3_probability": 0.0118,
+            "probability_basis_score": 40.1,
+            "win_probability": 0.0017,
+            "top3_probability": 0.012,
             "win_probability_band": "低",
-            "expected_value": 0.71,
+            "expected_value": 0.635,
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": 0.0,
-            "today_integrated_score": 40.8,
+            "today_integrated_score": 40.1,
             "today_fit_reasons": [
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
               "調教点はあるが根拠信頼度が低く総合補正には不使用"
@@ -3215,7 +3440,7 @@
             "ability_score_components": {
               "past_run_composite": 37.0,
               "past_run_weight": 0.8,
-              "opponent_level_average": 44.7,
+              "opponent_level_average": 43.0,
               "opponent_level_weight": 0.2,
               "opponent_evidence_confidence": {
                 "reliability": 0.5,
@@ -3223,11 +3448,11 @@
                 "reference_race_count": 2,
                 "scored_reference_race_count": 2,
                 "coverage": 1.0,
-                "mean_reference_confidence": 0.55,
-                "mean_verified_component_coverage": 0.417,
+                "mean_reference_confidence": 0.7,
+                "mean_verified_component_coverage": 0.484,
                 "status": "partial_opponent_evidence"
               },
-              "calculated_score": 38.5,
+              "calculated_score": 38.2,
               "complete": true
             },
             "past_run_peak": 52.3,
@@ -3243,8 +3468,8 @@
             "trend": -30.5,
             "opponent_level_rank": 7,
             "opponent_level_global_rank": 7,
-            "opponent_level_average": 44.7,
-            "opponent_level_peak": 45.8,
+            "opponent_level_average": 43.0,
+            "opponent_level_peak": 44.1,
             "direct_head_to_head_score": null,
             "direct_head_to_head_count": 0,
             "direct_head_to_head_wins": 0,
@@ -3256,22 +3481,6 @@
             "opponent_reference_race_count": 2,
             "opponent_scored_reference_race_count": 2,
             "opponent_reference_races": [
-              {
-                "race_summary": "2026年12月5日（土曜） 4回中京1日 発走時刻： 9時40分 天候 晴 ダート 稍重 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,400 メートル （ダート・左）",
-                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604010120261205/E2",
-                "finish": 14,
-                "race_strength_score": 45.8,
-                "race_strength_band": "低め",
-                "race_strength_confidence": "低",
-                "race_strength_coverage": 0.367,
-                "race_strength_components": {
-                  "race_grade": 18.82,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 9.23,
-                  "relevant_4_5_later_achievements": null,
-                  "race_content": 17.73
-                }
-              },
               {
                 "race_summary": "2026年11月15日（日曜） 5回京都4日 発走時刻： 11時25分 天候 雨 ダート 不良 メイクデビュー京都 2歳 新馬 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・右）",
                 "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040420261115/B4",
@@ -3286,6 +3495,52 @@
                   "top3_later_achievements": 11.5,
                   "relevant_4_5_later_achievements": 7.35,
                   "race_content": 11.79
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 0.3333333333333333,
+                  "relevant_4_5_later_achievements": 0.5,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 0.333,
+                  "relevant_4_5_career": 0.5,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.467,
+                  "scored": true
+                }
+              },
+              {
+                "race_summary": "2026年12月5日（土曜） 4回中京1日 発走時刻： 9時40分 天候 晴 ダート 稍重 2歳未勝利 2歳 未勝利 牝［指定］ 馬齢 コース： 1,400 メートル （ダート・左）",
+                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604010120261205/E2",
+                "finish": 14,
+                "race_strength_score": 42.0,
+                "race_strength_band": "低め",
+                "race_strength_confidence": "中",
+                "race_strength_coverage": 0.5,
+                "race_strength_components": {
+                  "race_grade": 13.8,
+                  "field_pre_race_ability": 8.43,
+                  "top3_later_achievements": 6.77,
+                  "relevant_4_5_later_achievements": null,
+                  "race_content": 13.0
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.6666666666666666,
+                  "top3_later_achievements": 0.3333333333333333,
+                  "relevant_4_5_later_achievements": 0.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.667,
+                  "top3_career": 0.333,
+                  "relevant_4_5_career": 0.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.5,
+                  "scored": true
                 }
               }
             ],
@@ -3295,8 +3550,8 @@
               "reference_race_count": 2,
               "scored_reference_race_count": 2,
               "coverage": 1.0,
-              "mean_reference_confidence": 0.55,
-              "mean_verified_component_coverage": 0.417,
+              "mean_reference_confidence": 0.7,
+              "mean_verified_component_coverage": 0.484,
               "status": "partial_opponent_evidence"
             },
             "condition_fit_score": 65.0,
@@ -3345,7 +3600,7 @@
                 "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
               }
             },
-            "provisional_score": 38.5,
+            "provisional_score": 38.2,
             "past_runs": [
               {
                 "race_summary": "2026年12月5日",
@@ -3355,7 +3610,7 @@
                   "finish": 14,
                   "field_size": 15,
                   "gap_lengths": 15.55,
-                  "race_level": 45.8,
+                  "race_level": 42.0,
                   "own_performance_score": 21.8,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -3388,9 +3643,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.367,
-                  "race_level_confidence_scale": 0.734,
-                  "confidence_adjusted_race_level": 46.9,
+                  "race_level_coverage": 0.5,
+                  "race_level_confidence_scale": 1.0,
+                  "confidence_adjusted_race_level": 42.0,
                   "time_evidence": {
                     "elapsed_seconds": 88.1,
                     "field_time_count": 15,
@@ -3531,32 +3786,32 @@
             "draw_fit_evidence": {
               "status": "target_draw_conditions_missing"
             },
-            "base_provisional_score": 38.5,
+            "base_provisional_score": 38.2,
             "track_bias_adjustment": 0.0,
             "track_bias_evidence": "阪神ダート：フラット",
             "combined_condition_adjustment": 0.0,
-            "condition_adjusted_score": 38.5,
+            "condition_adjusted_score": 38.2,
             "condition_adjusted_rank": 9,
             "condition_rank": 5,
             "rank": 9,
             "ranking_score_status": "scored",
-            "stage1_score": 38.5,
+            "stage1_score": 38.2,
             "stage1_rank": 9,
-            "final_score": 38.5,
+            "final_score": 38.2,
             "stage1_score_preserved": true,
             "market_implied_probability": 0.003929,
             "verified_day_bias_signal": 0.0,
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
-            "probability_basis_score": 38.5,
-            "win_probability": 0.001,
-            "top3_probability": 0.0078,
+            "probability_basis_score": 38.2,
+            "win_probability": 0.0009,
+            "top3_probability": 0.0076,
             "win_probability_band": "低",
-            "expected_value": 0.255,
+            "expected_value": 0.229,
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": 0.0,
-            "today_integrated_score": 38.5,
+            "today_integrated_score": 38.2,
             "today_fit_reasons": [
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
               "調教点はあるが根拠信頼度が低く総合補正には不使用"
@@ -3626,8 +3881,8 @@
             "past_run_consistency": 100.0,
             "recent_score": 36.2,
             "trend": null,
-            "opponent_level_rank": 12,
-            "opponent_level_global_rank": 12,
+            "opponent_level_rank": 10,
+            "opponent_level_global_rank": 10,
             "opponent_level_average": 42.4,
             "opponent_level_peak": 42.4,
             "direct_head_to_head_score": null,
@@ -3655,6 +3910,21 @@
                   "top3_later_achievements": 15.2,
                   "relevant_4_5_later_achievements": 8.49,
                   "race_content": 9.51
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 0.6666666666666666,
+                  "relevant_4_5_later_achievements": 1.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 0.667,
+                  "relevant_4_5_career": 1.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.683,
+                  "scored": true
                 }
               }
             ],
@@ -3829,7 +4099,7 @@
             "pace_scenario": "ハイペース想定",
             "probability_basis_score": 37.35,
             "win_probability": 0.002,
-            "top3_probability": 0.009,
+            "top3_probability": 0.0089,
             "win_probability_band": "低",
             "expected_value": 0.031,
             "win_bet_assessment": "不可",
@@ -3850,392 +4120,7 @@
               "secondary": false
             },
             "final_mark": "",
-            "integrated_rank": 12
-          },
-          {
-            "horse_number": 9,
-            "horse_name": "タイセイプリュム",
-            "gate_number": null,
-            "sex": null,
-            "age": null,
-            "win_odds": 535.7,
-            "popularity": null,
-            "horse_weight": null,
-            "horse_weight_change": null,
-            "jockey": null,
-            "carried_weight": null,
-            "trainer": null,
-            "ability_status": "SCORED_60_40",
-            "ability_note": "2歳戦：過去走と過去対戦レベルの基本配分60:40を維持し、対戦根拠の信頼度に応じて対戦側ウェイトを補正。調教・条件適性は能力点に混入させない",
-            "ability_formula": "past_run_and_opponent_level_confidence_adjusted_60_40_base",
-            "ability_score_components": {
-              "past_run_composite": 31.5,
-              "past_run_weight": 0.6,
-              "opponent_level_average": 47.4,
-              "opponent_level_weight": 0.4,
-              "opponent_evidence_confidence": {
-                "reliability": 1.0,
-                "career_starts": 2,
-                "reference_race_count": 2,
-                "scored_reference_race_count": 2,
-                "coverage": 1.0,
-                "mean_reference_confidence": 0.7,
-                "mean_verified_component_coverage": 0.55,
-                "status": "sufficient_opponent_evidence"
-              },
-              "calculated_score": 37.9,
-              "complete": true
-            },
-            "past_run_peak": 32.9,
-            "past_run_average": 31.5,
-            "past_run_composite": 31.5,
-            "past_run_composite_method": "average_only_peak_retained_separately",
-            "past_run_peak_role_signal": 32.9,
-            "past_run_score_count": 2,
-            "past_run_latest": 32.9,
-            "past_run_trend": 2.8,
-            "past_run_consistency": 97.2,
-            "recent_score": 32.9,
-            "trend": 2.8,
-            "opponent_level_rank": 2,
-            "opponent_level_global_rank": 2,
-            "opponent_level_average": 47.4,
-            "opponent_level_peak": 54.7,
-            "direct_head_to_head_score": null,
-            "direct_head_to_head_count": 0,
-            "direct_head_to_head_wins": 0,
-            "direct_head_to_head_draws": 0,
-            "direct_head_to_head_losses": 0,
-            "direct_opponent_count": 0,
-            "direct_head_to_head_evidence": [],
-            "opponent_level_coverage": 1.0,
-            "opponent_reference_race_count": 2,
-            "opponent_scored_reference_race_count": 2,
-            "opponent_reference_races": [
-              {
-                "race_summary": "2026年12月6日（日曜） 5回阪神2日 発走時刻： 10時40分 天候 雨 芝 重 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,400 メートル （芝・右）",
-                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020320261206/41",
-                "finish": 12,
-                "race_strength_score": 54.7,
-                "race_strength_band": "標準上位",
-                "race_strength_confidence": "低",
-                "race_strength_coverage": 0.3,
-                "race_strength_components": {
-                  "race_grade": 23.0,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": null,
-                  "relevant_4_5_later_achievements": 6.67,
-                  "race_content": 25.0
-                }
-              },
-              {
-                "race_summary": "2026年9月20日（日曜） 4回阪神6日 発走時刻： 12時10分 天候 晴 芝 良 メイクデビュー阪神 2歳 新馬 牝［指定］ 馬齢 コース： 1,600 メートル （芝・右 外）",
-                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604060520260920/D1",
-                "finish": 11,
-                "race_strength_score": 44.5,
-                "race_strength_band": "低め",
-                "race_strength_confidence": "高",
-                "race_strength_coverage": 0.8,
-                "race_strength_components": {
-                  "race_grade": 7.87,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 19.82,
-                  "relevant_4_5_later_achievements": 8.7,
-                  "race_content": 8.12
-                }
-              }
-            ],
-            "opponent_evidence_confidence": {
-              "reliability": 1.0,
-              "career_starts": 2,
-              "reference_race_count": 2,
-              "scored_reference_race_count": 2,
-              "coverage": 1.0,
-              "mean_reference_confidence": 0.7,
-              "mean_verified_component_coverage": 0.55,
-              "status": "sufficient_opponent_evidence"
-            },
-            "condition_fit_score": 45.0,
-            "condition_fit_evidence": {
-              "status": "scored",
-              "runs_compared": 2,
-              "run_evidence": [
-                {
-                  "surface": "芝",
-                  "distance_m": 1400,
-                  "distance_gap_m": 200,
-                  "same_venue": true,
-                  "same_going": false,
-                  "direction_match": true,
-                  "course_variant_match": null,
-                  "same_course_configuration": null,
-                  "match_score": 50
-                },
-                {
-                  "surface": "芝",
-                  "distance_m": 1600,
-                  "distance_gap_m": 400,
-                  "same_venue": true,
-                  "same_going": false,
-                  "direction_match": true,
-                  "course_variant_match": null,
-                  "same_course_configuration": null,
-                  "match_score": 40
-                }
-              ],
-              "target": {
-                "surface": "ダート",
-                "distance_m": 1200,
-                "direction": "右",
-                "going": "稍重",
-                "class": "2歳未勝利"
-              },
-              "official_track_condition": {
-                "status": "matched_date",
-                "declared_going": "稍重",
-                "race_specific_going": "稍重",
-                "going_conflict": false,
-                "course_usage_text": "A コース（内柵を最内に設置）",
-                "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
-                "weather": "晴",
-                "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
-              }
-            },
-            "provisional_score": 37.9,
-            "past_runs": [
-              {
-                "race_summary": "2026年12月6日",
-                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020320261206/41",
-                "score": 32.9,
-                "evidence": {
-                  "finish": 12,
-                  "field_size": 16,
-                  "gap_lengths": 6.85,
-                  "race_level": 54.7,
-                  "own_performance_score": 32.9,
-                  "opponent_level_weight": 0.0,
-                  "opponent_level_separate_component": true,
-                  "integrated_score": 32.9,
-                  "dimension_points": {
-                    "走破内容": 7.11,
-                    "走破タイム": 4.67,
-                    "着差": 0.0,
-                    "位置取り": 8.27,
-                    "ペース・展開": 6.67,
-                    "走りの質・余力": 6.22,
-                    "不利・条件面": null,
-                    "クラス実績": null
-                  },
-                  "dimension_raw_scores": {
-                    "走破内容": 26.7,
-                    "走破タイム": 23.3,
-                    "着差": 0,
-                    "位置取り": 62.0,
-                    "ペース・展開": 50.0,
-                    "走りの質・余力": 46.7,
-                    "不利・条件面": null,
-                    "クラス実績": null
-                  },
-                  "missing_evidence": [
-                    "不利・条件面",
-                    "クラス実績"
-                  ],
-                  "verified_weight": 75,
-                  "verified_coverage_pct": 75,
-                  "minimum_verified_weight": 40,
-                  "scoring_status": "scored",
-                  "race_level_coverage": 0.3,
-                  "race_level_confidence_scale": 0.6,
-                  "confidence_adjusted_race_level": 52.8,
-                  "time_evidence": {
-                    "elapsed_seconds": 83.5,
-                    "field_time_count": 15,
-                    "faster_horses": 2,
-                    "tied_horses": 3,
-                    "method": "同一レース内の走破時計順位"
-                  },
-                  "class_experience_evidence": {
-                    "status": "no_verified_class_result",
-                    "evidence": []
-                  },
-                  "position_evidence": {
-                    "3コーナー": 8,
-                    "4コーナー": 10,
-                    "位置上昇": -2,
-                    "直線入口位置": 0.4
-                  },
-                  "pace_evidence": {
-                    "pace_shape": "前傾",
-                    "early_position_ratio": 0.467
-                  },
-                  "effort_evidence": {
-                    "final_3f": 36.2,
-                    "field_final_3f_count": 15,
-                    "slower_horses": 6,
-                    "tied_horses": 2
-                  },
-                  "trouble_evidence": {
-                    "status": "official_section_checked_no_specific_adverse_record",
-                    "evidence_basis": "no_horse_specific_adverse_record_published",
-                    "score_interpretation": "不利の有無は不明。採点せず他の確認済み項目で再正規化",
-                    "events_checked": 1
-                  }
-                }
-              },
-              {
-                "race_summary": "2026年9月20日",
-                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604060520260920/D1",
-                "score": 30.1,
-                "evidence": {
-                  "finish": 11,
-                  "field_size": 14,
-                  "gap_lengths": 13.15,
-                  "race_level": 44.5,
-                  "own_performance_score": 30.1,
-                  "opponent_level_weight": 0.0,
-                  "opponent_level_separate_component": true,
-                  "integrated_score": 30.1,
-                  "dimension_points": {
-                    "走破内容": 6.15,
-                    "走破タイム": 4.29,
-                    "着差": 0.0,
-                    "位置取り": 9.23,
-                    "ペース・展開": 6.67,
-                    "走りの質・余力": 3.81,
-                    "不利・条件面": null,
-                    "クラス実績": null
-                  },
-                  "dimension_raw_scores": {
-                    "走破内容": 23.1,
-                    "走破タイム": 21.4,
-                    "着差": 0,
-                    "位置取り": 69.2,
-                    "ペース・展開": 50.0,
-                    "走りの質・余力": 28.6,
-                    "不利・条件面": null,
-                    "クラス実績": null
-                  },
-                  "missing_evidence": [
-                    "不利・条件面",
-                    "クラス実績"
-                  ],
-                  "verified_weight": 75,
-                  "verified_coverage_pct": 75,
-                  "minimum_verified_weight": 40,
-                  "scoring_status": "scored",
-                  "race_level_coverage": 0.8,
-                  "race_level_confidence_scale": 1.0,
-                  "confidence_adjusted_race_level": 44.5,
-                  "time_evidence": {
-                    "elapsed_seconds": 97.8,
-                    "field_time_count": 14,
-                    "faster_horses": 2,
-                    "tied_horses": 2,
-                    "method": "同一レース内の走破時計順位"
-                  },
-                  "class_experience_evidence": {
-                    "status": "no_verified_class_result",
-                    "evidence": []
-                  },
-                  "position_evidence": {
-                    "3コーナー": 8,
-                    "4コーナー": 8,
-                    "位置上昇": 0,
-                    "直線入口位置": 0.462
-                  },
-                  "pace_evidence": {
-                    "pace_shape": "後傾",
-                    "early_position_ratio": 0.538
-                  },
-                  "effort_evidence": {
-                    "final_3f": 35.6,
-                    "field_final_3f_count": 14,
-                    "slower_horses": 2,
-                    "tied_horses": 4
-                  },
-                  "trouble_evidence": {
-                    "status": "official_section_checked_no_specific_adverse_record",
-                    "evidence_basis": "no_horse_specific_adverse_record_published",
-                    "score_interpretation": "不利の有無は不明。採点せず他の確認済み項目で再正規化",
-                    "events_checked": 0
-                  }
-                }
-              }
-            ],
-            "history_checked": true,
-            "history_total_starts": 2,
-            "history_source": "official_horse_profile",
-            "history_scope": "JRA_official_only",
-            "history_non_start_records": [],
-            "coverage": {
-              "past_runs": 2,
-              "required_past_runs": 2,
-              "workout": "not_available",
-              "condition_fit": "scored",
-              "positioning": 2,
-              "lap_pace": 2,
-              "closing_speed_and_opponent_quality": 2,
-              "trip_trouble": 0
-            },
-            "running_style": "差し",
-            "running_style_position_ratio": 0.503,
-            "running_style_evidence_count": 2,
-            "running_style_confidence": "中",
-            "pace_fit_score": 84.0,
-            "draw_fit_score": null,
-            "draw_bias_adjustment": null,
-            "draw_fit_evidence": {
-              "status": "target_draw_conditions_missing"
-            },
-            "base_provisional_score": 37.9,
-            "track_bias_adjustment": 0.0,
-            "track_bias_evidence": "阪神ダート：フラット",
-            "combined_condition_adjustment": 0.0,
-            "condition_adjusted_score": 37.9,
-            "condition_adjusted_rank": 11,
-            "condition_rank": 13,
-            "rank": 11,
-            "ranking_score_status": "scored",
-            "stage1_score": 37.9,
-            "stage1_rank": 11,
-            "final_score": 37.9,
-            "stage1_score_preserved": true,
-            "market_implied_probability": 0.001867,
-            "verified_day_bias_signal": 0.0,
-            "condition_evidence_available": true,
-            "pace_scenario": "ハイペース想定",
-            "probability_basis_score": 37.9,
-            "win_probability": 0.0008,
-            "top3_probability": 0.007,
-            "win_probability_band": "低",
-            "expected_value": 0.429,
-            "win_bet_assessment": "不可",
-            "win_bet_reason": "校正済み勝率または実オッズが不足",
-            "today_adjustment": 0.0,
-            "today_integrated_score": 37.9,
-            "today_fit_reasons": [
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
-            ],
-            "secondary_signal_count": 2,
-            "secondary_signals": {
-              "peak": false,
-              "average": false,
-              "opponent": true,
-              "top3": false,
-              "condition": false,
-              "pace": true
-            },
-            "roles": {
-              "axis": false,
-              "expected_value_s": false,
-              "hole_s": false,
-              "one_change_longshot": false,
-              "pico": false,
-              "secondary": false
-            },
-            "final_mark": "",
-            "integrated_rank": 10
+            "integrated_rank": 11
           },
           {
             "horse_number": 5,
@@ -4256,7 +4141,7 @@
             "ability_score_components": {
               "past_run_composite": 33.8,
               "past_run_weight": 0.6,
-              "opponent_level_average": 43.3,
+              "opponent_level_average": 42.5,
               "opponent_level_weight": 0.4,
               "opponent_evidence_confidence": {
                 "reliability": 1.0,
@@ -4265,10 +4150,10 @@
                 "scored_reference_race_count": 3,
                 "coverage": 1.0,
                 "mean_reference_confidence": 1.0,
-                "mean_verified_component_coverage": 0.767,
+                "mean_verified_component_coverage": 0.841,
                 "status": "sufficient_opponent_evidence"
               },
-              "calculated_score": 37.6,
+              "calculated_score": 37.3,
               "complete": true
             },
             "past_run_peak": 54.5,
@@ -4282,9 +4167,9 @@
             "past_run_consistency": 68.3,
             "recent_score": 16.1,
             "trend": -14.6,
-            "opponent_level_rank": 10,
-            "opponent_level_global_rank": 10,
-            "opponent_level_average": 43.3,
+            "opponent_level_rank": 9,
+            "opponent_level_global_rank": 9,
+            "opponent_level_average": 42.5,
             "opponent_level_peak": 48.4,
             "direct_head_to_head_score": null,
             "direct_head_to_head_count": 0,
@@ -4298,19 +4183,65 @@
             "opponent_scored_reference_race_count": 3,
             "opponent_reference_races": [
               {
+                "race_summary": "2026年7月11日（土曜） 1回函館9日 発走時刻： 9時50分 天候 小雨 ダート 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,000 メートル （ダート・右）",
+                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601090120260711/2A",
+                "finish": 4,
+                "race_strength_score": 40.8,
+                "race_strength_band": "低め",
+                "race_strength_confidence": "高",
+                "race_strength_coverage": 0.891,
+                "race_strength_components": {
+                  "race_grade": 7.74,
+                  "field_pre_race_ability": 3.29,
+                  "top3_later_achievements": 17.13,
+                  "relevant_4_5_later_achievements": 6.51,
+                  "race_content": 6.17
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.45454545454545453,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 1.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.455,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 1.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.891,
+                  "scored": true
+                }
+              },
+              {
                 "race_summary": "2026年7月26日（日曜） 1回札幌2日 発走時刻： 10時00分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,000 メートル （ダート・右）",
                 "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202601020120260726/C6",
                 "finish": 12,
-                "race_strength_score": 39.8,
+                "race_strength_score": 38.4,
                 "race_strength_band": "低め",
                 "race_strength_confidence": "高",
-                "race_strength_coverage": 0.8,
+                "race_strength_coverage": 0.933,
                 "race_strength_components": {
-                  "race_grade": 8.62,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 16.49,
-                  "relevant_4_5_later_achievements": 8.4,
-                  "race_content": 6.25
+                  "race_grade": 7.39,
+                  "field_pre_race_ability": 4.36,
+                  "top3_later_achievements": 14.14,
+                  "relevant_4_5_later_achievements": 7.2,
+                  "race_content": 5.36
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.6666666666666666,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 1.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.667,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 1.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.933,
+                  "scored": true
                 }
               },
               {
@@ -4327,22 +4258,21 @@
                   "top3_later_achievements": 25.4,
                   "relevant_4_5_later_achievements": 6.14,
                   "race_content": 7.86
-                }
-              },
-              {
-                "race_summary": "2026年7月11日（土曜） 1回函館9日 発走時刻： 9時50分 天候 小雨 ダート 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,000 メートル （ダート・右）",
-                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601090120260711/2A",
-                "finish": 4,
-                "race_strength_score": 41.8,
-                "race_strength_band": "低め",
-                "race_strength_confidence": "高",
-                "race_strength_coverage": 0.8,
-                "race_strength_components": {
-                  "race_grade": 8.62,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 19.07,
-                  "relevant_4_5_later_achievements": 7.25,
-                  "race_content": 6.88
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 0.5,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 0.5,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.7,
+                  "scored": true
                 }
               }
             ],
@@ -4353,7 +4283,7 @@
               "scored_reference_race_count": 3,
               "coverage": 1.0,
               "mean_reference_confidence": 1.0,
-              "mean_verified_component_coverage": 0.767,
+              "mean_verified_component_coverage": 0.841,
               "status": "sufficient_opponent_evidence"
             },
             "condition_fit_score": 53.3,
@@ -4413,7 +4343,7 @@
                 "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
               }
             },
-            "provisional_score": 37.6,
+            "provisional_score": 37.3,
             "past_runs": [
               {
                 "race_summary": "2026年7月26日",
@@ -4423,7 +4353,7 @@
                   "finish": 12,
                   "field_size": 12,
                   "gap_lengths": 24.5,
-                  "race_level": 39.8,
+                  "race_level": 38.4,
                   "own_performance_score": 16.1,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -4456,9 +4386,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.8,
+                  "race_level_coverage": 0.933,
                   "race_level_confidence_scale": 1.0,
-                  "confidence_adjusted_race_level": 39.8,
+                  "confidence_adjusted_race_level": 38.4,
                   "time_evidence": {
                     "elapsed_seconds": 63.7,
                     "field_time_count": 12,
@@ -4502,7 +4432,7 @@
                   "finish": 4,
                   "field_size": 11,
                   "gap_lengths": 5.75,
-                  "race_level": 41.8,
+                  "race_level": 40.8,
                   "own_performance_score": 54.5,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -4535,9 +4465,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.8,
+                  "race_level_coverage": 0.891,
                   "race_level_confidence_scale": 1.0,
-                  "confidence_adjusted_race_level": 41.8,
+                  "confidence_adjusted_race_level": 40.8,
                   "time_evidence": {
                     "elapsed_seconds": 60.0,
                     "field_time_count": 10,
@@ -4678,32 +4608,32 @@
             "draw_fit_evidence": {
               "status": "target_draw_conditions_missing"
             },
-            "base_provisional_score": 37.6,
+            "base_provisional_score": 37.3,
             "track_bias_adjustment": 0.0,
             "track_bias_evidence": "阪神ダート：フラット",
             "combined_condition_adjustment": 0.0,
-            "condition_adjusted_score": 37.6,
-            "condition_adjusted_rank": 12,
+            "condition_adjusted_score": 37.3,
+            "condition_adjusted_rank": 11,
             "condition_rank": 11,
-            "rank": 12,
+            "rank": 11,
             "ranking_score_status": "scored",
-            "stage1_score": 37.6,
-            "stage1_rank": 12,
-            "final_score": 37.6,
+            "stage1_score": 37.3,
+            "stage1_rank": 11,
+            "final_score": 37.3,
             "stage1_score_preserved": true,
             "market_implied_probability": 0.004384,
             "verified_day_bias_signal": 0.0,
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
-            "probability_basis_score": 36.85,
-            "win_probability": 0.0012,
-            "top3_probability": 0.0073,
+            "probability_basis_score": 36.55,
+            "win_probability": 0.0007,
+            "top3_probability": 0.006,
             "win_probability_band": "低",
-            "expected_value": 0.274,
+            "expected_value": 0.16,
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": -0.75,
-            "today_integrated_score": 36.85,
+            "today_integrated_score": 36.55,
             "today_fit_reasons": [
               "想定ペースとの相性が低い",
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
@@ -4727,7 +4657,422 @@
               "secondary": false
             },
             "final_mark": "",
-            "integrated_rank": 14
+            "integrated_rank": 13
+          },
+          {
+            "horse_number": 9,
+            "horse_name": "タイセイプリュム",
+            "gate_number": null,
+            "sex": null,
+            "age": null,
+            "win_odds": 535.7,
+            "popularity": null,
+            "horse_weight": null,
+            "horse_weight_change": null,
+            "jockey": null,
+            "carried_weight": null,
+            "trainer": null,
+            "ability_status": "SCORED_60_40",
+            "ability_note": "2歳戦：過去走と過去対戦レベルの基本配分60:40を維持し、対戦根拠の信頼度に応じて対戦側ウェイトを補正。調教・条件適性は能力点に混入させない",
+            "ability_formula": "past_run_and_opponent_level_confidence_adjusted_60_40_base",
+            "ability_score_components": {
+              "past_run_composite": 31.5,
+              "past_run_weight": 0.6,
+              "opponent_level_average": 46.0,
+              "opponent_level_weight": 0.4,
+              "opponent_evidence_confidence": {
+                "reliability": 1.0,
+                "career_starts": 2,
+                "reference_race_count": 2,
+                "scored_reference_race_count": 2,
+                "coverage": 1.0,
+                "mean_reference_confidence": 0.7,
+                "mean_verified_component_coverage": 0.594,
+                "status": "sufficient_opponent_evidence"
+              },
+              "calculated_score": 37.3,
+              "complete": true
+            },
+            "past_run_peak": 32.9,
+            "past_run_average": 31.5,
+            "past_run_composite": 31.5,
+            "past_run_composite_method": "average_only_peak_retained_separately",
+            "past_run_peak_role_signal": 32.9,
+            "past_run_score_count": 2,
+            "past_run_latest": 32.9,
+            "past_run_trend": 2.8,
+            "past_run_consistency": 97.2,
+            "recent_score": 32.9,
+            "trend": 2.8,
+            "opponent_level_rank": 5,
+            "opponent_level_global_rank": 5,
+            "opponent_level_average": 46.0,
+            "opponent_level_peak": 49.8,
+            "direct_head_to_head_score": null,
+            "direct_head_to_head_count": 0,
+            "direct_head_to_head_wins": 0,
+            "direct_head_to_head_draws": 0,
+            "direct_head_to_head_losses": 0,
+            "direct_opponent_count": 0,
+            "direct_head_to_head_evidence": [],
+            "opponent_level_coverage": 1.0,
+            "opponent_reference_race_count": 2,
+            "opponent_scored_reference_race_count": 2,
+            "opponent_reference_races": [
+              {
+                "race_summary": "2026年9月20日（日曜） 4回阪神6日 発走時刻： 12時10分 天候 晴 芝 良 メイクデビュー阪神 2歳 新馬 牝［指定］ 馬齢 コース： 1,600 メートル （芝・右 外）",
+                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604060520260920/D1",
+                "finish": 11,
+                "race_strength_score": 44.5,
+                "race_strength_band": "低め",
+                "race_strength_confidence": "高",
+                "race_strength_coverage": 0.8,
+                "race_strength_components": {
+                  "race_grade": 7.87,
+                  "field_pre_race_ability": null,
+                  "top3_later_achievements": 19.82,
+                  "relevant_4_5_later_achievements": 8.7,
+                  "race_content": 8.12
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 1.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 1.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.8,
+                  "scored": true
+                }
+              },
+              {
+                "race_summary": "2026年12月6日（日曜） 5回阪神2日 発走時刻： 10時40分 天候 雨 芝 重 2歳未勝利 2歳 未勝利 [指定] 馬齢 コース： 1,400 メートル （芝・右）",
+                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020320261206/41",
+                "finish": 12,
+                "race_strength_score": 49.8,
+                "race_strength_band": "標準",
+                "race_strength_confidence": "低",
+                "race_strength_coverage": 0.388,
+                "race_strength_components": {
+                  "race_grade": 17.81,
+                  "field_pre_race_ability": 7.43,
+                  "top3_later_achievements": null,
+                  "relevant_4_5_later_achievements": 5.16,
+                  "race_content": 19.35
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.4375,
+                  "top3_later_achievements": 0.0,
+                  "relevant_4_5_later_achievements": 0.25,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.438,
+                  "top3_career": 0.0,
+                  "relevant_4_5_career": 0.25,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.388,
+                  "scored": true
+                }
+              }
+            ],
+            "opponent_evidence_confidence": {
+              "reliability": 1.0,
+              "career_starts": 2,
+              "reference_race_count": 2,
+              "scored_reference_race_count": 2,
+              "coverage": 1.0,
+              "mean_reference_confidence": 0.7,
+              "mean_verified_component_coverage": 0.594,
+              "status": "sufficient_opponent_evidence"
+            },
+            "condition_fit_score": 45.0,
+            "condition_fit_evidence": {
+              "status": "scored",
+              "runs_compared": 2,
+              "run_evidence": [
+                {
+                  "surface": "芝",
+                  "distance_m": 1400,
+                  "distance_gap_m": 200,
+                  "same_venue": true,
+                  "same_going": false,
+                  "direction_match": true,
+                  "course_variant_match": null,
+                  "same_course_configuration": null,
+                  "match_score": 50
+                },
+                {
+                  "surface": "芝",
+                  "distance_m": 1600,
+                  "distance_gap_m": 400,
+                  "same_venue": true,
+                  "same_going": false,
+                  "direction_match": true,
+                  "course_variant_match": null,
+                  "same_course_configuration": null,
+                  "match_score": 40
+                }
+              ],
+              "target": {
+                "surface": "ダート",
+                "distance_m": 1200,
+                "direction": "右",
+                "going": "稍重",
+                "class": "2歳未勝利"
+              },
+              "official_track_condition": {
+                "status": "matched_date",
+                "declared_going": "稍重",
+                "race_specific_going": "稍重",
+                "going_conflict": false,
+                "course_usage_text": "A コース（内柵を最内に設置）",
+                "turf_condition": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。",
+                "weather": "晴",
+                "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
+              }
+            },
+            "provisional_score": 37.3,
+            "past_runs": [
+              {
+                "race_summary": "2026年12月6日",
+                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020320261206/41",
+                "score": 32.9,
+                "evidence": {
+                  "finish": 12,
+                  "field_size": 16,
+                  "gap_lengths": 6.85,
+                  "race_level": 49.8,
+                  "own_performance_score": 32.9,
+                  "opponent_level_weight": 0.0,
+                  "opponent_level_separate_component": true,
+                  "integrated_score": 32.9,
+                  "dimension_points": {
+                    "走破内容": 7.11,
+                    "走破タイム": 4.67,
+                    "着差": 0.0,
+                    "位置取り": 8.27,
+                    "ペース・展開": 6.67,
+                    "走りの質・余力": 6.22,
+                    "不利・条件面": null,
+                    "クラス実績": null
+                  },
+                  "dimension_raw_scores": {
+                    "走破内容": 26.7,
+                    "走破タイム": 23.3,
+                    "着差": 0,
+                    "位置取り": 62.0,
+                    "ペース・展開": 50.0,
+                    "走りの質・余力": 46.7,
+                    "不利・条件面": null,
+                    "クラス実績": null
+                  },
+                  "missing_evidence": [
+                    "不利・条件面",
+                    "クラス実績"
+                  ],
+                  "verified_weight": 75,
+                  "verified_coverage_pct": 75,
+                  "minimum_verified_weight": 40,
+                  "scoring_status": "scored",
+                  "race_level_coverage": 0.388,
+                  "race_level_confidence_scale": 0.776,
+                  "confidence_adjusted_race_level": 49.8,
+                  "time_evidence": {
+                    "elapsed_seconds": 83.5,
+                    "field_time_count": 15,
+                    "faster_horses": 2,
+                    "tied_horses": 3,
+                    "method": "同一レース内の走破時計順位"
+                  },
+                  "class_experience_evidence": {
+                    "status": "no_verified_class_result",
+                    "evidence": []
+                  },
+                  "position_evidence": {
+                    "3コーナー": 8,
+                    "4コーナー": 10,
+                    "位置上昇": -2,
+                    "直線入口位置": 0.4
+                  },
+                  "pace_evidence": {
+                    "pace_shape": "前傾",
+                    "early_position_ratio": 0.467
+                  },
+                  "effort_evidence": {
+                    "final_3f": 36.2,
+                    "field_final_3f_count": 15,
+                    "slower_horses": 6,
+                    "tied_horses": 2
+                  },
+                  "trouble_evidence": {
+                    "status": "official_section_checked_no_specific_adverse_record",
+                    "evidence_basis": "no_horse_specific_adverse_record_published",
+                    "score_interpretation": "不利の有無は不明。採点せず他の確認済み項目で再正規化",
+                    "events_checked": 1
+                  }
+                }
+              },
+              {
+                "race_summary": "2026年9月20日",
+                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604060520260920/D1",
+                "score": 30.1,
+                "evidence": {
+                  "finish": 11,
+                  "field_size": 14,
+                  "gap_lengths": 13.15,
+                  "race_level": 44.5,
+                  "own_performance_score": 30.1,
+                  "opponent_level_weight": 0.0,
+                  "opponent_level_separate_component": true,
+                  "integrated_score": 30.1,
+                  "dimension_points": {
+                    "走破内容": 6.15,
+                    "走破タイム": 4.29,
+                    "着差": 0.0,
+                    "位置取り": 9.23,
+                    "ペース・展開": 6.67,
+                    "走りの質・余力": 3.81,
+                    "不利・条件面": null,
+                    "クラス実績": null
+                  },
+                  "dimension_raw_scores": {
+                    "走破内容": 23.1,
+                    "走破タイム": 21.4,
+                    "着差": 0,
+                    "位置取り": 69.2,
+                    "ペース・展開": 50.0,
+                    "走りの質・余力": 28.6,
+                    "不利・条件面": null,
+                    "クラス実績": null
+                  },
+                  "missing_evidence": [
+                    "不利・条件面",
+                    "クラス実績"
+                  ],
+                  "verified_weight": 75,
+                  "verified_coverage_pct": 75,
+                  "minimum_verified_weight": 40,
+                  "scoring_status": "scored",
+                  "race_level_coverage": 0.8,
+                  "race_level_confidence_scale": 1.0,
+                  "confidence_adjusted_race_level": 44.5,
+                  "time_evidence": {
+                    "elapsed_seconds": 97.8,
+                    "field_time_count": 14,
+                    "faster_horses": 2,
+                    "tied_horses": 2,
+                    "method": "同一レース内の走破時計順位"
+                  },
+                  "class_experience_evidence": {
+                    "status": "no_verified_class_result",
+                    "evidence": []
+                  },
+                  "position_evidence": {
+                    "3コーナー": 8,
+                    "4コーナー": 8,
+                    "位置上昇": 0,
+                    "直線入口位置": 0.462
+                  },
+                  "pace_evidence": {
+                    "pace_shape": "後傾",
+                    "early_position_ratio": 0.538
+                  },
+                  "effort_evidence": {
+                    "final_3f": 35.6,
+                    "field_final_3f_count": 14,
+                    "slower_horses": 2,
+                    "tied_horses": 4
+                  },
+                  "trouble_evidence": {
+                    "status": "official_section_checked_no_specific_adverse_record",
+                    "evidence_basis": "no_horse_specific_adverse_record_published",
+                    "score_interpretation": "不利の有無は不明。採点せず他の確認済み項目で再正規化",
+                    "events_checked": 0
+                  }
+                }
+              }
+            ],
+            "history_checked": true,
+            "history_total_starts": 2,
+            "history_source": "official_horse_profile",
+            "history_scope": "JRA_official_only",
+            "history_non_start_records": [],
+            "coverage": {
+              "past_runs": 2,
+              "required_past_runs": 2,
+              "workout": "not_available",
+              "condition_fit": "scored",
+              "positioning": 2,
+              "lap_pace": 2,
+              "closing_speed_and_opponent_quality": 2,
+              "trip_trouble": 0
+            },
+            "running_style": "差し",
+            "running_style_position_ratio": 0.503,
+            "running_style_evidence_count": 2,
+            "running_style_confidence": "中",
+            "pace_fit_score": 84.0,
+            "draw_fit_score": null,
+            "draw_bias_adjustment": null,
+            "draw_fit_evidence": {
+              "status": "target_draw_conditions_missing"
+            },
+            "base_provisional_score": 37.3,
+            "track_bias_adjustment": 0.0,
+            "track_bias_evidence": "阪神ダート：フラット",
+            "combined_condition_adjustment": 0.0,
+            "condition_adjusted_score": 37.3,
+            "condition_adjusted_rank": 12,
+            "condition_rank": 13,
+            "rank": 12,
+            "ranking_score_status": "scored",
+            "stage1_score": 37.3,
+            "stage1_rank": 12,
+            "final_score": 37.3,
+            "stage1_score_preserved": true,
+            "market_implied_probability": 0.001867,
+            "verified_day_bias_signal": 0.0,
+            "condition_evidence_available": true,
+            "pace_scenario": "ハイペース想定",
+            "probability_basis_score": 37.3,
+            "win_probability": 0.0013,
+            "top3_probability": 0.0094,
+            "win_probability_band": "低",
+            "expected_value": 0.696,
+            "win_bet_assessment": "不可",
+            "win_bet_reason": "校正済み勝率または実オッズが不足",
+            "today_adjustment": 0.0,
+            "today_integrated_score": 37.3,
+            "today_fit_reasons": [
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
+              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            ],
+            "secondary_signal_count": 2,
+            "secondary_signals": {
+              "peak": false,
+              "average": false,
+              "opponent": true,
+              "top3": false,
+              "condition": false,
+              "pace": true
+            },
+            "roles": {
+              "axis": false,
+              "expected_value_s": false,
+              "hole_s": false,
+              "one_change_longshot": false,
+              "pico": false,
+              "secondary": false
+            },
+            "final_mark": "",
+            "integrated_rank": 12
           },
           {
             "horse_number": 13,
@@ -4803,6 +5148,21 @@
                   "top3_later_achievements": 19.37,
                   "relevant_4_5_later_achievements": 2.9,
                   "race_content": 8.25
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 0.3333333333333333,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 0.333,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.667,
+                  "scored": true
                 }
               }
             ],
@@ -4977,7 +5337,7 @@
             "pace_scenario": "ハイペース想定",
             "probability_basis_score": 37.55,
             "win_probability": 0.0006,
-            "top3_probability": 0.0058,
+            "top3_probability": 0.0063,
             "win_probability_band": "低",
             "expected_value": 0.02,
             "win_bet_assessment": "不可",
@@ -4998,7 +5358,7 @@
               "secondary": false
             },
             "final_mark": "",
-            "integrated_rank": 11
+            "integrated_rank": 10
           },
           {
             "horse_number": 4,
@@ -5019,7 +5379,7 @@
             "ability_score_components": {
               "past_run_composite": 30.6,
               "past_run_weight": 0.6,
-              "opponent_level_average": 44.5,
+              "opponent_level_average": 42.9,
               "opponent_level_weight": 0.4,
               "opponent_evidence_confidence": {
                 "reliability": 1.0,
@@ -5027,11 +5387,11 @@
                 "reference_race_count": 4,
                 "scored_reference_race_count": 4,
                 "coverage": 1.0,
-                "mean_reference_confidence": 0.925,
-                "mean_verified_component_coverage": 0.754,
+                "mean_reference_confidence": 1.0,
+                "mean_verified_component_coverage": 0.85,
                 "status": "sufficient_opponent_evidence"
               },
-              "calculated_score": 36.2,
+              "calculated_score": 35.5,
               "complete": true
             },
             "past_run_peak": 45.6,
@@ -5047,8 +5407,8 @@
             "trend": -0.9,
             "opponent_level_rank": 8,
             "opponent_level_global_rank": 8,
-            "opponent_level_average": 44.5,
-            "opponent_level_peak": 46.0,
+            "opponent_level_average": 42.9,
+            "opponent_level_peak": 44.1,
             "direct_head_to_head_score": 0.0,
             "direct_head_to_head_count": 1,
             "direct_head_to_head_wins": 0,
@@ -5075,32 +5435,93 @@
                 "race_summary": "2026年10月3日（土曜） 4回京都1日 発走時刻： 9時50分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・右）",
                 "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604010120261003/BC",
                 "finish": 14,
-                "race_strength_score": 45.8,
+                "race_strength_score": 43.6,
                 "race_strength_band": "低め",
-                "race_strength_confidence": "中",
-                "race_strength_coverage": 0.617,
+                "race_strength_confidence": "高",
+                "race_strength_coverage": 0.723,
                 "race_strength_components": {
-                  "race_grade": 11.19,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 18.01,
-                  "relevant_4_5_later_achievements": 8.48,
-                  "race_content": 8.11
+                  "race_grade": 9.54,
+                  "field_pre_race_ability": 4.56,
+                  "top3_later_achievements": 15.35,
+                  "relevant_4_5_later_achievements": 7.23,
+                  "race_content": 6.91
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.5333333333333333,
+                  "top3_later_achievements": 0.6666666666666666,
+                  "relevant_4_5_later_achievements": 0.6666666666666666,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.533,
+                  "top3_career": 0.667,
+                  "relevant_4_5_career": 0.667,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.723,
+                  "scored": true
                 }
               },
               {
                 "race_summary": "2026年9月20日（日曜） 4回阪神6日 発走時刻： 10時20分 天候 晴 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （ダート・右）",
                 "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604060220260920/B2",
                 "finish": 7,
-                "race_strength_score": 46.0,
+                "race_strength_score": 44.1,
                 "race_strength_band": "低め",
                 "race_strength_confidence": "高",
-                "race_strength_coverage": 0.8,
+                "race_strength_coverage": 0.908,
                 "race_strength_components": {
-                  "race_grade": 8.62,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 19.77,
-                  "relevant_4_5_later_achievements": 8.2,
-                  "race_content": 9.38
+                  "race_grade": 7.6,
+                  "field_pre_race_ability": 3.59,
+                  "top3_later_achievements": 17.43,
+                  "relevant_4_5_later_achievements": 7.23,
+                  "race_content": 8.26
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.5384615384615384,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 1.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.538,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 1.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.908,
+                  "scored": true
+                }
+              },
+              {
+                "race_summary": "2026年6月27日（土曜） 2回小倉1日 発走時刻： 9時55分 天候 曇 芝 重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
+                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602010120260627/A5",
+                "finish": 5,
+                "race_strength_score": 40.2,
+                "race_strength_band": "低め",
+                "race_strength_confidence": "高",
+                "race_strength_coverage": 0.967,
+                "race_strength_components": {
+                  "race_grade": 7.14,
+                  "field_pre_race_ability": 4.79,
+                  "top3_later_achievements": 16.55,
+                  "relevant_4_5_later_achievements": 6.0,
+                  "race_content": 5.69
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.8333333333333334,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 1.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.833,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 1.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.967,
+                  "scored": true
                 }
               },
               {
@@ -5117,22 +5538,21 @@
                   "top3_later_achievements": 20.39,
                   "relevant_4_5_later_achievements": 8.68,
                   "race_content": 6.88
-                }
-              },
-              {
-                "race_summary": "2026年6月27日（土曜） 2回小倉1日 発走時刻： 9時55分 天候 曇 芝 重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,200 メートル （芝・右）",
-                "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602010120260627/A5",
-                "finish": 5,
-                "race_strength_score": 42.7,
-                "race_strength_band": "低め",
-                "race_strength_confidence": "高",
-                "race_strength_coverage": 0.8,
-                "race_strength_components": {
-                  "race_grade": 8.62,
-                  "field_pre_race_ability": null,
-                  "top3_later_achievements": 19.99,
-                  "relevant_4_5_later_achievements": 7.25,
-                  "race_content": 6.88
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 1.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 1.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.8,
+                  "scored": true
                 }
               }
             ],
@@ -5142,8 +5562,8 @@
               "reference_race_count": 4,
               "scored_reference_race_count": 4,
               "coverage": 1.0,
-              "mean_reference_confidence": 0.925,
-              "mean_verified_component_coverage": 0.754,
+              "mean_reference_confidence": 1.0,
+              "mean_verified_component_coverage": 0.85,
               "status": "sufficient_opponent_evidence"
             },
             "condition_fit_score": 55.0,
@@ -5214,7 +5634,7 @@
                 "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
               }
             },
-            "provisional_score": 36.2,
+            "provisional_score": 35.5,
             "past_runs": [
               {
                 "race_summary": "2026年10月3日",
@@ -5224,7 +5644,7 @@
                   "finish": 14,
                   "field_size": 15,
                   "gap_lengths": 14.3,
-                  "race_level": 45.8,
+                  "race_level": 43.6,
                   "own_performance_score": 23.9,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -5257,9 +5677,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.617,
+                  "race_level_coverage": 0.723,
                   "race_level_confidence_scale": 1.0,
-                  "confidence_adjusted_race_level": 45.8,
+                  "confidence_adjusted_race_level": 43.6,
                   "time_evidence": {
                     "elapsed_seconds": 87.4,
                     "field_time_count": 15,
@@ -5303,7 +5723,7 @@
                   "finish": 7,
                   "field_size": 13,
                   "gap_lengths": 10.5,
-                  "race_level": 46.0,
+                  "race_level": 44.1,
                   "own_performance_score": 45.6,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -5336,9 +5756,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.8,
+                  "race_level_coverage": 0.908,
                   "race_level_confidence_scale": 1.0,
-                  "confidence_adjusted_race_level": 46.0,
+                  "confidence_adjusted_race_level": 44.1,
                   "time_evidence": {
                     "elapsed_seconds": 75.0,
                     "field_time_count": 13,
@@ -5382,7 +5802,7 @@
                   "finish": 5,
                   "field_size": 6,
                   "gap_lengths": 13.0,
-                  "race_level": 42.7,
+                  "race_level": 40.2,
                   "own_performance_score": 27.9,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -5415,9 +5835,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.8,
+                  "race_level_coverage": 0.967,
                   "race_level_confidence_scale": 1.0,
-                  "confidence_adjusted_race_level": 42.7,
+                  "confidence_adjusted_race_level": 40.2,
                   "time_evidence": {
                     "elapsed_seconds": 71.2,
                     "field_time_count": 6,
@@ -5558,24 +5978,24 @@
             "draw_fit_evidence": {
               "status": "target_draw_conditions_missing"
             },
-            "base_provisional_score": 36.2,
+            "base_provisional_score": 35.5,
             "track_bias_adjustment": 0.0,
             "track_bias_evidence": "阪神ダート：フラット",
             "combined_condition_adjustment": 0.0,
-            "condition_adjusted_score": 36.2,
+            "condition_adjusted_score": 35.5,
             "condition_adjusted_rank": 14,
             "condition_rank": 10,
             "rank": 14,
             "ranking_score_status": "scored",
-            "stage1_score": 36.2,
+            "stage1_score": 35.5,
             "stage1_rank": 14,
-            "final_score": 36.2,
+            "final_score": 35.5,
             "stage1_score_preserved": true,
             "market_implied_probability": 0.002449,
             "verified_day_bias_signal": 0.0,
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
-            "probability_basis_score": 36.95,
+            "probability_basis_score": 36.25,
             "win_probability": 0.0004,
             "top3_probability": 0.0063,
             "win_probability_band": "低",
@@ -5583,7 +6003,7 @@
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": 0.75,
-            "today_integrated_score": 36.95,
+            "today_integrated_score": 36.25,
             "today_fit_reasons": [
               "想定ペースとの相性が高い",
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
@@ -5607,7 +6027,7 @@
               "secondary": false
             },
             "final_mark": "",
-            "integrated_rank": 13
+            "integrated_rank": 14
           },
           {
             "horse_number": 8,
@@ -5628,7 +6048,7 @@
             "ability_score_components": {
               "past_run_composite": 23.8,
               "past_run_weight": 0.6,
-              "opponent_level_average": 42.1,
+              "opponent_level_average": 41.2,
               "opponent_level_weight": 0.4,
               "opponent_evidence_confidence": {
                 "reliability": 1.0,
@@ -5636,11 +6056,11 @@
                 "reference_race_count": 2,
                 "scored_reference_race_count": 2,
                 "coverage": 1.0,
-                "mean_reference_confidence": 0.7,
-                "mean_verified_component_coverage": 0.592,
+                "mean_reference_confidence": 0.85,
+                "mean_verified_component_coverage": 0.635,
                 "status": "sufficient_opponent_evidence"
               },
-              "calculated_score": 31.1,
+              "calculated_score": 30.8,
               "complete": true
             },
             "past_run_peak": 24.5,
@@ -5654,10 +6074,10 @@
             "past_run_consistency": 98.7,
             "recent_score": 24.5,
             "trend": 1.3,
-            "opponent_level_rank": 15,
-            "opponent_level_global_rank": 15,
-            "opponent_level_average": 42.1,
-            "opponent_level_peak": 42.2,
+            "opponent_level_rank": 14,
+            "opponent_level_global_rank": 14,
+            "opponent_level_average": 41.2,
+            "opponent_level_peak": 42.1,
             "direct_head_to_head_score": null,
             "direct_head_to_head_count": 0,
             "direct_head_to_head_wins": 0,
@@ -5673,16 +6093,31 @@
                 "race_summary": "2026年11月14日（土曜） 5回京都3日 発走時刻： 11時00分 天候 曇 ダート 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,400 メートル （ダート・右）",
                 "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605030320261114/CF",
                 "finish": 12,
-                "race_strength_score": 42.2,
+                "race_strength_score": 39.9,
                 "race_strength_band": "低め",
-                "race_strength_confidence": "低",
-                "race_strength_coverage": 0.383,
+                "race_strength_confidence": "中",
+                "race_strength_coverage": 0.469,
                 "race_strength_components": {
-                  "race_grade": 18.0,
-                  "field_pre_race_ability": null,
+                  "race_grade": 14.71,
+                  "field_pre_race_ability": 5.45,
                   "top3_later_achievements": null,
-                  "relevant_4_5_later_achievements": 11.17,
-                  "race_content": 13.04
+                  "relevant_4_5_later_achievements": 9.12,
+                  "race_content": 10.66
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.42857142857142855,
+                  "top3_later_achievements": 0.0,
+                  "relevant_4_5_later_achievements": 0.6666666666666666,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.429,
+                  "top3_career": 0.0,
+                  "relevant_4_5_career": 0.667,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.469,
+                  "scored": true
                 }
               },
               {
@@ -5699,6 +6134,21 @@
                   "top3_later_achievements": 18.77,
                   "relevant_4_5_later_achievements": 9.18,
                   "race_content": 6.25
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 1.0,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 1.0,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.8,
+                  "scored": true
                 }
               }
             ],
@@ -5708,8 +6158,8 @@
               "reference_race_count": 2,
               "scored_reference_race_count": 2,
               "coverage": 1.0,
-              "mean_reference_confidence": 0.7,
-              "mean_verified_component_coverage": 0.592,
+              "mean_reference_confidence": 0.85,
+              "mean_verified_component_coverage": 0.635,
               "status": "sufficient_opponent_evidence"
             },
             "condition_fit_score": 70.0,
@@ -5758,7 +6208,7 @@
                 "source_url": "https://www.jra.go.jp/keiba/baba/index2.html"
               }
             },
-            "provisional_score": 31.1,
+            "provisional_score": 30.8,
             "past_runs": [
               {
                 "race_summary": "2026年11月14日",
@@ -5768,7 +6218,7 @@
                   "finish": 12,
                   "field_size": 14,
                   "gap_lengths": 24.75,
-                  "race_level": 42.2,
+                  "race_level": 39.9,
                   "own_performance_score": 24.5,
                   "opponent_level_weight": 0.0,
                   "opponent_level_separate_component": true,
@@ -5801,9 +6251,9 @@
                   "verified_coverage_pct": 75,
                   "minimum_verified_weight": 40,
                   "scoring_status": "scored",
-                  "race_level_coverage": 0.383,
-                  "race_level_confidence_scale": 0.766,
-                  "confidence_adjusted_race_level": 44.0,
+                  "race_level_coverage": 0.469,
+                  "race_level_confidence_scale": 0.938,
+                  "confidence_adjusted_race_level": 40.5,
                   "time_evidence": {
                     "elapsed_seconds": 89.0,
                     "field_time_count": 14,
@@ -5944,32 +6394,32 @@
             "draw_fit_evidence": {
               "status": "target_draw_conditions_missing"
             },
-            "base_provisional_score": 31.1,
+            "base_provisional_score": 30.8,
             "track_bias_adjustment": 0.0,
             "track_bias_evidence": "阪神ダート：フラット",
             "combined_condition_adjustment": 0.0,
-            "condition_adjusted_score": 31.1,
+            "condition_adjusted_score": 30.8,
             "condition_adjusted_rank": 15,
             "condition_rank": 4,
             "rank": 15,
             "ranking_score_status": "scored",
-            "stage1_score": 31.1,
+            "stage1_score": 30.8,
             "stage1_rank": 15,
-            "final_score": 31.1,
+            "final_score": 30.8,
             "stage1_score_preserved": true,
             "market_implied_probability": 0.004833,
             "verified_day_bias_signal": 0.0,
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
-            "probability_basis_score": 31.1,
-            "win_probability": 0.0004,
-            "top3_probability": 0.0022,
+            "probability_basis_score": 30.8,
+            "win_probability": 0.0003,
+            "top3_probability": 0.0023,
             "win_probability_band": "低",
-            "expected_value": 0.083,
+            "expected_value": 0.062,
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": 0.0,
-            "today_integrated_score": 31.1,
+            "today_integrated_score": 30.8,
             "today_fit_reasons": [
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
               "調教点はあるが根拠信頼度が低く総合補正には不使用"
@@ -6039,8 +6489,8 @@
             "past_run_consistency": 100.0,
             "recent_score": 25.7,
             "trend": null,
-            "opponent_level_rank": 13,
-            "opponent_level_global_rank": 13,
+            "opponent_level_rank": 11,
+            "opponent_level_global_rank": 11,
             "opponent_level_average": 42.2,
             "opponent_level_peak": 42.2,
             "direct_head_to_head_score": null,
@@ -6068,6 +6518,21 @@
                   "top3_later_achievements": 22.45,
                   "relevant_4_5_later_achievements": 5.0,
                   "race_content": 5.71
+                },
+                "race_strength_component_coverage": {
+                  "race_grade": 1.0,
+                  "field_pre_race_ability": 0.0,
+                  "top3_later_achievements": 1.0,
+                  "relevant_4_5_later_achievements": 0.5,
+                  "race_content": 1.0
+                },
+                "race_strength_evidence_coverage": {
+                  "field_prior_history": 0.0,
+                  "top3_career": 1.0,
+                  "relevant_4_5_career": 0.5,
+                  "race_content": true,
+                  "weighted_component_coverage": 0.7,
+                  "scored": true
                 }
               }
             ],
@@ -6241,10 +6706,10 @@
             "condition_evidence_available": true,
             "pace_scenario": "ハイペース想定",
             "probability_basis_score": 31.35,
-            "win_probability": 0.0002,
-            "top3_probability": 0.0019,
+            "win_probability": 0.0003,
+            "top3_probability": 0.0021,
             "win_probability_band": "低",
-            "expected_value": 0.026,
+            "expected_value": 0.04,
             "win_bet_assessment": "不可",
             "win_bet_reason": "校正済み勝率または実オッズが不足",
             "today_adjustment": 0.75,
@@ -6403,16 +6868,16 @@
               "verified_day_bias_signal": 0.0
             },
             {
-              "horse_number": "9",
-              "horse_name": "タイセイプリュム",
-              "condition_fit_score": 45.0,
+              "horse_number": "5",
+              "horse_name": "タイガーストリート",
+              "condition_fit_score": 53.3,
               "draw_fit_score": null,
               "verified_day_bias_signal": 0.0
             },
             {
-              "horse_number": "5",
-              "horse_name": "タイガーストリート",
-              "condition_fit_score": 53.3,
+              "horse_number": "9",
+              "horse_name": "タイセイプリュム",
+              "condition_fit_score": 45.0,
               "draw_fit_score": null,
               "verified_day_bias_signal": 0.0
             },
@@ -6544,8 +7009,8 @@
                   "finish": 2,
                   "field_size": 13,
                   "margin_lengths": 2.5,
-                  "race_level": 43.0,
-                  "race_level_coverage": 0.683,
+                  "race_level": 41.7,
+                  "race_level_coverage": 0.791,
                   "verified_weight": 75,
                   "pace_shape": "前傾",
                   "early_position_ratio": 0.917,
@@ -6606,8 +7071,8 @@
                   "finish": 5,
                   "field_size": 18,
                   "margin_lengths": 1.55,
-                  "race_level": 56.0,
-                  "race_level_coverage": 0.407,
+                  "race_level": 51.0,
+                  "race_level_coverage": 0.529,
                   "verified_weight": 75,
                   "pace_shape": "均衡",
                   "early_position_ratio": 0.588,
@@ -6641,8 +7106,8 @@
                   "finish": 4,
                   "field_size": 18,
                   "margin_lengths": 0.3,
-                  "race_level": 49.9,
-                  "race_level_coverage": 0.427,
+                  "race_level": 45.7,
+                  "race_level_coverage": 0.571,
                   "verified_weight": 75,
                   "pace_shape": "均衡",
                   "early_position_ratio": 0.471,
@@ -6676,8 +7141,8 @@
                   "finish": 2,
                   "field_size": 13,
                   "margin_lengths": 5.0,
-                  "race_level": 44.7,
-                  "race_level_coverage": 0.771,
+                  "race_level": 42.4,
+                  "race_level_coverage": 0.925,
                   "verified_weight": 75,
                   "pace_shape": "均衡",
                   "early_position_ratio": 0.25,
@@ -6711,8 +7176,8 @@
                   "finish": 3,
                   "field_size": 10,
                   "margin_lengths": 0.2,
-                  "race_level": 48.1,
-                  "race_level_coverage": 0.733,
+                  "race_level": 46.2,
+                  "race_level_coverage": 0.853,
                   "verified_weight": 75,
                   "pace_shape": "後傾",
                   "early_position_ratio": 0.778,
@@ -6774,8 +7239,8 @@
                   "finish": 2,
                   "field_size": 16,
                   "margin_lengths": 1.0,
-                  "race_level": 36.1,
-                  "race_level_coverage": 0.517,
+                  "race_level": 35.1,
+                  "race_level_coverage": 0.654,
                   "verified_weight": 75,
                   "pace_shape": "前傾",
                   "early_position_ratio": 0.0,
@@ -6809,8 +7274,8 @@
                   "finish": 4,
                   "field_size": 15,
                   "margin_lengths": 8.5,
-                  "race_level": 45.8,
-                  "race_level_coverage": 0.617,
+                  "race_level": 43.6,
+                  "race_level_coverage": 0.723,
                   "verified_weight": 75,
                   "pace_shape": "前傾",
                   "early_position_ratio": 0.286,
@@ -6968,8 +7433,8 @@
                   "finish": 4,
                   "field_size": 12,
                   "margin_lengths": 2.5,
-                  "race_level": 53.6,
-                  "race_level_coverage": 0.25,
+                  "race_level": 45.5,
+                  "race_level_coverage": 0.383,
                   "verified_weight": 75,
                   "pace_shape": "均衡",
                   "early_position_ratio": 0.091,
@@ -7126,8 +7591,8 @@
                   "finish": 8,
                   "field_size": 13,
                   "margin_lengths": 6.5,
-                  "race_level": 45.0,
-                  "race_level_coverage": 0.383,
+                  "race_level": 41.3,
+                  "race_level_coverage": 0.506,
                   "verified_weight": 75,
                   "pace_shape": "均衡",
                   "early_position_ratio": 0.75,
@@ -7224,8 +7689,8 @@
                   "finish": 14,
                   "field_size": 15,
                   "margin_lengths": 15.55,
-                  "race_level": 45.8,
-                  "race_level_coverage": 0.367,
+                  "race_level": 42.0,
+                  "race_level_coverage": 0.5,
                   "verified_weight": 75,
                   "pace_shape": "前傾",
                   "early_position_ratio": 0.286,
@@ -7351,102 +7816,6 @@
               "stage1_score_changed": false
             },
             {
-              "horse_number": "9",
-              "horse_name": "タイセイプリュム",
-              "reference_race_count": 2,
-              "scored_run_count": 2,
-              "history_retrieval_complete": true,
-              "past_run_scoring_complete": true,
-              "reference_review_complete": true,
-              "required_past_runs": 2,
-              "history_total_starts": 2,
-              "peak": 32.9,
-              "average": 31.5,
-              "recent": 32.9,
-              "trend": 2.8,
-              "consistency": 97.2,
-              "review_flags": [
-                "参考レースの一部採点項目に未取得根拠あり"
-              ],
-              "missing_evidence": [
-                "クラス実績",
-                "不利・条件面"
-              ],
-              "reference_races": [
-                {
-                  "race_summary": "2026年12月6日",
-                  "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020320261206/41",
-                  "score": 32.9,
-                  "scoring_status": "scored",
-                  "finish": 12,
-                  "field_size": 16,
-                  "margin_lengths": 6.85,
-                  "race_level": 54.7,
-                  "race_level_coverage": 0.3,
-                  "verified_weight": 75,
-                  "pace_shape": "前傾",
-                  "early_position_ratio": 0.467,
-                  "corner_positions": {
-                    "3コーナー": 8,
-                    "4コーナー": 10,
-                    "位置上昇": -2,
-                    "直線入口位置": 0.4
-                  },
-                  "final_3f": 36.2,
-                  "dimension_scores": {
-                    "走破内容": 26.7,
-                    "走破タイム": 23.3,
-                    "着差": 0,
-                    "位置取り": 62.0,
-                    "ペース・展開": 50.0,
-                    "走りの質・余力": 46.7,
-                    "不利・条件面": null,
-                    "クラス実績": null
-                  },
-                  "missing_evidence": [
-                    "不利・条件面",
-                    "クラス実績"
-                  ]
-                },
-                {
-                  "race_summary": "2026年9月20日",
-                  "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604060520260920/D1",
-                  "score": 30.1,
-                  "scoring_status": "scored",
-                  "finish": 11,
-                  "field_size": 14,
-                  "margin_lengths": 13.15,
-                  "race_level": 44.5,
-                  "race_level_coverage": 0.8,
-                  "verified_weight": 75,
-                  "pace_shape": "後傾",
-                  "early_position_ratio": 0.538,
-                  "corner_positions": {
-                    "3コーナー": 8,
-                    "4コーナー": 8,
-                    "位置上昇": 0,
-                    "直線入口位置": 0.462
-                  },
-                  "final_3f": 35.6,
-                  "dimension_scores": {
-                    "走破内容": 23.1,
-                    "走破タイム": 21.4,
-                    "着差": 0,
-                    "位置取り": 69.2,
-                    "ペース・展開": 50.0,
-                    "走りの質・余力": 28.6,
-                    "不利・条件面": null,
-                    "クラス実績": null
-                  },
-                  "missing_evidence": [
-                    "不利・条件面",
-                    "クラス実績"
-                  ]
-                }
-              ],
-              "stage1_score_changed": false
-            },
-            {
               "horse_number": "5",
               "horse_name": "タイガーストリート",
               "reference_race_count": 3,
@@ -7479,8 +7848,8 @@
                   "finish": 12,
                   "field_size": 12,
                   "margin_lengths": 24.5,
-                  "race_level": 39.8,
-                  "race_level_coverage": 0.8,
+                  "race_level": 38.4,
+                  "race_level_coverage": 0.933,
                   "verified_weight": 75,
                   "pace_shape": "前傾",
                   "early_position_ratio": 0.0,
@@ -7514,8 +7883,8 @@
                   "finish": 4,
                   "field_size": 11,
                   "margin_lengths": 5.75,
-                  "race_level": 41.8,
-                  "race_level_coverage": 0.8,
+                  "race_level": 40.8,
+                  "race_level_coverage": 0.891,
                   "verified_weight": 75,
                   "pace_shape": "均衡",
                   "early_position_ratio": 0.2,
@@ -7568,6 +7937,102 @@
                     "位置取り": 83.0,
                     "ペース・展開": 50.0,
                     "走りの質・余力": 15.0,
+                    "不利・条件面": null,
+                    "クラス実績": null
+                  },
+                  "missing_evidence": [
+                    "不利・条件面",
+                    "クラス実績"
+                  ]
+                }
+              ],
+              "stage1_score_changed": false
+            },
+            {
+              "horse_number": "9",
+              "horse_name": "タイセイプリュム",
+              "reference_race_count": 2,
+              "scored_run_count": 2,
+              "history_retrieval_complete": true,
+              "past_run_scoring_complete": true,
+              "reference_review_complete": true,
+              "required_past_runs": 2,
+              "history_total_starts": 2,
+              "peak": 32.9,
+              "average": 31.5,
+              "recent": 32.9,
+              "trend": 2.8,
+              "consistency": 97.2,
+              "review_flags": [
+                "参考レースの一部採点項目に未取得根拠あり"
+              ],
+              "missing_evidence": [
+                "クラス実績",
+                "不利・条件面"
+              ],
+              "reference_races": [
+                {
+                  "race_summary": "2026年12月6日",
+                  "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020320261206/41",
+                  "score": 32.9,
+                  "scoring_status": "scored",
+                  "finish": 12,
+                  "field_size": 16,
+                  "margin_lengths": 6.85,
+                  "race_level": 49.8,
+                  "race_level_coverage": 0.388,
+                  "verified_weight": 75,
+                  "pace_shape": "前傾",
+                  "early_position_ratio": 0.467,
+                  "corner_positions": {
+                    "3コーナー": 8,
+                    "4コーナー": 10,
+                    "位置上昇": -2,
+                    "直線入口位置": 0.4
+                  },
+                  "final_3f": 36.2,
+                  "dimension_scores": {
+                    "走破内容": 26.7,
+                    "走破タイム": 23.3,
+                    "着差": 0,
+                    "位置取り": 62.0,
+                    "ペース・展開": 50.0,
+                    "走りの質・余力": 46.7,
+                    "不利・条件面": null,
+                    "クラス実績": null
+                  },
+                  "missing_evidence": [
+                    "不利・条件面",
+                    "クラス実績"
+                  ]
+                },
+                {
+                  "race_summary": "2026年9月20日",
+                  "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604060520260920/D1",
+                  "score": 30.1,
+                  "scoring_status": "scored",
+                  "finish": 11,
+                  "field_size": 14,
+                  "margin_lengths": 13.15,
+                  "race_level": 44.5,
+                  "race_level_coverage": 0.8,
+                  "verified_weight": 75,
+                  "pace_shape": "後傾",
+                  "early_position_ratio": 0.538,
+                  "corner_positions": {
+                    "3コーナー": 8,
+                    "4コーナー": 8,
+                    "位置上昇": 0,
+                    "直線入口位置": 0.462
+                  },
+                  "final_3f": 35.6,
+                  "dimension_scores": {
+                    "走破内容": 23.1,
+                    "走破タイム": 21.4,
+                    "着差": 0,
+                    "位置取り": 69.2,
+                    "ペース・展開": 50.0,
+                    "走りの質・余力": 28.6,
                     "不利・条件面": null,
                     "クラス実績": null
                   },
@@ -7672,8 +8137,8 @@
                   "finish": 14,
                   "field_size": 15,
                   "margin_lengths": 14.3,
-                  "race_level": 45.8,
-                  "race_level_coverage": 0.617,
+                  "race_level": 43.6,
+                  "race_level_coverage": 0.723,
                   "verified_weight": 75,
                   "pace_shape": "前傾",
                   "early_position_ratio": 0.714,
@@ -7707,8 +8172,8 @@
                   "finish": 7,
                   "field_size": 13,
                   "margin_lengths": 10.5,
-                  "race_level": 46.0,
-                  "race_level_coverage": 0.8,
+                  "race_level": 44.1,
+                  "race_level_coverage": 0.908,
                   "verified_weight": 75,
                   "pace_shape": "前傾",
                   "early_position_ratio": 0.667,
@@ -7742,8 +8207,8 @@
                   "finish": 5,
                   "field_size": 6,
                   "margin_lengths": 13.0,
-                  "race_level": 42.7,
-                  "race_level_coverage": 0.8,
+                  "race_level": 40.2,
+                  "race_level_coverage": 0.967,
                   "verified_weight": 75,
                   "pace_shape": "均衡",
                   "early_position_ratio": 0.8,
@@ -7838,8 +8303,8 @@
                   "finish": 12,
                   "field_size": 14,
                   "margin_lengths": 24.75,
-                  "race_level": 42.2,
-                  "race_level_coverage": 0.383,
+                  "race_level": 39.9,
+                  "race_level_coverage": 0.469,
                   "verified_weight": 75,
                   "pace_shape": "前傾",
                   "early_position_ratio": 0.923,
@@ -7980,80 +8445,80 @@
             {
               "horse_number": "1",
               "horse_name": "ニホンピロブルース",
-              "win_probability": 0.507,
-              "top3_probability": 0.9644
+              "win_probability": 0.5302,
+              "top3_probability": 0.9693
             },
             {
               "horse_number": "6",
               "horse_name": "キュウダイメ",
-              "win_probability": 0.2713,
-              "top3_probability": 0.8906
+              "win_probability": 0.2652,
+              "top3_probability": 0.891
             },
             {
               "horse_number": "3",
               "horse_name": "カツダルマ",
-              "win_probability": 0.1526,
-              "top3_probability": 0.7343
+              "win_probability": 0.1347,
+              "top3_probability": 0.7
             },
             {
               "horse_number": "11",
               "horse_name": "ジャスコヒラリアス",
               "win_probability": 0.0244,
-              "top3_probability": 0.1414
+              "top3_probability": 0.1477
             },
             {
               "horse_number": "15",
               "horse_name": "ホーショプレート",
-              "win_probability": 0.0247,
-              "top3_probability": 0.1382
+              "win_probability": 0.026,
+              "top3_probability": 0.1562
             },
             {
               "horse_number": "14",
               "horse_name": "トラゲット",
-              "win_probability": 0.0062,
-              "top3_probability": 0.0398
+              "win_probability": 0.0056,
+              "top3_probability": 0.0401
             },
             {
               "horse_number": "12",
               "horse_name": "ガリー",
-              "win_probability": 0.0053,
-              "top3_probability": 0.0322
+              "win_probability": 0.0057,
+              "top3_probability": 0.0348
             },
             {
               "horse_number": "16",
               "horse_name": "ナムラレーヴ",
-              "win_probability": 0.0019,
-              "top3_probability": 0.0118
+              "win_probability": 0.0017,
+              "top3_probability": 0.012
             },
             {
               "horse_number": "2",
               "horse_name": "スターペスアサミ",
-              "win_probability": 0.001,
-              "top3_probability": 0.0078
+              "win_probability": 0.0009,
+              "top3_probability": 0.0076
             },
             {
               "horse_number": "7",
               "horse_name": "トップエンドパワー",
               "win_probability": 0.002,
-              "top3_probability": 0.009
-            },
-            {
-              "horse_number": "9",
-              "horse_name": "タイセイプリュム",
-              "win_probability": 0.0008,
-              "top3_probability": 0.007
+              "top3_probability": 0.0089
             },
             {
               "horse_number": "5",
               "horse_name": "タイガーストリート",
-              "win_probability": 0.0012,
-              "top3_probability": 0.0073
+              "win_probability": 0.0007,
+              "top3_probability": 0.006
+            },
+            {
+              "horse_number": "9",
+              "horse_name": "タイセイプリュム",
+              "win_probability": 0.0013,
+              "top3_probability": 0.0094
             },
             {
               "horse_number": "13",
               "horse_name": "カンソウシタイナ",
               "win_probability": 0.0006,
-              "top3_probability": 0.0058
+              "top3_probability": 0.0063
             },
             {
               "horse_number": "4",
@@ -8064,14 +8529,14 @@
             {
               "horse_number": "8",
               "horse_name": "タマコイファルコン",
-              "win_probability": 0.0004,
-              "top3_probability": 0.0022
+              "win_probability": 0.0003,
+              "top3_probability": 0.0023
             },
             {
               "horse_number": "10",
               "horse_name": "ダルマレッド",
-              "win_probability": 0.0002,
-              "top3_probability": 0.0019
+              "win_probability": 0.0003,
+              "top3_probability": 0.0021
             }
           ]
         },
@@ -8087,8 +8552,8 @@
               "horse_number": "1",
               "horse_name": "ニホンピロブルース",
               "odds": 9.1,
-              "win_probability": 0.507,
-              "expected_value": 4.614,
+              "win_probability": 0.5302,
+              "expected_value": 4.825,
               "status": "calculated"
             },
             {
@@ -8096,8 +8561,8 @@
               "horse_number": "12",
               "horse_name": "ガリー",
               "odds": 319.2,
-              "win_probability": 0.0053,
-              "expected_value": 1.692,
+              "win_probability": 0.0057,
+              "expected_value": 1.819,
               "status": "calculated"
             },
             {
@@ -8105,8 +8570,8 @@
               "horse_number": "15",
               "horse_name": "ホーショプレート",
               "odds": 36.2,
-              "win_probability": 0.0247,
-              "expected_value": 0.894,
+              "win_probability": 0.026,
+              "expected_value": 0.941,
               "status": "calculated"
             },
             {
@@ -8114,17 +8579,17 @@
               "horse_number": "3",
               "horse_name": "カツダルマ",
               "odds": 5.5,
-              "win_probability": 0.1526,
-              "expected_value": 0.839,
+              "win_probability": 0.1347,
+              "expected_value": 0.741,
               "status": "calculated"
             },
             {
               "rank": 5,
-              "horse_number": "16",
-              "horse_name": "ナムラレーヴ",
-              "odds": 373.5,
-              "win_probability": 0.0019,
-              "expected_value": 0.71,
+              "horse_number": "9",
+              "horse_name": "タイセイプリュム",
+              "odds": 535.7,
+              "win_probability": 0.0013,
+              "expected_value": 0.696,
               "status": "calculated"
             },
             {
@@ -8132,39 +8597,30 @@
               "horse_number": "6",
               "horse_name": "キュウダイメ",
               "odds": 2.4,
-              "win_probability": 0.2713,
-              "expected_value": 0.651,
+              "win_probability": 0.2652,
+              "expected_value": 0.636,
               "status": "calculated"
             },
             {
               "rank": 7,
-              "horse_number": "9",
-              "horse_name": "タイセイプリュム",
-              "odds": 535.7,
-              "win_probability": 0.0008,
-              "expected_value": 0.429,
+              "horse_number": "16",
+              "horse_name": "ナムラレーヴ",
+              "odds": 373.5,
+              "win_probability": 0.0017,
+              "expected_value": 0.635,
               "status": "calculated"
             },
             {
               "rank": 8,
-              "horse_number": "5",
-              "horse_name": "タイガーストリート",
-              "odds": 228.1,
-              "win_probability": 0.0012,
-              "expected_value": 0.274,
+              "horse_number": "2",
+              "horse_name": "スターペスアサミ",
+              "odds": 254.5,
+              "win_probability": 0.0009,
+              "expected_value": 0.229,
               "status": "calculated"
             },
             {
               "rank": 9,
-              "horse_number": "2",
-              "horse_name": "スターペスアサミ",
-              "odds": 254.5,
-              "win_probability": 0.001,
-              "expected_value": 0.255,
-              "status": "calculated"
-            },
-            {
-              "rank": 10,
               "horse_number": "4",
               "horse_name": "ニドヅケキンシ",
               "odds": 408.4,
@@ -8173,25 +8629,25 @@
               "status": "calculated"
             },
             {
+              "rank": 10,
+              "horse_number": "5",
+              "horse_name": "タイガーストリート",
+              "odds": 228.1,
+              "win_probability": 0.0007,
+              "expected_value": 0.16,
+              "status": "calculated"
+            },
+            {
               "rank": 11,
               "horse_number": "14",
               "horse_name": "トラゲット",
               "odds": 19.8,
-              "win_probability": 0.0062,
-              "expected_value": 0.123,
+              "win_probability": 0.0056,
+              "expected_value": 0.111,
               "status": "calculated"
             },
             {
               "rank": 12,
-              "horse_number": "8",
-              "horse_name": "タマコイファルコン",
-              "odds": 206.9,
-              "win_probability": 0.0004,
-              "expected_value": 0.083,
-              "status": "calculated"
-            },
-            {
-              "rank": 13,
               "horse_number": "11",
               "horse_name": "ジャスコヒラリアス",
               "odds": 2.8,
@@ -8200,21 +8656,30 @@
               "status": "calculated"
             },
             {
+              "rank": 13,
+              "horse_number": "8",
+              "horse_name": "タマコイファルコン",
+              "odds": 206.9,
+              "win_probability": 0.0003,
+              "expected_value": 0.062,
+              "status": "calculated"
+            },
+            {
               "rank": 14,
+              "horse_number": "10",
+              "horse_name": "ダルマレッド",
+              "odds": 132.1,
+              "win_probability": 0.0003,
+              "expected_value": 0.04,
+              "status": "calculated"
+            },
+            {
+              "rank": 15,
               "horse_number": "7",
               "horse_name": "トップエンドパワー",
               "odds": 15.7,
               "win_probability": 0.002,
               "expected_value": 0.031,
-              "status": "calculated"
-            },
-            {
-              "rank": 15,
-              "horse_number": "10",
-              "horse_name": "ダルマレッド",
-              "odds": 132.1,
-              "win_probability": 0.0002,
-              "expected_value": 0.026,
               "status": "calculated"
             },
             {
@@ -8295,14 +8760,14 @@
               "reason": "校正済み勝率または実オッズが不足"
             },
             {
-              "horse_number": "9",
-              "horse_name": "タイセイプリュム",
+              "horse_number": "5",
+              "horse_name": "タイガーストリート",
               "assessment": "不可",
               "reason": "校正済み勝率または実オッズが不足"
             },
             {
-              "horse_number": "5",
-              "horse_name": "タイガーストリート",
+              "horse_number": "9",
+              "horse_name": "タイセイプリュム",
               "assessment": "不可",
               "reason": "校正済み勝率または実オッズが不足"
             },
@@ -8341,28 +8806,18 @@
           "ranking": [
             {
               "rank": 1,
-              "horse_number": "3",
-              "horse_name": "カツダルマ",
-              "score": 48.3,
+              "horse_number": "1",
+              "horse_name": "ニホンピロブルース",
+              "score": 47.2,
               "evidence_status": "available",
-              "opponent_level_peak": 56.0,
+              "opponent_level_peak": 47.2,
               "opponent_level_grade": "標準",
               "global_rank": 1
             },
             {
               "rank": 2,
-              "horse_number": "9",
-              "horse_name": "タイセイプリュム",
-              "score": 47.4,
-              "evidence_status": "available",
-              "opponent_level_peak": 54.7,
-              "opponent_level_grade": "標準",
-              "global_rank": 2
-            },
-            {
-              "rank": 3,
-              "horse_number": "1",
-              "horse_name": "ニホンピロブルース",
+              "horse_number": "15",
+              "horse_name": "ホーショプレート",
               "score": 47.2,
               "evidence_status": "available",
               "opponent_level_peak": 47.2,
@@ -8370,30 +8825,40 @@
               "global_rank": 3
             },
             {
-              "rank": 4,
-              "horse_number": "15",
-              "horse_name": "ホーショプレート",
-              "score": 47.2,
-              "evidence_status": "available",
-              "opponent_level_peak": 47.2,
-              "opponent_level_grade": "標準",
-              "global_rank": 5
-            },
-            {
-              "rank": 5,
+              "rank": 3,
               "horse_number": "12",
               "horse_name": "ガリー",
               "score": 47.2,
               "evidence_status": "available",
               "opponent_level_peak": 47.2,
               "opponent_level_grade": "標準",
+              "global_rank": 2
+            },
+            {
+              "rank": 4,
+              "horse_number": "3",
+              "horse_name": "カツダルマ",
+              "score": 46.0,
+              "evidence_status": "available",
+              "opponent_level_peak": 51.0,
+              "opponent_level_grade": "低め",
               "global_rank": 4
+            },
+            {
+              "rank": 5,
+              "horse_number": "9",
+              "horse_name": "タイセイプリュム",
+              "score": 46.0,
+              "evidence_status": "available",
+              "opponent_level_peak": 49.8,
+              "opponent_level_grade": "低め",
+              "global_rank": 5
             },
             {
               "rank": 6,
               "horse_number": "16",
               "horse_name": "ナムラレーヴ",
-              "score": 46.1,
+              "score": 44.4,
               "evidence_status": "available",
               "opponent_level_peak": 46.6,
               "opponent_level_grade": "低め",
@@ -8403,9 +8868,9 @@
               "rank": 7,
               "horse_number": "2",
               "horse_name": "スターペスアサミ",
-              "score": 44.7,
+              "score": 43.0,
               "evidence_status": "available",
-              "opponent_level_peak": 45.8,
+              "opponent_level_peak": 44.1,
               "opponent_level_grade": "低め",
               "global_rank": 7
             },
@@ -8413,79 +8878,79 @@
               "rank": 8,
               "horse_number": "4",
               "horse_name": "ニドヅケキンシ",
-              "score": 44.5,
+              "score": 42.9,
               "evidence_status": "available",
-              "opponent_level_peak": 46.0,
+              "opponent_level_peak": 44.1,
               "opponent_level_grade": "低め",
               "global_rank": 8
             },
             {
               "rank": 9,
-              "horse_number": "14",
-              "horse_name": "トラゲット",
-              "score": 43.7,
+              "horse_number": "5",
+              "horse_name": "タイガーストリート",
+              "score": 42.5,
               "evidence_status": "available",
-              "opponent_level_peak": 53.6,
+              "opponent_level_peak": 48.4,
               "opponent_level_grade": "低め",
               "global_rank": 9
             },
             {
               "rank": 10,
-              "horse_number": "5",
-              "horse_name": "タイガーストリート",
-              "score": 43.3,
-              "evidence_status": "available",
-              "opponent_level_peak": 48.4,
-              "opponent_level_grade": "低め",
-              "global_rank": 10
-            },
-            {
-              "rank": 11,
-              "horse_number": "6",
-              "horse_name": "キュウダイメ",
-              "score": 43.0,
-              "evidence_status": "available",
-              "opponent_level_peak": 43.0,
-              "opponent_level_grade": "低め",
-              "global_rank": 11
-            },
-            {
-              "rank": 12,
               "horse_number": "7",
               "horse_name": "トップエンドパワー",
               "score": 42.4,
               "evidence_status": "available",
               "opponent_level_peak": 42.4,
               "opponent_level_grade": "低め",
-              "global_rank": 12
+              "global_rank": 10
             },
             {
-              "rank": 13,
+              "rank": 11,
               "horse_number": "10",
               "horse_name": "ダルマレッド",
               "score": 42.2,
               "evidence_status": "available",
               "opponent_level_peak": 42.2,
               "opponent_level_grade": "低め",
+              "global_rank": 11
+            },
+            {
+              "rank": 12,
+              "horse_number": "6",
+              "horse_name": "キュウダイメ",
+              "score": 41.7,
+              "evidence_status": "available",
+              "opponent_level_peak": 41.7,
+              "opponent_level_grade": "低め",
+              "global_rank": 12
+            },
+            {
+              "rank": 13,
+              "horse_number": "11",
+              "horse_name": "ジャスコヒラリアス",
+              "score": 41.5,
+              "evidence_status": "available",
+              "opponent_level_peak": 43.8,
+              "opponent_level_grade": "低め",
               "global_rank": 13
             },
             {
               "rank": 14,
-              "horse_number": "11",
-              "horse_name": "ジャスコヒラリアス",
-              "score": 42.1,
+              "horse_number": "8",
+              "horse_name": "タマコイファルコン",
+              "score": 41.2,
               "evidence_status": "available",
-              "opponent_level_peak": 45.8,
+              "opponent_level_peak": 42.1,
               "opponent_level_grade": "低め",
               "global_rank": 14
             },
             {
               "rank": 15,
-              "horse_number": "8",
-              "horse_name": "タマコイファルコン",
-              "score": 42.1,
+              "horse_number": "14",
+              "horse_name": "トラゲット",
+              "score": 40.8,
               "evidence_status": "available",
-              "opponent_level_peak": 42.2,
+              "opponent_level_peak": 45.5,
               "opponent_level_grade": "低め",
               "global_rank": 15
             },
@@ -8889,9 +9354,9 @@
             "rank": 2,
             "horse_number": "6",
             "horse_name": "キュウダイメ",
-            "stage1_ability_score": 66.6,
+            "stage1_ability_score": 66.2,
             "context_adjustment": 0.75,
-            "integrated_score": 67.35,
+            "integrated_score": 66.95,
             "reasons": [
               "想定ペースとの相性が高い",
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
@@ -8902,9 +9367,9 @@
             "rank": 3,
             "horse_number": "3",
             "horse_name": "カツダルマ",
-            "stage1_ability_score": 64.0,
+            "stage1_ability_score": 63.0,
             "context_adjustment": 0.0,
-            "integrated_score": 64.0,
+            "integrated_score": 63.0,
             "reasons": [
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
               "調教点はあるが根拠信頼度が低く総合補正には不使用"
@@ -8912,18 +9377,6 @@
           },
           {
             "rank": 4,
-            "horse_number": "11",
-            "horse_name": "ジャスコヒラリアス",
-            "stage1_ability_score": 53.9,
-            "context_adjustment": 0.0,
-            "integrated_score": 53.9,
-            "reasons": [
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
-            ]
-          },
-          {
-            "rank": 5,
             "horse_number": "15",
             "horse_name": "ホーショプレート",
             "stage1_ability_score": 53.1,
@@ -8936,12 +9389,24 @@
             ]
           },
           {
+            "rank": 5,
+            "horse_number": "11",
+            "horse_name": "ジャスコヒラリアス",
+            "stage1_ability_score": 53.6,
+            "context_adjustment": 0.0,
+            "integrated_score": 53.6,
+            "reasons": [
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
+              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            ]
+          },
+          {
             "rank": 6,
             "horse_number": "14",
             "horse_name": "トラゲット",
-            "stage1_ability_score": 47.6,
+            "stage1_ability_score": 47.0,
             "context_adjustment": -0.75,
-            "integrated_score": 46.85,
+            "integrated_score": 46.25,
             "reasons": [
               "想定ペースとの相性が低い",
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
@@ -8964,9 +9429,9 @@
             "rank": 8,
             "horse_number": "16",
             "horse_name": "ナムラレーヴ",
-            "stage1_ability_score": 40.8,
+            "stage1_ability_score": 40.1,
             "context_adjustment": 0.0,
-            "integrated_score": 40.8,
+            "integrated_score": 40.1,
             "reasons": [
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
               "調教点はあるが根拠信頼度が低く総合補正には不使用"
@@ -8976,9 +9441,9 @@
             "rank": 9,
             "horse_number": "2",
             "horse_name": "スターペスアサミ",
-            "stage1_ability_score": 38.5,
+            "stage1_ability_score": 38.2,
             "context_adjustment": 0.0,
-            "integrated_score": 38.5,
+            "integrated_score": 38.2,
             "reasons": [
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
               "調教点はあるが根拠信頼度が低く総合補正には不使用"
@@ -8986,18 +9451,6 @@
           },
           {
             "rank": 10,
-            "horse_number": "9",
-            "horse_name": "タイセイプリュム",
-            "stage1_ability_score": 37.9,
-            "context_adjustment": 0.0,
-            "integrated_score": 37.9,
-            "reasons": [
-              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
-              "調教点はあるが根拠信頼度が低く総合補正には不使用"
-            ]
-          },
-          {
-            "rank": 11,
             "horse_number": "13",
             "horse_name": "カンソウシタイナ",
             "stage1_ability_score": 36.8,
@@ -9010,7 +9463,7 @@
             ]
           },
           {
-            "rank": 12,
+            "rank": 11,
             "horse_number": "7",
             "horse_name": "トップエンドパワー",
             "stage1_ability_score": 38.1,
@@ -9023,27 +9476,39 @@
             ]
           },
           {
-            "rank": 13,
-            "horse_number": "4",
-            "horse_name": "ニドヅケキンシ",
-            "stage1_ability_score": 36.2,
-            "context_adjustment": 0.75,
-            "integrated_score": 36.95,
+            "rank": 12,
+            "horse_number": "9",
+            "horse_name": "タイセイプリュム",
+            "stage1_ability_score": 37.3,
+            "context_adjustment": 0.0,
+            "integrated_score": 37.3,
             "reasons": [
-              "想定ペースとの相性が高い",
+              "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
+              "調教点はあるが根拠信頼度が低く総合補正には不使用"
+            ]
+          },
+          {
+            "rank": 13,
+            "horse_number": "5",
+            "horse_name": "タイガーストリート",
+            "stage1_ability_score": 37.3,
+            "context_adjustment": -0.75,
+            "integrated_score": 36.55,
+            "reasons": [
+              "想定ペースとの相性が低い",
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
               "調教点はあるが根拠信頼度が低く総合補正には不使用"
             ]
           },
           {
             "rank": 14,
-            "horse_number": "5",
-            "horse_name": "タイガーストリート",
-            "stage1_ability_score": 37.6,
-            "context_adjustment": -0.75,
-            "integrated_score": 36.85,
+            "horse_number": "4",
+            "horse_name": "ニドヅケキンシ",
+            "stage1_ability_score": 35.5,
+            "context_adjustment": 0.75,
+            "integrated_score": 36.25,
             "reasons": [
-              "想定ペースとの相性が低い",
+              "想定ペースとの相性が高い",
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
               "調教点はあるが根拠信頼度が低く総合補正には不使用"
             ]
@@ -9065,9 +9530,9 @@
             "rank": 16,
             "horse_number": "8",
             "horse_name": "タマコイファルコン",
-            "stage1_ability_score": 31.1,
+            "stage1_ability_score": 30.8,
             "context_adjustment": 0.0,
-            "integrated_score": 31.1,
+            "integrated_score": 30.8,
             "reasons": [
               "過去対戦水準を確認（能力点に反映済みのため二重加点しない）",
               "調教点はあるが根拠信頼度が低く総合補正には不使用"
@@ -9086,18 +9551,6 @@
         "pico_candidates": [],
         "secondary_candidates": [
           {
-            "horse_number": "11",
-            "signal_count": 4,
-            "signals": {
-              "peak": true,
-              "average": true,
-              "opponent": true,
-              "top3": true,
-              "condition": false,
-              "pace": false
-            }
-          },
-          {
             "horse_number": "15",
             "signal_count": 6,
             "signals": {
@@ -9107,6 +9560,18 @@
               "top3": true,
               "condition": true,
               "pace": true
+            }
+          },
+          {
+            "horse_number": "11",
+            "signal_count": 4,
+            "signals": {
+              "peak": true,
+              "average": true,
+              "opponent": true,
+              "top3": true,
+              "condition": false,
+              "pace": false
             }
           },
           {
@@ -9170,18 +9635,6 @@
             }
           },
           {
-            "horse_number": "4",
-            "signal_count": 2,
-            "signals": {
-              "peak": false,
-              "average": false,
-              "opponent": true,
-              "top3": false,
-              "condition": false,
-              "pace": true
-            }
-          },
-          {
             "horse_number": "5",
             "signal_count": 2,
             "signals": {
@@ -9191,6 +9644,18 @@
               "top3": false,
               "condition": false,
               "pace": false
+            }
+          },
+          {
+            "horse_number": "4",
+            "signal_count": 2,
+            "signals": {
+              "peak": false,
+              "average": false,
+              "opponent": true,
+              "top3": false,
+              "condition": false,
+              "pace": true
             }
           },
           {
@@ -9249,18 +9714,6 @@
           "pico_candidates": [],
           "secondary_candidates": [
             {
-              "horse_number": "11",
-              "signal_count": 4,
-              "signals": {
-                "peak": true,
-                "average": true,
-                "opponent": true,
-                "top3": true,
-                "condition": false,
-                "pace": false
-              }
-            },
-            {
               "horse_number": "15",
               "signal_count": 6,
               "signals": {
@@ -9270,6 +9723,18 @@
                 "top3": true,
                 "condition": true,
                 "pace": true
+              }
+            },
+            {
+              "horse_number": "11",
+              "signal_count": 4,
+              "signals": {
+                "peak": true,
+                "average": true,
+                "opponent": true,
+                "top3": true,
+                "condition": false,
+                "pace": false
               }
             },
             {
@@ -9333,18 +9798,6 @@
               }
             },
             {
-              "horse_number": "4",
-              "signal_count": 2,
-              "signals": {
-                "peak": false,
-                "average": false,
-                "opponent": true,
-                "top3": false,
-                "condition": false,
-                "pace": true
-              }
-            },
-            {
               "horse_number": "5",
               "signal_count": 2,
               "signals": {
@@ -9354,6 +9807,18 @@
                 "top3": false,
                 "condition": false,
                 "pace": false
+              }
+            },
+            {
+              "horse_number": "4",
+              "signal_count": 2,
+              "signals": {
+                "peak": false,
+                "average": false,
+                "opponent": true,
+                "top3": false,
+                "condition": false,
+                "pace": true
               }
             },
             {
@@ -9427,7 +9892,7 @@
               "pico": false,
               "secondary": false
             },
-            "integrated_score": 67.35
+            "integrated_score": 66.95
           },
           {
             "priority": 3,
@@ -9446,27 +9911,10 @@
               "pico": false,
               "secondary": false
             },
-            "integrated_score": 64.0
+            "integrated_score": 63.0
           },
           {
             "priority": 4,
-            "horse_number": "11",
-            "horse_name": "ジャスコヒラリアス",
-            "mark": "△",
-            "purchase": true,
-            "role_tags": [],
-            "roles": {
-              "axis": false,
-              "expected_value_s": false,
-              "hole_s": false,
-              "one_change_longshot": false,
-              "pico": false,
-              "secondary": true
-            },
-            "integrated_score": 53.9
-          },
-          {
-            "priority": 5,
             "horse_number": "15",
             "horse_name": "ホーショプレート",
             "mark": "△",
@@ -9483,6 +9931,23 @@
             "integrated_score": 53.85
           },
           {
+            "priority": 5,
+            "horse_number": "11",
+            "horse_name": "ジャスコヒラリアス",
+            "mark": "△",
+            "purchase": true,
+            "role_tags": [],
+            "roles": {
+              "axis": false,
+              "expected_value_s": false,
+              "hole_s": false,
+              "one_change_longshot": false,
+              "pico": false,
+              "secondary": true
+            },
+            "integrated_score": 53.6
+          },
+          {
             "priority": 6,
             "horse_number": "14",
             "horse_name": "トラゲット",
@@ -9497,7 +9962,7 @@
               "pico": false,
               "secondary": true
             },
-            "integrated_score": 46.85
+            "integrated_score": 46.25
           },
           {
             "priority": 7,
@@ -9531,7 +9996,7 @@
               "pico": false,
               "secondary": true
             },
-            "integrated_score": 40.8
+            "integrated_score": 40.1
           },
           {
             "priority": 9,
@@ -9548,27 +10013,10 @@
               "pico": false,
               "secondary": true
             },
-            "integrated_score": 38.5
+            "integrated_score": 38.2
           },
           {
             "priority": 10,
-            "horse_number": "9",
-            "horse_name": "タイセイプリュム",
-            "mark": "",
-            "purchase": false,
-            "role_tags": [],
-            "roles": {
-              "axis": false,
-              "expected_value_s": false,
-              "hole_s": false,
-              "one_change_longshot": false,
-              "pico": false,
-              "secondary": false
-            },
-            "integrated_score": 37.9
-          },
-          {
-            "priority": 11,
             "horse_number": "13",
             "horse_name": "カンソウシタイナ",
             "mark": "",
@@ -9585,7 +10033,7 @@
             "integrated_score": 37.55
           },
           {
-            "priority": 12,
+            "priority": 11,
             "horse_number": "7",
             "horse_name": "トップエンドパワー",
             "mark": "",
@@ -9602,9 +10050,9 @@
             "integrated_score": 37.35
           },
           {
-            "priority": 13,
-            "horse_number": "4",
-            "horse_name": "ニドヅケキンシ",
+            "priority": 12,
+            "horse_number": "9",
+            "horse_name": "タイセイプリュム",
             "mark": "",
             "purchase": false,
             "role_tags": [],
@@ -9616,10 +10064,10 @@
               "pico": false,
               "secondary": false
             },
-            "integrated_score": 36.95
+            "integrated_score": 37.3
           },
           {
-            "priority": 14,
+            "priority": 13,
             "horse_number": "5",
             "horse_name": "タイガーストリート",
             "mark": "",
@@ -9633,7 +10081,24 @@
               "pico": false,
               "secondary": false
             },
-            "integrated_score": 36.85
+            "integrated_score": 36.55
+          },
+          {
+            "priority": 14,
+            "horse_number": "4",
+            "horse_name": "ニドヅケキンシ",
+            "mark": "",
+            "purchase": false,
+            "role_tags": [],
+            "roles": {
+              "axis": false,
+              "expected_value_s": false,
+              "hole_s": false,
+              "one_change_longshot": false,
+              "pico": false,
+              "secondary": false
+            },
+            "integrated_score": 36.25
           },
           {
             "priority": 15,
@@ -9667,7 +10132,7 @@
               "pico": false,
               "secondary": false
             },
-            "integrated_score": 31.1
+            "integrated_score": 30.8
           }
         ],
         "machine_draft_buy_cutoff_after": 5,
@@ -9676,8 +10141,8 @@
       },
       "decision_template": {
         "pipeline_timing": {
-          "started_at_utc": "2026-12-24T00:43:00+00:00",
-          "machine_handoff_created_at_utc": "2026-12-24T00:44:17.706901+00:00",
+          "started_at_utc": "2026-12-24T01:24:20+00:00",
+          "machine_handoff_created_at_utc": "2026-12-24T01:25:20.121890+00:00",
           "assistant_judgment_completed_at_utc": null
         },
         "race_key": "20261220|阪神|2",
@@ -9744,13 +10209,13 @@
               "reason": ""
             },
             {
-              "horse_number": "9",
+              "horse_number": "5",
               "rank": null,
               "score": null,
               "reason": ""
             },
             {
-              "horse_number": "5",
+              "horse_number": "9",
               "rank": null,
               "score": null,
               "reason": ""
@@ -9814,8 +10279,8 @@
             "16",
             "2",
             "7",
-            "9",
             "5",
+            "9",
             "13",
             "4",
             "8",
@@ -9833,8 +10298,8 @@
             "16": "",
             "2": "",
             "7": "",
-            "9": "",
             "5": "",
+            "9": "",
             "13": "",
             "4": "",
             "8": "",

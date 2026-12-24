@@ -881,9 +881,34 @@ def main() -> None:
     profile_jobs = {}
     for race in sorted(races.values(), key=lambda item: (item["date"], TRACK_CODES.get(item["venue"], "99"), item["race_number"] or 0)):
         try:
-            page = main_client.post_cname(race["cname"])
-            runners = parse_runners(page, race["url"])
             result_url = None
+            try:
+                page = main_client.post_cname(race["cname"])
+                runners = parse_runners(page, race["url"])
+            except Exception as card_error:
+                # Historical entry-card URLs can be blocked or retired even
+                # while JRA's official result endpoint remains available.
+                # When an exact result URL is supplied, use it only to recover
+                # horse identities; result-derived performance is discarded.
+                if not args.official_result_url:
+                    raise
+                official_result = main_client.race_result(args.official_result_url)
+                if not official_result_matches_target(
+                    official_result, race, allow_identity_only=True
+                ):
+                    raise RuntimeError(
+                        "JRA公式結果ページの日付・競馬場・Rが対象と一致しません"
+                    ) from card_error
+                runners = runners_from_official_result_identity(official_result)
+                if not runners:
+                    raise RuntimeError(
+                        "JRA公式結果ページから出走馬プロフィールリンクを取得できません"
+                    ) from card_error
+                result_url = args.official_result_url
+                page = BeautifulSoup(
+                    "<html><head><title>JRA official result identity fallback</title></head><body></body></html>",
+                    "html.parser",
+                )
             # JRA removes the entry table after race day but retains the official
             # result link. Use that page only to recover the entrant identities;
             # all result-derived performance fields are discarded before scoring.

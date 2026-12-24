@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "system": "independent_prediction_stage2_qualitative_opponent_levels",
-  "generated_at": "2026-12-24T08:22:44.046605+00:00",
+  "generated_at": "2026-12-24T08:27:11.302489+00:00",
   "source": "GitHub repository JRA official-data collector output only",
   "numeric_scores": false,
   "averages_peaks_rankings": false,
@@ -16,7 +16,7 @@
   ],
   "reference_race_count": 29,
   "past_run_count": 31,
-  "insufficient_evidence_count": 0,
+  "insufficient_evidence_count": 2,
   "races": [
     {
       "target_race": {
@@ -37,7 +37,7 @@
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605020620261206/82",
               "opponent_level": {
                 "level": "標準",
-                "reason": "総合点は低めだが、相手水準の低さを裏付ける独立根拠が2項目未満のため、低評価には分類していない。 根拠充足度は中程度。",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は限定的。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -93,7 +93,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 1.033,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.6,
+                  "weighted_evidence_coverage": 0.5,
                   "confidence": "中",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -111,8 +111,8 @@
               "race_summary": "2026年10月12日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604050120261012/47",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -218,7 +218,7 @@
                   "pace_shape": "均衡",
                   "early_late_delta": 0.314,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -230,8 +230,8 @@
               "race_summary": "2026年8月22日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602010120260822/0B",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "高い",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -341,7 +341,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 2.356,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -353,8 +353,8 @@
               "race_summary": "2026年7月25日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202601010520260725/6A",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -436,7 +436,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 1.711,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -455,7 +455,7 @@
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605070420261128/C0",
               "opponent_level": {
                 "level": "標準",
-                "reason": "総合点は低めだが、相手水準の低さを裏付ける独立根拠が2項目未満のため、低評価には分類していない。 根拠充足度は高い。",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -525,7 +525,7 @@
                   "pace_shape": "均衡",
                   "early_late_delta": 0.143,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -543,8 +543,8 @@
               "race_summary": "2026年11月30日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605090620261130/82",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は中程度。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は限定的。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -601,7 +601,7 @@
                   "pace_shape": "後傾",
                   "early_late_delta": -0.543,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.6,
+                  "weighted_evidence_coverage": 0.5,
                   "confidence": "中",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -619,9 +619,9 @@
               "race_summary": "2026年12月5日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010120261205/C9",
               "opponent_level": {
-                "level": "標準",
-                "reason": "総合点は低めだが、相手水準の低さを裏付ける独立根拠が2項目未満のため、低評価には分類していない。 根拠充足度は限定的。",
-                "evidence_status": "assessed",
+                "level": "評価材料不足",
+                "reason": "相手水準を判定するための検証済み根拠が不足している。未取得情報を低評価には置き換えていない。",
+                "evidence_status": "insufficient",
                 "reference_race_class": "未勝利",
                 "evidence": {
                   "race_class": "未勝利",
@@ -693,8 +693,8 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 0.633,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.45,
-                  "confidence": "中",
+                  "weighted_evidence_coverage": 0.35,
+                  "confidence": "低",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
@@ -705,8 +705,8 @@
               "race_summary": "2026年10月10日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604030120261010/E7",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "高い",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -806,7 +806,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 2.429,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -818,8 +818,8 @@
               "race_summary": "2026年9月19日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604050120260919/F7",
               "opponent_level": {
-                "level": "とても低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が4項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -926,7 +926,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 1.333,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -938,8 +938,8 @@
               "race_summary": "2026年9月5日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604010620260905/66",
               "opponent_level": {
-                "level": "とても低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が3項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -1045,7 +1045,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 1.433,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -1063,8 +1063,8 @@
               "race_summary": "2026年11月30日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605090620261130/82",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は中程度。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は限定的。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -1121,7 +1121,7 @@
                   "pace_shape": "後傾",
                   "early_late_delta": -0.543,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.6,
+                  "weighted_evidence_coverage": 0.5,
                   "confidence": "中",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -1139,9 +1139,9 @@
               "race_summary": "2026年12月6日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605020120261206/F9",
               "opponent_level": {
-                "level": "標準",
-                "reason": "総合点は低めだが、相手水準の低さを裏付ける独立根拠が2項目未満のため、低評価には分類していない。 根拠充足度は限定的。",
-                "evidence_status": "assessed",
+                "level": "評価材料不足",
+                "reason": "相手水準を判定するための検証済み根拠が不足している。未取得情報を低評価には置き換えていない。",
+                "evidence_status": "insufficient",
                 "reference_race_class": "未勝利",
                 "evidence": {
                   "race_class": "未勝利",
@@ -1213,8 +1213,8 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 1.0,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.45,
-                  "confidence": "中",
+                  "weighted_evidence_coverage": 0.35,
+                  "confidence": "低",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
                 "limitations": "JRA公式取得データで検証できた情報のみ使用。未検証の次走情報や欠損値は実績として扱っていない。"
@@ -1225,8 +1225,8 @@
               "race_summary": "2026年11月30日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605090320261130/63",
               "opponent_level": {
-                "level": "とても低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が3項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -1321,7 +1321,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 1.025,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -1333,8 +1333,8 @@
               "race_summary": "2026年11月7日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202603010320261107/F2",
               "opponent_level": {
-                "level": "とても低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が3項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -1360,8 +1360,8 @@
                     },
                     {
                       "horse_name": "プリマアルバ",
-                      "best_prior_race": "2026年6月14日（日曜） 3回阪神4日 発走時刻： 12時25分 天候 曇 芝 良 メイクデビュー阪神 2歳 新馬 （混合）［指定］ 馬齢 コース： 1,800 メートル （芝・右 外）",
-                      "best_prior_result": "5着 1:50.2 (４) / 34.2"
+                      "best_prior_race": "2026年7月18日（土曜） 2回小倉7日 発走時刻： 10時30分 天候 曇 芝 稍重 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,800 メートル （芝・右）",
+                      "best_prior_result": "6着 1:50.8 (１ 1/4) / 36.6"
                     },
                     {
                       "horse_name": "ポッドレーヴ",
@@ -1436,7 +1436,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 2.022,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -1448,8 +1448,8 @@
               "race_summary": "2026年10月18日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604070420261018/BA",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -1514,7 +1514,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 0.425,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -1532,8 +1532,8 @@
               "race_summary": "2026年11月14日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202603030320261114/FB",
               "opponent_level": {
-                "level": "とても低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が3項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -1638,7 +1638,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 0.7,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -1650,8 +1650,8 @@
               "race_summary": "2026年10月18日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202604020120261018/12",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "高い",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -1752,7 +1752,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 0.567,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -1764,8 +1764,8 @@
               "race_summary": "2026年8月1日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202601030220260801/04",
               "opponent_level": {
-                "level": "とても低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が3項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -1867,7 +1867,7 @@
                   "pace_shape": "均衡",
                   "early_late_delta": -0.044,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -1879,8 +1879,8 @@
               "race_summary": "2026年7月12日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602060520260712/DD",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "高い",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -1964,7 +1964,7 @@
                   "pace_shape": "後傾",
                   "early_late_delta": -0.822,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -1982,7 +1982,7 @@
               "race_summary": "2026年9月20日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604060520260920/F3",
               "opponent_level": {
-                "level": "標準",
+                "level": "高い",
                 "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
@@ -2072,7 +2072,7 @@
                   "pace_shape": "均衡",
                   "early_late_delta": -0.175,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -2090,8 +2090,8 @@
               "race_summary": "2026年10月24日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604080620261024/FD",
               "opponent_level": {
-                "level": "標準",
-                "reason": "総合点は低めだが、相手水準の低さを裏付ける独立根拠が2項目未満のため、低評価には分類していない。 根拠充足度は高い。",
+                "level": "高い",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -2180,7 +2180,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 0.486,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -2198,8 +2198,8 @@
               "race_summary": "2026年10月3日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604010120261003/DE",
               "opponent_level": {
-                "level": "とても低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が3項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -2309,7 +2309,7 @@
                   "pace_shape": "均衡",
                   "early_late_delta": 0.225,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -2321,8 +2321,8 @@
               "race_summary": "2026年9月5日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604010620260905/66",
               "opponent_level": {
-                "level": "とても低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が3項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -2428,7 +2428,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 1.433,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -2446,8 +2446,8 @@
               "race_summary": "2026年9月22日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604070220260922/C1",
               "opponent_level": {
-                "level": "とても低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が3項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -2564,7 +2564,7 @@
                   "pace_shape": "均衡",
                   "early_late_delta": 0.333,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -2576,8 +2576,8 @@
               "race_summary": "2026年8月29日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603030420260829/4A",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -2669,7 +2669,7 @@
                   "pace_shape": "均衡",
                   "early_late_delta": 0.257,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -2687,8 +2687,8 @@
               "race_summary": "2026年10月25日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202604040520261025/EF",
               "opponent_level": {
-                "level": "標準",
-                "reason": "総合点は低めだが、相手水準の低さを裏付ける独立根拠が2項目未満のため、低評価には分類していない。 根拠充足度は高い。",
+                "level": "高い",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -2774,7 +2774,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 0.429,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -2792,8 +2792,8 @@
               "race_summary": "2026年10月25日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202604040320261025/85",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -2899,7 +2899,7 @@
                   "pace_shape": "均衡",
                   "early_late_delta": -0.08,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -2911,8 +2911,8 @@
               "race_summary": "2026年8月22日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602010520260822/DF",
               "opponent_level": {
-                "level": "標準",
-                "reason": "総合点は低めだが、相手水準の低さを裏付ける独立根拠が2項目未満のため、低評価には分類していない。 根拠充足度は高い。",
+                "level": "高い",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -2999,7 +2999,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 1.8,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -3017,8 +3017,8 @@
               "race_summary": "2026年10月18日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604070120261018/9B",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "未勝利",
                 "evidence": {
@@ -3034,8 +3034,8 @@
                     },
                     {
                       "horse_name": "コナパームス",
-                      "best_prior_race": "2026年6月20日（土曜） 3回東京5日 発走時刻： 12時30分 天候 小雨 芝 稍重 メイクデビュー東京 2歳 新馬 （混合）［指定］ 馬齢 コース： 1,600 メートル （芝・左）",
-                      "best_prior_result": "3着 1:37.5 (１ 1/2) / 34.5"
+                      "best_prior_race": "2026年8月15日（土曜） 2回新潟7日 発走時刻： 9時40分 天候 晴 芝 良 2歳未勝利 2歳 未勝利 （混合）［指定］ 馬齢 コース： 1,800 メートル （芝・左 外）",
+                      "best_prior_result": "5着 1:47.8 (１) / 34.4"
                     },
                     {
                       "horse_name": "ツーハーツ",
@@ -3126,7 +3126,7 @@
                   "pace_shape": "前傾",
                   "early_late_delta": 0.857,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 1.0,
+                  "weighted_evidence_coverage": 0.9,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -3138,8 +3138,8 @@
               "race_summary": "2026年10月10日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604030420261010/06",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -3215,7 +3215,7 @@
                   "pace_shape": "均衡",
                   "early_late_delta": 0.343,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },
@@ -3233,8 +3233,8 @@
               "race_summary": "2026年11月7日",
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605010720261107/BC",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容のうち、独立した弱い根拠が2項目確認された。 根拠充足度は高い。",
+                "level": "標準",
+                "reason": "相手の過去実績・上位馬と4/5着馬の確認済み次走・公式レース内容を照合した。 根拠充足度は高い。",
                 "evidence_status": "assessed",
                 "reference_race_class": "新馬",
                 "evidence": {
@@ -3314,7 +3314,7 @@
                   "pace_shape": "後傾",
                   "early_late_delta": -0.543,
                   "corner_data_verified": true,
-                  "weighted_evidence_coverage": 0.8,
+                  "weighted_evidence_coverage": 0.7,
                   "confidence": "高",
                   "career_evaluation": "best_verified_result_within_tracked_post_race_window"
                 },

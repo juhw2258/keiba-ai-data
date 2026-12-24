@@ -1065,13 +1065,13 @@ def forecast_pace(rows):
 
 def rank_opponent_levels(rows):
     """Rank opponent-quality averages within each target race, retaining global rank separately."""
+    # Stage 8 rank is based on the system-generated average only.
+    # Peak and direct head-to-head remain separate evidence fields; they must
+    # not reorder horses with equal averages. Python's stable sort preserves
+    # the incoming target-card order for exact ties.
     ranked = sorted(
         [x for x in rows if x.get("opponent_level_average") is not None],
-        key=lambda x: (
-            x.get("opponent_level_average"),
-            x.get("opponent_level_peak") if x.get("opponent_level_peak") is not None else -1,
-          x.get("direct_head_to_head_score") if x.get("direct_head_to_head_score") is not None else -1,
-        ),
+        key=lambda x: x.get("opponent_level_average"),
         reverse=True,
     )
     for index, horse in enumerate(ranked, 1):

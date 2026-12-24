@@ -96,19 +96,25 @@ def opponent_achievement(row: dict) -> tuple[int, int, int]:
 
 
 def own_performance_adjustment(subject: dict) -> int:
-    """Adjust opponent level for how the subject performed against that field."""
+    """Reflect finish position and verified numeric margin, without inventing data."""
     pos = finish_position(subject.get("finish"))
     detail = str(subject.get("result_detail") or "")
+    margin = result_margin_seconds(detail)
+    extreme_loss = bool(re.search(r"大差|１０馬身|二桁馬身", detail))
     if pos is None:
         return 0
     if pos == 1:
         return 1
     if pos <= 3:
-        return 1 if not re.search(r"大差|１０馬身|二桁馬身", detail) else 0
+        if extreme_loss:
+            return 0
+        return 1 if margin is not None and margin <= 0.2 else 0
     if pos <= 5:
-        return 0
-    if pos >= 10 or re.search(r"大差|１０馬身|二桁馬身", detail):
+        return 1 if margin is not None and margin <= 0.2 else 0
+    if pos >= 10 or extreme_loss:
         return -2
+    if margin is not None and margin <= 0.2:
+        return 0
     return -1
 
 
@@ -172,9 +178,16 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
 
     adjustment = own_performance_adjustment(subject)
     level_index = max(0, min(5, base - adjustment))
-    # Do not call a field "very low" from absence of evidence; require broad,
-    # independently verified weak career records among the opponents.
-    if base == 4 and verified_rivals >= max(5, len(rivals) // 2) and elite == 0 and strong == 0 and ordinary == 0:
+    # "Very low" requires broad verified weak-opponent evidence. A poor
+    # finish by the subject alone must never create this category.
+    broad_weak_evidence = (
+        base == 4
+        and verified_rivals >= max(5, len(rivals) // 2)
+        and elite == 0 and strong == 0 and ordinary == 0
+    )
+    if not broad_weak_evidence:
+        level_index = min(level_index, 4)
+    else:
         level_index = 5
     level = LEVELS[level_index]
     pos = finish_position(subject.get("finish"))

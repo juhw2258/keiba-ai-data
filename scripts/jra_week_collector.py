@@ -656,6 +656,27 @@ def main() -> None:
                     ][:160],
                     "scripts": [x.get_text(" ", strip=True)[:2000]
                                 for x in archive.find_all("script")][:8],
+                    "result_links": [
+                        {"text": tag.get_text(" ", strip=True)[:120],
+                         "href": str(tag.get("href") or "")[:240],
+                         "onclick": str(tag.get("onclick") or "")[:300],
+                         "resolved": jra_action_url(tag, "https://sp.jra.jp/JRADB/accessS.html", "accessS.html")}
+                        for tag in archive.find_all(True)
+                        if jra_action_url(tag, "https://sp.jra.jp/JRADB/accessS.html", "accessS.html")
+                    ][:120],
+                    "date_controls": [
+                        {"tag": tag.name, "text": tag.get_text(" ", strip=True)[:120],
+                         "attrs": {key: str(value)[:300] for key, value in tag.attrs.items()},
+                         "parent": str(tag.parent)[:1800] if tag.parent else ""}
+                        for tag in archive.find_all(True)
+                        if any(token in tag.get_text(" ", strip=True)
+                               for token in ("12月20日", "5回阪神6日", "2026年12月"))
+                    ][:40],
+                    "forms": [
+                        {"attrs": {key: str(value)[:300] for key, value in tag.attrs.items()},
+                         "html": str(tag)[:2500]}
+                        for tag in archive.find_all(["form", "select", "option", "input", "button"])
+                    ][:80],
                 }
             except Exception as exc:
                 archive_diagnostics = {"cname": archive_cname, "error": str(exc)}

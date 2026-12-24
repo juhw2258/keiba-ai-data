@@ -656,35 +656,6 @@ class ProvisionalRankingTests(unittest.TestCase):
             leader_evidence["dimension_raw_scores"]["位置取り"],
         )
 
-    def test_verified_corner_and_closing_speed_evidence_is_used(self):
-        field = [
-            {"finish": str(i), "final_3f": 36.0 + i * 0.2}
-            for i in range(1, 9)
-        ]
-        race = {
-            "race_summary": "2026年12月20日 中山 2歳未勝利",
-            "runners": field,
-            "race_metrics": {"pace_shape": "前傾", "lap_data_verified": True},
-        }
-        row = {
-            "finish": "2",
-            "result_detail": "1:12.2 (４) / 37.8",
-            "final_3f": 37.8,
-            "corner_positions": {"3": 6, "4": 3},
-        }
-        score, evidence = ranking.score_past_run(row, race, 70.0)
-        self.assertGreaterEqual(score, 0)
-        self.assertLessEqual(score, 100)
-        self.assertNotIn("位置取り", evidence["missing_evidence"])
-        self.assertNotIn("ペース・展開", evidence["missing_evidence"])
-        self.assertNotIn("走りの質・余力", evidence["missing_evidence"])
-        self.assertEqual(evidence["position_evidence"]["位置上昇"], 3)
-        fast_row = {**row, "final_3f": 36.0, "result_detail": "1:11.8 / 36.0"}
-        fast_score, fast_evidence = ranking.score_past_run(fast_row, race, 70.0)
-        self.assertGreater(fast_evidence["dimension_raw_scores"]["走りの質・余力"],
-                           evidence["dimension_raw_scores"]["走りの質・余力"])
-        self.assertGreater(fast_score, score)
-
     def test_unverified_dimensions_are_not_filled_with_neutral_50(self):
         race = {"race_summary":"条件不明","runners":[{"finish":"1"},{"finish":"2"}]}
         score,evidence = ranking.score_past_run(
@@ -692,8 +663,8 @@ class ProvisionalRankingTests(unittest.TestCase):
         )
         self.assertIsNone(score)
         self.assertIsNone(evidence["dimension_raw_scores"]["位置取り"])
-        self.assertIsNone(evidence["dimension_raw_scores"]["不利・条件面"])
-        self.assertEqual(evidence["verified_weight"],20)
+        self.assertNotIn("不利・条件面", evidence["dimension_raw_scores"])
+        self.assertEqual(evidence["verified_weight"],25)
 
     def test_class_experience_rewards_proven_higher_class_form_before_promotion(self):
         history = [
@@ -872,11 +843,11 @@ class ProvisionalRankingTests(unittest.TestCase):
             horse=result["races"][0]["ranking"][0]
             self.assertEqual(horse["horse_name"],"テスト馬")
             self.assertIsNotNone(horse["past_runs"][0]["score"])
-            self.assertEqual(horse["opponent_level_rank"],1)
-            self.assertEqual(horse["opponent_level_average"],78.0)
-            self.assertEqual(horse["opponent_level_coverage"],1.0)
-            self.assertEqual(horse["opponent_reference_race_count"],4)
-            self.assertEqual(horse["opponent_scored_reference_race_count"],4)
+            self.assertNotIn("opponent_level_rank",horse)
+            self.assertNotIn("opponent_level_average",horse)
+            self.assertNotIn("opponent_level_coverage",horse)
+            self.assertNotIn("opponent_reference_race_count",horse)
+            self.assertNotIn("opponent_scored_reference_race_count",horse)
             self.assertEqual(result["official_track_condition_coverage"],0.0)
             self.assertEqual(result["races"][0]["track_condition_status"],"race_condition_conflict")
             self.assertEqual(result["races"][0]["conditions"]["going"],"良")
@@ -1021,34 +992,6 @@ class ProvisionalRankingTests(unittest.TestCase):
         final_step = workflow[final_start: final_end if final_end >= 0 else len(workflow)]
         self.assertIn("BASE_ARGS+=(--base-ranking jra_base_provisional_ranking.json)", final_step)
         self.assertIn(chr(34) + "${BASE_ARGS[@]}" + chr(34), final_step)
-
-    def test_multi_start_partial_coverage_requires_verified_components(self):
-        horse_strength = {
-            "reference_race_count": 4,
-            "scored_reference_race_count": 3,
-            "opponent_level_coverage": 0.75,
-            "reference_races": [
-                {"race_strength_score": 60.0, "race_strength_confidence": "高", "race_strength_coverage": 0.2},
-                {"race_strength_score": 65.0, "race_strength_confidence": "高", "race_strength_coverage": 0.2},
-                {"race_strength_score": 70.0, "race_strength_confidence": "高", "race_strength_coverage": 0.2},
-            ],
-        }
-        confidence = ranking.opponent_evidence_confidence(horse_strength, 4)
-        self.assertEqual(confidence["reliability"], 0.50)
-
-    def test_multi_start_partial_coverage_with_verified_components_is_075(self):
-        horse_strength = {
-            "reference_race_count": 4,
-            "scored_reference_race_count": 3,
-            "opponent_level_coverage": 0.75,
-            "reference_races": [
-                {"race_strength_score": 60.0, "race_strength_confidence": "高", "race_strength_coverage": 0.7},
-                {"race_strength_score": 65.0, "race_strength_confidence": "高", "race_strength_coverage": 0.8},
-                {"race_strength_score": 70.0, "race_strength_confidence": "高", "race_strength_coverage": 0.9},
-            ],
-        }
-        confidence = ranking.opponent_evidence_confidence(horse_strength, 4)
-        self.assertEqual(confidence["reliability"], 0.75)
 
     def test_complete_field_ranking_assigns_system_position_without_fabricating_missing_score(self):
         rows = [

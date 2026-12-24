@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """Create per-race provisional ability rankings from JRA official data.
 
-This first production pipeline version scores every available past run and
-integrates the separately calculated opponent-level scores. Missing evidence is
-never invented: unknown dimensions are omitted and evidence coverage is emitted.
+This pipeline generates provisional ability rankings from each horse's own verified past-run performance. Legacy opponent-level scores and rankings are not loaded or used. Missing evidence is never invented.
 """
 from __future__ import annotations
 import argparse, json, re, unicodedata, math, copy
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
-import jra_opponent_scoring as opponent
+import jra_classification as classification
 
 def condition_stage_requires_partial(going_condition_coverage):
     """Going must be known; unavailable historical draw comparisons are optional."""
@@ -155,7 +153,7 @@ def parse_elapsed_seconds(value):
 
 def class_experience_score(history, target_race_summary):
     """Score proven class readiness; higher-class participation alone is insufficient."""
-    target_tier = opponent.class_tier(target_race_summary)
+    target_tier = classification.class_tier(target_race_summary)
     order = {"DEBUT": 0, "MAIDEN": 1, "1WIN": 2, "2WIN": 3,
              "3WIN": 4, "OPEN": 5, "LISTED": 6, "G3": 7, "G2": 8, "G1": 9}
     target_level = order.get(target_tier)
@@ -164,7 +162,7 @@ def class_experience_score(history, target_race_summary):
     scores, evidence = [], []
     for item in (history or [])[:4]:
         summary = str(item.get("race_summary") or "")
-        tier = opponent.class_tier(summary)
+        tier = classification.class_tier(summary)
         level = order.get(tier)
         if level is None:
             continue
@@ -1085,7 +1083,6 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--source",default="jra_week_data.json")
     p.add_argument("--opponent-data",default="jra_opponent_data.json")
-    p.add_argument("--opponents",default="jra_opponent_scored.json")
     p.add_argument("--workouts",default="")
     p.add_argument("--base-ranking",default="")
     p.add_argument("--track-conditions",default="")
@@ -1093,14 +1090,9 @@ def main():
     a=p.parse_args()
     src=json.loads(Path(a.source).read_text(encoding="utf-8"))
     raw=json.loads(Path(a.opponent_data).read_text(encoding="utf-8"))
-    opp=json.loads(Path(a.opponents).read_text(encoding="utf-8"))
     track_data=json.loads(Path(a.track_conditions).read_text(encoding="utf-8")) if a.track_conditions and Path(a.track_conditions).exists() else {}
     track_venues=track_data.get("venues", {}) or {}
     raw_refs={(r.get("race_url") or r.get("url")):r for r in raw.get("reference_races",[]) if (r.get("race_url") or r.get("url"))}
-    scored_refs={r.get("race_url"):r for r in opp.get("reference_races",[])}
-    horse_strengths={}
-    for h in opp.get("horses",[]):
-      horse_strengths[(str(h.get("horse_number")),h.get("horse_name"))]=h
     workouts={}
     if a.workouts:
       w=json.loads(Path(a.workouts).read_text(encoding="utf-8"))
@@ -1433,27 +1425,6 @@ def main():
         bool((item.get("race_metrics") or {}).get("lap_data_verified"))
         for item in lap_required_references
     )
-    opponent_reference_rows = opp.get("reference_races", []) or []
-    opponent_scored_references = sum(
-        item.get("strength_score") is not None for item in opponent_reference_rows
-    )
-    all_opponent_followups = [
-        item for race_row in opponent_reference_rows
-        for item in (
-            list(race_row.get("top3_career_evidence", []))
-            + list(race_row.get("relevant_4_5_career_evidence", []))
-        )
-    ]
-    # A verified absence of later starts is a checked, not-applicable case.
-    # Failed profile lookups remain in the denominator and keep stage 6 partial.
-    followup_checked = sum(
-        followup_is_not_applicable(item)
-        or item.get("followup_basis") in (
-            "next_start", "next_next_fallback",
-            "next_start_nonfinish", "next_next_nonfinish_fallback",
-        )
-        for item in all_opponent_followups
-    )
     # Stage 2 measures retrieval of available history, not whether every
     # retrieved run could be scored. Scoring coverage belongs to stages 5 and 8.
     history_complete = sum(
@@ -1479,7 +1450,7 @@ def main():
         past_run_self_analysis_complete(run) for run in eligible_past_runs
     )
     six_dimension_complete_runs = sum(
-        past_run_eight_dimension_complete(run) for run in eligible_past_runs
+        past_run_six_dimension_complete(run) for run in eligible_past_runs
     )
     latest_trend_complete = sum(
         horse.get("past_run_score_count", 0) < 2
@@ -1550,34 +1521,29 @@ def main():
                   len(pace_required_runs), "全ての対象平地過去走を分母に含め、公式ラップ・位置取りの両方を確認。未取得走も除外せず未完了として計上"),
         stage_row(5, "各馬の過去走内容評価", self_analysis_complete_runs,
                   len(eligible_past_runs), f"自身の走破・着差・位置・展開・上がり・公式不利情報を確認。採点済み{len(scored_past_runs)}走／対象{len(eligible_past_runs)}走"),
-        stage_row(6, "過去対戦相手の次走・次々走調査",
-                  followup_checked, len(all_opponent_followups),
-                  "1〜3着馬、4・5着馬、3着とのタイム差0.5秒以内または上がり3F上位3位の中団馬を確認。次走・次々走または後続出走なしを確認。取得失敗は未完了"),
-        stage_row(7, "過去対戦レベル100点評価", opponent_scored_references,
-                  len(opponent_reference_rows), "重複排除した参考レースの採点"),
-        stage_row(8, "過去走6項目100点採点", six_dimension_complete_runs,
+        stage_row(6, "過去走6項目100点採点", six_dimension_complete_runs,
                   len(eligible_past_runs), f"指定6項目の確認済み根拠の重みが最低40点以上の過去走を採点完了扱い。欠損項目は加点せず再正規化。採点済み{len(scored_past_runs)}走／基準充足{six_dimension_complete_runs}走／対象{len(eligible_past_runs)}走"),
-        stage_row(9, "最高・平均・最新・推移・安定性集計",
+        stage_row(7, "最高・平均・最新・推移・安定性集計",
                   latest_trend_complete, len(all_horses),
                   "最新値・トレンド・再現性を含む過去走集計"),
-        stage_row(10, "今回条件適性評価", condition_stage_verified, len(condition_required_horses),
+        stage_row(8, "今回条件適性評価", condition_stage_verified, len(condition_required_horses),
                   f"距離・コース・芝ダート適性{condition_scored}/{len(condition_required_horses)}頭。入力または公式馬場情報{input_going_covered}/{len(out_races)}レース入力済み（公式当日一致{track_condition_matched_races}）。比較可能な過去枠順からの適性{draw_fit_scored}/{len(condition_required_horses)}頭。根拠不足の枠は未補正",
                   force_partial=condition_stage_requires_partial(going_condition_coverage)),
-        stage_row(11, "調教評価", workout_scored, len(all_horses),
+        stage_row(9, "調教評価", workout_scored, len(all_horses),
                   f"調教点と根拠記録あり{workout_scored}頭、うち外部取得時計等の照合済み{workout_clock_verified}頭"),
-        stage_row(12, "全馬比較・暫定能力ランキング確定",
+        stage_row(10, "全馬比較・暫定能力ランキング確定",
                   ranked_count, len(all_horses),
-                  "全出走馬を同一基準で順位化。前段階の未完了は別途残す"),
+                  "全出走馬を同一基準で順位化。過去対戦レベルの旧数値ランキングは使用しない"),
     ]
     if any(item["status"] != "complete" for item in stage_audit[:-1]):
         stage_audit[-1]["status"] = "partial"
         stage_audit[-1]["detail"] += "。前工程に未完了があるため最終確定扱いにしない"
     all_stages_complete = all(item["status"] == "complete" for item in stage_audit)
-    out={"schema_version":"0.4.0","source":"JRA official race cards/results/horse profiles",
+    out={"schema_version":"0.5.0","source":"JRA official race cards/results/horse profiles",
       "generated_at":src.get("generated_at"),
       "prediction_created_at":datetime.now(timezone.utc).isoformat(),
       "target_date_cutoff":src.get("requested_date"),"status":"COMPLETE" if all_stages_complete else "PARTIAL_EVIDENCE",
-      "stage_audit":stage_audit,"completed_stage_count":sum(x["status"]=="complete" for x in stage_audit),"stage_count":12,
+      "stage_audit":stage_audit,"completed_stage_count":sum(x["status"]=="complete" for x in stage_audit),"stage_count":10,
       "official_track_condition_coverage":round(track_condition_coverage,3),
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
       "ranking_formula":"過去走の自己パフォーマンス採点のみを能力点の基礎とする。過去対戦レベルの点数・順位は全ての年齢区分で暫定能力ランキングに反映しない。2歳対象レースは過去走近4走平均、その他は既存の過去走集計方式を維持。調教・条件適性・馬場/枠補正は既存の独立項目・補正処理を維持。欠損項目は推測せず、確認済み配点のみで再正規化する。",

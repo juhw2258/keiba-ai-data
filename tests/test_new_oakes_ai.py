@@ -98,6 +98,19 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertEqual(len(stages[9]["ranking"]), 3)
 
 
+
+    def test_stage7_lists_odds_without_making_buy_no_decision(self):
+        result = self.build()
+        stage7 = next(x for x in result["stage_status"] if x["stage"] == 7)
+        self.assertEqual(stage7["status"], "complete")
+        self.assertEqual(
+            [x["win_odds"] for x in stage7["assessments"]],
+            [2.4, 4.8, 12.0],
+        )
+        self.assertTrue(all(x["assessment"] == "取得済み" for x in stage7["assessments"]))
+        self.assertTrue(all("win_odds" in x for x in stage7["assessments"]))
+
+
     def test_opponent_stage_requires_complete_unique_reference_field_prior_coverage(self):
         for horse in self.race["ranking"]:
             horse["opponent_reference_race_count"] = 1
@@ -343,7 +356,7 @@ class NewOakesPipelineTests(unittest.TestCase):
         result["conclusion"]["win_bet"] = None
         result["conclusion"]["win_bet_status"] = "不可"
         report = new_oakes_ai.render_markdown(result)
-        self.assertIn("- 単勝評価：勝率と期待値が基準未達のため不可", report)
+        self.assertIn("- 単勝オッズ：全頭の単勝オッズ取得済み", report)
 
     def test_full_machine_handoff_decision_and_final_report_integration(self):
         machine_race = self.build()
@@ -401,7 +414,7 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertFalse(race["evidence_complete"])
         report = new_oakes_ai.render_markdown(race)
         self.assertIn("ChatGPT_free_judgment", str(race["stage10"]["decision_source"]))
-        self.assertIn("単勝評価：校正条件未達のため不可", report)
+        self.assertIn("単勝オッズ：全頭の単勝オッズ取得済み", report)
         self.assertIn("## 10 最終印（実際の購入順）", report)
         self.assertIn("## 11 結論", report)
         self.assertIn("## 12 買いライン", report)

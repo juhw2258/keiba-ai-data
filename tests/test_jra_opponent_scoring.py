@@ -585,5 +585,20 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(len(expected[("A", 1)]), 1)
 
 
+    def test_best_career_performance_uses_later_peak_not_only_immediate_next_start(self):
+        runs = [
+            {"date": "2026-10-01", "race_summary": "2歳未勝利",
+             "result_summary": "7着"},
+            {"date": "2026-10-15", "race_summary": "2歳未勝利",
+             "result_summary": "1着"},
+            {"date": "2026-11-01", "race_summary": "1勝クラス",
+             "result_summary": "2着"},
+        ]
+        points, run, basis = scoring.best_career_performance(runs)
+        self.assertEqual(basis, "best_career_achievement")
+        self.assertEqual(run["date"], "2026-11-01")
+        self.assertEqual(points, scoring.performance_points(runs[2]))
+        self.assertGreater(points, scoring.performance_points(runs[0]))
+
 if __name__ == "__main__":
     unittest.main()

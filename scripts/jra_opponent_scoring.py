@@ -437,12 +437,12 @@ def score_reference_race(race: dict) -> dict:
         FIELD_PRE_WEIGHT if field_pre_history_status == "not_applicable_no_prior_starts" else 0.0
     )
     if top3 and top3_score is None and all(
-        row["evidence_status"] == "no_later_start_in_profile_history" for row in top3_rows
+        row["evidence_status"] in complete_followup_statuses for row in top3_rows
     ):
         not_applicable_weight += TOP3_CAREER_WEIGHT
     if not lower_rows or (
         lower_score is None and all(
-            row["evidence_status"] == "no_later_start_in_profile_history" for row in lower_rows
+            row["evidence_status"] in complete_followup_statuses for row in lower_rows
         )
     ):
         not_applicable_weight += RELEVANT_4_5_WEIGHT

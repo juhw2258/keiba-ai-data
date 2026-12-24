@@ -440,15 +440,14 @@ class NewOakesPipelineTests(unittest.TestCase):
         self.assertNotIn("secrets.", workflow)
         self.assertNotIn("openai", workflow.lower())
 
-    def test_120_second_metric_does_not_claim_chatgpt_final_judgment(self):
+    def test_legacy_handoff_timing_is_not_part_of_independent_method_workflow(self):
         workflow = (Path(__file__).resolve().parents[1]
                     / ".github" / "workflows" / "jra-manual-ranking.yml").read_text(encoding="utf-8")
-        self.assertIn('"machine_handoff_within_120_seconds"', workflow)
-        self.assertIn('packet_timing = packet.get("pipeline_timing") or {}', workflow)
-        self.assertIn('"machine_elapsed_seconds": machine_elapsed', workflow)
-        self.assertIn('"full_process_within_120_seconds": None', workflow)
-        self.assertIn('"full_process_timing_status": "not_measured_chatgpt_judgment_excluded"', workflow)
-        self.assertNotIn('"within_120_seconds": bool(packet_created', workflow)
+        self.assertIn('"system": "independent_prediction_method"', workflow)
+        self.assertIn('"stage1_ranking_created": ranking_created', workflow)
+        self.assertNotIn('"machine_handoff_within_120_seconds"', workflow)
+        self.assertNotIn('packet_timing = packet.get("pipeline_timing") or {}', workflow)
+        self.assertNotIn('new_oakes_ai_assistant_packet.json', workflow)
 
 
 if __name__ == "__main__":

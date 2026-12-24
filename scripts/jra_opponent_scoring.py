@@ -681,7 +681,7 @@ def main():
             sum((r.get("evidence_coverage") or {}).get("field_prior_history", 0) for r in scored) / len(scored), 3
         ) if scored else 0.0,
         "reference_races_with_complete_scoring_evidence": sum(
-            1 for r in scored if r.get("verified_component_weight", 0) >= 1.0
+            1 for r in scored if (r.get("verified_component_weight", 0) + r.get("not_applicable_component_weight", 0)) >= 1.0
         ),
         "average_verified_component_weight": round(
             sum(r.get("verified_component_weight", 0) for r in scored) / len(scored), 3

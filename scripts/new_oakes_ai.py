@@ -692,10 +692,29 @@ def build_new_oakes_race(race: dict[str, Any], data: dict[str, Any]) -> dict[str
     reference_scoring_complete = bool(reference_scoring_coverages) and all(
         value >= 1.0 for value in reference_scoring_coverages
     )
+    horse_reference_coverages = [
+        num(h.get("opponent_level_coverage"))
+        for h in rows
+        if (num(h.get("opponent_reference_race_count")) or 0) > 0
+    ]
+    horse_reference_coverage_complete = bool(horse_reference_coverages) and all(
+        value is not None and value >= 1.0 for value in horse_reference_coverages
+    )
+    horse_reference_coverage_average = (
+        sum(value for value in horse_reference_coverages if value is not None)
+        / len(horse_reference_coverages)
+        if horse_reference_coverages else 0.0
+    )
     stage8 = status(
-        8, opponent_coverage == 1.0 and reference_field_prior_complete and reference_scoring_complete,
+        8, opponent_coverage == 1.0 and horse_reference_coverage_complete
+        and reference_field_prior_complete and reference_scoring_complete,
         coverage=round(opponent_coverage, 3),
         reference_race_count=len(reference_rows_by_url),
+        horse_reference_coverage=round(horse_reference_coverage_average, 3),
+        horses_with_complete_reference_coverage=sum(
+            value is not None and value >= 1.0 for value in horse_reference_coverages
+        ),
+        horses_with_reference_history=len(horse_reference_coverages),
         reference_field_prior_coverage=round(reference_field_prior_coverage, 3),
         reference_scoring_coverage=round(reference_scoring_coverage, 3),
         reference_races_with_prior_ability_evidence=sum(value > 0 for value in reference_field_prior_coverages),

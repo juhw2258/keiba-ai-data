@@ -615,7 +615,6 @@ def past_run_six_dimension_complete(run: dict) -> bool:
 
 
 # Compatibility alias for the former function name.
-past_run_eight_dimension_complete = past_run_six_dimension_complete
 
 
 def aggregate_past_run_scores(runs, use_peak_in_composite=True):
@@ -1082,7 +1081,8 @@ def rank_complete_field(rows):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--source",default="jra_week_data.json")
-    p.add_argument("--opponent-data",default="jra_opponent_data.json")
+    p.add_argument("--opponent-data",default="jra_opponent_data.json", help="Raw JRA reference-race result data; not numeric opponent scores")
+    p.add_argument("--opponents",default=None,help="Legacy compatibility only; ignored and never loaded")
     p.add_argument("--workouts",default="")
     p.add_argument("--base-ranking",default="")
     p.add_argument("--track-conditions",default="")
@@ -1547,6 +1547,7 @@ def main():
       "official_track_condition_coverage":round(track_condition_coverage,3),
       "purpose":"All-race provisional ability ranking pipeline. Scores are emitted only for matched official past-run records.",
       "ranking_formula":"過去走の自己パフォーマンス採点のみを能力点の基礎とする。過去対戦レベルの点数・順位は全ての年齢区分で暫定能力ランキングに反映しない。2歳対象レースは過去走近4走平均、その他は既存の過去走集計方式を維持。調教・条件適性・馬場/枠補正は既存の独立項目・補正処理を維持。欠損項目は推測せず、確認済み配点のみで再正規化する。",
+      "legacy_opponent_numeric_scores_loaded":False,
       "past_run_scoring_weights":{"走破内容":25,"走破タイム":20,"着差":15,"位置取り":10,"ペース・展開":15,"クラス実績":15,"minimum_verified_weight":40},
       "limitations":["JRA result-page lap splits and 3/4-corner positions are parsed where the official result page exposes them; historical pages without these fields remain explicitly unscored.",
         "Condition-fit uses official surface/distance/venue/going and explicit direction/course-variant evidence where published; frame-level lane evidence is unavailable.",

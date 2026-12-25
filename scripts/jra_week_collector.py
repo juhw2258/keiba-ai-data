@@ -723,6 +723,7 @@ def main() -> None:
     # doAction('/JRADB/accessD.html', 'sw01dli00/80') submits form field
     # "cname" by POST. That response contains server-issued meeting CNAMEs.
     meetings = {}
+    selector_debug = []
     menu_cname = "sw01dli00/80"
     if args.cname:
         # Optional exact race-card CNAME allows a user-pasted official card
@@ -791,7 +792,15 @@ def main() -> None:
                 item for item in errors
                 if item.get("kind") in {"official_menu_post", "official_schedule_json"}
             ]
-            discovery_message = (
+            schedule_rows = []
+            for item in selector_debug:
+                if item.get("source") == "JRA_official_accessJ_schedule_json":
+                    schedule_rows = item.get("target_meetings") or []
+                    break
+            if schedule_rows and all(int(row.get("race_count") or 0) == 0 for row in schedule_rows):
+                discovery_message = "JRA公式開催JSONには対象日の開催枠がありますが、出走表データ（race配列）がまだ空です。公式出馬表が公開されるまで取得できません。"
+            else:
+                discovery_message = (
                 "JRA公式メニュー／開催JSONへの接続に失敗しました。公式ホスト別の取得エラーを確認してください。"
                 if connection_errors else
                 "JRA公式の出馬表メニューに対象開催CNAMEがありません。出馬表公開前の可能性があります。"
@@ -805,7 +814,6 @@ def main() -> None:
             })
 
     races = {}
-    selector_debug = []
     for meeting_cname, meeting in meetings.items():
         try:
             if meeting.get("direct_race"):
@@ -936,14 +944,26 @@ def main() -> None:
                     item for item in errors
                     if item.get("kind") != "meeting_discovery"
                 ]
+            kaisai_rows = official_schedule.get("kaisai_info") or [] if isinstance(official_schedule, dict) else []
+            target_meetings = [
+                {
+                    "date": row.get("kaisai_ymd"),
+                    "venue": row.get("jyoname"),
+                    "decided_link": row.get("decided_link_para_sp"),
+                    "race_count": len(row.get("race") or []),
+                }
+                for row in kaisai_rows
+                if str(row.get("kaisai_ymd") or "") == schedule_date
+                and (not args.venue or args.venue in str(row.get("jyoname") or ""))
+            ]
             selector_debug.append({
                 "source": "JRA_official_accessJ_schedule_json",
                 "target_date": schedule_date,
                 "race_cards_found": len(schedule_cards),
                 "top_level_keys": sorted(official_schedule.keys()) if isinstance(official_schedule, dict) else None,
                 "kaisai_info_type": type(official_schedule.get("kaisai_info")).__name__ if isinstance(official_schedule, dict) else None,
-                "kaisai_info_count": len(official_schedule.get("kaisai_info") or []) if isinstance(official_schedule, dict) and isinstance(official_schedule.get("kaisai_info"), list) else None,
-                "preview": (official_schedule.get("kaisai_info") or [])[:2] if isinstance(official_schedule, dict) and isinstance(official_schedule.get("kaisai_info"), list) else str(official_schedule)[:700],
+                "kaisai_info_count": len(kaisai_rows),
+                "target_meetings": target_meetings,
             })
         except Exception as exc:
             errors.append({

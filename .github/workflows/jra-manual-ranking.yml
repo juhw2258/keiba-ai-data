@@ -386,6 +386,49 @@ jobs:
           --source jra_week_data.json
           --opponent-data jra_opponent_data.json
           --output independent_opponent_levels.json
+      - name: Validate Stage 2 complete runner coverage and seven qualitative levels
+        if: success()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          source = json.loads(Path("jra_week_data.json").read_text(encoding="utf-8"))
+          output = json.loads(Path("independent_opponent_levels.json").read_text(encoding="utf-8"))
+          source_runners = (source.get("race") or {}).get("runners") or []
+          if not source_runners:
+              raise SystemExit("工程②検証失敗: JRA公式の対象出走馬が空です")
+          expected = {(str(h.get("horse_number")), str(h.get("horse_name"))) for h in source_runners}
+          target = [
+              race for race in output.get("races", [])
+              if str(race.get("target_race", {}).get("date")) == str(source_runners[0].get("race_date"))
+              and str(race.get("target_race", {}).get("venue")) == str(source_runners[0].get("venue"))
+              and str(race.get("target_race", {}).get("race_number")) == str(source_runners[0].get("race_number"))
+          ]
+          if len(target) != 1:
+              raise SystemExit(f"工程②検証失敗: 対象レースが一意でない: {len(target)}")
+          actual = {(str(h.get("horse_number")), str(h.get("horse_name"))) for h in target[0].get("horses", [])}
+          if actual != expected:
+              raise SystemExit(f"工程②検証失敗: 全頭照合不一致 missing={sorted(expected-actual)} extra={sorted(actual-expected)}")
+          allowed = set(output.get("levels") or [])
+          if len(allowed) != 7:
+              raise SystemExit("工程②検証失敗: 7区分の定義がありません")
+          for horse in target[0].get("horses", []):
+              for past in horse.get("past_races", []):
+                  level = (past.get("opponent_level") or {}).get("level")
+                  if level not in allowed:
+                      raise SystemExit(f"工程②検証失敗: 不正区分 {horse.get('horse_name')} {level}")
+          if output.get("numeric_scores") is not False or output.get("averages_peaks_rankings") is not False:
+              raise SystemExit("工程②検証失敗: 数値点・平均・ランキングが混入")
+          print(json.dumps({
+              "stage": "independent_prediction_stage2_qualitative_opponent_levels",
+              "target_race": target[0].get("target_race"),
+              "target_runners": len(actual),
+              "past_runs": output.get("past_run_count"),
+              "insufficient_evidence": output.get("insufficient_evidence_count"),
+              "validation": "PASS",
+          }, ensure_ascii=False))
+          PY
       - name: Prepare independent 12-stage analysis packet
         if: success() && steps.mode.outputs.ranking_only != 'true'
         run: |

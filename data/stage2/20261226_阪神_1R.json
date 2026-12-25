@@ -1,0 +1,878 @@
+{
+  "schema_version": "1.1.0",
+  "system": "independent_prediction_stage2_qualitative_opponent_levels",
+  "generated_at": "2026-12-25T15:15:54.873141+00:00",
+  "source": "GitHub repository JRA official-data collector output only",
+  "numeric_scores": false,
+  "averages_peaks_rankings": false,
+  "levels": [
+    "最上位",
+    "かなり高い",
+    "高い",
+    "標準",
+    "低い",
+    "とても低い",
+    "評価材料不足"
+  ],
+  "reference_race_count": 29,
+  "past_run_count": 38,
+  "insufficient_evidence_count": 8,
+  "races": [
+    {
+      "target_race": {
+        "date": "20261226",
+        "venue": "阪神",
+        "race_number": 1,
+        "race_title": "1R 2歳 未勝利",
+        "runner_count": 16
+      },
+      "opponent_level_mode": "強",
+      "horses": [
+        {
+          "horse_number": 1,
+          "horse_name": "メイショウエポワス",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年12月12日 阪神 2歳新馬 ダ1400 \r\n良 \r\n10頭 ブルースプリング",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202605030620261212/C6",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 10
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 2,
+          "horse_name": "ジューンエアロ",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年12月5日 中京 2歳未勝利 ダ1400 \r\n稍重 \r\n15頭 パルフェクシオン",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202604010120261205/6F",
+              "opponent_level": {
+                "level": "高い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は4着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 14,
+                  "opponents_with_verified_career_results": 14,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 4,
+                  "subject_finish": 4,
+                  "subject_result_detail": "1:26.0 (１／２) / 38.3",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年11月7日 東京 2歳新馬 ダ1300 \r\n稍重 \r\n16頭 サトノヘラクレス",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202605010620261107/94",
+              "opponent_level": {
+                "level": "高い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は5着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 15,
+                  "opponents_with_verified_career_results": 1,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 1,
+                  "opponent_ordinary_achievements": 0,
+                  "subject_finish": 5,
+                  "subject_result_detail": "1:19.5 (１ 3/4) / 36.6",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 3,
+          "horse_name": "ペンタクルクイーン",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年10月12日 京都 2歳未勝利 ダ1400 \r\n良 \r\n15頭 パストザクラウン",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604050120261012/B2",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は13着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 14,
+                  "opponents_with_verified_career_results": 14,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 5,
+                  "subject_finish": 13,
+                  "subject_result_detail": "1:29.0 (５) / 40.8",
+                  "subject_performance_adjustment": -2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年9月20日 阪神 2歳新馬 ダ1200 \r\n良 \r\n15頭 フィリップヴィル",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202604060420260920/A9",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "確認できた相手の上位実績が少なく、相手水準は低め。 対象馬は11着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 14,
+                  "opponents_with_verified_career_results": 1,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 0,
+                  "subject_finish": 11,
+                  "subject_result_detail": "1:16.3 (１ 1/2) / 38.7",
+                  "subject_performance_adjustment": -2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 4,
+          "horse_name": "レグルスロウ",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "前走 3着 3番人気 2026年12月6日 阪神 2歳未勝利 ダート1200 不良 12頭 7番 1:13.3 434kg 浜中俊 (56.0) 5-4 3F 36.8 ライフイズアソング (0.3)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202605020220261206/19",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は3着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 11,
+                  "opponents_with_verified_career_results": 11,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 2,
+                  "subject_finish": 3,
+                  "subject_result_detail": "1:13.3 (１ 1/4) / 36.8",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "前々走 3着 7番人気 2026年11月8日 京都 2歳未勝利 ダート1200 良 14頭 12番 1:13.5 430kg 浜中俊 (56.0) 3-3 3F 37.3 テリオスベラ (0.2)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202605020120261108/19",
+              "opponent_level": {
+                "level": "高い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は3着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 13,
+                  "opponents_with_verified_career_results": 13,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 8,
+                  "subject_finish": 3,
+                  "subject_result_detail": "1:13.5 (１／２) / 37.3",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "3走前",
+              "race_summary": "3走前 6着 2番人気 2026年10月18日 京都 2歳未勝利 ダート1200 良 13頭 13番 1:13.5 428kg 浜中俊 (56.0) 3-3 3F 38.1 アワードリームス (1.0)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604070120261018/06",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は6着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 12,
+                  "opponents_with_verified_career_results": 10,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 3,
+                  "subject_finish": 6,
+                  "subject_result_detail": "1:13.5 (１ 1/2) / 38.1",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "4走前",
+              "race_summary": "4走前 3着 5番人気 2026年9月20日 阪神 2歳新馬 ダート1200 良 15頭 12番 1:14.7 428kg 浜中俊 (55.0) 2-2 3F 38.4 フィリップヴィル (0.9)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202604060420260920/A9",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "確認できた相手の上位実績が少なく、相手水準は低め。 対象馬は3着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 14,
+                  "opponents_with_verified_career_results": 1,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 0,
+                  "subject_finish": 3,
+                  "subject_result_detail": "1:14.7 (１ 1/4) / 38.4",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 5,
+          "horse_name": "エイシンヌケコージ",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年12月5日 阪神 2歳新馬 ダ1200 \r\n稍重 \r\n9頭 モズノブリン",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202605010620261205/BD",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 6
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 6,
+          "horse_name": "キーチラティーニ",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年12月12日 阪神 2歳新馬 芝1400 \r\n良 \r\n15頭 ミルトムーン",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202605030520261212/11",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 15
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 7,
+          "horse_name": "ウィナーズクロノ",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "前走 8着 11番人気 2026年12月13日 中京 2歳未勝利 ダート1200 稍重 16頭 11番 1:14.3 474kg 岩部純二 (56.0) 11-10 3F 37.3 ソットマツモト (1.3)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202604040220261213/5D",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は8着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 15,
+                  "opponents_with_verified_career_results": 15,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 3,
+                  "subject_finish": 8,
+                  "subject_result_detail": "1:14.3 (１ 1/4) / 37.3",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "前々走 5着 11番人気 2026年11月22日 京都 2歳未勝利 ダート1200 良 13頭 5番 1:14.8 470kg 岩部純二 (56.0) 6-6 3F 36.8 パロディ (0.8)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202605060220261122/E0",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は5着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 12,
+                  "opponents_with_verified_career_results": 12,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 2,
+                  "subject_finish": 5,
+                  "subject_result_detail": "1:14.8 (アタマ) / 36.8",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "3走前",
+              "race_summary": "3走前 10着 14番人気 2026年10月31日 京都 2歳未勝利 ダート1400 重 16頭 3番 1:26.0 470kg 古川吉洋 (56.0) 13-14 3F 37.6 マルモリマイベスト (1.9)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604100120261031/7A",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は10着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 15,
+                  "opponents_with_verified_career_results": 15,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 5,
+                  "subject_finish": 10,
+                  "subject_result_detail": "1:26.0 (ハナ) / 37.6",
+                  "subject_performance_adjustment": -2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "4走前",
+              "race_summary": "4走前 8着 9番人気 2026年10月17日 京都 2歳未勝利 ダート1400 良 10頭 5番 1:26.2 470kg 古川吉洋 (56.0) 10-10 3F 36.8 ヴェルヴィエ (2.5)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604060120261017/D6",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は8着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 9,
+                  "opponents_with_verified_career_results": 9,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 1,
+                  "opponent_ordinary_achievements": 1,
+                  "subject_finish": 8,
+                  "subject_result_detail": "1:26.2 (クビ) / 36.8",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 8,
+          "horse_name": "ジョーシュタルク",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年12月13日 阪神 2歳新馬 芝1800 \r\n良 \r\n11頭 エルヴォヤージュ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202605040520261213/41",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 11
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 9,
+          "horse_name": "スターオブファイア",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年12月6日 阪神 2歳未勝利 ダ1200 \r\n不良 \r\n12頭 ライフイズアソング",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202605020220261206/19",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は8着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 11,
+                  "opponents_with_verified_career_results": 11,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 4,
+                  "subject_finish": 8,
+                  "subject_result_detail": "1:14.1 (１ 1/2) / 37.1",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年11月22日 京都 2歳未勝利 ダ1200 \r\n良 \r\n13頭 パロディ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202605060220261122/E0",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は11着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 12,
+                  "opponents_with_verified_career_results": 12,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 2,
+                  "subject_finish": 11,
+                  "subject_result_detail": "1:15.4 (１／２) / 37.0",
+                  "subject_performance_adjustment": -2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "3走前",
+              "race_summary": "2026年11月8日 京都 2歳新馬 芝1400 \r\n良 \r\n18頭 ルージュセレーノ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202605020620261108/A2",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 13
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 10,
+          "horse_name": "ジョリープリュム",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "前走 2着 5番人気 2026年12月6日 阪神 2歳未勝利 ダート1200 不良 12頭 6番 1:13.1 470kg 北村友一 (55.0) 4-4 3F 36.8 ライフイズアソング (0.1)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202605020220261206/19",
+              "opponent_level": {
+                "level": "高い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は2着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 11,
+                  "opponents_with_verified_career_results": 11,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 4,
+                  "subject_finish": 2,
+                  "subject_result_detail": "1:13.1 (１／２) / 36.8",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "前々走 7着 4番人気 2026年11月21日 京都 2歳未勝利 芝1200 良 17頭 12番 1:09.4 466kg 北村友一 (55.0) 3-3 3F 34.5 ジャヤ (0.1)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202605050320261121/65",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は7着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 17,
+                  "opponents_with_verified_career_results": 17,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 9,
+                  "subject_finish": 7,
+                  "subject_result_detail": "1:09.4 (ハナ) / 34.5",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "3走前",
+              "race_summary": "3走前 6着 8番人気 2026年10月12日 京都 2歳未勝利 芝1400 良 12頭 8番 1:21.4 472kg 北村友一 (55.0) 1-1 3F 35.3 メイショウスパーク (0.6)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604050320261012/1C",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は6着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 11,
+                  "opponents_with_verified_career_results": 11,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 4,
+                  "subject_finish": 6,
+                  "subject_result_detail": "1:21.4 (１／２) / 35.3",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "4走前",
+              "race_summary": "4走前 8着 8番人気 2026年8月1日 中京 2歳牝新馬 芝1400 良 13頭 3番 1:21.3 460kg J.コレット (55.0) 4-4 3F 34.9 ラムラベイ (1.3)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202602030220260801/7E",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "確認できた相手の上位実績が少なく、相手水準は低め。 対象馬は8着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 12,
+                  "opponents_with_verified_career_results": 1,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 0,
+                  "subject_finish": 8,
+                  "subject_result_detail": "1:21.3 (１) / 34.9",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 11,
+          "horse_name": "ドリームリボン",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "前走 10着 9番人気 2026年12月6日 阪神 2歳未勝利 ダート1200 不良 12頭 1番 1:14.3 452kg 菱田裕二 (55.0) 8-10 3F 37.5 ライフイズアソング (1.3)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202605020220261206/19",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は10着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 11,
+                  "opponents_with_verified_career_results": 11,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 4,
+                  "subject_finish": 10,
+                  "subject_result_detail": "1:14.3 (クビ) / 37.5",
+                  "subject_performance_adjustment": -2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "前々走 7着 6番人気 2026年11月14日 京都 2歳牝未勝利 ダート1400 良 13頭 9番 1:27.8 456kg 菱田裕二 (55.0) 2-2 3F 39.3 アヴレディール (1.7)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202605030120261114/F2",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は7着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 12,
+                  "opponents_with_verified_career_results": 12,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 3,
+                  "subject_finish": 7,
+                  "subject_result_detail": "1:27.8 (２ 1/2) / 39.3",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "3走前",
+              "race_summary": "3走前 9着 12番人気 2026年10月12日 京都 2歳未勝利 芝1400 良 12頭 7番 1:21.6 450kg 安藤洋一 (55.0) 12-11 3F 34.5 メイショウスパーク (0.8)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604050320261012/1C",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は9着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 11,
+                  "opponents_with_verified_career_results": 11,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 4,
+                  "subject_finish": 9,
+                  "subject_result_detail": "1:21.6 (１／２) / 34.5",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "4走前",
+              "race_summary": "4走前 10着 10番人気 2026年9月21日 阪神 2歳牝未勝利 芝1600 良 10頭 4番 1:35.6 458kg ▲ 3kg減量 和田陽希 (52.0) 5-5 3F 35.4 マリアンデール (1.3)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202604070220260921/6F",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は10着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 9,
+                  "opponents_with_verified_career_results": 9,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 5,
+                  "subject_finish": 10,
+                  "subject_result_detail": "1:35.6 (アタマ) / 35.4",
+                  "subject_performance_adjustment": -2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 12,
+          "horse_name": "ミネルヴァ",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年12月5日 阪神 2歳新馬 ダ1200 \r\n稍重 \r\n9頭 モズノブリン",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202605010620261205/BD",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 3
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 13,
+          "horse_name": "トリオハピネス",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年12月5日 阪神 2歳未勝利 ダ1400 \r\n稍重 \r\n11頭 ゴールデンレシオ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202605010120261205/34",
+              "opponent_level": {
+                "level": "高い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は5着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 10,
+                  "opponents_with_verified_career_results": 10,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 5,
+                  "subject_finish": 5,
+                  "subject_result_detail": "1:25.7 (ハナ) / 38.3",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年10月11日 京都 2歳未勝利 ダ1200 \r\n良 \r\n15頭 サウンドエフォート",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604040120261011/82",
+              "opponent_level": {
+                "level": "高い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は5着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 14,
+                  "opponents_with_verified_career_results": 14,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 4,
+                  "subject_finish": 5,
+                  "subject_result_detail": "1:14.0 (５) / 37.7",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "3走前",
+              "race_summary": "2026年9月20日 阪神 2歳新馬 ダ1200 \r\n良 \r\n15頭 フィリップヴィル",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202604060420260920/A9",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "確認できた相手の上位実績が少なく、相手水準は低め。 対象馬は4着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 14,
+                  "opponents_with_verified_career_results": 1,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 0,
+                  "subject_finish": 4,
+                  "subject_result_detail": "1:15.2 (３) / 38.6",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 14,
+          "horse_name": "ツーハーツ",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "前走 5着 2番人気 2026年11月8日 京都 2歳未勝利 ダート1200 良 14頭 13番 1:14.0 488kg ◇ 2kg減量 今村聖奈 (54.0) 6-7 3F 37.4 テリオスベラ (0.7)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202605020120261108/19",
+              "opponent_level": {
+                "level": "高い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は5着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 13,
+                  "opponents_with_verified_career_results": 13,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 8,
+                  "subject_finish": 5,
+                  "subject_result_detail": "1:14.0 (１／２) / 37.4",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "前々走 3着 3番人気 2026年10月18日 東京 2歳未勝利 ダート1400 良 12頭 10番 1:26.5 486kg 横山武史 (56.0) 1-1 3F 38.9 レッドレヴェリー (0.8)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604070120261018/28",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は3着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 11,
+                  "opponents_with_verified_career_results": 10,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 2,
+                  "subject_finish": 3,
+                  "subject_result_detail": "1:26.5 (４) / 38.9",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "3走前",
+              "race_summary": "3走前 10着 6番人気 2026年8月9日 新潟 2歳未勝利 芝2000 良 16頭 14番 2:02.1 480kg 岩田望来 (55.0) 5-5-5-5 3F 36.5 ラガリーガ (2.1)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1004202602060120260809/2C",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は10着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 15,
+                  "opponents_with_verified_career_results": 15,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 3,
+                  "subject_finish": 10,
+                  "subject_result_detail": "2:02.1 (１ 1/2) / 36.5",
+                  "subject_performance_adjustment": -2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "4走前",
+              "race_summary": "4走前 7着 1番人気 2026年7月19日 小倉 2歳新馬 芝1800 良 8頭 2番 1:52.1 480kg ◇ 2kg減量 今村聖奈 (53.0) 8-7-7-7 3F 35.9 ユーダブルワン (1.4)",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1010202602080520260719/C6",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は7着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 7,
+                  "opponents_with_verified_career_results": 2,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 2,
+                  "opponent_ordinary_achievements": 0,
+                  "subject_finish": 7,
+                  "subject_result_detail": "1:52.1 (２) / 35.9",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 15,
+          "horse_name": "ニシノヴィンセント",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年11月15日 京都 2歳新馬 芝1600 \r\n重 \r\n18頭 ルミナレーヌ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202605040520261115/F6",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 18
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 16,
+          "horse_name": "ラガーレッドムーン",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年9月26日 阪神 2歳未勝利 芝1400 \r\n良 \r\n15頭 ニクスルーナ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202604080320260926/48",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は13着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 14,
+                  "opponents_with_verified_career_results": 14,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 1,
+                  "opponent_ordinary_achievements": 8,
+                  "subject_finish": 13,
+                  "subject_result_detail": "1:23.9 (４) / 35.4",
+                  "subject_performance_adjustment": -2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年9月5日 札幌 2歳新馬 芝1500 \r\n稍重 \r\n14頭 シュヴァルツペルレ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1001202602050520260905/36",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 11
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

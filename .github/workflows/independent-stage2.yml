@@ -120,6 +120,7 @@ jobs:
           from pathlib import Path
 
           source = json.loads(Path("jra_week_data_stage2.json").read_text(encoding="utf-8"))
+          tracker = json.loads(Path("jra_opponent_data_stage2.json").read_text(encoding="utf-8"))
           output = json.loads(Path("independent_opponent_levels_stage2.json").read_text(encoding="utf-8"))
           date, venue, number = os.environ["TARGET_DATE"], os.environ["TARGET_VENUE"], os.environ["TARGET_RACE_NUMBER"]
           races = [
@@ -130,9 +131,38 @@ jobs:
           ]
           if len(races) != 1:
               raise SystemExit(f"JRA official target race not unique: {len(races)}")
-          expected = {(str(h.get("horse_number")), str(h.get("horse_name"))) for h in races[0].get("runners", [])}
-          if not expected:
-              raise SystemExit("JRA official target race has no runners")
+          raw_runners = (source.get("race") or {}).get("runners") or []
+          expected_by_id = {
+              (str(h.get("horse_number")), str(h.get("horse_name"))): h
+              for h in raw_runners
+          }
+          expected = set(expected_by_id)
+          if not expected or len(expected) != len(raw_runners):
+              raise SystemExit("JRA official target race has no runners or duplicate horse identities")
+          if len(raw_runners) != int(races[0].get("runner_count") or 0):
+              raise SystemExit("JRA target race metadata and flattened runner counts differ")
+          # A full runner list alone is not enough: prove each entrant's latest
+          # JRA history window was actually checked, and that Stage 2 retained
+          # every available official start in the same order.
+          expected_run_counts = {}
+          expected_urls = {}
+          for horse_id, raw in expected_by_id.items():
+              if raw.get("history_checked") is not True:
+                  raise SystemExit(f"JRA history was not verified: {horse_id}")
+              total_starts = raw.get("history_total_starts")
+              if total_starts is None:
+                  raise SystemExit(f"JRA total-start count is unknown: {horse_id}")
+              history = raw.get("recent_history") or []
+              expected_count = min(4, int(total_starts))
+              if len(history) != expected_count:
+                  raise SystemExit(
+                      f"JRA latest-four history incomplete: {horse_id}; "
+                      f"expected={expected_count}, actual={len(history)}"
+                  )
+              if any(not row.get("race_result_url") for row in history):
+                  raise SystemExit(f"JRA history contains a row without an official result URL: {horse_id}")
+              expected_run_counts[horse_id] = expected_count
+              expected_urls[horse_id] = [row.get("race_result_url") for row in history]
           results = [
               row for row in output.get("races", [])
               if str(row.get("target_race", {}).get("date")) == date
@@ -141,12 +171,28 @@ jobs:
           ]
           if len(results) != 1:
               raise SystemExit(f"Stage 2 target race mismatch: {len(results)}")
-          actual = {(str(h.get("horse_number")), str(h.get("horse_name"))) for h in results[0].get("horses", [])}
+          actual_horses = {
+              (str(h.get("horse_number")), str(h.get("horse_name"))): h
+              for h in results[0].get("horses", [])
+          }
+          actual = set(actual_horses)
           if actual != expected:
               raise SystemExit(f"Stage 2 runner mismatch: missing={sorted(expected-actual)} extra={sorted(actual-expected)}")
+          expected_total_runs = sum(expected_run_counts.values())
+          for horse_id, expected_count in expected_run_counts.items():
+              past = actual_horses[horse_id].get("past_races") or []
+              if len(past) != expected_count:
+                  raise SystemExit(
+                      f"Stage 2 past-run coverage mismatch: {horse_id}; "
+                      f"expected={expected_count}, actual={len(past)}"
+                  )
+              actual_urls = [row.get("race_url") for row in past]
+              if actual_urls != expected_urls[horse_id]:
+                  raise SystemExit(f"Stage 2 past-run identity/order mismatch: {horse_id}")
           levels = output.get("levels") or []
-          if len(levels) != 7:
-              raise SystemExit(f"Stage 2 must define exactly seven levels: {levels}")
+          required_levels = ["最上位", "かなり高い", "高い", "標準", "低い", "とても低い", "評価材料不足"]
+          if levels != required_levels:
+              raise SystemExit(f"Stage 2 qualitative categories changed or reordered: {levels}")
           for horse in results[0].get("horses", []):
               for past in horse.get("past_races", []):
                   value = (past.get("opponent_level") or {}).get("level")
@@ -154,13 +200,26 @@ jobs:
                       raise SystemExit(f"Invalid level: {horse.get('horse_name')} {value}")
           if output.get("numeric_scores") is not False or output.get("averages_peaks_rankings") is not False:
               raise SystemExit("Forbidden numeric scores / averages / rankings found in Stage 2")
+          expected_mode = "強" if "2歳" in str(races[0].get("race_title") or "") else "普通"
+          if results[0].get("opponent_level_mode") != expected_mode:
+              raise SystemExit("Stage 2 age-based opponent mode does not match target race")
+          if int(output.get("past_run_count") or 0) != expected_total_runs:
+              raise SystemExit("Stage 2 total past-run count does not match all verified JRA histories")
+          # Missing rival profiles/reference pages are preserved as explicit
+          # insufficient-evidence labels; they do not suppress the whole table.
+          # Record this audit state instead of silently presenting full coverage.
+          tracker_failures = tracker.get("failures") or []
           summary = {
               "validation": "PASS",
               "target_race": results[0].get("target_race"),
               "runner_count": len(actual),
+              "verified_history_run_count": expected_total_runs,
               "past_run_count": output.get("past_run_count"),
               "insufficient_evidence_count": output.get("insufficient_evidence_count"),
               "reference_race_count": output.get("reference_race_count"),
+              "reference_races_expected": tracker.get("unique_reference_race_count"),
+              "reference_races_fetched": tracker.get("reference_races_fetched"),
+              "tracker_failure_count": len(tracker_failures),
               "opponent_level_mode": results[0].get("opponent_level_mode"),
           }
           print(json.dumps(summary, ensure_ascii=False, indent=2))
@@ -169,8 +228,10 @@ jobs:
               "## 独立予想法・工程② 過去対戦相手レベル\n"
               f"- 対象: {date} {venue} {number}R\n"
               f"- 全頭照合: {len(actual)}頭 / PASS\n"
-              f"- 過去走: {summary['past_run_count']}件\n"
+              f"- 過去走: {summary['past_run_count']}件（JRA履歴照合済み）\n"
               f"- 評価材料不足: {summary['insufficient_evidence_count']}件\n"
+              f"- 参考レース取得: {summary['reference_races_fetched']}/{summary['reference_races_expected']}件\n"
+              f"- 追跡エラー: {summary['tracker_failure_count']}件（該当分は評価材料不足として保持）\n"
               "- 数値点・平均・ランキング: 不使用\n",
               encoding="utf-8")
           PY

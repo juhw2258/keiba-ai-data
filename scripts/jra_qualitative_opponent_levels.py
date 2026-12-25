@@ -249,8 +249,10 @@ def build(ranking: dict, opponent_data: dict) -> dict:
                 "horse_name": horse.get("horse_name"),
                 "past_races": runs_out,
             })
+        race_title = str(race.get("race_title") or "")
         races_out.append({
             "target_race": {k: race.get(k) for k in ("date", "venue", "race_number", "race_title", "runner_count")},
+            "opponent_level_mode": "強" if "2歳" in race_title else "普通",
             "horses": horses_out,
         })
     return {

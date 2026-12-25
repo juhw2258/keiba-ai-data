@@ -1,5 +1,6 @@
 {
   "date": "2026-12-26",
   "venue": "阪神",
-  "race_number": 1
+  "race_number": 1,
+  "audit_revision": "history-coverage-validation-v2"
 }

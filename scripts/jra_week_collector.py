@@ -54,7 +54,7 @@ def meeting_from_cname(cname: str) -> dict | None:
         return None
     date_key = date_from_cname(cname)
     match = re.search(
-        r"(?:sw|pw)01drl(?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})20\d{6}",
+        r"(?:sw|pw)01drl(?:00|10|01)(\d{2})20\d{2}(\d{2})(\d{2})20\d{6}",
         cname,
     )
     if not date_key or not match:
@@ -76,7 +76,7 @@ def race_meta_from_cname(cname: str) -> dict | None:
     date_key = date_from_cname(cname)
     race_number = race_number_from_cname(cname)
     match = re.search(
-        r"(?:sw|pw)01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
+        r"(?:sw|pw)01dd[de](?:00|10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
         cname,
     )
     if not date_key or race_number is None or not match:
@@ -401,7 +401,7 @@ def race_meta_from_result_cname(cname: str) -> dict | None:
     date_key = date_from_cname(cname)
     race_match = re.search(r"20\d{6}(\d{2})20\d{6}", cname)
     match = re.search(
-        r"(?:sw|pw)01sde(?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
+        r"(?:sw|pw)01sde(?:00|10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
         cname,
     )
     if not date_key or not race_match or not match:
@@ -423,7 +423,7 @@ def result_meeting_meta_from_cname(cname: str) -> dict | None:
         return None
     date_key = date_from_cname(cname)
     match = re.search(
-        r"(?:sw|pw)01srl(?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})20\d{6}",
+        r"(?:sw|pw)01srl(?:00|10|01)(\d{2})20\d{2}(\d{2})(\d{2})20\d{6}",
         cname,
     )
     if not date_key or not match:
@@ -895,7 +895,7 @@ def main() -> None:
                     continue
                 number = race_number_from_cname(cname)
                 meta = re.search(
-                    r"(?:sw|pw)01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
+                    r"(?:sw|pw)01dd[de](?:00|10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
                     cname,
                 )
                 if number is None or not meta:
@@ -1024,7 +1024,7 @@ def main() -> None:
                 and date_from_cname(cname) == meeting["date"]
                 and race_number_from_cname(cname) == 1
                 and (meta := re.search(
-                    r"(?:sw|pw)01dd[de](?:10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
+                    r"(?:sw|pw)01dd[de](?:00|10|01)(\d{2})20\d{2}(\d{2})(\d{2})",
                     cname,
                 ))
                 and meta.group(1) == meeting.get("track_code")

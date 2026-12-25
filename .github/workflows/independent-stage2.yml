@@ -83,17 +83,64 @@ jobs:
               out.write(f"race_number={race_number}\n")
           print(json.dumps({"date": date, "venue": venue, "race_number": race_number}, ensure_ascii=False))
           PY
-      - name: Collect target race and all runners' latest four JRA histories
-        run: >-
-          python scripts/jra_week_collector.py
-          --date "${{ steps.request.outputs.date }}"
-          --venue "${{ steps.request.outputs.venue }}"
-          --race-number "${{ steps.request.outputs.race_number }}"
-          --history-limit 4
-          --delay 0.75
-          --workers 4
-          --cache-dir .cache/jra
-          --output jra_week_data_stage2.json
+      - name: Collect target race and all runners' latest four JRA histories (retry transient failures)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            rm -f jra_week_data_stage2.json
+            if python scripts/jra_week_collector.py \
+              --date "${{ steps.request.outputs.date }}" \
+              --venue "${{ steps.request.outputs.venue }}" \
+              --race-number "${{ steps.request.outputs.race_number }}" \
+              --history-limit 4 \
+              --delay 0.75 \
+              --workers 4 \
+              --cache-dir .cache/jra \
+              --output jra_week_data_stage2.json; then
+              if python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("jra_week_data_stage2.json").read_text(encoding="utf-8"))
+          runners = (data.get("race") or {}).get("runners") or []
+          errors = data.get("errors") or []
+          valid = bool(runners) and data.get("status") == "complete"
+          for horse in runners:
+              total = horse.get("history_total_starts")
+              history = horse.get("recent_history") or []
+              valid = valid and horse.get("history_checked") is True and total is not None
+              if total is not None:
+                  valid = valid and len(history) == min(4, int(total))
+              valid = valid and all(row.get("race_result_url") for row in history)
+          if not valid:
+              print(json.dumps({
+                  "retryable_collection_gap": True,
+                  "status": data.get("status"),
+                  "runner_count": len(runners),
+                  "errors": len(errors),
+                  "unverified_histories": [
+                      h.get("horse_name") for h in runners
+                      if h.get("history_checked") is not True or h.get("history_total_starts") is None
+                  ],
+              }, ensure_ascii=False))
+              raise SystemExit(1)
+          print(json.dumps({
+              "collection_validation": "PASS",
+              "runner_count": len(runners),
+              "history_rows": sum(len(h.get("recent_history") or []) for h in runners),
+          }, ensure_ascii=False))
+          PY
+              then
+                exit 0
+              fi
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "JRA target/history collection incomplete; retry $attempt/3 after cache-preserving pause." >&2
+              sleep $((attempt * 15))
+            fi
+          done
+          echo "JRA official target/history collection did not pass completeness checks after 3 attempts." >&2
+          exit 1
       - name: Track unique reference races and verify rival career results
         run: >-
           python scripts/jra_opponent_tracker.py

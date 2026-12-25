@@ -19,29 +19,30 @@ class ManualRankingWorkflowTests(unittest.TestCase):
         self.assertLess(enrich, score)
         self.assertLess(score, final)
         base_block = workflow[base:enrich]
-        final_block = workflow[final:workflow.index("- name: Reuse exact Stage 1 base ranking", final)]
-        self.assertNotIn("if:", base_block)
+        final_block = workflow[final:workflow.index("- name: Build independent qualitative Stage 2", final)]
+        self.assertIn("if: steps.mode.outputs.ranking_only != 'true'", base_block)
         self.assertIn("jra_base_provisional_ranking.json", base_block)
         self.assertIn("--base-ranking jra_base_provisional_ranking.json", final_block)
         self.assertNotIn("--workouts", final_block)
         self.assertNotIn("--opponents", base_block + final_block)
 
 
-    def test_stage2_runs_after_stage1_and_before_analysis_packet_in_same_job(self):
+    def test_stage2_is_independent_of_stage1_and_runs_before_analysis_packet(self):
         workflow = self.workflow()
         stage1 = workflow.index("- name: Build final provisional ability ranking")
-        ranking_only = workflow.index("- name: Reuse exact Stage 1 base ranking in ranking-only mode")
         stage2 = workflow.index("- name: Build independent qualitative Stage 2 opponent-level table")
         packet = workflow.index("- name: Prepare independent 12-stage analysis packet")
         self.assertLess(stage1, stage2)
-        self.assertLess(ranking_only, stage2)
         self.assertLess(stage2, packet)
+        self.assertNotIn("Reuse exact Stage 1 base ranking in ranking-only mode", workflow)
         stage2_block = workflow[stage2:packet]
         self.assertIn("scripts/jra_qualitative_opponent_levels.py", stage2_block)
-        self.assertIn("--ranking jra_provisional_ranking.json", stage2_block)
+        self.assertIn("--source jra_week_data.json", stage2_block)
+        self.assertNotIn("--ranking jra_provisional_ranking.json", stage2_block)
         self.assertIn("--opponent-data jra_opponent_data.json", stage2_block)
         self.assertNotIn("workflow_dispatch", stage2_block)
         self.assertNotIn("repository_dispatch", stage2_block)
+        self.assertIn("Publish independent Stage 2 opponent levels", workflow)
 
     def test_legacy_numeric_opponent_ranking_and_old_oakes_pipeline_are_not_invoked(self):
         workflow = self.workflow()

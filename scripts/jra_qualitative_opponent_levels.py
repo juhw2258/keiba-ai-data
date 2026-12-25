@@ -268,16 +268,53 @@ def build(ranking: dict, opponent_data: dict) -> dict:
     }
 
 
+def ranking_transport_from_jra_source(source: dict) -> dict:
+    """Build Stage-2-only transport rows from raw JRA histories; never consume Stage 1 scores."""
+    race = source.get("race") or {}
+    race_rows = race.get("races") or source.get("races") or []
+    runners = race.get("runners") or []
+    if not runners:
+        raise SystemExit("JRA公式取得データに対象出走馬がありません。")
+    target_meta = race_rows[0] if race_rows else {}
+    horses = []
+    for runner in runners:
+        runs = []
+        for row in (runner.get("recent_history") or [])[:4]:
+            runs.append({
+                "race_summary": row.get("race_summary"),
+                "race_url": row.get("race_result_url") or row.get("race_url"),
+            })
+        horses.append({
+            "horse_number": runner.get("horse_number"),
+            "horse_name": runner.get("horse_name"),
+            "past_runs": runs,
+        })
+    return {"races": [{
+        "date": target_meta.get("date") or runner.get("race_date"),
+        "venue": target_meta.get("venue") or runner.get("venue"),
+        "race_number": target_meta.get("race_number") or runner.get("race_number"),
+        "race_title": target_meta.get("race_title") or target_meta.get("race_label"),
+        "runner_count": len(horses),
+        "ranking": horses,
+    }]}
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ranking", default="jra_provisional_ranking.json")
+    parser.add_argument("--source", help="JRA raw race/history JSON; preferred Stage 2-only input")
+    parser.add_argument("--ranking", default="jra_provisional_ranking.json",
+                        help="Legacy transport input only; ranking scores are never read")
     parser.add_argument("--opponent-data", default="jra_opponent_data.json")
     parser.add_argument("--output", default="independent_opponent_levels.json")
     args = parser.parse_args()
-    ranking = json.loads(Path(args.ranking).read_text(encoding="utf-8"))
+    if args.source:
+        raw_source = json.loads(Path(args.source).read_text(encoding="utf-8"))
+        ranking = ranking_transport_from_jra_source(raw_source)
+    else:
+        ranking = json.loads(Path(args.ranking).read_text(encoding="utf-8"))
     opponent = json.loads(Path(args.opponent_data).read_text(encoding="utf-8"))
     if not ranking.get("races"):
-        raise SystemExit("工程①の暫定能力ランキングがありません。")
+        raise SystemExit("工程②の対象出走馬・過去走データがありません。")
     result = build(ranking, opponent)
     Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({

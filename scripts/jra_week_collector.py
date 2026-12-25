@@ -1379,6 +1379,8 @@ def main() -> None:
         raise SystemExit("ERROR: 取得レース数が0件です。 " + json.dumps({
             "requested_date": target_date,
             "meeting_count": len(meetings),
+            "discovered_meeting_cnames": sorted(meetings)[:20],
+            "selector_debug": selector_debug,
             "errors": errors,
         }, ensure_ascii=False))
     print(json.dumps({

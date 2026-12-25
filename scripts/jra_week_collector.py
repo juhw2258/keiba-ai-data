@@ -746,10 +746,24 @@ def main() -> None:
     else:
         try:
             selector = main_client.post_cname(menu_cname)
+            selector_html = str(selector)
+            menu_cname_samples = sorted(set(
+                unquote(value) for value in re.findall(
+                    r"(?:sw|pw)01drl[A-Za-z0-9/%]+", selector_html
+                )
+            ))
             discovered = {
                 value for value in (cname_from_tag(tag) for tag in selector.find_all(True))
                 if value and value.startswith(("sw01drl", "pw01drl"))
             }
+            discovered.update(menu_cname_samples)
+            selector_debug.append({
+                "source": "JRA_official_live_meeting_menu",
+                "title": selector.title.get_text(" ", strip=True) if selector.title else None,
+                "menu_cname_count": len(menu_cname_samples),
+                "menu_cname_samples": menu_cname_samples[:12],
+                "selector_text": selector.get_text(" ", strip=True)[:500],
+            })
             for meeting_cname in sorted(discovered):
                 meeting = meeting_from_cname(meeting_cname)
                 if not meeting:
@@ -926,6 +940,10 @@ def main() -> None:
                 "source": "JRA_official_accessJ_schedule_json",
                 "target_date": schedule_date,
                 "race_cards_found": len(schedule_cards),
+                "top_level_keys": sorted(official_schedule.keys()) if isinstance(official_schedule, dict) else None,
+                "kaisai_info_type": type(official_schedule.get("kaisai_info")).__name__ if isinstance(official_schedule, dict) else None,
+                "kaisai_info_count": len(official_schedule.get("kaisai_info") or []) if isinstance(official_schedule, dict) and isinstance(official_schedule.get("kaisai_info"), list) else None,
+                "preview": (official_schedule.get("kaisai_info") or [])[:2] if isinstance(official_schedule, dict) and isinstance(official_schedule.get("kaisai_info"), list) else str(official_schedule)[:700],
             })
         except Exception as exc:
             errors.append({

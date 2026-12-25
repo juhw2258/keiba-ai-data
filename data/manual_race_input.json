@@ -1,98 +1,109 @@
 {
   "date": "2026-12-26",
-  "venue": "中山",
-  "race_number": 3,
+  "venue": "阪神",
+  "race_number": 4,
   "race_title": "2歳未勝利",
   "conditions": {
-    "surface": "ダート",
-    "distance_m": 1200,
+    "surface": "芝",
+    "distance_m": 1800,
     "direction": "右",
-    "going": "不良",
-    "weather": "雨",
+    "course": "外回り",
+    "going": "稍重",
+    "weather": "晴",
     "class": "2歳未勝利"
   },
   "runners": [
     {
       "horse_number": 1,
-      "horse_name": "トルタネーラ",
+      "horse_name": "レッドパセオ",
       "gate_number": 1
     },
     {
       "horse_number": 2,
-      "horse_name": "リュウノタキノボリ",
+      "horse_name": "ハイグッドカンフー",
       "gate_number": 1
     },
     {
       "horse_number": 3,
-      "horse_name": "キャラメルハート",
+      "horse_name": "ヒノトリ",
       "gate_number": 2
     },
     {
       "horse_number": 4,
-      "horse_name": "キタノヴォイス",
+      "horse_name": "ナムラサフラン",
       "gate_number": 2
     },
     {
       "horse_number": 5,
-      "horse_name": "モーモーワン",
+      "horse_name": "ヴェットビルズ",
       "gate_number": 3
     },
     {
       "horse_number": 6,
-      "horse_name": "ホシノサミダレ",
+      "horse_name": "エンルートフライト",
       "gate_number": 3
     },
     {
       "horse_number": 7,
-      "horse_name": "クラウンサンダー",
+      "horse_name": "ハクアイソー",
       "gate_number": 4
     },
     {
       "horse_number": 8,
-      "horse_name": "カシノゴラッソ",
+      "horse_name": "ジーティーギャング",
       "gate_number": 4
     },
     {
       "horse_number": 9,
-      "horse_name": "ゴータマ",
+      "horse_name": "ゴウオン",
       "gate_number": 5
     },
     {
       "horse_number": 10,
-      "horse_name": "ベアアミーチ",
+      "horse_name": "トップランキング",
       "gate_number": 5
     },
     {
       "horse_number": 11,
-      "horse_name": "ラインディーバ",
+      "horse_name": "マイネルブラントン",
       "gate_number": 6
     },
     {
       "horse_number": 12,
-      "horse_name": "ワンダリングスター",
+      "horse_name": "アートップ",
       "gate_number": 6
     },
     {
       "horse_number": 13,
-      "horse_name": "ベールダウン",
+      "horse_name": "エスヴェドラ",
       "gate_number": 7
     },
     {
       "horse_number": 14,
-      "horse_name": "ハイトラクション",
+      "horse_name": "レッドディーヴァ",
       "gate_number": 7
     },
     {
       "horse_number": 15,
-      "horse_name": "アップルザビート",
-      "gate_number": 8
+      "horse_name": "ヒルノメルク",
+      "gate_number": 7
     },
     {
       "horse_number": 16,
-      "horse_name": "クロスペンダント",
+      "horse_name": "プランシングホース",
+      "gate_number": 8
+    },
+    {
+      "horse_number": 17,
+      "horse_name": "ワールドプラージュ",
+      "gate_number": 8
+    },
+    {
+      "horse_number": 18,
+      "horse_name": "レイルジェット",
       "gate_number": 8
     }
   ],
   "ranking_only": true,
-  "fixture_note": "2026-12-26中山3R・2歳未勝利・ダート1200m右・不良・16頭。ユーザー貼付出馬表との照合用。工程①機械生成ランキング専用。工程②は独立した定性7区分のみ。"
+  "fixture_note": "2026-12-26 阪神4R・2歳未勝利・芝1800m右外・稍重・18頭。ユーザー貼付出馬表と照合。工程①機械生成ランキング専用。"
 }

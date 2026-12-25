@@ -271,34 +271,61 @@ def build(ranking: dict, opponent_data: dict) -> dict:
 
 
 def ranking_transport_from_jra_source(source: dict) -> dict:
-    """Build Stage-2-only transport rows from raw JRA histories; never consume Stage 1 scores."""
+    """Build one independent Stage-2 transport row per target race; never consume Stage 1 scores."""
     race = source.get("race") or {}
     race_rows = race.get("races") or source.get("races") or []
     runners = race.get("runners") or []
     if not runners:
         raise SystemExit("JRA公式取得データに対象出走馬がありません。")
-    target_meta = race_rows[0] if race_rows else {}
-    horses = []
+
+    # The JRA collector flattens runners across every selected race. Group by
+    # the official date/venue/race number instead of incorrectly assigning all
+    # runners to race_rows[0] (which silently mixed fields on multi-race runs).
+    metadata = {}
+    for row in race_rows:
+        key = (
+            str(row.get("date") or ""),
+            str(row.get("venue") or ""),
+            str(row.get("race_number") or ""),
+        )
+        metadata[key] = row
+
+    grouped = {}
     for runner in runners:
-        runs = []
-        for row in (runner.get("recent_history") or [])[:4]:
-            runs.append({
-                "race_summary": row.get("race_summary"),
-                "race_url": row.get("race_result_url") or row.get("race_url"),
-            })
-        horses.append({
+        key = (
+            str(runner.get("race_date") or ""),
+            str(runner.get("venue") or ""),
+            str(runner.get("race_number") or ""),
+        )
+        if not all(key):
+            raise SystemExit(
+                "JRA公式取得データの出走馬に日付・競馬場・R番号がありません: "
+                + str(runner.get("horse_name") or "馬名不明")
+            )
+        runs = [{
+            "race_summary": row.get("race_summary"),
+            "race_url": row.get("race_result_url") or row.get("race_url"),
+        } for row in (runner.get("recent_history") or [])[:4]]
+        grouped.setdefault(key, []).append({
             "horse_number": runner.get("horse_number"),
             "horse_name": runner.get("horse_name"),
             "past_runs": runs,
         })
-    return {"races": [{
-        "date": target_meta.get("date") or runner.get("race_date"),
-        "venue": target_meta.get("venue") or runner.get("venue"),
-        "race_number": target_meta.get("race_number") or runner.get("race_number"),
-        "race_title": target_meta.get("race_title") or target_meta.get("race_label"),
-        "runner_count": len(horses),
-        "ranking": horses,
-    }]}
+
+    output_races = []
+    for key, horses in sorted(grouped.items()):
+        target_meta = metadata.get(key, {})
+        if not target_meta:
+            raise SystemExit(f"JRA公式出馬表メタデータと出走馬を照合できません: {key}")
+        output_races.append({
+            "date": target_meta.get("date") or key[0],
+            "venue": target_meta.get("venue") or key[1],
+            "race_number": target_meta.get("race_number") or key[2],
+            "race_title": target_meta.get("race_title") or target_meta.get("race_label"),
+            "runner_count": len(horses),
+            "ranking": horses,
+        })
+    return {"races": output_races}
 
 
 def main():

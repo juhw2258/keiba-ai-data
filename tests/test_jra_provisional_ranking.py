@@ -989,7 +989,7 @@ class ProvisionalRankingTests(unittest.TestCase):
         step_start = workflow.index(step_name)
         next_step = workflow.find("\n      - name:", step_start + len(step_name))
         base_step = workflow[step_start: next_step if next_step >= 0 else len(workflow)]
-        self.assertNotIn("\n        if:", base_step)
+        self.assertIn("if: steps.mode.outputs.ranking_only != 'true'", base_step)
         self.assertIn("jra_base_provisional_ranking.json", base_step)
         final_start = workflow.index("      - name: Build final provisional ability ranking")
         final_end = workflow.find("\n      - name:", final_start + 1)

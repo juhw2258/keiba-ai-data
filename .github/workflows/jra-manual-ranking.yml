@@ -381,11 +381,11 @@ jobs:
       - name: Reuse exact Stage 1 base ranking in ranking-only mode
         if: steps.mode.outputs.ranking_only == 'true'
         run: cp jra_base_provisional_ranking.json jra_provisional_ranking.json
-      - name: Build independent qualitative Stage 2 opponent-level table
+      - name: Build independent qualitative Stage 2 opponent-level table from raw JRA histories
         if: success()
         run: >-
           python scripts/jra_qualitative_opponent_levels.py
-          --ranking jra_provisional_ranking.json
+          --source jra_week_data.json
           --opponent-data jra_opponent_data.json
           --output independent_opponent_levels.json
       - name: Prepare independent 12-stage analysis packet

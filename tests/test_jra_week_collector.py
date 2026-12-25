@@ -315,6 +315,17 @@ class JRAWeekCollectorTests(unittest.TestCase):
             "JRA_official_accessJ_para_sp",
         )
 
+    def test_current_official_cname_prefix_00_is_decoded(self):
+        meeting = meeting_from_cname("sw01drl00062026050720261226/B9")
+        self.assertEqual(meeting, {
+            "label": "中山", "date": "20261226", "track_code": "06",
+            "meeting_no": 5, "day_no": 7,
+        })
+        race = race_meta_from_cname("sw01dde0006202605070120261226/AA")
+        self.assertEqual(race["venue"], "中山")
+        self.assertEqual(race["date"], "20261226")
+        self.assertEqual(race["race_number"], 1)
+
     def test_official_meeting_menu_cname_is_decoded(self):
         meeting = meeting_from_cname("sw01drl10062026050820261227/4B")
         self.assertEqual(meeting, {

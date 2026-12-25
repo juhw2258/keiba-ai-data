@@ -1,0 +1,212 @@
+name: Independent prediction Stage 2 on-demand
+
+on:
+  push:
+    branches: [systemize/new-oakes-12-stage-output]
+    paths:
+      - 'data/stage2_request.json'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "開催日（YYYY-MM-DD）"
+        required: true
+        type: string
+      venue:
+        description: "競馬場"
+        required: true
+        type: choice
+        options: [札幌, 函館, 福島, 新潟, 東京, 中山, 中京, 京都, 阪神, 小倉]
+      race_number:
+        description: "R番号（1〜12）"
+        required: true
+        type: number
+
+permissions:
+  contents: write
+
+concurrency:
+  group: independent-stage2-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-stage2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Restore JRA cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/jra
+          key: jra-pages-${{ runner.os }}-stage2-${{ github.run_id }}
+          restore-keys: |
+            jra-pages-${{ runner.os }}-
+          save-always: true
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Resolve one-race request
+        id: request
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DATE: ${{ inputs.date }}
+          INPUT_VENUE: ${{ inputs.venue }}
+          INPUT_RACE_NUMBER: ${{ inputs.race_number }}
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+
+          if os.environ["EVENT_NAME"] == "push":
+              request = json.loads(Path("data/stage2_request.json").read_text(encoding="utf-8"))
+          else:
+              request = {
+                  "date": os.environ["INPUT_DATE"],
+                  "venue": os.environ["INPUT_VENUE"],
+                  "race_number": os.environ["INPUT_RACE_NUMBER"],
+              }
+          date = re.sub(r"[^0-9]", "", str(request.get("date") or ""))
+          venue = str(request.get("venue") or "").strip()
+          race_number = int(request.get("race_number") or 0)
+          venues = {"札幌", "函館", "福島", "新潟", "東京", "中山", "中京", "京都", "阪神", "小倉"}
+          if len(date) != 8 or venue not in venues or not 1 <= race_number <= 12:
+              raise SystemExit(f"Stage 2 request is invalid: {request}")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as out:
+              out.write(f"date={date}\n")
+              out.write(f"venue={venue}\n")
+              out.write(f"race_number={race_number}\n")
+          print(json.dumps({"date": date, "venue": venue, "race_number": race_number}, ensure_ascii=False))
+          PY
+      - name: Collect target race and all runners' latest four JRA histories
+        run: >-
+          python scripts/jra_week_collector.py
+          --date "${{ steps.request.outputs.date }}"
+          --venue "${{ steps.request.outputs.venue }}"
+          --race-number "${{ steps.request.outputs.race_number }}"
+          --history-limit 4
+          --delay 0.75
+          --workers 4
+          --cache-dir .cache/jra
+          --output jra_week_data_stage2.json
+      - name: Track unique reference races and verify rival career results
+        run: >-
+          python scripts/jra_opponent_tracker.py
+          --source jra_week_data_stage2.json
+          --history-limit 4
+          --delay 0.75
+          --workers 4
+          --cache-dir .cache/jra
+          --output jra_opponent_data_stage2.json
+      - name: Build formal seven-category Stage 2 output
+        run: >-
+          python scripts/jra_qualitative_opponent_levels.py
+          --source jra_week_data_stage2.json
+          --opponent-data jra_opponent_data_stage2.json
+          --output independent_opponent_levels_stage2.json
+      - name: Validate exact target race, every runner and all category values
+        env:
+          TARGET_DATE: ${{ steps.request.outputs.date }}
+          TARGET_VENUE: ${{ steps.request.outputs.venue }}
+          TARGET_RACE_NUMBER: ${{ steps.request.outputs.race_number }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          source = json.loads(Path("jra_week_data_stage2.json").read_text(encoding="utf-8"))
+          output = json.loads(Path("independent_opponent_levels_stage2.json").read_text(encoding="utf-8"))
+          date, venue, number = os.environ["TARGET_DATE"], os.environ["TARGET_VENUE"], os.environ["TARGET_RACE_NUMBER"]
+          races = [
+              row for row in source.get("races", [])
+              if str(row.get("date")) == date
+              and str(row.get("venue")) == venue
+              and str(row.get("race_number")) == number
+          ]
+          if len(races) != 1:
+              raise SystemExit(f"JRA official target race not unique: {len(races)}")
+          expected = {(str(h.get("horse_number")), str(h.get("horse_name"))) for h in races[0].get("runners", [])}
+          if not expected:
+              raise SystemExit("JRA official target race has no runners")
+          results = [
+              row for row in output.get("races", [])
+              if str(row.get("target_race", {}).get("date")) == date
+              and str(row.get("target_race", {}).get("venue")) == venue
+              and str(row.get("target_race", {}).get("race_number")) == number
+          ]
+          if len(results) != 1:
+              raise SystemExit(f"Stage 2 target race mismatch: {len(results)}")
+          actual = {(str(h.get("horse_number")), str(h.get("horse_name"))) for h in results[0].get("horses", [])}
+          if actual != expected:
+              raise SystemExit(f"Stage 2 runner mismatch: missing={sorted(expected-actual)} extra={sorted(actual-expected)}")
+          levels = output.get("levels") or []
+          if len(levels) != 7:
+              raise SystemExit(f"Stage 2 must define exactly seven levels: {levels}")
+          for horse in results[0].get("horses", []):
+              for past in horse.get("past_races", []):
+                  value = (past.get("opponent_level") or {}).get("level")
+                  if value not in levels:
+                      raise SystemExit(f"Invalid level: {horse.get('horse_name')} {value}")
+          if output.get("numeric_scores") is not False or output.get("averages_peaks_rankings") is not False:
+              raise SystemExit("Forbidden numeric scores / averages / rankings found in Stage 2")
+          summary = {
+              "validation": "PASS",
+              "target_race": results[0].get("target_race"),
+              "runner_count": len(actual),
+              "past_run_count": output.get("past_run_count"),
+              "insufficient_evidence_count": output.get("insufficient_evidence_count"),
+              "reference_race_count": output.get("reference_race_count"),
+              "opponent_level_mode": results[0].get("opponent_level_mode"),
+          }
+          print(json.dumps(summary, ensure_ascii=False, indent=2))
+          Path("stage2_validation.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(
+              "## 独立予想法・工程② 過去対戦相手レベル\n"
+              f"- 対象: {date} {venue} {number}R\n"
+              f"- 全頭照合: {len(actual)}頭 / PASS\n"
+              f"- 過去走: {summary['past_run_count']}件\n"
+              f"- 評価材料不足: {summary['insufficient_evidence_count']}件\n"
+              "- 数値点・平均・ランキング: 不使用\n",
+              encoding="utf-8")
+          PY
+      - name: Publish race-specific Stage 2 result
+        env:
+          TARGET_DATE: ${{ steps.request.outputs.date }}
+          TARGET_VENUE: ${{ steps.request.outputs.venue }}
+          TARGET_RACE_NUMBER: ${{ steps.request.outputs.race_number }}
+        run: |
+          mkdir -p data/stage2
+          cp independent_opponent_levels_stage2.json "data/stage2/${TARGET_DATE}_${TARGET_VENUE}_${TARGET_RACE_NUMBER}R.json"
+          cp independent_opponent_levels_stage2.json data/independent_opponent_levels.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stage2 data/independent_opponent_levels.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish validated independent Stage 2 for ${TARGET_DATE} ${TARGET_VENUE} ${TARGET_RACE_NUMBER}R"
+            for attempt in 1 2 3; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              if git rebase -X theirs "origin/${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                break
+              fi
+              git rebase --abort || true
+              if [ "$attempt" -eq 3 ]; then exit 1; fi
+              sleep 2
+            done
+          fi
+      - name: Save Stage 2 audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-stage2-${{ github.run_id }}
+          path: |
+            jra_week_data_stage2.json
+            jra_opponent_data_stage2.json
+            independent_opponent_levels_stage2.json
+            stage2_validation.json
+          if-no-files-found: warn
+          retention-days: 30

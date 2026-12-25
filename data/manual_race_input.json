@@ -1,7 +1,7 @@
 {
   "date": "2026-12-26",
   "venue": "中山",
-  "race_number": 1,
+  "race_number": 3,
   "race_title": "2歳未勝利",
   "conditions": {
     "surface": "ダート",
@@ -14,69 +14,85 @@
   "runners": [
     {
       "horse_number": 1,
-      "horse_name": "プリンセスロッティ"
+      "horse_name": "トルタネーラ",
+      "gate_number": 1
     },
     {
       "horse_number": 2,
-      "horse_name": "リオビーチ"
+      "horse_name": "リュウノタキノボリ",
+      "gate_number": 1
     },
     {
       "horse_number": 3,
-      "horse_name": "パルセノスミハ"
+      "horse_name": "キャラメルハート",
+      "gate_number": 2
     },
     {
       "horse_number": 4,
-      "horse_name": "キタノメアリー"
+      "horse_name": "キタノヴォイス",
+      "gate_number": 2
     },
     {
       "horse_number": 5,
-      "horse_name": "クアヒネ"
+      "horse_name": "モーモーワン",
+      "gate_number": 3
     },
     {
       "horse_number": 6,
-      "horse_name": "エスシーザラ"
+      "horse_name": "ホシノサミダレ",
+      "gate_number": 3
     },
     {
       "horse_number": 7,
-      "horse_name": "ゴクラクチョウカ"
+      "horse_name": "クラウンサンダー",
+      "gate_number": 4
     },
     {
       "horse_number": 8,
-      "horse_name": "カーテシー"
+      "horse_name": "カシノゴラッソ",
+      "gate_number": 4
     },
     {
       "horse_number": 9,
-      "horse_name": "アブリコース"
+      "horse_name": "ゴータマ",
+      "gate_number": 5
     },
     {
       "horse_number": 10,
-      "horse_name": "アルパイングリーン"
+      "horse_name": "ベアアミーチ",
+      "gate_number": 5
     },
     {
       "horse_number": 11,
-      "horse_name": "カンタベリーアップ"
+      "horse_name": "ラインディーバ",
+      "gate_number": 6
     },
     {
       "horse_number": 12,
-      "horse_name": "シジマ"
+      "horse_name": "ワンダリングスター",
+      "gate_number": 6
     },
     {
       "horse_number": 13,
-      "horse_name": "ノーブルエース"
+      "horse_name": "ベールダウン",
+      "gate_number": 7
     },
     {
       "horse_number": 14,
-      "horse_name": "シュネルアステリア"
+      "horse_name": "ハイトラクション",
+      "gate_number": 7
     },
     {
       "horse_number": 15,
-      "horse_name": "シュアシング"
+      "horse_name": "アップルザビート",
+      "gate_number": 8
     },
     {
       "horse_number": 16,
-      "horse_name": "エレガントステップ"
+      "horse_name": "クロスペンダント",
+      "gate_number": 8
     }
   ],
   "ranking_only": true,
-  "fixture_note": "2026-12-26中山1R・2歳未勝利・ダート1200m右・不良・16頭。工程②の過去対戦相手レベル生成用。工程②は独立した定性7区分のみを出力し、数値採点・平均・最高・順位を使用しない。Stage2-only rerun with JRA menu schema diagnostics."
+  "fixture_note": "2026-12-26中山3R・2歳未勝利・ダート1200m右・不良・16頭。ユーザー貼付出馬表との照合用。工程①機械生成ランキング専用。工程②は独立した定性7区分のみ。"
 }

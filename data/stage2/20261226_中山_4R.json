@@ -1,0 +1,637 @@
+{
+  "schema_version": "1.1.0",
+  "system": "independent_prediction_stage2_qualitative_opponent_levels",
+  "generated_at": "2026-12-25T21:31:18.022068+00:00",
+  "source": "GitHub repository JRA official-data collector output only",
+  "numeric_scores": false,
+  "averages_peaks_rankings": false,
+  "levels": [
+    "最上位",
+    "かなり高い",
+    "高い",
+    "標準",
+    "低い",
+    "とても低い",
+    "評価材料不足"
+  ],
+  "reference_race_count": 26,
+  "past_run_count": 30,
+  "insufficient_evidence_count": 15,
+  "races": [
+    {
+      "target_race": {
+        "date": "20261226",
+        "venue": "中山",
+        "race_number": 4,
+        "race_title": "4R 2歳 未勝利",
+        "runner_count": 18
+      },
+      "opponent_level_mode": "強",
+      "horses": [
+        {
+          "horse_number": 1,
+          "horse_name": "コスモグリュー",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年10月4日 東京 2歳未勝利 芝1800 \r\n良 \r\n12頭 ダノンダックス",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604020120261004/9B",
+              "opponent_level": {
+                "level": "高い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は5着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 11,
+                  "opponents_with_verified_career_results": 11,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 4,
+                  "subject_finish": 5,
+                  "subject_result_detail": "1:47.8 (１ 3/4) / 34.7",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年9月22日 中山 2歳新馬 芝1600 \r\n重 \r\n15頭 ローズサルーテ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1006202604070520260922/6D",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 10
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 2,
+          "horse_name": "アオイゲート",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年10月31日 東京 2歳未勝利 芝2000 \r\n良 \r\n8頭 アトミックリーチ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604100320261031/06",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は3着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 7,
+                  "opponents_with_verified_career_results": 7,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 1,
+                  "subject_finish": 3,
+                  "subject_result_detail": "2:01.7 (３／４) / 34.6",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年9月6日 札幌 2歳未勝利 芝2000 \r\n良 \r\n10頭 マイネルリコルディ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1001202602060220260906/47",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は7着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 9,
+                  "opponents_with_verified_career_results": 9,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 5,
+                  "subject_finish": 7,
+                  "subject_result_detail": "2:05.6 (３ 1/2) / 37.1",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "3走前",
+              "race_summary": "2026年8月23日 札幌 2歳新馬 芝2000 \r\n良 \r\n7頭 ヴァンドレスト",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1001202602020520260823/9C",
+              "opponent_level": {
+                "level": "高い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は3着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 6,
+                  "opponents_with_verified_career_results": 1,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 1,
+                  "opponent_ordinary_achievements": 0,
+                  "subject_finish": 3,
+                  "subject_result_detail": "2:03.1 (１ 1/4) / 36.0",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 3,
+          "horse_name": "エデンクライマー",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年12月5日 中山 2歳新馬 芝2000 \r\n良 \r\n10頭 フロントページ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1006202605010520261205/2A",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 4
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 4,
+          "horse_name": "ラニアケア",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年11月1日 東京 2歳未勝利 芝1800 \r\n良 \r\n9頭 ハートノート",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604110320261101/E6",
+              "opponent_level": {
+                "level": "高い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は3着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 8,
+                  "opponents_with_verified_career_results": 8,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 4,
+                  "subject_finish": 3,
+                  "subject_result_detail": "1:48.7 (１ 3/4) / 34.2",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年10月11日 東京 2歳新馬 芝2000 \r\n良 \r\n11頭 グロリアススマイル",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604040520261011/78",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 6
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 5,
+          "horse_name": "ゴルタン",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年11月7日 福島 2歳未勝利 芝2000 \r\n良 \r\n16頭 ジーフォーリア",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1003202603010220261107/CA",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は10着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 15,
+                  "opponents_with_verified_career_results": 15,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 5,
+                  "subject_finish": 10,
+                  "subject_result_detail": "2:05.0 (アタマ) / 39.0",
+                  "subject_performance_adjustment": -2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年8月30日 札幌 2歳新馬 芝1800 \r\n良 \r\n8頭 ヴァンクライ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1001202602040520260830/A5",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 6
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 6,
+          "horse_name": "マイネルシードル",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年10月11日 東京 2歳未勝利 芝2000 \r\n良 \r\n14頭 モナークスヴァラー",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604040320261011/0E",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は9着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 13,
+                  "opponents_with_verified_career_results": 13,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 1,
+                  "opponent_ordinary_achievements": 1,
+                  "subject_finish": 9,
+                  "subject_result_detail": "2:02.7 (ハナ) / 34.7",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年9月20日 中山 2歳未勝利 芝2000 \r\n重 \r\n13頭 サウンズオーサム",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1006202604060320260920/16",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は10着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 12,
+                  "opponents_with_verified_career_results": 12,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 2,
+                  "subject_finish": 10,
+                  "subject_result_detail": "2:10.7 (大差) / 39.3",
+                  "subject_performance_adjustment": -2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "3走前",
+              "race_summary": "2026年9月5日 中山 2歳新馬 芝2000 \r\n良 \r\n11頭 ヴェトロテンペスタ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1006202604010520260905/3E",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "確認できた相手の上位実績が少なく、相手水準は低め。 対象馬は8着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 10,
+                  "opponents_with_verified_career_results": 1,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 0,
+                  "subject_finish": 8,
+                  "subject_result_detail": "2:05.5 (１／２) / 35.1",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 7,
+          "horse_name": "ロジバビロン",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年11月23日 東京 2歳新馬 芝1600 \r\n良 \r\n14頭 ウィンザーグレース",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202605060520261123/DE",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 8
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 8,
+          "horse_name": "ケルンミッチー",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年9月27日 中山 2歳新馬 芝2000 \r\n稍重 \r\n10頭 ダイアナマリア",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1006202604090520260927/04",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 4
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 9,
+          "horse_name": "シダス",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年10月25日 新潟 2歳未勝利 芝2000 \r\n重 \r\n18頭 サンライズエイト",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1004202604040320261025/12",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は10着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 17,
+                  "opponents_with_verified_career_results": 17,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 3,
+                  "subject_finish": 10,
+                  "subject_result_detail": "2:07.7 (２) / 37.5",
+                  "subject_performance_adjustment": -2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年10月4日 東京 2歳新馬 芝2000 \r\n良 \r\n11頭 シルヴァノーブル",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604020520261004/6F",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 8
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 10,
+          "horse_name": "マスターボリューム",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年8月9日 新潟 2歳未勝利 芝2000 \r\n良 \r\n16頭 ラガリーガ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1004202602060120260809/2C",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は16着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 15,
+                  "opponents_with_verified_career_results": 15,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 3,
+                  "subject_finish": 16,
+                  "subject_result_detail": "2:03.8 (２) / 37.3",
+                  "subject_performance_adjustment": -2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年7月18日 福島 2歳新馬 芝1800 \r\n良 \r\n15頭 シルクドマルス",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1003202602070520260718/4B",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 10
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 11,
+          "horse_name": "チャモクラウン",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年11月14日 東京 2歳新馬 芝1800 \r\n良 \r\n10頭 トーセンイビサ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202605030520261114/E8",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 5
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 12,
+          "horse_name": "フィニート",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年10月31日 東京 2歳未勝利 芝2000 \r\n良 \r\n8頭 アトミックリーチ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604100320261031/06",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は5着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 7,
+                  "opponents_with_verified_career_results": 7,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 2,
+                  "subject_finish": 5,
+                  "subject_result_detail": "2:01.9 (３／４) / 34.3",
+                  "subject_performance_adjustment": 0
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年10月17日 東京 2歳新馬 芝1800 \r\n良 \r\n8頭 ソーロブスト",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604060520261017/CC",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 6
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 13,
+          "horse_name": "セイウンガレス",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年9月19日 中山 2歳新馬 芝1800 \r\n良 \r\n12頭 プルヴィナル",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1006202604050520260919/58",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 10
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 14,
+          "horse_name": "アインザッツ",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年10月11日 東京 2歳新馬 芝2000 \r\n良 \r\n11頭 グロリアススマイル",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604040520261011/78",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 5
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 15,
+          "horse_name": "ケイジャーダ",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年9月19日 阪神 2歳未勝利 芝2000 \r\n良 \r\n8頭 サイモンレガシー",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1009202604050220260919/17",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は8着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 7,
+                  "opponents_with_verified_career_results": 7,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 1,
+                  "opponent_ordinary_achievements": 3,
+                  "subject_finish": 8,
+                  "subject_result_detail": "2:05.0 (８) / 37.0",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "2走前",
+              "race_summary": "2026年8月30日 新潟 2歳未勝利 芝2000 \r\n良 \r\n8頭 ニシノリリックス",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1004202603040320260830/4A",
+              "opponent_level": {
+                "level": "低い",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は7着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "MAIDEN",
+                "evidence": {
+                  "opponents_checked": 7,
+                  "opponents_with_verified_career_results": 7,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 1,
+                  "subject_finish": 7,
+                  "subject_result_detail": "2:04.6 (１ 1/2) / 37.1",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            },
+            {
+              "past_run": "3走前",
+              "race_summary": "2026年8月15日 新潟 2歳新馬 芝1800 \r\n良 \r\n12頭 ピコベリー",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1004202602070320260815/6F",
+              "opponent_level": {
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は9着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 11,
+                  "opponents_with_verified_career_results": 1,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 1,
+                  "opponent_ordinary_achievements": 0,
+                  "subject_finish": 9,
+                  "subject_result_detail": "1:49.4 (３／４) / 35.5",
+                  "subject_performance_adjustment": -1
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 16,
+          "horse_name": "エメラルドプレミア",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年10月4日 東京 2歳新馬 芝2000 \r\n良 \r\n11頭 シルヴァノーブル",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604020520261004/6F",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 10
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 17,
+          "horse_name": "パルパデオ",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年11月1日 東京 2歳新馬 芝2000 \r\n良 \r\n8頭 ロイヤルヴェイズ",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604110520261101/50",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 2
+              }
+            }
+          ]
+        },
+        {
+          "horse_number": 18,
+          "horse_name": "カンキチ",
+          "past_races": [
+            {
+              "past_run": "前走",
+              "race_summary": "2026年10月11日 東京 2歳新馬 芝2000 \r\n良 \r\n11頭 グロリアススマイル",
+              "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202604040520261011/78",
+              "opponent_level": {
+                "level": "評価材料不足",
+                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+                "evidence_status": "insufficient_opponent_evidence",
+                "subject_finish": 9
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

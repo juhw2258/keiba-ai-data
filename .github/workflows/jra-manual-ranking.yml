@@ -337,6 +337,7 @@ jobs:
               raise SystemExit(f"並列準備タスク失敗: {failures}")
           PY
       - name: Build reusable base ability ranking before workout finalization
+        if: steps.mode.outputs.ranking_only != 'true'
         run: >-
           python scripts/jra_provisional_ranking.py
           --source jra_week_data.json
@@ -378,9 +379,6 @@ jobs:
             --track-conditions jra_track_conditions.json \
             "${BASE_ARGS[@]}" \
             --output jra_provisional_ranking.json
-      - name: Reuse exact Stage 1 base ranking in ranking-only mode
-        if: steps.mode.outputs.ranking_only == 'true'
-        run: cp jra_base_provisional_ranking.json jra_provisional_ranking.json
       - name: Build independent qualitative Stage 2 opponent-level table from raw JRA histories
         if: success()
         run: >-
@@ -389,7 +387,7 @@ jobs:
           --opponent-data jra_opponent_data.json
           --output independent_opponent_levels.json
       - name: Prepare independent 12-stage analysis packet
-        if: success()
+        if: success() && steps.mode.outputs.ranking_only != 'true'
         run: |
           HANDOFF_ARGS=(--ranking jra_provisional_ranking.json --reference-data jra_opponent_data.json --output independent_prediction_packet.json)
           if [ -f jra_merged_workouts.json ]; then
@@ -439,8 +437,29 @@ jobs:
           if ranking_created and elapsed is not None and elapsed > 156:
               print("::warning::工程①の生成が156秒を超過しました。")
           PY
+      - name: Publish independent Stage 2 opponent levels
+        if: success() && hashFiles('independent_opponent_levels.json') != ''
+        run: |
+          mkdir -p data
+          cp independent_opponent_levels.json data/independent_opponent_levels.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/independent_opponent_levels.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish independent Stage 2 opponent levels"
+            for attempt in 1 2 3; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              if git rebase -X theirs "origin/${GITHUB_REF_NAME}"; then
+                if git push origin "HEAD:${GITHUB_REF_NAME}"; then break; fi
+              else
+                git rebase --abort || true
+              fi
+              if [ "$attempt" -eq 3 ]; then exit 1; fi
+              sleep 2
+            done
+          fi
       - name: Publish independent Stage 1 ranking
-        if: success() && github.ref == 'refs/heads/systemize/new-oakes-12-stage-output' && hashFiles('jra_provisional_ranking.json') != ''
+        if: success() && steps.mode.outputs.ranking_only != 'true' && github.ref == 'refs/heads/systemize/new-oakes-12-stage-output' && hashFiles('jra_provisional_ranking.json') != ''
         run: |
           mkdir -p data
           cp jra_provisional_ranking.json data/independent_provisional_ranking.json

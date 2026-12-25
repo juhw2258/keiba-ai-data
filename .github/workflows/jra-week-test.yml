@@ -185,12 +185,73 @@ jobs:
           --workers 6
           --cache-dir .cache/jra
           --output jra_opponent_data.json
+      - name: Build formal independent prediction Stage 2 qualitative opponent levels
+        if: steps.collect.outputs.ready == 'true'
+        run: >-
+          python scripts/jra_qualitative_opponent_levels.py
+          --source jra_week_data.json
+          --opponent-data jra_opponent_data.json
+          --output independent_opponent_levels.json
+
+      - name: Validate Stage 2 output covers every official target runner
+        if: steps.collect.outputs.ready == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          source = json.loads(Path("jra_week_data.json").read_text(encoding="utf-8"))
+          output = json.loads(Path("independent_opponent_levels.json").read_text(encoding="utf-8"))
+          expected = {}
+          for race in source.get("races", []):
+              key = (str(race.get("date")), str(race.get("venue")), str(race.get("race_number")))
+              expected[key] = {
+                  (str(h.get("horse_number")), str(h.get("horse_name")))
+                  for h in race.get("runners", [])
+              }
+          actual = {}
+          for race in output.get("races", []):
+              meta = race.get("target_race", {})
+              key = (str(meta.get("date")), str(meta.get("venue")), str(meta.get("race_number")))
+              actual[key] = {
+                  (str(h.get("horse_number")), str(h.get("horse_name")))
+                  for h in race.get("horses", [])
+              }
+              if race.get("opponent_level_mode") not in {"強", "普通"}:
+                  raise SystemExit(f"工程②の年齢別モードが不正: {key}")
+              for horse in race.get("horses", []):
+                  for past in horse.get("past_races", []):
+                      level = (past.get("opponent_level") or {}).get("level")
+                      if level not in output.get("levels", []):
+                          raise SystemExit(f"工程②の7区分外の値: {key}/{horse.get('horse_name')}/{level}")
+          if set(actual) != set(expected):
+              raise SystemExit(f"工程②の対象レース不一致: expected={sorted(expected)}, actual={sorted(actual)}")
+          for key, horses in expected.items():
+              if actual[key] != horses:
+                  raise SystemExit(
+                      f"工程②の全頭照合不一致: {key}; "
+                      f"missing={sorted(horses-actual[key])}; extra={sorted(actual[key]-horses)}"
+                  )
+          if output.get("numeric_scores") is not False or output.get("averages_peaks_rankings") is not False:
+              raise SystemExit("工程②に禁止された数値点・平均・ランキングが混入しています")
+          print(json.dumps({
+              "stage": "independent_prediction_stage2_qualitative_opponent_levels",
+              "target_races": len(actual),
+              "target_runners": sum(map(len, actual.values())),
+              "past_runs": output.get("past_run_count"),
+              "insufficient_evidence": output.get("insufficient_evidence_count"),
+              "validation": "PASS",
+          }, ensure_ascii=False))
+          PY
+
       - name: Save opponent-tracking checkpoint
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: jra-opponent-tracking-${{ github.run_id }}
-          path: jra_opponent_data.json
+          path: |
+            jra_opponent_data.json
+            independent_opponent_levels.json
           if-no-files-found: warn
           retention-days: 30
 
@@ -260,6 +321,7 @@ jobs:
             jra_workouts.json
             jra_track_conditions.json
             jra_opponent_data.json
+            independent_opponent_levels.json
             jra_opponent_scored.json
             jra_classic_prediction_final.json
             new_oakes_ai_assistant_packet.json
@@ -276,6 +338,7 @@ jobs:
             jra_workout_videos.json
             jra_track_conditions.json
             jra_opponent_data.json
+            independent_opponent_levels.json
             jra_opponent_scored.json
             jra_provisional_ranking.json
             jra_workout_observations.json

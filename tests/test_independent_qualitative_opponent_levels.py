@@ -15,6 +15,29 @@ class IndependentQualitativeOpponentLevelsTests(unittest.TestCase):
             "official_result_status": "verified",
         }
 
+    def test_jra_source_transport_keeps_multi_race_fields_separate(self):
+        source = {
+            "race": {
+                "races": [
+                    {"date": "20261226", "venue": "阪神", "race_number": 1, "race_title": "1R 2歳未勝利"},
+                    {"date": "20261226", "venue": "中山", "race_number": 1, "race_title": "1R 2歳未勝利"},
+                ],
+                "runners": [
+                    {"race_date": "20261226", "venue": "阪神", "race_number": 1,
+                     "horse_number": 1, "horse_name": "阪神馬",
+                     "recent_history": [{"race_summary": "前走", "race_result_url": "https://jra.jp/race/hanshin"}]},
+                    {"race_date": "20261226", "venue": "中山", "race_number": 1,
+                     "horse_number": 1, "horse_name": "中山馬",
+                     "recent_history": [{"race_summary": "前走", "race_result_url": "https://jra.jp/race/nakayama"}]},
+                ],
+            }
+        }
+        result = levels.ranking_transport_from_jra_source(source)
+        self.assertEqual(len(result["races"]), 2)
+        by_venue = {race["venue"]: race for race in result["races"]}
+        self.assertEqual([h["horse_name"] for h in by_venue["阪神"]["ranking"]], ["阪神馬"])
+        self.assertEqual([h["horse_name"] for h in by_venue["中山"]["ranking"]], ["中山馬"])
+
     def test_race_grade_alone_is_not_opponent_evidence(self):
         field = [
             {"horse_name": "A", "finish": "1", "result_detail": "1:10.0"},

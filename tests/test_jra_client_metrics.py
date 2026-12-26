@@ -125,6 +125,14 @@ class JRARaceMetricsTests(unittest.TestCase):
         self.assertEqual(result["horse_name"], "ブラックルビー")
         self.assertEqual(len(result["history"]), 1)
 
+    def test_class_tier_ignores_global_jra_navigation_grade_labels(self):
+        page_text = (
+            "レース情報 GⅠレース出走馬決定順 競馬メニュー "
+            "2026年12月6日(日曜) 5回中山2日 "
+            "2R 2歳未勝利 ダート1800m"
+        )
+        self.assertEqual(class_tier(page_text), "MAIDEN")
+
     def test_corner_order_groups_share_the_same_rank(self):
         positions = parse_corner_order("16(6,12)(10,11)(7,14)(4,8,9)(2,13)(3,1)-(5,15)")
         self.assertEqual(positions["16"], 1)

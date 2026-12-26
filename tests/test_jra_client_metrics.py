@@ -36,16 +36,16 @@ class JRARaceMetricsTests(unittest.TestCase):
             valid = MagicMock()
             valid.text = """<html><body><a href="javascript:doAction('/JRADB/accessD.html','sw01drl01062026050820261227/4B')">中山</a></body></html>"""
             valid.raise_for_status.return_value = None
-            client.session.post = MagicMock(side_effect=[shell, valid])
+            client.session.post = MagicMock(side_effect=[shell, shell, valid])
             page = client.post_cname("sw01dli00/80")
             self.assertIn("中山", page.get_text())
-            self.assertEqual(client.session.post.call_count, 2)
+            self.assertEqual(client.session.post.call_count, 3)
             self.assertEqual(
                 client.session.post.call_args_list[0].args[0],
                 "https://www.jra.go.jp/JRADB/accessD.html",
             )
             self.assertEqual(
-                client.session.post.call_args_list[1].args[0],
+                client.session.post.call_args_list[2].args[0],
                 "https://sp.jra.jp/JRADB/accessD.html",
             )
 

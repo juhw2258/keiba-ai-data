@@ -486,43 +486,69 @@ class JRAClient:
         }
 
     def horse_history(self, profile_url: str, limit: int = 100) -> dict:
-        soup = self.get_soup(profile_url)
-        history_table = None
-        for table in soup.find_all("table"):
-            first = table.find("tr")
-            if first and "年月日" in first.get_text(" ", strip=True):
-                history_table = table
+        parsed = urlparse(profile_url)
+        hosts = [parsed.hostname] + [
+            host for host in ("www.jra.go.jp", "app.jra.jp", "sp.jra.jp")
+            if host != parsed.hostname
+        ]
+        selected = None
+        best_row_count = -1
+        attempted = []
+        for host in hosts:
+            candidate_url = parsed._replace(netloc=host).geturl()
+            try:
+                candidate_soup = self.get_soup(candidate_url)
+            except requests.RequestException as exc:
+                attempted.append(f"{candidate_url}: {type(exc).__name__}: {exc}")
+                continue
+            candidate_table = next((
+                table for table in candidate_soup.find_all("table")
+                if table.find("tr")
+                and "年月日" in table.find("tr").get_text(" ", strip=True)
+            ), None)
+            if candidate_table is None:
+                attempted.append(f"{candidate_url}: history table not found")
+                continue
+            dated_rows = []
+            for row in candidate_table.find_all("tr")[1:]:
+                cells = row.find_all(["th", "td"])
+                if len(cells) >= 1 and re.search(r"20\d{2}年", cells[0].get_text(" ", strip=True)):
+                    dated_rows.append(row)
+            attempted.append(f"{candidate_url}: dated_rows={len(dated_rows)}")
+            if len(dated_rows) > best_row_count:
+                best_row_count = len(dated_rows)
+                selected = (candidate_url, candidate_soup, candidate_table)
+            if dated_rows:
                 break
-        if history_table is None:
-            raise RuntimeError(f"JRA horse history table not found: {profile_url}")
-        history = []
-        # JRA has used more than one responsive profile-table layout. Do not
-        # assume the history table is the first table with a Japanese header;
-        # collect only rows carrying an official result link and a verifiable
-        # calendar date, wherever those rows appear on the profile page.
-        for row in soup.find_all("tr"):
-            result_link = row.select_one("a[href*='accessS.html']")
-            if not result_link:
-                continue
-            cells = row.find_all(["th", "td"])
-            row_text = row.get_text(" ", strip=True)
-            date_match = re.search(
-                r"20\d{2}\s*(?:年|[./-])\s*\d{1,2}\s*(?:月|[./-])\s*\d{1,2}\s*日?",
-                row_text,
+
+        if selected is None:
+            raise RuntimeError(
+                f"JRA horse history table not found: {profile_url}; attempted={attempted}"
             )
-            if not date_match:
+        selected_url, soup, history_table = selected
+        history = []
+        # Preserve dated rows even when JRA omits a result link. Such rows are
+        # visible evidence but cannot be followed up or treated as a verified
+        # official result until a link is available.
+        for row in history_table.find_all("tr")[1:]:
+            cells = row.find_all(["th", "td"])
+            if len(cells) < 1:
                 continue
-            result_summary = cells[1].get_text(" ", strip=True) if len(cells) > 1 else row_text
+            summary = cells[0].get_text(" ", strip=True)
+            if not re.search(r"20\d{2}年", summary):
+                continue
+            result_link = row.select_one("a[href*='accessS.html']")
             history.append({
-                "race_summary": row_text,
-                "result_summary": result_summary,
-                "race_result_url": urljoin(profile_url, result_link.get("href", "")),
+                "race_summary": summary,
+                "result_summary": cells[1].get_text(" ", strip=True) if len(cells) > 1 else "",
+                "race_result_url": (
+                    urljoin(selected_url, result_link.get("href", ""))
+                    if result_link else None
+                ),
             })
             if len(history) >= limit:
                 break
-        # JRA's current horse profile uses the generic h1 "競走馬情報".
-        # The actual Japanese horse name is the direct text in .bameiSection;
-        # the nested span contains only its romanized name.
+
         name_section = soup.select_one(".bameiSection")
         direct_name_text = (
             [
@@ -533,9 +559,6 @@ class JRAClient:
             if name_section else []
         )
         horse_name = direct_name_text[0] if direct_name_text else ""
-        # Current www.jra.go.jp profile markup no longer exposes .bameiSection.
-        # Its h1 is rendered as "競走馬情報テンダネスTenderness（JPN）".
-        # Recover only the Japanese horse-name token; never infer it from URL IDs.
         if not horse_name:
             heading = soup.find("h1")
             heading_text = heading.get_text(" ", strip=True) if heading else ""
@@ -546,7 +569,7 @@ class JRAClient:
             if match:
                 horse_name = match.group(1)
         return {
-            "url": profile_url,
+            "url": selected_url,
             "title": soup.title.get_text(" ", strip=True) if soup.title else "",
             "horse_name": horse_name,
             "history": history,

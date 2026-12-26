@@ -117,6 +117,13 @@ NAMED_CLASS_RACES = {
 
 def class_tier(summary: str) -> str:
     raw = str(summary or "")
+    # JRA result pages can omit the "ここから本文です" marker in their
+    # responsive layout, leaving site navigation (including "GⅠレース出走馬
+    # 決定順") in front of the actual race header. Grade/class detection must
+    # start at the dated race body, never at global navigation text.
+    date_marker = re.search(r"20\\d{2}年\\s*\\d{1,2}月\\s*\\d{1,2}日", raw)
+    if date_marker:
+        raw = raw[date_marker.start():]
     s = raw.upper().replace("Ｇ", "G").replace("Ⅰ", "I").replace("Ⅱ", "II").replace("Ⅲ", "III")
     # Match explicit grade tokens without confusing G1 with race numbers.
     if re.search(r"G\s*(?:1|I)(?![A-Z0-9])", s): return "G1"

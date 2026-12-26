@@ -213,7 +213,7 @@ def history_rows_before_target(history: list[dict], target_date: str) -> list[di
     dated_rows = []
     for item in history or []:
         match = re.search(
-            r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日",
+            r"(20\d{2})\s*(?:年|[./-])\s*(\d{1,2})\s*(?:月|[./-])\s*(\d{1,2})\s*日?",
             str(item.get("race_summary") or ""),
         )
         if not match:
@@ -294,8 +294,15 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
         history = []
         history_status = "missing"
         history_section_present = False
-        if index + 1 < len(rows):
-            history_row = rows[index + 1]
+        # The JRA responsive card can insert auxiliary rows between a horse
+        # row and its "前4走成績" details. Scan until the next horse row rather
+        # than assuming the history is exactly the immediately following row.
+        for history_row in rows[index + 1:]:
+            if any(
+                "accessU.html" in a.get("href", "")
+                for a in history_row.find_all("a")
+            ):
+                break
             history_text = history_row.get_text(" ", strip=True)
             if "前４走成績" in history_text or "前4走成績" in history_text:
                 history_section_present = True
@@ -319,6 +326,8 @@ def parse_runners(soup: BeautifulSoup, page_url: str) -> list[dict]:
                 date_count = len(re.findall(r"20\d{2}年", history_text))
                 if date_count > len(history):
                     history_status = "missing"
+                break
+
 
         runners.append({
             "horse_number": int(number_match.group(0)) if number_match else None,

@@ -199,7 +199,7 @@ def is_jra_official_result_history(item: dict) -> bool:
     parsed = urlparse(url)
     return (
         parsed.scheme == "https"
-        and parsed.hostname in {"app.jra.jp", "www.jra.go.jp"}
+        and parsed.hostname in {"app.jra.jp", "www.jra.go.jp", "sp.jra.jp"}
         and parsed.path.endswith("/JRADB/accessS.html")
         and "CNAME=" in parsed.query
     )
@@ -787,51 +787,77 @@ def main() -> None:
             card_history = runner.get("recent_history", [])
             runner["race_date"] = race["date"]
             target_day = str(runner.get("race_date") or "")
+            all_past_card_history = history_rows_before_target(card_history, target_day)
+            card_non_start_rows = [
+                item for item in all_past_card_history if is_non_start_history(item)
+            ]
+            past_card_history = actual_start_history(all_past_card_history)
+            card_rows_verified = (
+                runner.get("history_parse_status") == "parsed"
+                and bool(past_card_history)
+                and all(item.get("race_result_url") for item in past_card_history)
+            )
+
             if profile and profile.get("history_checked"):
                 all_past_profile_history = history_rows_before_target(
                     profile.get("history", []), target_day
                 )
-                non_start_rows = [
+                profile_non_start_rows = [
                     item for item in all_past_profile_history if is_non_start_history(item)
                 ]
                 actual_profile_starts = actual_start_history(all_past_profile_history)
-                # The horse profile may interleave JRA starts, NAR starts and
-                # transfer notices. Keep only JRA official result links BEFORE
-                # taking the latest four, otherwise local races can hide older
-                # central starts and create false missing-history gaps.
+                # Keep only central JRA starts before limiting the history window.
                 jra_profile_starts = [
                     item for item in actual_profile_starts
                     if is_jra_official_result_history(item)
                 ]
-                runner["recent_history"] = jra_profile_starts[:args.history_limit]
-                runner["history_checked"] = True
-                runner["history_total_starts"] = len(jra_profile_starts)
-                runner["history_jra_starts_in_profile_window"] = len(jra_profile_starts)
-                runner["history_excluded_non_jra_records"] = len(actual_profile_starts) - len(jra_profile_starts)
-                runner["history_scope"] = "JRA_official_only"
-                runner["history_non_start_records"] = [
-                    item.get("race_summary") for item in non_start_rows
-                ]
-                runner["history_source"] = "official_horse_profile"
-            else:
-                all_past_card_history = history_rows_before_target(card_history, target_day)
-                non_start_rows = [
-                    item for item in all_past_card_history if is_non_start_history(item)
-                ]
-                past_card_history = actual_start_history(all_past_card_history)
-                runner["recent_history"] = past_card_history[:args.history_limit]
-                card_has_four = (
-                    runner.get("history_parse_status") == "parsed"
-                    and len(past_card_history) >= args.history_limit
-                    and all(item.get("race_result_url") for item in past_card_history[:args.history_limit])
-                    and not non_start_rows
+                # Some current JRA profile endpoints return a valid profile shell
+                # with an empty history table. Never let that empty response erase
+                # verified past-start rows already present on the official entry card.
+                merged_history = history_rows_before_target(
+                    jra_profile_starts + past_card_history, target_day
                 )
-                runner["history_checked"] = bool(card_has_four)
-                runner["history_total_starts"] = args.history_limit if card_has_four else None
-                runner["history_non_start_records"] = [
-                    item.get("race_summary") for item in non_start_rows
+                merged_history = [
+                    item for item in merged_history
+                    if is_jra_official_result_history(item)
                 ]
-                runner["history_source"] = "official_race_card_four_rows" if card_has_four else "unverified_or_incomplete"
+                if merged_history:
+                    runner["recent_history"] = merged_history[:args.history_limit]
+                    runner["history_checked"] = True
+                    runner["history_total_starts"] = len(merged_history)
+                    runner["history_jra_starts_in_profile_window"] = len(jra_profile_starts)
+                    runner["history_excluded_non_jra_records"] = (
+                        len(actual_profile_starts) - len(jra_profile_starts)
+                    )
+                    runner["history_scope"] = "JRA_official_only"
+                    runner["history_source"] = (
+                        "official_horse_profile_plus_race_card"
+                        if jra_profile_starts else "official_race_card_profile_empty_fallback"
+                    )
+                else:
+                    runner["recent_history"] = []
+                    runner["history_checked"] = False
+                    runner["history_total_starts"] = None
+                    runner["history_scope"] = "JRA_official_only"
+                    runner["history_source"] = "unverified_or_incomplete"
+                runner["history_non_start_records"] = [
+                    item.get("race_summary")
+                    for item in profile_non_start_rows + card_non_start_rows
+                ]
+            else:
+                runner["recent_history"] = past_card_history[:args.history_limit]
+                runner["history_checked"] = bool(card_rows_verified)
+                runner["history_total_starts"] = (
+                    len(past_card_history) if card_rows_verified else None
+                )
+                runner["history_non_start_records"] = [
+                    item.get("race_summary") for item in card_non_start_rows
+                ]
+                runner["history_scope"] = "JRA_official_only"
+                runner["history_source"] = (
+                    "official_race_card" if card_rows_verified
+                    else "unverified_or_incomplete"
+                )
             runner.pop("history_parse_status", None)
             runner.pop("history_section_present", None)
             runner.pop("history_card_count", None)

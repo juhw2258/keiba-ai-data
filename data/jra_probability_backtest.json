@@ -4,5 +4,10 @@
   "updated_at": "2026-12-22T09:59:49.573835+00:00",
   "races": [],
   "new_races_added": 0,
-  "skipped": []
+  "skipped": [
+    {
+      "race": "2026-12-27|阪神|3",
+      "reason": "result_not_published"
+    }
+  ]
 }

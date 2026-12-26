@@ -1,7 +1,149 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-22T09:59:49.386060+00:00",
+  "updated_at": "2026-12-26T22:13:58.797849+00:00",
   "source": "Chronological pre-race score snapshots; outcomes joined separately from JRA official results",
-  "races": [],
-  "snapshot_count": 0
+  "races": [
+    {
+      "race_key": "2026-12-27|阪神|3",
+      "date": "2026-12-27",
+      "venue": "阪神",
+      "race_number": 3,
+      "race_title": "3R 2歳 未勝利",
+      "prediction_created_at": "2026-12-26T22:13:58.797849+00:00",
+      "scores": [
+        68.7,
+        59.6,
+        55.8,
+        55.2,
+        54.8,
+        54.1,
+        53.6,
+        51.1,
+        50.5,
+        49.6,
+        48.7,
+        42.4,
+        42.4,
+        41.2,
+        30.3
+      ],
+      "ranking": [
+        {
+          "horse_number": 14,
+          "horse_name": "ヴェレアモー",
+          "provisional_score": 68.7
+        },
+        {
+          "horse_number": 13,
+          "horse_name": "アンドロニクス",
+          "provisional_score": 59.6
+        },
+        {
+          "horse_number": 7,
+          "horse_name": "ピーターバローズ",
+          "provisional_score": 55.8
+        },
+        {
+          "horse_number": 8,
+          "horse_name": "トレヴァンクール",
+          "provisional_score": 55.2
+        },
+        {
+          "horse_number": 15,
+          "horse_name": "フレアクラウン",
+          "provisional_score": 54.8
+        },
+        {
+          "horse_number": 3,
+          "horse_name": "ルージュアルシーヴ",
+          "provisional_score": 54.1
+        },
+        {
+          "horse_number": 4,
+          "horse_name": "キャナルタウン",
+          "provisional_score": 53.6
+        },
+        {
+          "horse_number": 1,
+          "horse_name": "ブブカ",
+          "provisional_score": 51.1
+        },
+        {
+          "horse_number": 5,
+          "horse_name": "エコロリンド",
+          "provisional_score": 50.5
+        },
+        {
+          "horse_number": 10,
+          "horse_name": "シャーロットタウン",
+          "provisional_score": 49.6
+        },
+        {
+          "horse_number": 12,
+          "horse_name": "マサノブルスカイ",
+          "provisional_score": 48.7
+        },
+        {
+          "horse_number": 6,
+          "horse_name": "サイトゥン",
+          "provisional_score": 42.4
+        },
+        {
+          "horse_number": 2,
+          "horse_name": "ノトコンゴウ",
+          "provisional_score": 42.4
+        },
+        {
+          "horse_number": 9,
+          "horse_name": "ジョン",
+          "provisional_score": 41.2
+        },
+        {
+          "horse_number": 11,
+          "horse_name": "エコロゼノ",
+          "provisional_score": 30.3
+        }
+      ],
+      "horse_numbers": [
+        14,
+        13,
+        7,
+        8,
+        15,
+        3,
+        4,
+        1,
+        5,
+        10,
+        12,
+        6,
+        2,
+        9,
+        11
+      ],
+      "horse_names": [
+        "ヴェレアモー",
+        "アンドロニクス",
+        "ピーターバローズ",
+        "トレヴァンクール",
+        "フレアクラウン",
+        "ルージュアルシーヴ",
+        "キャナルタウン",
+        "ブブカ",
+        "エコロリンド",
+        "シャーロットタウン",
+        "マサノブルスカイ",
+        "サイトゥン",
+        "ノトコンゴウ",
+        "ジョン",
+        "エコロゼノ"
+      ],
+      "field_runner_count": 15,
+      "scored_runner_count": 15,
+      "field_complete": true,
+      "source_card_url": "https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0109202605080320261227/56",
+      "source": "Oakes AI Classic pre-race snapshot"
+    }
+  ],
+  "snapshot_count": 1
 }

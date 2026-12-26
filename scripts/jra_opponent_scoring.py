@@ -121,7 +121,7 @@ def class_tier(summary: str) -> str:
     # responsive layout, leaving site navigation (including "GⅠレース出走馬
     # 決定順") in front of the actual race header. Grade/class detection must
     # start at the dated race body, never at global navigation text.
-    date_marker = re.search(r"20\\d{2}年\\s*\\d{1,2}月\\s*\\d{1,2}日", raw)
+    date_marker = re.search(r"20\d{2}年\s*\d{1,2}月\s*\d{1,2}日", raw)
     if date_marker:
         raw = raw[date_marker.start():]
     s = raw.upper().replace("Ｇ", "G").replace("Ⅰ", "I").replace("Ⅱ", "II").replace("Ⅲ", "III")

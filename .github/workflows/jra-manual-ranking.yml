@@ -303,7 +303,17 @@ jobs:
           if [ -f data/jra_probability_calibration.json ]; then git add data/jra_probability_calibration.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "Persist JRA pre-race prediction calibration history"
-            git push
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Calibration history push failed after three rebased attempts" >&2
+                exit 1
+              fi
+              sleep 2
+            done
           fi
       - name: Save one-race ranking and audit
         if: always()

@@ -27,6 +27,20 @@ HEADERS = {
 }
 
 
+def extract_race_body_text(page_text: str) -> str:
+    """Remove global JRA navigation before classifying the actual race."""
+    text = str(page_text or "")
+    if "ここから本文です" in text:
+        text = text.split("ここから本文です", 1)[1]
+    else:
+        # Responsive JRA pages may omit the skip-link marker. Start at the
+        # dated race heading so navigation labels such as GⅠ決定順 are ignored.
+        match = re.search(r"20\d{2}年\s*\d{1,2}月\s*\d{1,2}日", text)
+        if match:
+            text = text[match.start():]
+    return re.split(r"\s*(?:本賞金|払戻金)", text, maxsplit=1)[0].strip()
+
+
 def parse_corner_order(value: str) -> dict[str, int]:
     """Map horse number to its position in a JRA corner-order string."""
     positions = {}

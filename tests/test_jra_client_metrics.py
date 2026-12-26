@@ -27,20 +27,50 @@ class JRARaceMetricsTests(unittest.TestCase):
             )
             self.assertEqual(result, {"kaisai_info": []})
 
-    def test_meeting_menu_cname_uses_official_post_navigation(self):
+    def test_meeting_menu_cname_falls_back_to_official_hosts(self):
         with TemporaryDirectory() as cache:
             client = JRAClient(delay_seconds=0, cache_dir=cache)
-            response = MagicMock()
-            response.text = "<html><body>JRA selector</body></html>"
-            response.raise_for_status.return_value = None
-            client.session.post = MagicMock(return_value=response)
+            shell = MagicMock()
+            shell.text = "<html><body>JRA shell only</body></html>"
+            shell.raise_for_status.return_value = None
+            valid = MagicMock()
+            valid.text = """<html><body><a href="javascript:doAction('/JRADB/accessD.html','sw01drl01062026050820261227/4B')">中山</a></body></html>"""
+            valid.raise_for_status.return_value = None
+            client.session.post = MagicMock(side_effect=[shell, valid])
             page = client.post_cname("sw01dli00/80")
-            client.session.post.assert_called_once_with(
+            self.assertIn("中山", page.get_text())
+            self.assertEqual(client.session.post.call_count, 2)
+            self.assertEqual(
+                client.session.post.call_args_list[0].args[0],
                 "https://www.jra.go.jp/JRADB/accessD.html",
-                data={"cname": "sw01dli00/80"},
+            )
+            self.assertEqual(
+                client.session.post.call_args_list[1].args[0],
+                "https://sp.jra.jp/JRADB/accessD.html",
+            )
+
+    def test_race_card_cname_falls_back_from_shell_get_to_official_post(self):
+        with TemporaryDirectory() as cache:
+            client = JRAClient(delay_seconds=0, cache_dir=cache)
+            shell = MagicMock()
+            shell.text = "<html><body>JRA shell only</body></html>"
+            shell.raise_for_status.return_value = None
+            valid = MagicMock()
+            valid.text = """<html><body><a href="https://app.jra.jp/JRADB/accessU.html?CNAME=horse1">馬名</a></body></html>"""
+            valid.raise_for_status.return_value = None
+            client.session.get = MagicMock(return_value=shell)
+            client.session.post = MagicMock(return_value=valid)
+            page = client.post_cname("sw01dde0106202605080220261227/C3")
+            self.assertIn("馬名", page.get_text())
+            client.session.get.assert_called_once_with(
+                "https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0106202605080220261227/C3",
                 timeout=(10, 25),
             )
-            self.assertIn("JRA selector", page.get_text())
+            client.session.post.assert_called_once_with(
+                "https://sp.jra.jp/JRADB/accessD.html",
+                data={"cname": "sw01dde0106202605080220261227/C3"},
+                timeout=(10, 25),
+            )
 
     def test_official_result_rows_parse_final_3f_and_corner_metrics(self):
         html = """

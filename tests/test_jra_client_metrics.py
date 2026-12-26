@@ -117,7 +117,7 @@ class JRARaceMetricsTests(unittest.TestCase):
           ブラックルビー<br><span class="oujiBamei">Black Ruby(JPN)</span>
         </div>
         <table><tr><th>年月日</th><th>着順</th></tr>
-        <tr><td>2026年10月25日 東京 芝1800m</td><td>8着</td></tr></table>
+        <tr><td><a href="/JRADB/accessS.html?CNAME=testresult">2026年10月25日 東京 芝1800m</a></td><td>8着</td></tr></table>
         </body></html>
         """
         client = JRAClient(delay_seconds=0)

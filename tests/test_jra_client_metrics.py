@@ -76,7 +76,6 @@ class JRARaceMetricsTests(unittest.TestCase):
         html = """
         <html><head><title>レース結果</title></head><body>
         <nav>GⅠレース出走馬決定順</nav>
-        <p>ここから本文です</p>
         <h2>2026年11月8日(日曜) 5回東京2日</h2>
         <h3>3R 2歳未勝利</h3>
         <table><tbody>

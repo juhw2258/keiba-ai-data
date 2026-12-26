@@ -496,18 +496,27 @@ class JRAClient:
         if history_table is None:
             raise RuntimeError(f"JRA horse history table not found: {profile_url}")
         history = []
-        for row in history_table.find_all("tr")[1:]:
-            cells = row.find_all(["th", "td"])
-            if len(cells) < 2:
-                continue
-            text = cells[0].get_text(" ", strip=True)
-            if not re.search(r"20\d{2}年", text):
-                continue
+        # JRA has used more than one responsive profile-table layout. Do not
+        # assume the history table is the first table with a Japanese header;
+        # collect only rows carrying an official result link and a verifiable
+        # calendar date, wherever those rows appear on the profile page.
+        for row in soup.find_all("tr"):
             result_link = row.select_one("a[href*='accessS.html']")
+            if not result_link:
+                continue
+            cells = row.find_all(["th", "td"])
+            row_text = row.get_text(" ", strip=True)
+            date_match = re.search(
+                r"20\d{2}\s*(?:年|[./-])\s*\d{1,2}\s*(?:月|[./-])\s*\d{1,2}\s*日?",
+                row_text,
+            )
+            if not date_match:
+                continue
+            result_summary = cells[1].get_text(" ", strip=True) if len(cells) > 1 else row_text
             history.append({
-                "race_summary": text,
-                "result_summary": cells[1].get_text(" ", strip=True),
-                "race_result_url": urljoin(profile_url, result_link.get("href", "")) if result_link else None,
+                "race_summary": row_text,
+                "result_summary": result_summary,
+                "race_result_url": urljoin(profile_url, result_link.get("href", "")),
             })
             if len(history) >= limit:
                 break

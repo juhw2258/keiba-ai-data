@@ -377,11 +377,8 @@ class JRAClient:
         # navigation contains unrelated labels such as "GⅠレース出走馬決定順";
         # passing the whole page to class_tier falsely promoted maiden/debut
         # races to G1. Start after JRA's body marker and stop before prize/payout.
-        race_body_text = (
-            page_text.split("ここから本文です", 1)[1]
-            if "ここから本文です" in page_text else page_text
-        )
-        race_summary = re.split(r"\s*本賞金", race_body_text, maxsplit=1)[0].strip()
+        race_body_text = extract_race_body_text(page_text)
+        race_summary = race_body_text
         metrics = parse_race_metrics(page_text)
         # The result table was already validated above. If the optional event
         # heading is absent, record that no event note was reported on this

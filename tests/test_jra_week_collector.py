@@ -174,11 +174,20 @@ class JRAWeekCollectorTests(unittest.TestCase):
         self.assertEqual(meta["date"], "20261227")
         self.assertEqual(meta["venue"], "中山")
         self.assertEqual(meta["race_number"], 1)
+        current_meta = race_meta_from_cname("sw01dde0006202605080220261227/BB")
+        self.assertEqual(current_meta["date"], "20261227")
+        self.assertEqual(current_meta["venue"], "中山")
+        self.assertEqual(current_meta["race_number"], 2)
         self.assertIsNone(race_meta_from_cname("sw01drl10062026050820261227/4B"))
 
     def test_official_meeting_menu_cname_is_decoded(self):
         meeting = meeting_from_cname("sw01drl10062026050820261227/4B")
         self.assertEqual(meeting, {
+            "label": "中山", "date": "20261227", "track_code": "06",
+            "meeting_no": 5, "day_no": 8,
+        })
+        current_meeting = meeting_from_cname("sw01drl00062026050820261227/4B")
+        self.assertEqual(current_meeting, {
             "label": "中山", "date": "20261227", "track_code": "06",
             "meeting_no": 5, "day_no": 8,
         })

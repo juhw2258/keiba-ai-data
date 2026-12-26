@@ -136,10 +136,12 @@ class JRAWeekCollectorTests(unittest.TestCase):
             {"race_summary": "2026年11月15日 水沢 B1 ダ1400", "race_result_url": None},
             {"race_summary": "2026年10月1日 中山 1勝クラス ダ1800",
              "race_result_url": "https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1006202604010120261001/AA"},
+            {"race_summary": "2026年9月20日 中山 2歳未勝利 ダ1800",
+             "race_result_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1006202604060120260920/AC"},
         ]
         selected = [row for row in rows if collector.is_jra_official_result_history(row)]
-        self.assertEqual(len(selected), 1)
-        self.assertIn("中山", selected[0]["race_summary"])
+        self.assertEqual(len(selected), 2)
+        self.assertTrue(all("中山" in row["race_summary"] for row in selected))
 
     def test_javascript_race_links_are_extracted(self):
         html = """<a href="javascript:doAction('/JRADB/accessD.html','sw01dde0106202605060720261220/AE')"></a>"""

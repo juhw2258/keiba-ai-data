@@ -626,8 +626,6 @@ class OpponentScoringTests(unittest.TestCase):
                 "finish": str(pos),
                 "horse_name": f"Horse{pos}",
                 "next_starts": [
-                    {"date": "2026-10-01", "race_summary": "2歳1勝クラス",
-                     "result_summary": "1着"},
                     {"date": "2026-11-01", "race_summary": "GⅠ 秋華賞",
                      "result_summary": "2着"},
                 ],

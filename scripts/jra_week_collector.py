@@ -937,7 +937,15 @@ def main() -> None:
             days_to_sunday = (6 - today_jst.weekday()) if today_jst.weekday() < 5 else 0
             schedule_date = (today_jst + timedelta(days=days_to_sunday)).strftime("%Y%m%d")
         try:
-            official_schedule = main_client.post_json_cname(\n                "accessJ.html", "pw01iwtS3/CD",\n                required_date=(\n                    target_date if target_date and target_date < today_jst.strftime("%Y%m%d")\n                    else None\n                ),\n            )
+            official_schedule = main_client.post_json_cname(
+                "accessJ.html", "pw01iwtS3/CD",
+                required_date=(
+                    target_date if target_date and target_date < today_jst.strftime("%Y%m%d")
+                    else None
+                ),
+                required_venue=args.venue,
+                required_race_number=args.race_number,
+            )
             schedule_cards = race_cards_from_schedule(
                 official_schedule,
                 target_date=schedule_date,

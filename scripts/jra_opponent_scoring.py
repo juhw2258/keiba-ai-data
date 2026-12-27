@@ -252,19 +252,20 @@ def next_start_performance(next_starts: list[dict] | None) -> tuple[float | None
 
 
 
-def best_career_performance(runs: list[dict] | None) -> tuple[float | None, dict | None, str]:
-    """Use the strongest verified achievement across the tracked post-race career.
+def best_career_performance(
+    runs: list[dict] | None, scorer=stage2_performance_points
+) -> tuple[float | None, dict | None, str]:
+    """Use the best verified achievement across all tracked later starts.
 
-    An immediate next start is a poor proxy for an opponent's level because
-    horses often improve over several starts. Score the best class-readable
-    official result within the tracker-provided target-date window.
+    The immediate next start is not a sufficient proxy for opponent quality:
+    subsequent starts through the target-date cutoff must also be considered.
     """
     candidates = []
     for run in runs or []:
         if re.search(r"除外|取消|発走除外|中止|失格|競走中止",
                      str(run.get("result_summary", ""))):
             continue
-        points = stage2_performance_points(run)
+        points = scorer(run)
         if points is not None:
             candidates.append((points, run))
     if not candidates:
@@ -342,13 +343,37 @@ def race_content_points(race: dict) -> tuple[float | None, list]:
     return raw, evidence
 
 
+def scoring_field_with_top_five(race: dict) -> list[dict]:
+    """Merge unified 1st-5th follow-up histories into the scored race field."""
+    field = [dict(row) for row in (race.get("field", []) or [])]
+    if "top5_followup" not in race:
+        return field
+    for followup in race.get("top5_followup", []) or []:
+        name = normalized_horse_name(followup.get("horse_name"))
+        if not name:
+            continue
+        matches = [
+            row for row in field
+            if normalized_horse_name(row.get("horse_name")) == name
+        ]
+        if len(matches) == 1:
+            target = matches[0]
+            for key in ("next_starts", "career_tracking_status", "followup_relevant"):
+                if key in followup:
+                    target[key] = followup[key]
+        elif not matches:
+            field.append(dict(followup))
+        # Ambiguous same-name rows are deliberately not guessed or merged.
+    return field
+
+
 def score_reference_race(race: dict, *, use_career_peak: bool = False) -> dict:
     tier = class_tier(race.get("race_summary", ""))
     grade_scale = STAGE2_CLASS_POINTS if use_career_peak else CLASS_POINTS
     grade_value = grade_scale[tier] if tier != "UNKNOWN" else None
     field_scorer = stage2_performance_points if use_career_peak else performance_points
 
-    field = race.get("field", []) or []
+    field = scoring_field_with_top_five(race)
     field_pre_rows = []
     for horse in field:
         prior_form = recent_form_performance(
@@ -399,15 +424,20 @@ def score_reference_race(race: dict, *, use_career_peak: bool = False) -> dict:
     else:
         field_pre_history_status = "partial"
 
-    top3 = race.get("top3_followup", []) or []
+    if "top5_followup" in race:
+        top3 = [
+            row for row in (race.get("top5_followup") or [])
+            if finish_position(row.get("finish")) in (1, 2, 3)
+        ]
+    else:
+        top3 = race.get("top3_followup", []) or []
     top3_values = []
     top3_rows = []
     finish_weights = {1: 1.0, 2: 0.9, 3: 0.8}
     for horse in top3:
         next_starts = horse.get("next_starts", [])
-        best, best_run, followup_basis = (
-            best_career_performance(next_starts) if use_career_peak
-            else next_start_performance(next_starts)
+        best, best_run, followup_basis = best_career_performance(
+            next_starts, scorer=field_scorer
         )
         pos = finish_position(horse.get("finish"))
         weight = finish_weights.get(pos, 0.8)
@@ -451,10 +481,11 @@ def score_reference_race(race: dict, *, use_career_peak: bool = False) -> dict:
             continue
         if pos not in (4, 5) and not horse.get("followup_relevant"):
             continue
-        later = horse.get("next_starts", [])[:2]
-        best, best_run, followup_basis = (
-            best_career_performance(later) if use_career_peak
-            else next_start_performance(later)
+        # Score the complete tracked later career, not only the immediate
+        # next start or an arbitrary two-record slice.
+        later = horse.get("next_starts", []) or []
+        best, best_run, followup_basis = best_career_performance(
+            later, scorer=field_scorer
         )
         weight = 1.0 / (1.0 + max(0, pos - 4) * 0.08)
         evidence_status = followup_evidence_status(

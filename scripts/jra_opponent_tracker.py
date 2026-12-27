@@ -112,6 +112,112 @@ def build_top_five_followup(field_rows: list[dict]) -> list[dict]:
     return sorted(rows, key=lambda row: finish_position(row.get("finish")))
 
 
+
+def audit_top_five_followups(reference_results: list[dict]) -> dict:
+    """Strictly audit complete, date-safe JRA profile evidence for every 1st-5th finisher."""
+    errors = []
+    expected_entries = 0
+    entries = 0
+    entries_with_later_starts = 0
+    later_start_records = 0
+    status_counts = Counter()
+
+    def add_error(reference, horse, kind, **details):
+        errors.append({
+            "race": str(reference.get("race_summary") or reference.get("race_url") or ""),
+            "horse": str((horse or {}).get("horse_name") or ""),
+            "error": kind,
+            **details,
+        })
+
+    for reference in reference_results or []:
+        field = reference.get("field") or []
+        expected = sorted(
+            (position, normalized_horse_name(row.get("horse_name")))
+            for row in field
+            if (position := finish_position(row.get("finish"))) in (1, 2, 3, 4, 5)
+        )
+        top5 = reference.get("top5_followup")
+        if not isinstance(top5, list):
+            add_error(reference, None, "top5_followup_missing_or_not_list")
+            continue
+        actual = sorted(
+            (position, normalized_horse_name(row.get("horse_name")))
+            for row in top5
+            if (position := finish_position(row.get("finish"))) in (1, 2, 3, 4, 5)
+        )
+        expected_entries += len(expected)
+        entries += len(top5)
+        if not expected:
+            add_error(reference, None, "reference_race_has_no_classified_top_five")
+        if len(top5) != len(actual) or actual != expected:
+            add_error(
+                reference, None, "top5_roster_mismatch",
+                expected=expected, actual=actual, top5_row_count=len(top5),
+            )
+
+        race_date = parse_target_date(reference.get("race_date"))
+        cutoff = parse_target_date(reference.get("target_date_cutoff"))
+        for horse in top5:
+            position = finish_position(horse.get("finish"))
+            if position not in (1, 2, 3, 4, 5):
+                add_error(reference, horse, "unexpected_finish_position", finish=horse.get("finish"))
+            if horse.get("reference_race_verified_in_profile") is not True:
+                add_error(reference, horse, "reference_race_not_verified_in_profile")
+            status = str(horse.get("career_tracking_status") or "")
+            status_counts[status or "missing"] += 1
+            starts = horse.get("next_starts")
+            if not isinstance(starts, list):
+                add_error(reference, horse, "next_starts_not_list")
+                continue
+            if status not in {"found", "no_later_start_in_profile_history"}:
+                add_error(reference, horse, "followup_profile_status_incomplete", status=status)
+            if status == "found" and not starts:
+                add_error(reference, horse, "found_status_without_later_starts")
+            if status == "no_later_start_in_profile_history" and starts:
+                add_error(reference, horse, "no_later_start_status_has_records")
+            if starts:
+                entries_with_later_starts += 1
+            later_start_records += len(starts)
+            seen = set()
+            previous_date = None
+            for start in starts:
+                start_date = (
+                    parse_target_date(start.get("date"))
+                    or parse_jra_date(start.get("race_summary", ""))
+                )
+                url = start.get("race_result_url")
+                key = reference_race_key(url)
+                if start.get("jra_profile_history_verified") is not True:
+                    add_error(reference, horse, "followup_source_not_jra_profile_verified")
+                if not key:
+                    add_error(reference, horse, "followup_result_url_missing")
+                elif key in seen:
+                    add_error(reference, horse, "duplicate_followup_race", race_url=url)
+                seen.add(key)
+                if race_date is None or cutoff is None:
+                    add_error(reference, horse, "reference_or_target_cutoff_missing")
+                elif start_date is None or not (race_date < start_date < cutoff):
+                    add_error(
+                        reference, horse, "followup_date_outside_allowed_window",
+                        race_date=race_date.isoformat(),
+                        start_date=start_date.isoformat() if start_date else None,
+                        target_date_cutoff=cutoff.isoformat(),
+                    )
+                if start_date is not None and previous_date is not None and start_date < previous_date:
+                    add_error(reference, horse, "followup_dates_not_ascending")
+                if start_date is not None:
+                    previous_date = start_date
+
+    return {
+        "expected_entries": expected_entries,
+        "entries": entries,
+        "entries_with_later_starts": entries_with_later_starts,
+        "later_start_records": later_start_records,
+        "status_counts": dict(status_counts),
+        "errors": errors,
+    }
+
 def is_non_start_result(run: dict) -> bool:
     """Exclude only scratched/withdrawn runners; DNF and disqualification remain starts."""
     return bool(re.search(

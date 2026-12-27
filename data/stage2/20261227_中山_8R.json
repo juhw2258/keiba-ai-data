@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "system": "independent_prediction_stage2_qualitative_opponent_levels",
-  "generated_at": "2026-12-27T22:50:32.937700+00:00",
+  "generated_at": "2026-12-27T22:53:53.240415+00:00",
   "source": "GitHub repository JRA official-data collector output only",
   "numeric_scores": false,
   "averages_peaks_rankings": false,
@@ -219,13 +219,13 @@
                   "opponents_checked": 12,
                   "opponents_with_verified_career_results": 10,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 4,
+                  "opponent_strong_achievements": 5,
                   "opponent_ordinary_achievements": 8,
                   "subject_finish": 1,
                   "subject_result_detail": "1:53.8 / 37.5",
                   "subject_performance_adjustment": 1,
                   "top_five_finishers_with_verified_followup": 5,
-                  "top_five_verified_followup_records": 32
+                  "top_five_verified_followup_records": 33
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -321,13 +321,13 @@
                   "opponents_checked": 12,
                   "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 37,
+                  "opponent_strong_achievements": 41,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 3,
                   "subject_result_detail": "1:54.1 (クビ) / 37.6",
                   "subject_performance_adjustment": 0,
                   "top_five_finishers_with_verified_followup": 5,
-                  "top_five_verified_followup_records": 32
+                  "top_five_verified_followup_records": 42
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }

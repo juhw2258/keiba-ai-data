@@ -31,7 +31,7 @@ concurrency:
 jobs:
   build-stage2:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -61,6 +61,7 @@ jobs:
         run: |
           python - <<'PY'
           import json, os, re
+          from datetime import datetime
           from pathlib import Path
 
           if os.environ["EVENT_NAME"] == "push":
@@ -73,16 +74,42 @@ jobs:
               }
           date = re.sub(r"[^0-9]", "", str(request.get("date") or ""))
           venue = str(request.get("venue") or "").strip()
-          race_number = int(request.get("race_number") or 0)
+          try:
+              race_number = int(request.get("race_number") or 0)
+              datetime.strptime(date, "%Y%m%d")
+          except (TypeError, ValueError):
+              raise SystemExit(f"Stage 2 request has an invalid date or race number: {request}")
           venues = {"札幌", "函館", "福島", "新潟", "東京", "中山", "中京", "京都", "阪神", "小倉"}
           if len(date) != 8 or venue not in venues or not 1 <= race_number <= 12:
               raise SystemExit(f"Stage 2 request is invalid: {request}")
+          request_id = str(request.get("request_id") or os.environ.get("GITHUB_RUN_ID") or "").strip()
+          if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", request_id):
+              raise SystemExit(f"Stage 2 request_id is invalid: {request_id!r}")
           with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as out:
               out.write(f"date={date}\n")
               out.write(f"venue={venue}\n")
               out.write(f"race_number={race_number}\n")
-          print(json.dumps({"date": date, "venue": venue, "race_number": race_number}, ensure_ascii=False))
+              out.write(f"request_id={request_id}\n")
+          print(json.dumps({"date": date, "venue": venue, "race_number": race_number, "request_id": request_id}, ensure_ascii=False))
           PY
+      - name: Record Stage 2 start and request identity
+        env:
+          REQUEST_ID: ${{ steps.request.outputs.request_id }}
+          TARGET_DATE: ${{ steps.request.outputs.date }}
+          TARGET_VENUE: ${{ steps.request.outputs.venue }}
+          TARGET_RACE_NUMBER: ${{ steps.request.outputs.race_number }}
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          {
+            echo "## 独立予想法・工程② 開始"
+            echo "- Request ID: ${REQUEST_ID}"
+            echo "- 対象: ${TARGET_DATE} ${TARGET_VENUE} ${TARGET_RACE_NUMBER}R"
+            echo "- Workflow run: ${RUN_ID}"
+            echo "- Trigger: ${EVENT_NAME}"
+            echo "- Branch: ${GITHUB_REF_NAME}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Stage 2 started: request=${REQUEST_ID} target=${TARGET_DATE} ${TARGET_VENUE} ${TARGET_RACE_NUMBER}R run=${RUN_ID}"
       - name: Collect target race and all runners' latest four JRA histories (retry transient failures)
         shell: bash
         run: |
@@ -141,15 +168,110 @@ jobs:
           done
           echo "JRA official target/history collection did not pass completeness checks after 3 attempts." >&2
           exit 1
-      - name: Track unique reference races and verify rival career results
-        run: >-
-          python scripts/jra_opponent_tracker.py
-          --source jra_week_data_stage2.json
-          --history-limit 4
-          --delay 0.75
-          --workers 4
-          --cache-dir .cache/jra
-          --output jra_opponent_data_stage2.json
+      - name: Track unique reference races and verify rival career results (retry transient failures)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            rm -f jra_opponent_data_stage2.json
+            echo "Stage 2 opponent tracking attempt ${attempt}/3"
+            if timeout --signal=TERM --kill-after=15s 7m python scripts/jra_opponent_tracker.py \
+              --source jra_week_data_stage2.json \
+              --history-limit 4 \
+              --delay 0.75 \
+              --workers 4 \
+              --cache-dir .cache/jra \
+              --output jra_opponent_data_stage2.json; then
+              if python - <<'PY'
+          import json, re
+          from pathlib import Path
+
+          data = json.loads(Path("jra_opponent_data_stage2.json").read_text(encoding="utf-8"))
+          references = data.get("reference_races") or []
+          expected = int(data.get("unique_reference_race_count") or 0)
+          fetched = int(data.get("reference_races_fetched") or 0)
+          failures = data.get("failures") or []
+          profile_failures = int(data.get("horse_profile_failures") or 0)
+
+          def finish_position(value):
+              match = re.search(r"\d+", str(value or ""))
+              return int(match.group(0)) if match else None
+
+          top5_entries = 0
+          later_start_records = 0
+          roster_errors = []
+          date_errors = []
+          for race in references:
+              field = race.get("field") or []
+              expected_top5 = sorted(
+                  (position, str(row.get("horse_name") or ""))
+                  for row in field
+                  if (position := finish_position(row.get("finish"))) in (1, 2, 3, 4, 5)
+              )
+              top5 = race.get("top5_followup") or []
+              actual_top5 = sorted(
+                  (position, str(row.get("horse_name") or ""))
+                  for row in top5
+                  if (position := finish_position(row.get("finish"))) in (1, 2, 3, 4, 5)
+              )
+              top5_entries += len(top5)
+              if expected_top5 != actual_top5:
+                  roster_errors.append({
+                      "race": race.get("race_summary"),
+                      "expected": expected_top5,
+                      "actual": actual_top5,
+                  })
+              race_date = str(race.get("race_date") or "")
+              cutoff = str(race.get("target_date_cutoff") or "")
+              for horse in top5:
+                  starts = horse.get("next_starts")
+                  if not isinstance(starts, list):
+                      date_errors.append({"horse": horse.get("horse_name"), "error": "next_starts_not_list"})
+                      continue
+                  later_start_records += len(starts)
+                  for start in starts:
+                      start_date = str(start.get("date") or "")
+                      if start.get("jra_profile_history_verified") is not True:
+                          date_errors.append({"horse": horse.get("horse_name"), "error": "profile_source_unverified"})
+                      if not start_date or (race_date and start_date <= race_date) or (cutoff and start_date >= cutoff):
+                          date_errors.append({
+                              "horse": horse.get("horse_name"),
+                              "race_date": race_date,
+                              "start_date": start_date,
+                              "target_date_cutoff": cutoff,
+                          })
+
+          valid = (
+              expected > 0 and fetched == expected and len(references) == fetched
+              and not failures and profile_failures == 0
+              and not roster_errors and not date_errors
+          )
+          summary = {
+              "tracker_validation": "PASS" if valid else "RETRY",
+              "reference_races_expected": expected,
+              "reference_races_fetched": fetched,
+              "reference_failures": len(failures),
+              "horse_profile_failures": profile_failures,
+              "top5_followup_entries": top5_entries,
+              "top5_later_start_records": later_start_records,
+              "top5_roster_errors": roster_errors[:3],
+              "top5_date_or_source_errors": date_errors[:3],
+          }
+          print(json.dumps(summary, ensure_ascii=False, indent=2))
+          if not valid:
+              raise SystemExit(1)
+          PY
+              then
+                exit 0
+              fi
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Opponent tracking incomplete; retry ${attempt}/3 using the same JRA cache." >&2
+              sleep $((attempt * 10))
+            fi
+          done
+          echo "JRA opponent tracking did not pass reference/profile/top-five checks after 3 attempts." >&2
+          exit 1
       - name: Build formal seven-category Stage 2 output
         run: >-
           python scripts/jra_qualitative_opponent_levels.py
@@ -163,8 +285,9 @@ jobs:
           TARGET_RACE_NUMBER: ${{ steps.request.outputs.race_number }}
         run: |
           python - <<'PY'
-          import json, os
+          import json, os, re
           from pathlib import Path
+          from urllib.parse import parse_qs, urlparse
 
           source = json.loads(Path("jra_week_data_stage2.json").read_text(encoding="utf-8"))
           tracker = json.loads(Path("jra_opponent_data_stage2.json").read_text(encoding="utf-8"))
@@ -252,6 +375,39 @@ jobs:
               raise SystemExit("Stage 2 age-based opponent mode does not match target race")
           if int(output.get("past_run_count") or 0) != expected_total_runs:
               raise SystemExit("Stage 2 total past-run count does not match all verified JRA histories")
+
+          def reference_key(url):
+              parsed = urlparse(str(url or ""))
+              cname = parse_qs(parsed.query).get("CNAME", [None])[0]
+              return cname or str(url or "")
+
+          tracker_by_key = {
+              reference_key(row.get("race_url")): row
+              for row in (tracker.get("reference_races") or [])
+          }
+          top5_assessments_checked = 0
+          for horse in results[0].get("horses", []):
+              for past in horse.get("past_races", []):
+                  ref = tracker_by_key.get(reference_key(past.get("race_url")))
+                  if ref is None:
+                      raise SystemExit(f"Stage 2 reference race missing from tracker: {past.get('race_url')}")
+                  top5 = ref.get("top5_followup") or []
+                  expected_horses = sum(1 for row in top5 if row.get("next_starts"))
+                  expected_records = sum(len(row.get("next_starts") or []) for row in top5)
+                  assessment = past.get("opponent_level") or {}
+                  if assessment.get("evidence_status") == "assessed":
+                      evidence = assessment.get("evidence") or {}
+                      if evidence.get("top_five_finishers_with_verified_followup") != expected_horses:
+                          raise SystemExit(
+                              f"Stage 2 top-five follow-up horse count mismatch: "
+                              f"{horse.get('horse_name')} {past.get('race_url')}"
+                          )
+                      if evidence.get("top_five_verified_followup_records") != expected_records:
+                          raise SystemExit(
+                              f"Stage 2 top-five follow-up record count mismatch: "
+                              f"{horse.get('horse_name')} {past.get('race_url')}"
+                          )
+                      top5_assessments_checked += 1
           # Missing rival profiles/reference pages are preserved as explicit
           # insufficient-evidence labels; they do not suppress the whole table.
           # Record this audit state instead of silently presenting full coverage.
@@ -267,6 +423,10 @@ jobs:
               "reference_races_expected": tracker.get("unique_reference_race_count"),
               "reference_races_fetched": tracker.get("reference_races_fetched"),
               "tracker_failure_count": len(tracker_failures),
+              "top5_followup_entries": tracker.get("top5_followup_entries"),
+              "top5_followup_entries_with_later_starts": tracker.get("top5_followup_entries_with_later_starts"),
+              "top5_followup_later_start_records": tracker.get("top5_followup_later_start_records"),
+              "top5_assessments_checked": top5_assessments_checked,
               "opponent_level_mode": results[0].get("opponent_level_mode"),
           }
           print(json.dumps(summary, ensure_ascii=False, indent=2))
@@ -279,6 +439,8 @@ jobs:
               f"- 評価材料不足: {summary['insufficient_evidence_count']}件\n"
               f"- 参考レース取得: {summary['reference_races_fetched']}/{summary['reference_races_expected']}件\n"
               f"- 追跡エラー: {summary['tracker_failure_count']}件（該当分は評価材料不足として保持）\n"
+              f"- 1〜5着馬の追跡: {summary['top5_followup_entries']}頭 / 次走以降{summary['top5_followup_later_start_records']}件\n"
+              f"- 1〜5着の根拠反映確認: {summary['top5_assessments_checked']}件\n"
               "- 数値点・平均・ランキング: 不使用\n",
               encoding="utf-8")
           PY

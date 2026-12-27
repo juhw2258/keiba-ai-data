@@ -436,8 +436,9 @@ def score_reference_race(race: dict, *, use_career_peak: bool = False) -> dict:
     finish_weights = {1: 1.0, 2: 0.9, 3: 0.8}
     for horse in top3:
         next_starts = horse.get("next_starts", [])
-        best, best_run, followup_basis = best_career_performance(
-            next_starts, scorer=field_scorer
+        best, best_run, followup_basis = (
+            best_career_performance(next_starts, scorer=field_scorer)
+            if use_career_peak else next_start_performance(next_starts)
         )
         pos = finish_position(horse.get("finish"))
         weight = finish_weights.get(pos, 0.8)
@@ -485,8 +486,9 @@ def score_reference_race(race: dict, *, use_career_peak: bool = False) -> dict:
         # Score the complete tracked later career, not only the immediate
         # next start or an arbitrary two-record slice.
         later = horse.get("next_starts", []) or []
-        best, best_run, followup_basis = best_career_performance(
-            later, scorer=field_scorer
+        best, best_run, followup_basis = (
+            best_career_performance(later, scorer=field_scorer)
+            if use_career_peak else next_start_performance(later)
         )
         weight = 1.0 / (1.0 + max(0, pos - 4) * 0.08)
         evidence_status = followup_evidence_status(

@@ -93,7 +93,7 @@ class ParsedRaceResultCache:
                 payload = {
                     "schema_version": self.SCHEMA_VERSION,
                     "canonical_key": canonical_key,
-                    "fetched_at": now,
+                    "fetched_at": time.time(),
                     "result": result,
                 }
                 temporary = path.with_suffix(f".{threading.get_ident()}.tmp")

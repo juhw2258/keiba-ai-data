@@ -55,11 +55,13 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
                 }, {
                     "date": f"2026-11-0{pos}",
                     "race_summary": f"2026年11月{pos}日 東京 {pos}勝クラス",
+                    "official_race_name": f"東京第{pos}競走",
                     "result_summary": f"{pos}着",
                     "jra_profile_history_verified": True,
                 }] if pos == 1 else [{
                     "date": f"2026-11-0{pos}",
                     "race_summary": f"2026年11月{pos}日 東京 {pos}勝クラス",
+                    "official_race_name": f"東京第{pos}競走",
                     "result_summary": f"{pos}着",
                     "jra_profile_history_verified": True,
                 }]),
@@ -76,10 +78,10 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         for position, row in enumerate(details, 1):
             self.assertEqual(row["horse_name"], f"Rival{position}")
             if position == 1:
-                self.assertEqual(row["next_start_race_name"], "2026年10月30日 東京 1勝クラス")
+                self.assertEqual(row["next_start_race_name"], "東京第1競走")
                 self.assertEqual(row["next_start_finish"], 8)
             else:
-                self.assertEqual(row["next_start_race_name"], f"2026年11月{position}日 東京 {position}勝クラス")
+                self.assertEqual(row["next_start_race_name"], f"東京第{position}競走")
                 self.assertEqual(row["next_start_finish"], position)
             self.assertEqual(row["followup_status"], "verified")
         self.assertIn("Rival1", result["followup_analysis"])
@@ -90,6 +92,25 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         self.assertEqual(result["evidence_status"], "missing")
         self.assertEqual(result["top_five_followup"], [])
         self.assertIn("判定できない", result["followup_analysis"])
+
+    def test_profile_date_is_not_misrepresented_as_a_verified_race_name(self):
+        reference = {
+            "top5_followup": [{
+                "finish": "1", "horse_name": "Rival",
+                "career_tracking_status": "found",
+                "next_starts": [{
+                    "date": "2026-11-01",
+                    "race_summary": "2026年11月1日 東京",
+                    "result_summary": "2着",
+                    "jra_profile_history_verified": True,
+                }],
+            }],
+        }
+        row = levels.top_five_followup_summary(reference)[0]
+        self.assertIsNone(row["next_start_race_name"])
+        self.assertEqual(row["next_start_race_name_status"], "unverified")
+        self.assertEqual(row["next_start_finish"], 2)
+        self.assertIn("次走レース名未確認 2着", levels.top_five_followup_reason([row]))
 
     def test_no_later_start_and_unverified_followup_are_not_conflated(self):
         reference = {

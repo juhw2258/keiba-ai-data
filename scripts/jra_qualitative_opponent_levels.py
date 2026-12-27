@@ -129,14 +129,23 @@ def top_five_followup_summary(reference: dict) -> list[dict]:
         output.append({
             "finish": position,
             "horse_name": row.get("horse_name"),
-            "next_start_race_name": immediate.get("race_summary") if immediate else None,
+            "next_start_race_name": (
+                immediate.get("official_race_name") or immediate.get("race_name")
+            ) if immediate else None,
+            "next_start_race_name_status": (
+                "verified" if immediate and (
+                    immediate.get("official_race_name") or immediate.get("race_name")
+                ) else "unverified" if immediate else "not_applicable"
+            ),
+            "next_start_race_summary": immediate.get("race_summary") if immediate else None,
             "next_start_finish": finish_position(immediate.get("result_summary")) if immediate else None,
             "next_start_result": immediate.get("result_summary") if immediate else None,
             "next_start_date": immediate.get("date") if immediate else None,
             "followup_status": status,
             "verified_next_start_count": len(starts),
             "verified_next_starts": [{
-                "race_name": item.get("race_summary"),
+                "race_name": item.get("official_race_name") or item.get("race_name"),
+                "race_summary": item.get("race_summary"),
                 "finish": finish_position(item.get("result_summary")),
                 "result": item.get("result_summary"),
                 "date": item.get("date"),
@@ -153,13 +162,16 @@ def top_five_followup_reason(rows: list[dict]) -> str:
     for row in rows:
         label = f"{row.get('finish')}着 {row.get('horse_name') or '馬名未確認'}"
         if row.get("followup_status") == "verified":
-            race = row.get("next_start_race_name") or "次走レース名未確認"
+            race = row.get("next_start_race_name")
             placing = (
                 f"{row.get('next_start_finish')}着"
                 if row.get("next_start_finish") is not None
                 else "着順未確認"
             )
-            parts.append(f"{label}→{race} {placing}")
+            if race:
+                parts.append(f"{label}→{race} {placing}")
+            else:
+                parts.append(f"{label}→次走レース名未確認 {placing}")
         elif row.get("followup_status") == "no_later_start_in_profile_history":
             parts.append(f"{label}→対象日まで次走なし")
         else:

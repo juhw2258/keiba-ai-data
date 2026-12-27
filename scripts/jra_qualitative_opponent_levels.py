@@ -92,6 +92,81 @@ def followup_rows_for_assessment(reference: dict) -> list[dict]:
     )
 
 
+def top_five_followup_summary(reference: dict) -> list[dict]:
+    """Expose the verified immediate next start for every classified 1st-5th finisher."""
+    rows = [
+        row for row in followup_rows_for_assessment(reference)
+        if finish_position(row.get("finish")) in (1, 2, 3, 4, 5)
+    ]
+    rows.sort(key=lambda row: finish_position(row.get("finish")) or 99)
+    output = []
+    seen = set()
+    for row in rows:
+        position = finish_position(row.get("finish"))
+        name = normalized_name(row.get("horse_name"))
+        identity = (position, name)
+        if identity in seen:
+            continue
+        seen.add(identity)
+        starts = sorted(
+            verified_results(row),
+            key=lambda item: (str(item.get("date") or ""), str(item.get("race_summary") or "")),
+        )
+        immediate = starts[0] if starts else None
+        tracker_status = str(
+            row.get("career_tracking_status")
+            or row.get("next_start_status")
+            or ""
+        )
+        if immediate:
+            status = "verified"
+        elif tracker_status == "no_later_start_in_profile_history":
+            status = "no_later_start_in_profile_history"
+        elif tracker_status:
+            status = tracker_status
+        else:
+            status = "followup_result_unverified"
+        output.append({
+            "finish": position,
+            "horse_name": row.get("horse_name"),
+            "next_start_race_name": immediate.get("race_summary") if immediate else None,
+            "next_start_finish": finish_position(immediate.get("result_summary")) if immediate else None,
+            "next_start_result": immediate.get("result_summary") if immediate else None,
+            "next_start_date": immediate.get("date") if immediate else None,
+            "followup_status": status,
+            "verified_next_start_count": len(starts),
+            "verified_next_starts": [{
+                "race_name": item.get("race_summary"),
+                "finish": finish_position(item.get("result_summary")),
+                "result": item.get("result_summary"),
+                "date": item.get("date"),
+            } for item in starts],
+        })
+    return output
+
+
+def top_five_followup_reason(rows: list[dict]) -> str:
+    """Compact, auditable interpretation of the first-five follow-up evidence."""
+    if not rows:
+        return "上位5頭の次走実績は取得できていない。"
+    parts = []
+    for row in rows:
+        label = f"{row.get('finish')}着 {row.get('horse_name') or '馬名未確認'}"
+        if row.get("followup_status") == "verified":
+            race = row.get("next_start_race_name") or "次走レース名未確認"
+            placing = (
+                f"{row.get('next_start_finish')}着"
+                if row.get("next_start_finish") is not None
+                else "着順未確認"
+            )
+            parts.append(f"{label}→{race} {placing}")
+        elif row.get("followup_status") == "no_later_start_in_profile_history":
+            parts.append(f"{label}→対象日まで次走なし")
+        else:
+            parts.append(f"{label}→次走実績未確認（{row.get('followup_status')}）")
+    return "上位5頭の次走実績: " + "／".join(parts) + "。"
+
+
 def verified_prior_results(row: dict) -> list[dict]:
     # Prior results were collected from JRA horse profiles and official result pages.
     return [x for x in (row.get("prior_races") or []) if x.get("result_summary")]
@@ -149,6 +224,8 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
     # Merge the unified first-five follow-up evidence by exact horse identity.
     # Legacy tracker artifacts without top5_followup retain the old two-list path.
     followup_rows = followup_rows_for_assessment(reference)
+    top_five_summary = top_five_followup_summary(reference)
+    followup_reason = top_five_followup_reason(top_five_summary)
     for followup in followup_rows:
         name = normalized_name(followup.get("horse_name"))
         matches = [row for row in field if normalized_name(row.get("horse_name")) == name]
@@ -161,6 +238,8 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
             "level": "評価材料不足",
             "reason": "対象馬と参考レース公式結果の馬名を一意に照合できない。",
             "evidence_status": "identity_unverified",
+            "top_five_followup": top_five_summary,
+            "followup_analysis": followup_reason,
         }
     subject = matched[0]
     rivals = [h for h in field if normalized_name(h.get("horse_name")) != target]
@@ -175,6 +254,8 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
             "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
             "evidence_status": "insufficient_opponent_evidence",
             "subject_finish": finish_position(subject.get("finish")),
+            "top_five_followup": top_five_summary,
+            "followup_analysis": followup_reason,
         }
 
     # Ordinal evidence rules: no numeric composite score and no race-class shortcut.
@@ -215,7 +296,7 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
     )
     return {
         "level": level,
-        "reason": f"{basis} {own_text}",
+        "reason": f"{basis} {own_text} {followup_reason}",
         "evidence_status": "assessed",
         "reference_race_class": race_tier(reference.get("race_summary")),
         "evidence": {
@@ -238,6 +319,8 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
                 if finish_position(row.get("finish")) in (1, 2, 3, 4, 5)
             ),
         },
+        "top_five_followup": top_five_summary,
+        "followup_analysis": followup_reason,
         "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。",
     }
 

@@ -97,7 +97,7 @@ def qualitative_opponent_evidence(reference: dict | None) -> dict:
         key: reference.get(key)
         for key in (
             "race_url", "url", "race_summary", "race_metrics",
-            "runners", "field", "race_events", "race_events_checked",
+            "runners", "field", "top5_followup", "race_events", "race_events_checked",
             "race_events_status",
         )
         if reference.get(key) is not None
@@ -184,7 +184,7 @@ def build_packet(
         })
 
     packet = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "system": "independent_prediction_method",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "canonical_spec": "docs/INDEPENDENT_PREDICTION_METHOD_2026-12-24.md",

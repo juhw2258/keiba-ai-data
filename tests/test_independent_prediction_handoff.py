@@ -37,6 +37,12 @@ class IndependentPredictionHandoffTests(unittest.TestCase):
             "strength_score": 100.0,
             "race_strength_score": 100.0,
             "top3_career_evidence": [{"finish": 1, "next_start": "1着"}],
+            "top5_followup": [
+                {"finish": str(pos), "horse_name": f"相手{pos}",
+                 "career_tracking_status": "found",
+                 "next_starts": [{"race_summary": "2歳未勝利", "result_summary": "1着"}]}
+                for pos in range(1, 6)
+            ],
             "field": [
                 {"horse_name": "相手A", "finish": "1", "result_detail": "1:35.0"},
                 {"horse_name": "テスト馬", "finish": "2", "result_detail": "1:35.1"},
@@ -55,6 +61,7 @@ class IndependentPredictionHandoffTests(unittest.TestCase):
         self.assertNotIn("opponent_level_peak", horse)
         self.assertFalse(packet["legacy_numeric_opponent_ranking_used"])
         self.assertFalse(packet["legacy_probability_calibration_used"])
+        self.assertEqual(packet["schema_version"], "1.1.0")
 
     def test_stage2_is_qualitative_only_and_uses_raw_reference_field(self):
         ranking, references = self.fixture()
@@ -67,6 +74,14 @@ class IndependentPredictionHandoffTests(unittest.TestCase):
         self.assertEqual(assessment["field_runner_count"], 2)
         self.assertNotIn("strength_score", assessment["evidence"])
         self.assertNotIn("top3_career_evidence", assessment["evidence"])
+        self.assertEqual(
+            [row["finish"] for row in assessment["evidence"]["top5_followup"]],
+            ["1", "2", "3", "4", "5"],
+        )
+        self.assertEqual(
+            assessment["evidence"]["top5_followup"][4]["next_starts"][0]["result_summary"],
+            "1着",
+        )
 
     def test_stage3_and_stage4_keep_the_three_pillars_separate(self):
         ranking, references = self.fixture()

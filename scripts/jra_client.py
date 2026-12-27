@@ -431,7 +431,10 @@ class JRAClient:
                         and required_date is not None
                         and schedule_cache_contains_date(cached.get("data"), required_date, required_venue, required_race_number)
                     )
-                    if fresh or historical_match:
+                    cache_usable = (
+                        historical_match if required_date is not None else fresh
+                    )
+                    if cache_usable:
                         self.cache_hits += 1
                         return cached["data"]
                 except (OSError, ValueError, KeyError, TypeError):

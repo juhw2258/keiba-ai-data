@@ -512,5 +512,27 @@ class HistoricalScheduleCacheTests(unittest.TestCase):
             client.session.post.assert_not_called()
 
 
+    def test_fresh_historical_schedule_without_exact_target_race_is_not_reused(self):
+        with TemporaryDirectory() as cache:
+            client = JRAClient(delay_seconds=0, cache_dir=cache)
+            cname = "pw01iwtS3/CD"
+            url = "https://sp.jra.jp/JRADB/accessJ.html"
+            path = client._cache_path(url + "?POST_CNAME=" + cname)
+            path.write_text(json.dumps({
+                "fetched_at": time.time(),
+                "data": self.schedule(race_number=7),
+            }), encoding="utf-8")
+            response = MagicMock()
+            response.json.return_value = self.schedule(race_number=8)
+            response.raise_for_status.return_value = None
+            client.session.post = MagicMock(return_value=response)
+            result = client.post_json_cname(
+                "accessJ.html", cname, required_date="20261227",
+                required_venue="中山", required_race_number=8,
+            )
+            self.assertEqual(result, self.schedule(race_number=8))
+            client.session.post.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()

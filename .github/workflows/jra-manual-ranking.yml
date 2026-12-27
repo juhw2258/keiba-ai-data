@@ -432,9 +432,15 @@ jobs:
                           f"{horse.get('horse_name')} {past.get('past_run')}"
                       )
                   positions = [row.get("finish") for row in followups]
-                  if assessment.get("evidence_status") == "assessed" and positions != [1, 2, 3, 4, 5]:
+                  names = [row.get("horse_name") for row in followups]
+                  if assessment.get("evidence_status") == "assessed" and (
+                      len(followups) < 5
+                      or positions != sorted(positions)
+                      or any(position not in (1, 2, 3, 4, 5) for position in positions)
+                      or len(names) != len(set(names))
+                  ):
                       raise SystemExit(
-                          f"工程②検証失敗: 上位5頭の着順・頭数不一致 "
+                          f"工程②検証失敗: 上位5着以内の馬名・着順不一致 "
                           f"{horse.get('horse_name')} {past.get('past_run')} {positions}"
                       )
                   for row in followups:

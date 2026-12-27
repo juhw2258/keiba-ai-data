@@ -395,7 +395,253 @@ class TopFiveEvidenceAuditTests(unittest.TestCase):
         self.assertEqual(audit["status_counts"]["no_later_start_in_profile_history"], 2)
         self.assertEqual(audit["errors"], [])
 
+    def test_each_top_five_followup_requires_result_enrichment_when_profile_data_is_unscoreable(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        for position in range(1, 6):
+            with self.subTest(position=position):
+                reference = self.reference_fixture()
+                row = reference["top5_followup"][position - 1]
+                row["career_tracking_status"] = "found"
+                row["next_starts"] = [{
+                    "date": "2026-02-01",
+                    "race_summary": "2026年2月1日 東京",
+                    "result_summary": "2着",
+                    "race_result_url": f"https://jra.test/unscored/{position}",
+                    "jra_profile_history_verified": True,
+                }]
+                audit = audit_top_five_followups([reference])
+                self.assertIn(
+                    "followup_result_enrichment_incomplete",
+                    [row["error"] for row in audit["errors"]],
+                )
     def test_each_of_the_five_finishing_positions_is_required(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        for position in range(1, 6):
+            with self.subTest(missing_position=position):
+                reference = self.reference_fixture()
+                reference["top5_followup"] = [
+                    row for row in reference["top5_followup"]
+                    if row["finish"] != str(position)
+                ]
+                audit = audit_top_five_followups([reference])
+                self.assertIn("top5_roster_mismatch", [x["error"] for x in audit["errors"]])
+
+    def test_each_of_the_five_positions_requires_a_verified_profile_reference(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        for position in range(1, 6):
+            with self.subTest(position=position):
+                reference = self.reference_fixture()
+                reference["top5_followup"][position - 1]["reference_race_verified_in_profile"] = False
+                audit = audit_top_five_followups([reference])
+                self.assertIn(
+                    "reference_race_not_verified_in_profile",
+                    [x["error"] for x in audit["errors"]],
+                )
+
+    def test_each_of_the_five_positions_rejects_incomplete_profile_status(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        for position in range(1, 6):
+            with self.subTest(position=position):
+                reference = self.reference_fixture()
+                reference["top5_followup"][position - 1]["career_tracking_status"] = "profile_fetch_failed"
+                audit = audit_top_five_followups([reference])
+                self.assertIn(
+                    "followup_profile_status_incomplete",
+                    [x["error"] for x in audit["errors"]],
+                )
+
+    def test_found_status_must_have_at_least_one_later_start(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        reference = self.reference_fixture()
+        reference["top5_followup"][0]["next_starts"] = []
+        audit = audit_top_five_followups([reference])
+        self.assertIn("found_status_without_later_starts", [x["error"] for x in audit["errors"]])
+
+    def test_confirmed_no_later_start_must_not_contain_followup_records(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        reference = self.reference_fixture()
+        reference["top5_followup"][3]["next_starts"] = [{
+            "date": "2026-02-01",
+            "race_result_url": "https://jra.test/followup/4/1",
+            "jra_profile_history_verified": True,
+        }]
+        audit = audit_top_five_followups([reference])
+        self.assertIn("no_later_start_status_has_records", [x["error"] for x in audit["errors"]])
+
+    def test_every_followup_record_requires_verified_jra_profile_source(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        for position in range(1, 4):
+            with self.subTest(position=position):
+                reference = self.reference_fixture()
+                reference["top5_followup"][position - 1]["next_starts"][0]["jra_profile_history_verified"] = False
+                audit = audit_top_five_followups([reference])
+                self.assertIn(
+                    "followup_source_not_jra_profile_verified",
+                    [x["error"] for x in audit["errors"]],
+                )
+
+    def test_followup_records_before_reference_or_on_reference_day_are_rejected(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        for value in ("2025-12-31", "2026-01-01"):
+            with self.subTest(date=value):
+                reference = self.reference_fixture()
+                reference["top5_followup"][0]["next_starts"][0]["date"] = value
+                audit = audit_top_five_followups([reference])
+                self.assertIn(
+                    "followup_date_outside_allowed_window",
+                    [x["error"] for x in audit["errors"]],
+                )
+
+    def test_followup_records_on_or_after_target_cutoff_are_rejected(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        for value in ("2026-12-01", "2026-12-02"):
+            with self.subTest(date=value):
+                reference = self.reference_fixture()
+                reference["top5_followup"][0]["next_starts"][0]["date"] = value
+                audit = audit_top_five_followups([reference])
+                self.assertIn(
+                    "followup_date_outside_allowed_window",
+                    [x["error"] for x in audit["errors"]],
+                )
+
+    def test_duplicate_followup_race_is_rejected(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        reference = self.reference_fixture()
+        duplicate = dict(reference["top5_followup"][0]["next_starts"][0])
+        reference["top5_followup"][0]["next_starts"].append(duplicate)
+        audit = audit_top_five_followups([reference])
+        self.assertIn("duplicate_followup_race", [x["error"] for x in audit["errors"]])
+
+    def test_followup_records_must_be_in_chronological_order(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        reference = self.reference_fixture()
+        starts = reference["top5_followup"][0]["next_starts"]
+        starts.extend([
+            {
+                "date": "2026-04-01",
+                "race_result_url": "https://jra.test/followup/later",
+                "jra_profile_history_verified": True,
+            },
+            {
+                "date": "2026-03-01",
+                "race_result_url": "https://jra.test/followup/earlier",
+                "jra_profile_history_verified": True,
+            },
+        ])
+        audit = audit_top_five_followups([reference])
+        self.assertIn("followup_dates_not_ascending", [x["error"] for x in audit["errors"]])
+
+    def test_top_five_list_cannot_include_sixth_place_as_a_top_five_finisher(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        reference = self.reference_fixture()
+        reference["top5_followup"].append(dict(reference["field"][5]))
+        audit = audit_top_five_followups([reference])
+        self.assertIn("top5_roster_mismatch", [x["error"] for x in audit["errors"]])
+
+    def test_additional_relevant_midpack_is_not_counted_as_a_top_five_finisher(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        reference = self.reference_fixture()
+        reference["relevant_4_5_followup"] = [dict(reference["field"][5])]
+        audit = audit_top_five_followups([reference])
+        self.assertEqual(audit["expected_entries"], 5)
+        self.assertEqual(audit["entries"], 5)
+        self.assertEqual(audit["errors"], [])
+
+    def test_duplicate_top_five_identity_is_rejected(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        reference = self.reference_fixture()
+        reference["top5_followup"][4]["horse_name"] = "Horse4"
+        audit = audit_top_five_followups([reference])
+        self.assertIn("top5_roster_mismatch", [x["error"] for x in audit["errors"]])
+
+    def test_multiple_reference_races_are_audited_and_aggregated(self):
+        from jra_opponent_tracker import audit_top_five_followups
+        first = self.reference_fixture()
+        second = self.reference_fixture()
+        second["race_summary"] = "2026年1月8日 中山 2勝クラス"
+        second["race_date"] = "2026-01-08"
+        second["target_date_cutoff"] = "2026-12-08"
+        audit = audit_top_five_followups([first, second])
+        self.assertEqual(audit["expected_entries"], 10)
+        self.assertEqual(audit["entries"], 10)
+        self.assertEqual(audit["later_start_records"], 6)
+        self.assertEqual(audit["errors"], [])
+
+
+    def test_top_five_audit_stress_matrix_runs_50_valid_and_50_invalid_cases(self):
+        import random
+        from jra_opponent_tracker import audit_top_five_followups
+
+        rng = random.Random(20261228)
+        valid_cases = 0
+        invalid_cases = 0
+        for case in range(50):
+            field = []
+            top5 = []
+            for position in range(1, 6):
+                starts = []
+                status = "no_later_start_in_profile_history"
+                if (case + position) % 2:
+                    status = "found"
+                    starts = [{
+                        "date": f"2026-02-{(case % 20) + 1:02d}",
+                        "race_summary": f"2026年2月{(case % 20) + 1}日 東京 2勝クラス",
+                        "result_summary": "2着",
+                        "race_result_url": f"https://jra.test/stress/{case}/{position}",
+                        "jra_profile_history_verified": True,
+                    }]
+                row = {
+                    "finish": str(position),
+                    "horse_name": f"Case{case}Horse{position}",
+                    "career_tracking_status": status,
+                    "reference_race_verified_in_profile": True,
+                    "next_starts": starts,
+                }
+                field.append(row)
+                top5.append(dict(row))
+            field.append({
+                "finish": "6",
+                "horse_name": f"Case{case}Horse6",
+                "career_tracking_status": "not_priority",
+                "reference_race_verified_in_profile": True,
+                "next_starts": [],
+            })
+            rng.shuffle(field)
+            rng.shuffle(top5)
+            reference = {
+                "race_summary": f"2026年1月1日 中山 Case{case}",
+                "race_date": "2026-01-01",
+                "target_date_cutoff": "2026-12-01",
+                "field": field,
+                "top5_followup": top5,
+            }
+            audit = audit_top_five_followups([reference])
+            self.assertEqual(audit["errors"], [], f"valid case {case}: {audit['errors']}")
+            valid_cases += 1
+
+            broken = {
+                **reference,
+                "field": [dict(row) for row in field],
+                "top5_followup": [dict(row) for row in top5],
+            }
+            victim = broken["top5_followup"][case % 5]
+            victim["career_tracking_status"] = "profile_fetch_failed"
+            bad_audit = audit_top_five_followups([broken])
+            self.assertIn(
+                "followup_profile_status_incomplete",
+                [row["error"] for row in bad_audit["errors"]],
+                f"invalid case {case} was not rejected",
+            )
+            invalid_cases += 1
+
+        self.assertEqual(valid_cases, 50)
+        self.assertEqual(invalid_cases, 50)
+
+
+
+if __name__ == "__main__":
+    unittest.main()
+(self):
         from jra_opponent_tracker import audit_top_five_followups
         for position in range(1, 6):
             with self.subTest(missing_position=position):

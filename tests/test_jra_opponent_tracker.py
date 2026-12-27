@@ -543,5 +543,76 @@ class TopFiveEvidenceAuditTests(unittest.TestCase):
         self.assertEqual(audit["errors"], [])
 
 
+    def test_top_five_audit_stress_matrix_runs_50_valid_and_50_invalid_cases(self):
+        import random
+        from jra_opponent_tracker import audit_top_five_followups
+
+        rng = random.Random(20261228)
+        valid_cases = 0
+        invalid_cases = 0
+        for case in range(50):
+            field = []
+            top5 = []
+            for position in range(1, 6):
+                starts = []
+                status = "no_later_start_in_profile_history"
+                if (case + position) % 2:
+                    status = "found"
+                    starts = [{
+                        "date": f"2026-02-{(case % 20) + 1:02d}",
+                        "race_summary": f"2026年2月{(case % 20) + 1}日 東京 2勝クラス",
+                        "result_summary": "2着",
+                        "race_result_url": f"https://jra.test/stress/{case}/{position}",
+                        "jra_profile_history_verified": True,
+                    }]
+                row = {
+                    "finish": str(position),
+                    "horse_name": f"Case{case}Horse{position}",
+                    "career_tracking_status": status,
+                    "reference_race_verified_in_profile": True,
+                    "next_starts": starts,
+                }
+                field.append(row)
+                top5.append(dict(row))
+            field.append({
+                "finish": "6",
+                "horse_name": f"Case{case}Horse6",
+                "career_tracking_status": "not_priority",
+                "reference_race_verified_in_profile": True,
+                "next_starts": [],
+            })
+            rng.shuffle(field)
+            rng.shuffle(top5)
+            reference = {
+                "race_summary": f"2026年1月1日 中山 Case{case}",
+                "race_date": "2026-01-01",
+                "target_date_cutoff": "2026-12-01",
+                "field": field,
+                "top5_followup": top5,
+            }
+            audit = audit_top_five_followups([reference])
+            self.assertEqual(audit["errors"], [], f"valid case {case}: {audit['errors']}")
+            valid_cases += 1
+
+            broken = {
+                **reference,
+                "field": [dict(row) for row in field],
+                "top5_followup": [dict(row) for row in top5],
+            }
+            victim = broken["top5_followup"][case % 5]
+            victim["career_tracking_status"] = "profile_fetch_failed"
+            bad_audit = audit_top_five_followups([broken])
+            self.assertIn(
+                "followup_profile_status_incomplete",
+                [row["error"] for row in bad_audit["errors"]],
+                f"invalid case {case} was not rejected",
+            )
+            invalid_cases += 1
+
+        self.assertEqual(valid_cases, 50)
+        self.assertEqual(invalid_cases, 50)
+
+
+
 if __name__ == "__main__":
     unittest.main()

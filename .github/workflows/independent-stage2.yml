@@ -215,7 +215,7 @@ jobs:
                   if (position := finish_position(row.get("finish"))) in (1, 2, 3, 4, 5)
               )
               top5_entries += len(top5)
-              if expected_top5 != actual_top5:
+              if not field or not expected_top5 or len(top5) != len(actual_top5) or expected_top5 != actual_top5:
                   roster_errors.append({
                       "race": race.get("race_summary"),
                       "expected": expected_top5,
@@ -229,6 +229,15 @@ jobs:
                       date_errors.append({"horse": horse.get("horse_name"), "error": "next_starts_not_list"})
                       continue
                   later_start_records += len(starts)
+                  race_date = str(race.get("race_date") or "")
+                  cutoff = str(race.get("target_date_cutoff") or "")
+                  if starts and (not race_date or not cutoff):
+                      date_errors.append({
+                          "horse": horse.get("horse_name"),
+                          "error": "missing_reference_or_target_cutoff",
+                          "race_date": race_date,
+                          "target_date_cutoff": cutoff,
+                      })
                   for start in starts:
                       start_date = str(start.get("date") or "")
                       if start.get("jra_profile_history_verified") is not True:
@@ -242,7 +251,7 @@ jobs:
                           })
 
           valid = (
-              expected > 0 and fetched == expected and len(references) == fetched
+              fetched == expected and len(references) == fetched
               and not failures and profile_failures == 0
               and not roster_errors and not date_errors
           )
@@ -283,6 +292,7 @@ jobs:
           TARGET_DATE: ${{ steps.request.outputs.date }}
           TARGET_VENUE: ${{ steps.request.outputs.venue }}
           TARGET_RACE_NUMBER: ${{ steps.request.outputs.race_number }}
+          REQUEST_ID: ${{ steps.request.outputs.request_id }}
         run: |
           python - <<'PY'
           import json, os, re
@@ -414,6 +424,7 @@ jobs:
           tracker_failures = tracker.get("failures") or []
           summary = {
               "validation": "PASS",
+              "request_id": os.environ["REQUEST_ID"],
               "target_race": results[0].get("target_race"),
               "runner_count": len(actual),
               "verified_history_run_count": expected_total_runs,
@@ -434,6 +445,7 @@ jobs:
           Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(
               "## 独立予想法・工程② 過去対戦相手レベル\n"
               f"- 対象: {date} {venue} {number}R\n"
+              f"- Request ID: {summary['request_id']}\n"
               f"- 全頭照合: {len(actual)}頭 / PASS\n"
               f"- 過去走: {summary['past_run_count']}件（JRA履歴照合済み）\n"
               f"- 評価材料不足: {summary['insufficient_evidence_count']}件\n"

@@ -53,6 +53,25 @@ class ParsedRaceResultCacheTests(unittest.TestCase):
             self.assertEqual(payload["result"], expected)
 
 
+    def test_parsed_result_cache_stress_matrix_50_unique_races(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache = ParsedRaceResultCache(directory)
+            loader_calls = []
+            for index in range(50):
+                url = f"https://www.jra.go.jp/JRADB/accessS.html?CNAME=stress-{index:02d}"
+                expected = {
+                    "race_summary": f"2026年11月{index + 1}日 JRA stress race",
+                    "runners": [{"finish": str(index % 5 + 1), "horse_name": f"horse-{index}"}],
+                }
+                first = cache.get(url, lambda expected=expected: loader_calls.append(expected) or expected)
+                second = cache.get(url, lambda: self.fail("parsed cache should prevent a second loader call"))
+                self.assertEqual(first, expected)
+                self.assertEqual(second, expected)
+            self.assertEqual(len(loader_calls), 50)
+            self.assertEqual(cache.misses, 50)
+            self.assertEqual(cache.hits, 50)
+
+
 class OpponentTrackerTopFiveTests(unittest.TestCase):
     def test_top_five_followup_contains_all_first_five_once_in_finish_order(self):
         from jra_opponent_tracker import build_top_five_followup

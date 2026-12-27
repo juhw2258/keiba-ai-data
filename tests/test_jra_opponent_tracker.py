@@ -4,6 +4,25 @@ from datetime import date
 from jra_opponent_tracker import build_reference_index, build_reference_profile_jobs, resolved_reference_race_summary, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_race_key, reference_target_cutoff, split_reference_horse_history, trim_prior_history_to_actual_starts
 
 
+class OpponentTrackerTopFiveTests(unittest.TestCase):
+    def test_top_five_followup_contains_all_first_five_once_in_finish_order(self):
+        from jra_opponent_tracker import build_top_five_followup
+        field = [
+            {"finish": "6", "horse_name": "sixth"},
+            {"finish": "3", "horse_name": "third"},
+            {"finish": "1", "horse_name": "first"},
+            {"finish": "5", "horse_name": "fifth"},
+            {"finish": "2", "horse_name": "second"},
+            {"finish": "4", "horse_name": "fourth"},
+            {"finish": "中止", "horse_name": "dnf"},
+        ]
+        rows = build_top_five_followup(field)
+        self.assertEqual([row["finish"] for row in rows], ["1", "2", "3", "4", "5"])
+        self.assertEqual([row["horse_name"] for row in rows],
+                         ["first", "second", "third", "fourth", "fifth"])
+        self.assertIs(rows[0], field[2])
+
+
 class OpponentTrackerProfileTests(unittest.TestCase):
     def test_reference_summary_fallback_uses_its_own_reference_not_another_race(self):
         first = {"race_summary": "2026年9月1日 阪神 2歳未勝利"}

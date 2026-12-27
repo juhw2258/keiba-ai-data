@@ -97,7 +97,7 @@ def qualitative_opponent_evidence(reference: dict | None) -> dict:
         key: reference.get(key)
         for key in (
             "race_url", "url", "race_summary", "race_metrics",
-            "runners", "field", "top5_followup", "race_events", "race_events_checked",
+            "runners", "field", "top5_followup", "relevant_4_5_followup", "race_events", "race_events_checked",
             "race_events_status",
         )
         if reference.get(key) is not None

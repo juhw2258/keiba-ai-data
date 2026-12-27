@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-27",
+  "venue": "中山",
+  "race_number": 4,
+  "race_title": "2歳1勝クラス",
+  "conditions": {
+    "surface": "ダート",
+    "distance_m": 1200,
+    "going": "重",
+    "weather": "晴",
+    "class": "2歳1勝クラス",
+    "direction": "右"
+  },
+  "runners": [
+    {
+      "horse_number": 1,
+      "horse_name": "ソットマツモト"
+    },
+    {
+      "horse_number": 2,
+      "horse_name": "スマートポーション"
+    },
+    {
+      "horse_number": 3,
+      "horse_name": "フィリップヴィル"
+    },
+    {
+      "horse_number": 4,
+      "horse_name": "ブルドッグドン"
+    },
+    {
+      "horse_number": 5,
+      "horse_name": "モミスケ"
+    },
+    {
+      "horse_number": 6,
+      "horse_name": "スマートブライド"
+    },
+    {
+      "horse_number": 7,
+      "horse_name": "ライフイズアソング"
+    },
+    {
+      "horse_number": 8,
+      "horse_name": "ユウライクスター"
+    },
+    {
+      "horse_number": 9,
+      "horse_name": "リコルディオーロ"
+    },
+    {
+      "horse_number": 10,
+      "horse_name": "ジゼルアリーナ"
+    },
+    {
+      "horse_number": 11,
+      "horse_name": "ポッドビート"
+    },
+    {
+      "horse_number": 12,
+      "horse_name": "スクワミッシュ"
+    },
+    {
+      "horse_number": 13,
+      "horse_name": "サザンマキシム"
+    },
+    {
+      "horse_number": 14,
+      "horse_name": "マリノエスプレッソ"
+    },
+    {
+      "horse_number": 15,
+      "horse_name": "ナイトパイロット"
+    },
+    {
+      "horse_number": 16,
+      "horse_name": "アレックスケー"
+    }
+  ]
+}

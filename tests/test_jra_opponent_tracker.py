@@ -1,7 +1,56 @@
+import json
+import tempfile
+import time
 import unittest
 from datetime import date
+from pathlib import Path
 
-from jra_opponent_tracker import build_reference_index, build_reference_profile_jobs, resolved_reference_race_summary, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_race_key, reference_target_cutoff, split_reference_horse_history, trim_prior_history_to_actual_starts
+from jra_opponent_tracker import ParsedRaceResultCache, build_reference_index, build_reference_profile_jobs, resolved_reference_race_summary, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_race_key, reference_target_cutoff, split_reference_horse_history, trim_prior_history_to_actual_starts
+
+
+
+class ParsedRaceResultCacheTests(unittest.TestCase):
+    def test_cache_reuses_parsed_result_across_jra_host_variants(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache = ParsedRaceResultCache(directory)
+            calls = []
+            url_a = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605070920261128/27"
+            url_b = "https://jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605070920261128/27"
+            expected = {"race_summary": "2026年11月28日 栂尾特別", "runners": [{"finish": "1"}]}
+            first = cache.get(url_a, lambda: calls.append("first") or expected)
+            second = cache.get(url_b, lambda: calls.append("second") or None)
+            self.assertEqual(first, expected)
+            self.assertEqual(second, expected)
+            self.assertEqual(calls, ["first"])
+            self.assertEqual(cache.hits, 1)
+            self.assertEqual(cache.misses, 1)
+
+    def test_expired_parsed_result_cache_is_refreshed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache = ParsedRaceResultCache(directory, ttl_seconds=0)
+            url = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=expired"
+            first = {"race_summary": "old"}
+            second = {"race_summary": "new"}
+            cache.get(url, lambda: first)
+            time.sleep(0.01)
+            refreshed = cache.get(url, lambda: second)
+            self.assertEqual(refreshed, second)
+            self.assertEqual(cache.misses, 2)
+            self.assertEqual(cache.hits, 0)
+
+    def test_corrupt_parsed_cache_is_rebuilt_from_official_loader(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache = ParsedRaceResultCache(directory)
+            url = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=corrupt"
+            path = cache.path_for_url(url)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("{broken", encoding="utf-8")
+            expected = {"race_summary": "recovered"}
+            result = cache.get(url, lambda: expected)
+            self.assertEqual(result, expected)
+            self.assertEqual(cache.misses, 1)
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(payload["result"], expected)
 
 
 class OpponentTrackerTopFiveTests(unittest.TestCase):

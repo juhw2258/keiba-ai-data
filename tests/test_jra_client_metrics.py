@@ -403,16 +403,16 @@ class JRARaceMetricsTests(unittest.TestCase):
 
 class HistoricalScheduleCacheTests(unittest.TestCase):
     @staticmethod
-    def schedule(date="20261227", cname_date="20261227", include_race=True):
+    def schedule(date="20261227", cname_date="20261227", include_race=True, venue="中山", race_number=8):
         races = (
-            [{"para_sp": f"sw01dde10062026050801{cname_date}/BB"}]
+            [{"para_sp": f"sw01dde100620260508{race_number:02d}{cname_date}/BB"}]
             if include_race else []
         )
-        return {"kaisai_info": [{"kaisai_ymd": date, "race": races}]}
+        return {"kaisai_info": [{"kaisai_ymd": date, "jyoname": venue, "race": races}]}
 
     def test_schedule_cache_date_requires_exact_server_issued_race_cname(self):
         self.assertTrue(schedule_cache_contains_date(
-            self.schedule(), "20261227"
+            self.schedule(), "20261227", "中山", 8
         ))
         self.assertFalse(schedule_cache_contains_date(
             self.schedule(date="20261220"), "20261227"
@@ -421,7 +421,13 @@ class HistoricalScheduleCacheTests(unittest.TestCase):
             self.schedule(include_race=False), "20261227"
         ))
         self.assertFalse(schedule_cache_contains_date(
-            self.schedule(cname_date="20261220"), "20261227"
+            self.schedule(cname_date="20261220"), "20261227", "中山", 8
+        ))
+        self.assertFalse(schedule_cache_contains_date(
+            self.schedule(venue="阪神"), "20261227", "中山", 8
+        ))
+        self.assertFalse(schedule_cache_contains_date(
+            self.schedule(race_number=7), "20261227", "中山", 8
         ))
         self.assertFalse(schedule_cache_contains_date(
             self.schedule(), "not-a-date"
@@ -440,7 +446,8 @@ class HistoricalScheduleCacheTests(unittest.TestCase):
             }), encoding="utf-8")
             client.session.post = MagicMock(side_effect=AssertionError("network should not be called"))
             result = client.post_json_cname(
-                "accessJ.html", cname, required_date="20261227"
+                "accessJ.html", cname, required_date="20261227",
+                required_venue="中山", required_race_number=8,
             )
             self.assertEqual(result, data)
             client.session.post.assert_not_called()
@@ -461,7 +468,8 @@ class HistoricalScheduleCacheTests(unittest.TestCase):
             response.raise_for_status.return_value = None
             client.session.post = MagicMock(return_value=response)
             result = client.post_json_cname(
-                "accessJ.html", cname, required_date="20261227"
+                "accessJ.html", cname, required_date="20261227",
+                required_venue="中山", required_race_number=8,
             )
             self.assertEqual(result, self.schedule())
             client.session.post.assert_called_once()
@@ -482,7 +490,8 @@ class HistoricalScheduleCacheTests(unittest.TestCase):
             response.raise_for_status.return_value = None
             client.session.post = MagicMock(return_value=response)
             client.post_json_cname(
-                "accessJ.html", cname, required_date="20261227"
+                "accessJ.html", cname, required_date="20261227",
+                required_venue="中山", required_race_number=8,
             )
             client.session.post.assert_called_once()
 

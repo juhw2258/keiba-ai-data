@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "system": "independent_prediction_stage2_qualitative_opponent_levels",
-  "generated_at": "2026-12-26T18:31:56.909696+00:00",
+  "generated_at": "2026-12-27T21:16:59.174848+00:00",
   "source": "GitHub repository JRA official-data collector output only",
   "numeric_scores": false,
   "averages_peaks_rankings": false,
@@ -16,7 +16,7 @@
   ],
   "reference_race_count": 36,
   "past_run_count": 37,
-  "insufficient_evidence_count": 8,
+  "insufficient_evidence_count": 1,
   "races": [
     {
       "target_race": {
@@ -46,10 +46,12 @@
                   "opponents_with_verified_career_results": 14,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 9,
+                  "opponent_ordinary_achievements": 10,
                   "subject_finish": 13,
                   "subject_result_detail": "1:23.3 (１／２) / 36.3",
-                  "subject_performance_adjustment": -2
+                  "subject_performance_adjustment": -2,
+                  "top_five_finishers_with_verified_followup": 2,
+                  "top_five_verified_followup_records": 2
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -68,10 +70,12 @@
                   "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 3,
+                  "opponent_ordinary_achievements": 7,
                   "subject_finish": 13,
                   "subject_result_detail": "1:11.4 (４) / 37.0",
-                  "subject_performance_adjustment": -2
+                  "subject_performance_adjustment": -2,
+                  "top_five_finishers_with_verified_followup": 5,
+                  "top_five_verified_followup_records": 12
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -81,8 +85,8 @@
               "race_summary": "3走前 9着 3番人気 2026年7月19日 福島 2歳未勝利 ダート1150 良 10頭 2番 1:13.6 518kg 団野大成 (55.0) 5-6 3F 41.0 ムーンベリル (4.0)",
               "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1003202602080120260719/A7",
               "opponent_level": {
-                "level": "低い",
-                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は9着で、相手に対する実戦結果を反映した。",
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は9着で、相手に対する実戦結果を反映した。",
                 "evidence_status": "assessed",
                 "reference_race_class": "MAIDEN",
                 "evidence": {
@@ -90,10 +94,12 @@
                   "opponents_with_verified_career_results": 9,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 1,
+                  "opponent_ordinary_achievements": 6,
                   "subject_finish": 9,
                   "subject_result_detail": "1:13.6 (５) / 41.0",
-                  "subject_performance_adjustment": -1
+                  "subject_performance_adjustment": -1,
+                  "top_five_finishers_with_verified_followup": 4,
+                  "top_five_verified_followup_records": 9
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -109,13 +115,15 @@
                 "reference_race_class": "DEBUT",
                 "evidence": {
                   "opponents_checked": 13,
-                  "opponents_with_verified_career_results": 3,
+                  "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 1,
-                  "opponent_ordinary_achievements": 0,
+                  "opponent_ordinary_achievements": 11,
                   "subject_finish": 13,
                   "subject_result_detail": "1:29.8 (３ 1/2) / 40.2",
-                  "subject_performance_adjustment": -2
+                  "subject_performance_adjustment": -2,
+                  "top_five_finishers_with_verified_followup": 4,
+                  "top_five_verified_followup_records": 11
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -143,7 +151,9 @@
                   "opponent_ordinary_achievements": 9,
                   "subject_finish": 3,
                   "subject_result_detail": "1:34.0 (３／４) / 34.8",
-                  "subject_performance_adjustment": 0
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 0,
+                  "top_five_verified_followup_records": 0
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -162,10 +172,12 @@
                   "opponents_with_verified_career_results": 9,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 4,
+                  "opponent_ordinary_achievements": 6,
                   "subject_finish": 7,
                   "subject_result_detail": "2:00.9 (３ 1/2) / 37.0",
-                  "subject_performance_adjustment": -1
+                  "subject_performance_adjustment": -1,
+                  "top_five_finishers_with_verified_followup": 3,
+                  "top_five_verified_followup_records": 3
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -184,10 +196,12 @@
                   "opponents_with_verified_career_results": 7,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 1,
-                  "opponent_ordinary_achievements": 2,
+                  "opponent_ordinary_achievements": 5,
                   "subject_finish": 3,
                   "subject_result_detail": "2:01.7 (２ 1/2) / 34.5",
-                  "subject_performance_adjustment": 0
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 5,
+                  "top_five_verified_followup_records": 11
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -197,10 +211,23 @@
               "race_summary": "4走前 3着 3番人気 2026年8月9日 中京 2歳新馬 芝2000 良 8頭 7番 2:04.2 434kg 松若風馬 (55.0) 2-2-2-2 3F 34.4 ドラゴンバルド (0.6)",
               "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202602060320260809/74",
               "opponent_level": {
-                "level": "評価材料不足",
-                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
-                "evidence_status": "insufficient_opponent_evidence",
-                "subject_finish": 3
+                "level": "標準",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は3着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 7,
+                  "opponents_with_verified_career_results": 7,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 1,
+                  "subject_finish": 3,
+                  "subject_result_detail": "2:04.2 (２ 1/2) / 34.4",
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 5,
+                  "top_five_verified_followup_records": 13
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
             }
           ]
@@ -214,19 +241,21 @@
               "race_summary": "2026年10月10日 京都 2歳新馬 ダ1200 \r\n良 \r\n11頭 マイスターシューズ",
               "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604030620261010/DB",
               "opponent_level": {
-                "level": "低い",
-                "reason": "確認できた相手の上位実績が少なく、相手水準は低め。 対象馬は5着で、相手に対する実戦結果を反映した。",
+                "level": "標準",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は5着で、相手に対する実戦結果を反映した。",
                 "evidence_status": "assessed",
                 "reference_race_class": "DEBUT",
                 "evidence": {
                   "opponents_checked": 10,
-                  "opponents_with_verified_career_results": 1,
+                  "opponents_with_verified_career_results": 8,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 0,
+                  "opponent_ordinary_achievements": 1,
                   "subject_finish": 5,
                   "subject_result_detail": "1:13.6 (２ 1/2) / 37.5",
-                  "subject_performance_adjustment": 0
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 4,
+                  "top_five_verified_followup_records": 6
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -251,10 +280,12 @@
                   "opponents_with_verified_career_results": 6,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 3,
+                  "opponent_ordinary_achievements": 4,
                   "subject_finish": 4,
                   "subject_result_detail": "1:35.5 (１ 1/2) / 34.8",
-                  "subject_performance_adjustment": 0
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 4,
+                  "top_five_verified_followup_records": 6
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -264,10 +295,23 @@
               "race_summary": "2026年8月23日 中京 2歳新馬 芝1400 \r\n良 \r\n9頭 ファミーリエ",
               "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202603020320260823/1F",
               "opponent_level": {
-                "level": "評価材料不足",
-                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
-                "evidence_status": "insufficient_opponent_evidence",
-                "subject_finish": 2
+                "level": "高い",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は2着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 8,
+                  "opponents_with_verified_career_results": 7,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 4,
+                  "subject_finish": 2,
+                  "subject_result_detail": "1:22.5 (３) / 34.4",
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 5,
+                  "top_five_verified_followup_records": 10
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
             }
           ]
@@ -281,10 +325,23 @@
               "race_summary": "2026年12月6日 中山 2歳新馬 ダ1200 \r\n良 \r\n10頭 マザーバタフライ",
               "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1006202605020620261206/0F",
               "opponent_level": {
-                "level": "評価材料不足",
-                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
-                "evidence_status": "insufficient_opponent_evidence",
-                "subject_finish": 4
+                "level": "標準",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は4着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 9,
+                  "opponents_with_verified_career_results": 3,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 1,
+                  "subject_finish": 4,
+                  "subject_result_detail": "1:14.5 (クビ) / 37.8",
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 2,
+                  "top_five_verified_followup_records": 2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
             }
           ]
@@ -298,10 +355,23 @@
               "race_summary": "2026年10月25日 京都 2歳新馬 ダ1400 \r\n不良 \r\n16頭 パッションシーザー",
               "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604090420261025/2E",
               "opponent_level": {
-                "level": "評価材料不足",
-                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
-                "evidence_status": "insufficient_opponent_evidence",
-                "subject_finish": 5
+                "level": "標準",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は5着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 15,
+                  "opponents_with_verified_career_results": 12,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 1,
+                  "subject_finish": 5,
+                  "subject_result_detail": "1:26.6 (ハナ) / 36.9",
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 3,
+                  "top_five_verified_followup_records": 3
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
             }
           ]
@@ -324,10 +394,12 @@
                   "opponents_with_verified_career_results": 14,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 4,
+                  "opponent_ordinary_achievements": 5,
                   "subject_finish": 5,
                   "subject_result_detail": "1:26.1 (１) / 38.1",
-                  "subject_performance_adjustment": 0
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 0,
+                  "top_five_verified_followup_records": 0
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -343,13 +415,15 @@
                 "reference_race_class": "MAIDEN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 13,
+                  "opponents_with_verified_career_results": 15,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 8,
+                  "opponent_ordinary_achievements": 9,
                   "subject_finish": 12,
                   "subject_result_detail": "1:11.0 (クビ) / 38.8",
-                  "subject_performance_adjustment": -2
+                  "subject_performance_adjustment": -2,
+                  "top_five_finishers_with_verified_followup": 3,
+                  "top_five_verified_followup_records": 4
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -368,10 +442,12 @@
                   "opponents_with_verified_career_results": 15,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 5,
+                  "opponent_ordinary_achievements": 6,
                   "subject_finish": 4,
                   "subject_result_detail": "1:25.3 (クビ) / 38.1",
-                  "subject_performance_adjustment": 0
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 5,
+                  "top_five_verified_followup_records": 6
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -387,13 +463,15 @@
                 "reference_race_class": "MAIDEN",
                 "evidence": {
                   "opponents_checked": 12,
-                  "opponents_with_verified_career_results": 10,
+                  "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 4,
+                  "opponent_ordinary_achievements": 9,
                   "subject_finish": 4,
                   "subject_result_detail": "1:13.1 (１) / 37.6",
-                  "subject_performance_adjustment": 0
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 5,
+                  "top_five_verified_followup_records": 9
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -418,10 +496,12 @@
                   "opponents_with_verified_career_results": 8,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 7,
+                  "opponent_ordinary_achievements": 8,
                   "subject_finish": 9,
                   "subject_result_detail": "1:57.8 (４) / 40.4",
-                  "subject_performance_adjustment": -1
+                  "subject_performance_adjustment": -1,
+                  "top_five_finishers_with_verified_followup": 1,
+                  "top_five_verified_followup_records": 1
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -440,10 +520,12 @@
                   "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 3,
+                  "opponent_ordinary_achievements": 4,
                   "subject_finish": 12,
                   "subject_result_detail": "1:58.8 (３／４) / 40.3",
-                  "subject_performance_adjustment": -2
+                  "subject_performance_adjustment": -2,
+                  "top_five_finishers_with_verified_followup": 2,
+                  "top_five_verified_followup_records": 2
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -462,10 +544,12 @@
                   "opponents_with_verified_career_results": 6,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 1,
-                  "opponent_ordinary_achievements": 0,
+                  "opponent_ordinary_achievements": 4,
                   "subject_finish": 3,
                   "subject_result_detail": "1:58.4 (３) / 38.0",
-                  "subject_performance_adjustment": 0
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 5,
+                  "top_five_verified_followup_records": 9
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -475,19 +559,21 @@
               "race_summary": "4走前 7着 3番人気 2026年8月22日 中京 2歳新馬 ダート1800 良 10頭 8番 2:00.1 452kg 松若風馬 (55.0) 7-7-6-6 3F 43.5 マルカルーカス (4.3)",
               "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202603010220260822/3A",
               "opponent_level": {
-                "level": "低い",
-                "reason": "確認できた相手の上位実績が少なく、相手水準は低め。 対象馬は7着で、相手に対する実戦結果を反映した。",
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は7着で、相手に対する実戦結果を反映した。",
                 "evidence_status": "assessed",
                 "reference_race_class": "DEBUT",
                 "evidence": {
                   "opponents_checked": 9,
-                  "opponents_with_verified_career_results": 1,
+                  "opponents_with_verified_career_results": 6,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 0,
+                  "opponent_ordinary_achievements": 6,
                   "subject_finish": 7,
                   "subject_result_detail": "2:00.1 (９) / 43.5",
-                  "subject_performance_adjustment": -1
+                  "subject_performance_adjustment": -1,
+                  "top_five_finishers_with_verified_followup": 4,
+                  "top_five_verified_followup_records": 9
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -532,7 +618,9 @@
                   "opponent_ordinary_achievements": 3,
                   "subject_finish": 5,
                   "subject_result_detail": "1:22.4 (３／４) / 35.1",
-                  "subject_performance_adjustment": 0
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 0,
+                  "top_five_verified_followup_records": 0
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -548,13 +636,15 @@
                 "reference_race_class": "DEBUT",
                 "evidence": {
                   "opponents_checked": 5,
-                  "opponents_with_verified_career_results": 1,
+                  "opponents_with_verified_career_results": 5,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 1,
-                  "opponent_ordinary_achievements": 0,
+                  "opponent_ordinary_achievements": 2,
                   "subject_finish": 6,
                   "subject_result_detail": "1:37.7 (クビ) / 34.1",
-                  "subject_performance_adjustment": -1
+                  "subject_performance_adjustment": -1,
+                  "top_five_finishers_with_verified_followup": 5,
+                  "top_five_verified_followup_records": 9
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -579,10 +669,12 @@
                   "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 3,
+                  "opponent_ordinary_achievements": 5,
                   "subject_finish": 9,
                   "subject_result_detail": "1:55.6 (３) / 39.1",
-                  "subject_performance_adjustment": -1
+                  "subject_performance_adjustment": -1,
+                  "top_five_finishers_with_verified_followup": 4,
+                  "top_five_verified_followup_records": 4
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -593,18 +685,20 @@
               "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604060620261017/5F",
               "opponent_level": {
                 "level": "低い",
-                "reason": "確認できた相手の上位実績が少なく、相手水準は低め。 対象馬は6着で、相手に対する実戦結果を反映した。",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は6着で、相手に対する実戦結果を反映した。",
                 "evidence_status": "assessed",
                 "reference_race_class": "DEBUT",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 1,
+                  "opponents_with_verified_career_results": 10,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 0,
+                  "opponent_ordinary_achievements": 2,
                   "subject_finish": 6,
                   "subject_result_detail": "1:55.3 (２) / 40.1",
-                  "subject_performance_adjustment": -1
+                  "subject_performance_adjustment": -1,
+                  "top_five_finishers_with_verified_followup": 4,
+                  "top_five_verified_followup_records": 5
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -629,10 +723,12 @@
                   "opponents_with_verified_career_results": 15,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 10,
+                  "opponent_ordinary_achievements": 11,
                   "subject_finish": null,
                   "subject_result_detail": "",
-                  "subject_performance_adjustment": 0
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 1,
+                  "top_five_verified_followup_records": 1
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -642,19 +738,21 @@
               "race_summary": "2026年8月29日 中京 2歳新馬 芝1400 \r\n良 \r\n12頭 ビンチャリ",
               "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1007202603030320260829/00",
               "opponent_level": {
-                "level": "低い",
-                "reason": "確認できた相手の上位実績が少なく、相手水準は低め。 対象馬は7着で、相手に対する実戦結果を反映した。",
+                "level": "標準",
+                "reason": "相手に上級条件の上位実績、または複数の勝ち上がり・上位実績馬が確認できる。 対象馬は7着で、相手に対する実戦結果を反映した。",
                 "evidence_status": "assessed",
                 "reference_race_class": "DEBUT",
                 "evidence": {
                   "opponents_checked": 11,
-                  "opponents_with_verified_career_results": 1,
+                  "opponents_with_verified_career_results": 11,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 0,
+                  "opponent_ordinary_achievements": 4,
                   "subject_finish": 7,
                   "subject_result_detail": "1:24.0 (２ 1/2) / 34.9",
-                  "subject_performance_adjustment": -1
+                  "subject_performance_adjustment": -1,
+                  "top_five_finishers_with_verified_followup": 5,
+                  "top_five_verified_followup_records": 10
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -682,7 +780,9 @@
                   "opponent_ordinary_achievements": 4,
                   "subject_finish": 6,
                   "subject_result_detail": "1:26.0 (２) / 39.0",
-                  "subject_performance_adjustment": -1
+                  "subject_performance_adjustment": -1,
+                  "top_five_finishers_with_verified_followup": 2,
+                  "top_five_verified_followup_records": 2
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -692,10 +792,23 @@
               "race_summary": "2026年11月8日 京都 2歳新馬 芝1400 \r\n良 \r\n18頭 ルージュセレーノ",
               "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202605020620261108/A2",
               "opponent_level": {
-                "level": "評価材料不足",
-                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
-                "evidence_status": "insufficient_opponent_evidence",
-                "subject_finish": 3
+                "level": "標準",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は3着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 17,
+                  "opponents_with_verified_career_results": 8,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 2,
+                  "subject_finish": 3,
+                  "subject_result_detail": "1:20.9 (クビ) / 34.8",
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 5,
+                  "top_five_verified_followup_records": 5
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
             }
           ]
@@ -709,10 +822,23 @@
               "race_summary": "2026年11月30日 東京 2歳新馬 ダ1400 \r\n良 \r\n11頭 イチネンハナグミ",
               "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202605090620261130/0F",
               "opponent_level": {
-                "level": "評価材料不足",
-                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
-                "evidence_status": "insufficient_opponent_evidence",
-                "subject_finish": 2
+                "level": "標準",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は2着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 10,
+                  "opponents_with_verified_career_results": 6,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 0,
+                  "subject_finish": 2,
+                  "subject_result_detail": "1:27.6 (３ 1/2) / 36.9",
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 4,
+                  "top_five_verified_followup_records": 4
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
             }
           ]
@@ -735,10 +861,12 @@
                   "opponents_with_verified_career_results": 13,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 4,
+                  "opponent_ordinary_achievements": 5,
                   "subject_finish": 5,
                   "subject_result_detail": "1:26.8 (２ 1/2) / 38.2",
-                  "subject_performance_adjustment": 0
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 1,
+                  "top_five_verified_followup_records": 1
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -757,10 +885,12 @@
                   "opponents_with_verified_career_results": 15,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 0,
-                  "opponent_ordinary_achievements": 7,
+                  "opponent_ordinary_achievements": 9,
                   "subject_finish": 8,
                   "subject_result_detail": "1:26.1 (クビ) / 36.9",
-                  "subject_performance_adjustment": -1
+                  "subject_performance_adjustment": -1,
+                  "top_five_finishers_with_verified_followup": 2,
+                  "top_five_verified_followup_records": 2
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -779,10 +909,12 @@
                   "opponents_with_verified_career_results": 10,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 1,
-                  "opponent_ordinary_achievements": 4,
+                  "opponent_ordinary_achievements": 8,
                   "subject_finish": 6,
                   "subject_result_detail": "1:27.1 (ハナ) / 38.9",
-                  "subject_performance_adjustment": -1
+                  "subject_performance_adjustment": -1,
+                  "top_five_finishers_with_verified_followup": 4,
+                  "top_five_verified_followup_records": 8
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -804,7 +936,9 @@
                   "opponent_ordinary_achievements": 2,
                   "subject_finish": 3,
                   "subject_result_detail": "1:28.5 (１／２) / 39.3",
-                  "subject_performance_adjustment": 0
+                  "subject_performance_adjustment": 0,
+                  "top_five_finishers_with_verified_followup": 5,
+                  "top_five_verified_followup_records": 10
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -832,7 +966,9 @@
                   "opponent_ordinary_achievements": 3,
                   "subject_finish": 10,
                   "subject_result_detail": "1:22.7 (クビ) / 35.3",
-                  "subject_performance_adjustment": -2
+                  "subject_performance_adjustment": -2,
+                  "top_five_finishers_with_verified_followup": 0,
+                  "top_five_verified_followup_records": 0
                 },
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
@@ -842,10 +978,23 @@
               "race_summary": "2026年11月23日 東京 2歳新馬 芝1400 \r\n良 \r\n13頭 ヴォラーレジャン",
               "race_url": "https://sp.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005202605060620261123/93",
               "opponent_level": {
-                "level": "評価材料不足",
-                "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
-                "evidence_status": "insufficient_opponent_evidence",
-                "subject_finish": 7
+                "level": "低い",
+                "reason": "相手に勝ち上がり実績はあるが、上級条件での実績は限定的。 対象馬は7着で、相手に対する実戦結果を反映した。",
+                "evidence_status": "assessed",
+                "reference_race_class": "DEBUT",
+                "evidence": {
+                  "opponents_checked": 12,
+                  "opponents_with_verified_career_results": 5,
+                  "opponent_elite_achievements": 0,
+                  "opponent_strong_achievements": 0,
+                  "opponent_ordinary_achievements": 1,
+                  "subject_finish": 7,
+                  "subject_result_detail": "1:24.2 (１) / 34.5",
+                  "subject_performance_adjustment": -1,
+                  "top_five_finishers_with_verified_followup": 2,
+                  "top_five_verified_followup_records": 2
+                },
+                "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
             }
           ]

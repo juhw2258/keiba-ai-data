@@ -204,6 +204,7 @@ def split_reference_horse_history(
             "result_summary": run.get("result_summary", ""),
             "race_result_url": run.get("race_result_url"),
             "date": run_date.isoformat(),
+            "jra_profile_history_verified": True,
         }
         if run_date < race_date and run.get("race_result_url"):
             if not is_non_start_result(record):

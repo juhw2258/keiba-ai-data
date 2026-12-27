@@ -1,0 +1,92 @@
+name: JRA opponent-level analysis only
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/opponent_only_input.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jra-opponent-only
+  cancel-in-progress: false
+
+jobs:
+  opponent-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Restore JRA page cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/jra
+          key: jra-pages-${{ runner.os }}-opponent-only-${{ github.run_id }}
+          restore-keys: |
+            jra-pages-${{ runner.os }}-
+          save-always: true
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Collect official JRA histories for target race
+        run: |
+          python - <<'PY'
+          import json, subprocess, sys
+          with open("data/opponent_only_input.json", encoding="utf-8") as f:
+              data = json.load(f)
+          command = [
+              sys.executable, "scripts/jra_week_collector.py",
+              "--date", str(data["date"]),
+              "--venue", str(data["venue"]),
+              "--race-number", str(data["race_number"]),
+              "--history-limit", "4",
+              "--workers", "6",
+              "--delay", "0.75",
+              "--cache-dir", ".cache/jra",
+              "--output", "jra_week_data.json",
+          ]
+          if data.get("cname"):
+              command.extend(["--cname", str(data["cname"])])
+          subprocess.run(command, check=True)
+          PY
+      - name: Verify pasted race card against official JRA data
+        run: >-
+          python scripts/jra_manual_input.py
+          --source jra_week_data.json
+          --input data/opponent_only_input.json
+          --output jra_week_data_verified.json
+          --workouts-output jra_unused_workouts.json
+          --observations-output jra_unused_observations.json
+      - name: Track four-run reference races and relevant opponents
+        run: >-
+          python scripts/jra_opponent_tracker.py
+          --source jra_week_data_verified.json
+          --output jra_opponent_data.json
+          --history-limit 4
+          --delay 0.75
+          --workers 6
+          --cache-dir .cache/jra
+      - name: Score deduplicated reference-race levels
+        run: >-
+          python scripts/jra_opponent_scoring.py
+          --input jra_opponent_data.json
+          --source jra_week_data_verified.json
+          --output jra_opponent_scored.json
+      - name: Upload stage-2 evidence only
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-opponent-only-${{ github.run_id }}
+          path: |
+            jra_week_data_verified.json
+            jra_opponent_data.json
+            jra_opponent_scored.json
+          if-no-files-found: error
+          retention-days: 30

@@ -1,6 +1,8 @@
 import sys
 import unittest
 import requests
+import json
+import time
 from unittest.mock import MagicMock
 from tempfile import TemporaryDirectory
 from pathlib import Path
@@ -8,7 +10,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from jra_client import JRAClient, jra_action_url, parse_corner_order, parse_race_metrics
+from jra_client import JRAClient, jra_action_url, parse_corner_order, parse_race_metrics, schedule_cache_contains_date
 from jra_opponent_scoring import class_tier
 
 
@@ -397,6 +399,108 @@ class JRARaceMetricsTests(unittest.TestCase):
         self.assertFalse(metrics["lap_data_verified"])
         self.assertIsNone(metrics["pace_shape"])
         self.assertIsNone(metrics["early_late_delta"])
+
+
+class HistoricalScheduleCacheTests(unittest.TestCase):
+    @staticmethod
+    def schedule(date="20261227", cname_date="20261227", include_race=True):
+        races = (
+            [{"para_sp": f"sw01dde1006202605080820{cname_date}/BB"}]
+            if include_race else []
+        )
+        return {"kaisai_info": [{"kaisai_ymd": date, "race": races}]}
+
+    def test_schedule_cache_date_requires_exact_server_issued_race_cname(self):
+        self.assertTrue(schedule_cache_contains_date(
+            self.schedule(), "20261227"
+        ))
+        self.assertFalse(schedule_cache_contains_date(
+            self.schedule(date="20261220"), "20261227"
+        ))
+        self.assertFalse(schedule_cache_contains_date(
+            self.schedule(include_race=False), "20261227"
+        ))
+        self.assertFalse(schedule_cache_contains_date(
+            self.schedule(cname_date="20261220"), "20261227"
+        ))
+        self.assertFalse(schedule_cache_contains_date(
+            self.schedule(), "not-a-date"
+        ))
+
+    def test_historical_exact_date_can_reuse_expired_official_schedule_cache(self):
+        with TemporaryDirectory() as cache:
+            client = JRAClient(delay_seconds=0, cache_dir=cache)
+            cname = "pw01iwtS3/CD"
+            url = "https://sp.jra.jp/JRADB/accessJ.html"
+            path = client._cache_path(url + "?POST_CNAME=" + cname)
+            data = self.schedule()
+            path.write_text(json.dumps({
+                "fetched_at": time.time() - 3600,
+                "data": data,
+            }), encoding="utf-8")
+            client.session.post = MagicMock(side_effect=AssertionError("network should not be called"))
+            result = client.post_json_cname(
+                "accessJ.html", cname, required_date="20261227"
+            )
+            self.assertEqual(result, data)
+            client.session.post.assert_not_called()
+            self.assertEqual(client.cache_hits, 1)
+
+    def test_expired_schedule_cache_without_requested_date_is_not_reused(self):
+        with TemporaryDirectory() as cache:
+            client = JRAClient(delay_seconds=0, cache_dir=cache)
+            cname = "pw01iwtS3/CD"
+            url = "https://sp.jra.jp/JRADB/accessJ.html"
+            path = client._cache_path(url + "?POST_CNAME=" + cname)
+            path.write_text(json.dumps({
+                "fetched_at": time.time() - 3600,
+                "data": self.schedule(date="20261220"),
+            }), encoding="utf-8")
+            response = MagicMock()
+            response.json.return_value = self.schedule()
+            response.raise_for_status.return_value = None
+            client.session.post = MagicMock(return_value=response)
+            result = client.post_json_cname(
+                "accessJ.html", cname, required_date="20261227"
+            )
+            self.assertEqual(result, self.schedule())
+            client.session.post.assert_called_once()
+            self.assertEqual(client.network_requests, 1)
+
+    def test_expired_schedule_without_race_card_cname_is_not_reused(self):
+        with TemporaryDirectory() as cache:
+            client = JRAClient(delay_seconds=0, cache_dir=cache)
+            cname = "pw01iwtS3/CD"
+            url = "https://sp.jra.jp/JRADB/accessJ.html"
+            path = client._cache_path(url + "?POST_CNAME=" + cname)
+            path.write_text(json.dumps({
+                "fetched_at": time.time() - 3600,
+                "data": self.schedule(include_race=False),
+            }), encoding="utf-8")
+            response = MagicMock()
+            response.json.return_value = self.schedule()
+            response.raise_for_status.return_value = None
+            client.session.post = MagicMock(return_value=response)
+            client.post_json_cname(
+                "accessJ.html", cname, required_date="20261227"
+            )
+            client.session.post.assert_called_once()
+
+    def test_fresh_schedule_cache_remains_usable_for_normal_live_requests(self):
+        with TemporaryDirectory() as cache:
+            client = JRAClient(delay_seconds=0, cache_dir=cache)
+            cname = "pw01iwtS3/CD"
+            url = "https://sp.jra.jp/JRADB/accessJ.html"
+            path = client._cache_path(url + "?POST_CNAME=" + cname)
+            data = self.schedule(date="20261220")
+            path.write_text(json.dumps({
+                "fetched_at": time.time(),
+                "data": data,
+            }), encoding="utf-8")
+            client.session.post = MagicMock(side_effect=AssertionError("fresh cache should be used"))
+            result = client.post_json_cname("accessJ.html", cname)
+            self.assertEqual(result, data)
+            client.session.post.assert_not_called()
 
 
 if __name__ == "__main__":

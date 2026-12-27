@@ -37,6 +37,96 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         self.assertEqual(result["evidence"]["top_five_finishers_with_verified_followup"], 5)
         self.assertEqual(result["evidence"]["top_five_verified_followup_records"], 5)
 
+    def test_all_five_next_start_names_and_finishes_are_exposed_in_analysis(self):
+        field = [
+            {"finish": str(pos), "horse_name": f"Rival{pos}", "result_detail": f"1:35.{pos}"}
+            for pos in range(1, 6)
+        ] + [{"finish": "6", "horse_name": "Target", "result_detail": "1:36.0"}]
+        top5 = [
+            {
+                "finish": str(pos),
+                "horse_name": f"Rival{pos}",
+                "career_tracking_status": "found",
+                "next_starts": [{
+                    "date": f"2026-11-0{pos}",
+                    "race_summary": f"2026年11月{pos}日 東京 {pos}勝クラス",
+                    "result_summary": f"{pos}着",
+                    "jra_profile_history_verified": True,
+                }],
+            }
+            for pos in range(5, 0, -1)
+        ]
+        result = levels.assess({
+            "race_summary": "2026年10月18日 京都 2歳未勝利",
+            "field": field,
+            "top5_followup": top5,
+        }, "Target")
+        details = result["top_five_followup"]
+        self.assertEqual([row["finish"] for row in details], [1, 2, 3, 4, 5])
+        for position, row in enumerate(details, 1):
+            self.assertEqual(row["horse_name"], f"Rival{position}")
+            self.assertEqual(row["next_start_race_name"], f"2026年11月{position}日 東京 {position}勝クラス")
+            self.assertEqual(row["next_start_finish"], position)
+            self.assertEqual(row["followup_status"], "verified")
+        self.assertIn("Rival1", result["followup_analysis"])
+        self.assertIn("Rival5", result["reason"])
+
+    def test_no_later_start_and_unverified_followup_are_not_conflated(self):
+        reference = {
+            "field": [
+                {"finish": str(pos), "horse_name": f"Rival{pos}"}
+                for pos in range(1, 6)
+            ] + [{"finish": "6", "horse_name": "Target"}],
+            "top5_followup": [
+                {"finish": "1", "horse_name": "Rival1",
+                 "career_tracking_status": "no_later_start_in_profile_history",
+                 "next_starts": []},
+                {"finish": "2", "horse_name": "Rival2",
+                 "career_tracking_status": "profile_fetch_failed",
+                 "next_starts": []},
+            ],
+        }
+        details = levels.top_five_followup_summary(reference)
+        self.assertEqual(details[0]["followup_status"], "no_later_start_in_profile_history")
+        self.assertEqual(details[1]["followup_status"], "profile_fetch_failed")
+        self.assertEqual(details[0]["next_start_race_name"], None)
+        self.assertEqual(details[1]["next_start_finish"], None)
+
+    def test_stage2_build_carries_top_five_followup_into_saved_past_run(self):
+        reference_url = "https://jra.jp/result?CNAME=REFERENCE-1"
+        ranking = {"races": [{
+            "race_title": "2歳未勝利", "ranking": [{
+                "horse_number": 6, "horse_name": "Target",
+                "past_runs": [{"race_summary": "2026年10月18日 京都 2歳未勝利",
+                               "race_url": reference_url}],
+            }],
+        }]}
+        field = [
+            {"finish": str(pos), "horse_name": f"Rival{pos}", "result_detail": "1:10.0"}
+            for pos in range(1, 6)
+        ] + [{"finish": "6", "horse_name": "Target", "result_detail": "1:10.5"}]
+        top5 = [{
+            "finish": str(pos), "horse_name": f"Rival{pos}",
+            "career_tracking_status": "found",
+            "next_starts": [{
+                "date": f"2026-11-0{pos}",
+                "race_summary": f"2026年11月{pos}日 東京 1勝クラス",
+                "result_summary": f"{pos}着",
+                "jra_profile_history_verified": True,
+            }],
+        } for pos in range(1, 6)]
+        opponent_data = {"reference_races": [{
+            "race_url": reference_url,
+            "race_summary": "2026年10月18日 京都 2歳未勝利",
+            "field": field, "top5_followup": top5,
+        }]}
+        result = levels.build(ranking, opponent_data)
+        assessment = result["races"][0]["horses"][0]["past_races"][0]["opponent_level"]
+        self.assertEqual(len(assessment["top_five_followup"]), 5)
+        self.assertEqual(assessment["top_five_followup"][0]["horse_name"], "Rival1")
+        self.assertEqual(assessment["top_five_followup"][0]["next_start_finish"], 1)
+        self.assertIn("次走実績:", assessment["followup_analysis"])
+
     def test_jra_profile_history_is_accepted_when_official_result_page_enrichment_is_unneeded(self):
         row = {
             "next_starts": [{

@@ -218,6 +218,8 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
             "level": "評価材料不足",
             "reason": "JRA公式の参考レース結果・出走馬情報を確認できていない。",
             "evidence_status": "missing",
+            "top_five_followup": [],
+            "followup_analysis": "参考レース自体を確認できていないため、上位5頭と次走実績は判定できない。",
         }
 
     field = [dict(row) for row in (reference.get("field") or [])]

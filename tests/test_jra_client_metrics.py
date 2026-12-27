@@ -405,7 +405,7 @@ class HistoricalScheduleCacheTests(unittest.TestCase):
     @staticmethod
     def schedule(date="20261227", cname_date="20261227", include_race=True):
         races = (
-            [{"para_sp": f"sw01dde1006202605080820{cname_date}/BB"}]
+            [{"para_sp": f"sw01dde10062026050801{cname_date}/BB"}]
             if include_race else []
         )
         return {"kaisai_info": [{"kaisai_ymd": date, "race": races}]}

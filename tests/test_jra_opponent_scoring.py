@@ -675,6 +675,29 @@ class OpponentScoringTests(unittest.TestCase):
             result["relevant_4_5_career_evidence"][0]["followup_result"]["race_summary"], "GⅢ"
         )
 
+    def test_empty_unified_top_five_falls_back_to_legacy_top_three_scoring(self):
+        race = {
+            "race_summary": "ローズS GⅡ",
+            "field": [
+                {"finish": "1", "horse_name": "A", "prior_races": []},
+                {"finish": "2", "horse_name": "B", "prior_races": []},
+                {"finish": "3", "horse_name": "C", "prior_races": []},
+            ],
+            "top5_followup": [],
+            "top3_followup": [{
+                "finish": "1", "horse_name": "A",
+                "next_starts": [{
+                    "date": "2026-11-01", "race_summary": "GⅠ 秋華賞",
+                    "result_summary": "1着",
+                }],
+            }],
+        }
+        result = scoring.score_reference_race(race)
+        self.assertEqual(
+            result["top3_career_evidence"][0]["followup_result"]["race_summary"],
+            "GⅠ 秋華賞",
+        )
+
     def test_top_three_verified_no_later_start_uses_tracker_career_status(self):
         race = {
             "race_summary": "2歳新馬",

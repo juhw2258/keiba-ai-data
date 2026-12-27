@@ -504,7 +504,7 @@ jobs:
           retention-days: 30
 
       - name: Save JRA cache even after failed tracking
-        if: always() && steps.jra-cache-restore.outputs.cache-hit != 'true'
+        if: always() && steps.jra-cache-restore.outcome == 'success' && steps.jra-cache-restore.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: .cache/jra

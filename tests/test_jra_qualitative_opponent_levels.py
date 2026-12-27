@@ -88,6 +88,21 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         self.assertIn("Rival1", result["followup_analysis"])
         self.assertIn("Rival5", result["reason"])
 
+    def test_dead_heat_positions_preserve_every_finisher_through_fifth(self):
+        reference = {"top5_followup": [
+            {"finish": "5", "horse_name": "Fifth"},
+            {"finish": "2", "horse_name": "SecondB"},
+            {"finish": "1", "horse_name": "Winner"},
+            {"finish": "2", "horse_name": "SecondA"},
+            {"finish": "4", "horse_name": "Fourth"},
+        ]}
+        rows = levels.top_five_followup_summary(reference)
+        self.assertEqual([row["finish"] for row in rows], [1, 2, 2, 4, 5])
+        self.assertEqual(
+            [row["horse_name"] for row in rows],
+            ["Winner", "SecondB", "SecondA", "Fourth", "Fifth"],
+        )
+
     def test_missing_reference_race_explicitly_reports_unavailable_top_five(self):
         result = levels.assess(None, "Target")
         self.assertEqual(result["evidence_status"], "missing")

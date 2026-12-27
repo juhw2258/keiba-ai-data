@@ -296,6 +296,7 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
             [row["race_result_url"] for row in subsequent],
             ["next1", "next2", "next3"],
         )
+        self.assertTrue(all(row.get("jra_profile_history_verified") is True for row in subsequent))
 
 
     def test_reference_identity_uses_cname_across_jra_host_variants(self):

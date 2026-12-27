@@ -9,6 +9,7 @@ with an independent polite request interval per worker. HTML is cached on disk.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import threading
@@ -44,6 +45,67 @@ def reference_race_key(url: str | None) -> str:
     if cname:
         return f"CNAME:{cname}"
     return raw
+
+
+
+class ParsedRaceResultCache:
+    """Persist parsed, immutable JRA race-result payloads to avoid reparsing HTML."""
+
+    SCHEMA_VERSION = 1
+
+    def __init__(self, cache_dir: str | Path, ttl_seconds: int = 30 * 24 * 60 * 60):
+        self.root = Path(cache_dir) / "parsed-race-results-v1"
+        self.ttl_seconds = ttl_seconds
+        self._lock = threading.Lock()
+        self.hits = 0
+        self.misses = 0
+
+    def path_for_url(self, url: str) -> Path:
+        canonical_key = reference_race_key(url) or str(url)
+        digest = hashlib.sha256(canonical_key.encode("utf-8")).hexdigest()
+        return self.root / f"{digest}.json"
+
+    def get(self, url: str, loader):
+        path = self.path_for_url(url)
+        canonical_key = reference_race_key(url) or str(url)
+        now = time.time()
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            fetched_at = float(payload.get("fetched_at", 0))
+            if (
+                payload.get("schema_version") == self.SCHEMA_VERSION
+                and payload.get("canonical_key") == canonical_key
+                and now - fetched_at <= self.ttl_seconds
+                and payload.get("result") is not None
+            ):
+                with self._lock:
+                    self.hits += 1
+                return payload["result"]
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+
+        with self._lock:
+            self.misses += 1
+        result = loader()
+        if result is not None:
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                payload = {
+                    "schema_version": self.SCHEMA_VERSION,
+                    "canonical_key": canonical_key,
+                    "fetched_at": now,
+                    "result": result,
+                }
+                temporary = path.with_suffix(f".{threading.get_ident()}.tmp")
+                temporary.write_text(
+                    json.dumps(payload, ensure_ascii=False),
+                    encoding="utf-8",
+                )
+                temporary.replace(path)
+            except (OSError, TypeError, ValueError):
+                # The official result remains usable even if a local cache write fails.
+                pass
+        return result
 
 
 def profile_contains_reference_race(history: list[dict], reference_url: str) -> bool:

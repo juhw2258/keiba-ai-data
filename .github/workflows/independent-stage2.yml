@@ -183,8 +183,10 @@ jobs:
               --cache-dir .cache/jra \
               --output jra_opponent_data_stage2.json; then
               if python - <<'PY'
-          import json, re
+          import json, re, sys
           from pathlib import Path
+          sys.path.insert(0, "scripts")
+          from jra_opponent_tracker import audit_top_five_followups
 
           data = json.loads(Path("jra_opponent_data_stage2.json").read_text(encoding="utf-8"))
           references = data.get("reference_races") or []
@@ -250,10 +252,14 @@ jobs:
                               "target_date_cutoff": cutoff,
                           })
 
+          top5_audit = audit_top_five_followups(references)
           valid = (
               fetched == expected and len(references) == fetched
               and not failures and profile_failures == 0
               and not roster_errors and not date_errors
+              and not top5_audit["errors"]
+              and top5_entries == top5_audit["entries"]
+              and later_start_records == top5_audit["later_start_records"]
           )
           summary = {
               "tracker_validation": "PASS" if valid else "RETRY",
@@ -262,7 +268,11 @@ jobs:
               "reference_failures": len(failures),
               "horse_profile_failures": profile_failures,
               "top5_followup_entries": top5_entries,
+              "top5_expected_entries": top5_audit["expected_entries"],
+              "top5_entries_with_later_starts": top5_audit["entries_with_later_starts"],
               "top5_later_start_records": later_start_records,
+              "top5_status_counts": top5_audit["status_counts"],
+              "top5_audit_errors": top5_audit["errors"][:5],
               "top5_roster_errors": roster_errors[:3],
               "top5_date_or_source_errors": date_errors[:3],
           }

@@ -190,14 +190,14 @@ def parse_race_metrics(page_text: str) -> dict:
 
 def schedule_cache_contains_date(data: dict, target_date: str) -> bool:
     """Return true only when cached official schedule has a server-issued race CNAME for this date."""
-    if not isinstance(data, dict) or not re.fullmatch(r"20\\d{6}", str(target_date or "")):
+    if not isinstance(data, dict) or not re.fullmatch(r"20\d{6}", str(target_date or "")):
         return False
     for meeting in data.get("kaisai_info", []) or []:
         if str(meeting.get("kaisai_ymd") or "") != str(target_date):
             continue
         for race in meeting.get("race", []) or []:
             cname = str(race.get("para_sp") or "").strip()
-            dates = re.findall(r"20\\d{6}", cname)
+            dates = re.findall(r"20\d{6}", cname)
             if (
                 cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd"))
                 and dates and dates[-1] == str(target_date)
@@ -407,7 +407,7 @@ class JRAClient:
         paths = {"accessJ.html", "accessL.html"}
         if endpoint not in paths or not re.fullmatch(r"[A-Za-z0-9/]+", cname):
             raise ValueError(f"Unsupported JRA JSON request: {endpoint}")
-        if required_date is not None and not re.fullmatch(r"20\\d{6}", str(required_date)):
+        if required_date is not None and not re.fullmatch(r"20\d{6}", str(required_date)):
             raise ValueError(f"Invalid required JRA schedule date: {required_date}")
         hosts = ("sp.jra.jp", "www.jra.go.jp", "app.jra.jp")
         ttl_seconds = 120

@@ -56,7 +56,7 @@ class IndependentPredictionIsolationTests(unittest.TestCase):
         self.assertIn("timeout --signal=TERM --kill-after=15s 10m", workflow)
         self.assertIn("actions/cache/restore@v4", workflow)
         self.assertIn("actions/cache/save@v4", workflow)
-        self.assertIn("if: always() && steps.jra-cache-restore.outputs.cache-hit != 'true'", workflow)
+        self.assertIn("if: always() && steps.jra-cache-restore.outcome == 'success' && steps.jra-cache-restore.outputs.cache-hit != 'true'", workflow)
         self.assertNotIn("save-always: true", workflow)
         self.assertIn("top5_followup", workflow)
         self.assertIn("jra_profile_history_verified", workflow)

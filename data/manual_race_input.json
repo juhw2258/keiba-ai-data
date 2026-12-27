@@ -1,80 +1,101 @@
 {
   "date": "2026-12-27",
   "venue": "中山",
-  "race_number": 3,
-  "race_title": "2歳未勝利",
+  "race_number": 11,
+  "race_title": "第71回 有馬記念",
   "conditions": {
     "surface": "芝",
-    "distance_m": 1200,
+    "distance_m": 2500,
     "going": "稍重",
     "weather": "晴",
-    "class": "2歳未勝利"
+    "class": "3歳以上オープン"
   },
   "ranking_only": true,
   "runners": [
     {
       "horse_number": 1,
-      "horse_name": "カームラディアンス"
+      "horse_name": "クロワデュノール"
     },
     {
       "horse_number": 2,
-      "horse_name": "ゼーゲルン"
+      "horse_name": "ダノンデサイル"
     },
     {
       "horse_number": 3,
-      "horse_name": "ソーンブッシュ"
+      "horse_name": "エコロディノス"
     },
     {
       "horse_number": 4,
-      "horse_name": "ジョワリヴレ"
+      "horse_name": "アドマイヤテラ"
     },
     {
       "horse_number": 5,
-      "horse_name": "マホロ"
+      "horse_name": "ファミリータイム"
     },
     {
       "horse_number": 6,
-      "horse_name": "ハットキャッツアイ"
+      "horse_name": "ヴェルテンベルク"
     },
     {
       "horse_number": 7,
-      "horse_name": "ブランカバローズ"
+      "horse_name": "コスモキュランダ"
     },
     {
       "horse_number": 8,
-      "horse_name": "サンヴァンガード"
+      "horse_name": "メイショウタバル"
     },
     {
       "horse_number": 9,
-      "horse_name": "ファイナルチューブ"
+      "horse_name": "スティンガーグラス"
     },
     {
       "horse_number": 10,
-      "horse_name": "パーフェクトゲーム"
+      "horse_name": "マスカレードボール"
     },
     {
       "horse_number": 11,
-      "horse_name": "フェロックス"
+      "horse_name": "レガレイラ"
     },
     {
       "horse_number": 12,
-      "horse_name": "メジェグレイス"
+      "horse_name": "ヘデントール"
     },
     {
       "horse_number": 13,
-      "horse_name": "エリーオブロンドン"
+      "horse_name": "ロブチェン"
     },
     {
       "horse_number": 14,
-      "horse_name": "シーラーステート"
+      "horse_name": "ジュウリョクピエロ"
     },
     {
       "horse_number": 15,
-      "horse_name": "キャリングユー"
+      "horse_name": "バステール"
     },
     {
       "horse_number": 16,
-      "horse_name": "ラスティレッド"
+      "horse_name": "ゴリアット"
     }
-  ]
+  ],
+  "market": {
+    "source": "user_supplied_fixed_odds_2026-12-27_14:44",
+    "horses": {
+      "1": 4,
+      "2": 5.1,
+      "3": 85.7,
+      "4": 77.3,
+      "5": 36.9,
+      "6": 91.5,
+      "7": 53.8,
+      "8": 9.1,
+      "9": 89,
+      "10": 6.8,
+      "11": 5.9,
+      "12": 86.1,
+      "13": 9.6,
+      "14": 20.2,
+      "15": 20,
+      "16": 12.8
+    }
+  }
 }

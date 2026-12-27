@@ -346,6 +346,7 @@ def enrich_horse_runs_with_official_results(horses: list[dict], run_key: str, re
             run["official_result_verified"] = True
             run["official_result_status"] = "verified"
             run["official_race_title"] = result_page.get("title", "")
+            run["official_race_name"] = result_page.get("race_name", "")
             verified += 1
     return verified
 

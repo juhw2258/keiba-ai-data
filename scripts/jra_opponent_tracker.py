@@ -190,6 +190,11 @@ def audit_top_five_followups(reference_results: list[dict]) -> dict:
                 key = reference_race_key(url)
                 if start.get("jra_profile_history_verified") is not True:
                     add_error(reference, horse, "followup_source_not_jra_profile_verified")
+                if needs_followup_enrichment(start) and start.get("official_result_verified") is not True:
+                    add_error(
+                        reference, horse, "followup_result_enrichment_incomplete",
+                        race_url=url,
+                    )
                 if not key:
                     add_error(reference, horse, "followup_result_url_missing")
                 elif key in seen:

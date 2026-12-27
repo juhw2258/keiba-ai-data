@@ -13,13 +13,13 @@
 1. `data/stage2_request.json` の `date`、`venue`、`race_number` を対象レースに合わせる。
 2. 同じレースを再実行する場合も、`request_id` を毎回新しい英数字・ハイフン等の値に変更する。
 3. `systemize/new-oakes-12-stage-output` ブランチへコミットする。ファイル更新を契機に `independent-stage2.yml` が起動する。
-4. Actions の `Independent prediction Stage 2 on-demand` から手動実行する場合も、対象レースと一意な request ID を指定する。
+4. Actions の `Independent prediction Stage 2 on-demand` から手動実行する場合は対象レースを指定し、GitHub run ID を request ID として使用する。
 
 ## 起動・再試行・時間制限
 
 - 開始時に Request ID、対象レース、GitHub run ID、起動イベントを Step Summary に記録する。
 - 対象レースと近4走の取得は既存の一時的エラー再試行を維持する。
-- 過去対戦追跡は最大3回。失敗した取得結果を同一実行内のJRAキャッシュに残し、次の試行で再利用する。
+- 過去対戦追跡は最大3回。各試行で取得済みのページを同一実行内のJRAキャッシュに残し、次の試行で再利用する。
 - 各追跡試行は10分で打ち切り、再試行の間隔を10秒・20秒とする。
 - Job 全体の上限は40分。各試行の上限と再試行回数がJob全体の上限を超えないようにする。
 - 取得対象や評価基準を、速度目的で削らない。

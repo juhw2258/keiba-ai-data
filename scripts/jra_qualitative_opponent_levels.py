@@ -66,11 +66,23 @@ def race_tier(summary: object) -> str:
 
 
 def verified_results(row: dict) -> list[dict]:
+    """Use only JRA-origin history rows or explicitly matched official result pages."""
     return [
         item for item in (row.get("next_starts") or [])
-        if item.get("official_result_verified") is True
+        if item.get("jra_profile_history_verified") is True
+        or item.get("official_result_verified") is True
         or item.get("official_result_status") == "verified"
     ]
+
+
+def followup_rows_for_assessment(reference: dict) -> list[dict]:
+    """Prefer the unified 1st-5th evidence; support older tracker artifacts."""
+    if "top5_followup" in reference:
+        return list(reference.get("top5_followup") or [])
+    return (
+        list(reference.get("top3_followup") or [])
+        + list(reference.get("relevant_4_5_followup") or [])
+    )
 
 
 def verified_prior_results(row: dict) -> list[dict]:
@@ -127,10 +139,9 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
         }
 
     field = [dict(row) for row in (reference.get("field") or [])]
-    # Top-three and relevant 4th/5th career results are collected in dedicated
-    # official-result sections; merge them by exact horse identity before
-    # assessing rival quality so profile date stubs cannot hide verified form.
-    followup_rows = list(reference.get("top3_followup") or []) + list(reference.get("relevant_4_5_followup") or [])
+    # Merge the unified first-five follow-up evidence by exact horse identity.
+    # Legacy tracker artifacts without top5_followup retain the old two-list path.
+    followup_rows = followup_rows_for_assessment(reference)
     for followup in followup_rows:
         name = normalized_name(followup.get("horse_name"))
         matches = [row for row in field if normalized_name(row.get("horse_name")) == name]
@@ -209,6 +220,16 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
             "subject_finish": pos,
             "subject_result_detail": subject.get("result_detail"),
             "subject_performance_adjustment": adjustment,
+            "top_five_finishers_with_verified_followup": sum(
+                1 for row in followup_rows_for_assessment(reference)
+                if finish_position(row.get("finish")) in (1, 2, 3, 4, 5)
+                and bool(verified_results(row))
+            ),
+            "top_five_verified_followup_records": sum(
+                len(verified_results(row))
+                for row in followup_rows_for_assessment(reference)
+                if finish_position(row.get("finish")) in (1, 2, 3, 4, 5)
+            ),
         },
         "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。",
     }

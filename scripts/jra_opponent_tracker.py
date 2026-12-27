@@ -563,10 +563,17 @@ def main():
                 clients.append(thread_state.client)
         return thread_state.client
 
+    parsed_result_cache = ParsedRaceResultCache(args.cache_dir)
+
+    def get_race_result(url):
+        return parsed_result_cache.get(
+            url, lambda: get_client().race_result(url)
+        )
+
     def fetch_race(reference):
         url = reference["url"]
         try:
-            result = get_client().race_result(url)
+            result = get_race_result(url)
             return {
                 "reference": reference,
                 "race_date": parse_jra_date(reference["race_summary"]),
@@ -870,7 +877,7 @@ def main():
 
     def fetch_result_page(url):
         try:
-            return url, get_client().race_result(url), None
+            return url, get_race_result(url), None
         except Exception as exc:
             return url, None, str(exc)
 
@@ -990,6 +997,8 @@ def main():
         "followup_result_pages_requested": len(followup_urls),
         "official_result_pages_parsed": len(result_pages),
         "cache_hits": cache_hits,
+        "parsed_result_cache_hits": parsed_result_cache.hits,
+        "parsed_result_cache_misses": parsed_result_cache.misses,
         "network_requests": network_requests,
         "elapsed_seconds": elapsed,
         "failures": failures,
@@ -1003,6 +1012,7 @@ def main():
         "top3_entries_with_next_start", "top3_entries_without_later_start_in_profile_history",
         "top3_entries_with_profile_error", "relevant_4_5_entries",
         "relevant_4_5_entries_with_later_start", "next_start_records", "relevant_4_5_next_start_records", "prior_race_records", "prior_race_records_scoreable", "prior_candidate_record_count", "prior_non_start_records_removed", "horse_profile_failures", "cache_hits",
+        "parsed_result_cache_hits", "parsed_result_cache_misses",
         "network_requests", "elapsed_seconds"
     ]} | {"failures": len(failures), "output": args.output}, ensure_ascii=False, indent=2))
 

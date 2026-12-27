@@ -1,13 +1,77 @@
 {
   "schema_version": "1.0.0",
   "source": "JRA official pre-race predictions joined to official results",
-  "updated_at": "2026-12-22T09:59:49.573835+00:00",
-  "races": [],
-  "new_races_added": 0,
-  "skipped": [
+  "updated_at": "2026-12-27T17:28:33.527798+00:00",
+  "races": [
     {
-      "race": "2026-12-27|阪神|3",
-      "reason": "result_not_published"
+      "race_key": "2026-12-27|阪神|3",
+      "date": "2026-12-27",
+      "venue": "阪神",
+      "race_number": 3,
+      "prediction_created_at": "2026-12-26T22:13:58.797849+00:00",
+      "scores": [
+        68.7,
+        59.6,
+        55.8,
+        55.2,
+        54.8,
+        54.1,
+        53.6,
+        51.1,
+        50.5,
+        49.6,
+        48.7,
+        42.4,
+        42.4,
+        41.2,
+        30.3
+      ],
+      "horse_numbers": [
+        14,
+        13,
+        7,
+        8,
+        15,
+        3,
+        4,
+        1,
+        5,
+        10,
+        12,
+        6,
+        2,
+        9,
+        11
+      ],
+      "horse_names": [
+        "ヴェレアモー",
+        "アンドロニクス",
+        "ピーターバローズ",
+        "トレヴァンクール",
+        "フレアクラウン",
+        "ルージュアルシーヴ",
+        "キャナルタウン",
+        "ブブカ",
+        "エコロリンド",
+        "シャーロットタウン",
+        "マサノブルスカイ",
+        "サイトゥン",
+        "ノトコンゴウ",
+        "ジョン",
+        "エコロゼノ"
+      ],
+      "winner_index": 1,
+      "top3_indices": [
+        1,
+        0,
+        10
+      ],
+      "winner_horse_name": "アンドロニクス",
+      "result_top3_complete": true,
+      "field_complete": true,
+      "source": "JRA official race result"
     }
-  ]
+  ],
+  "new_races_added": 1,
+  "skipped": []
 }

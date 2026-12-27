@@ -286,11 +286,12 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
             {"race_summary": "2026年10月18日 京都 2歳未勝利", "result_summary": "1着", "race_result_url": "reference"},
             {"race_summary": "2026年10月25日 京都 2歳未勝利", "result_summary": "取消", "race_result_url": "scratch"},
         ]
+        from datetime import timedelta
         expected = []
         for index in range(10):
-            day = 1 + index * 7
+            run_date = date(2026, 10, 25) + timedelta(days=index * 5)
             history.append({
-                "race_summary": f"2026年11月{day}日 京都 2歳未勝利",
+                "race_summary": f"{run_date.year}年{run_date.month}月{run_date.day}日 京都 2歳未勝利",
                 "result_summary": f"{(index % 5) + 1}着",
                 "race_result_url": f"next{index + 1}",
             })

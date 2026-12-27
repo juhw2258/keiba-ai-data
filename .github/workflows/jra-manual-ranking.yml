@@ -10,6 +10,8 @@ on:
     paths:
       - 'data/manual_race_input.json'
       - 'scripts/jra_qualitative_opponent_levels.py'
+      - 'scripts/jra_opponent_tracker.py'
+      - 'scripts/jra_opponent_scoring.py'
       - 'scripts/jra_week_collector.py'
       - 'scripts/jra_build_auto_input.py'
       - '.github/workflows/jra-manual-ranking.yml'
@@ -418,6 +420,36 @@ jobs:
                   level = (past.get("opponent_level") or {}).get("level")
                   if level not in allowed:
                       raise SystemExit(f"工程②検証失敗: 不正区分 {horse.get('horse_name')} {level}")
+          # Stage 2 must retain the exact top-five roster and each horse's
+          # immediate next-start details/status in every past-run assessment.
+          checked_top_five = 0
+          for horse in target[0].get("horses", []):
+              for past in horse.get("past_races", []):
+                  assessment = past.get("opponent_level") or {}
+                  followups = assessment.get("top_five_followup")
+                  if not isinstance(followups, list):
+                      raise SystemExit(
+                          f"工程②検証失敗: 上位5頭の次走詳細が未保存 "
+                          f"{horse.get('horse_name')} {past.get('past_run')}"
+                      )
+                  positions = [row.get("finish") for row in followups]
+                  if assessment.get("evidence_status") == "assessed" and positions != [1, 2, 3, 4, 5]:
+                      raise SystemExit(
+                          f"工程②検証失敗: 上位5頭の着順・頭数不一致 "
+                          f"{horse.get('horse_name')} {past.get('past_run')} {positions}"
+                      )
+                  for row in followups:
+                      if not row.get("horse_name") or row.get("finish") not in (1, 2, 3, 4, 5):
+                          raise SystemExit("工程②検証失敗: 上位5頭の馬名または着順が欠落")
+                      if not row.get("followup_status"):
+                          raise SystemExit("工程②検証失敗: 次走追跡ステータスが欠落")
+                      if row.get("next_start_race_name_status") == "verified" and not row.get("next_start_race_name"):
+                          raise SystemExit("工程②検証失敗: レース名 verified なのにレース名が空")
+                      if row.get("next_start_race_name") and row.get("next_start_race_name_status") != "verified":
+                          raise SystemExit("工程②検証失敗: 未検証のレース名を確定表示")
+                  if not isinstance(assessment.get("followup_analysis"), str):
+                      raise SystemExit("工程②検証失敗: 上位5頭の次走実績分析文が欠落")
+                  checked_top_five += len(followups)
           if output.get("numeric_scores") is not False or output.get("averages_peaks_rankings") is not False:
               raise SystemExit("工程②検証失敗: 数値点・平均・ランキングが混入")
           print(json.dumps({
@@ -425,6 +457,7 @@ jobs:
               "target_race": target[0].get("target_race"),
               "target_runners": len(actual),
               "past_runs": output.get("past_run_count"),
+              "top_five_followup_rows_checked": checked_top_five,
               "insufficient_evidence": output.get("insufficient_evidence_count"),
               "validation": "PASS",
           }, ensure_ascii=False))

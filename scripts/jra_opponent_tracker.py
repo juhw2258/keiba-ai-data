@@ -323,9 +323,10 @@ def split_reference_horse_history(
                 subsequent.append(record)
     prior.sort(key=lambda x: x["date"], reverse=True)
     subsequent.sort(key=lambda x: x["date"])
-    # Keep extra later-start candidates: official enrichment may reveal a
-    # scratched result that the profile summary did not identify.
-    return prior[:8], subsequent[:8]
+    # Keep every verified later-start candidate before the target-date cutoff.
+    # Official result enrichment may reveal scratches that the profile summary
+    # did not identify, so do not impose an arbitrary follow-up count limit.
+    return prior[:8], subsequent
 
 def reference_target_cutoff(reference: dict, explicit_target_date: date | None) -> date | None:
     """Use the earliest target date among appearances to prevent future-result leakage."""
@@ -679,9 +680,9 @@ def main():
                     ):
                         later_runs.append({**run, "date": run_date.isoformat()})
             later_runs.sort(key=lambda x: x["date"])
-            # Keep up to eight verified later starts so later career progress
-            # is not discarded after an opponent's first follow-up race.
-            next_starts = later_runs[:8]
+            # Retain every verified later start before the target-date cutoff;
+            # the opponent-level assessment must not silently truncate career evidence.
+            next_starts = later_runs
             if profile is None or (profile_url and any(
                 f.get("kind") == "horse_profile" and horse_profile_key(f.get("url")) == horse_profile_key(profile_url) for f in failures
             )):

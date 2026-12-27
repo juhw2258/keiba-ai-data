@@ -68,6 +68,44 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
             ["1", "4", "5"],
         )
 
+    def test_top_five_followup_evidence_stress_matrix_runs_50_cases(self):
+        import random
+        rng = random.Random(20261228)
+        for case in range(50):
+            field = [
+                {"finish": str(position), "horse_name": f"Rival{case}_{position}"}
+                for position in range(1, 6)
+            ] + [{"finish": "6", "horse_name": f"Target{case}"}]
+            top5 = []
+            expected_records = 0
+            for position in range(1, 6):
+                starts = []
+                count = 1 + ((case + position) % 3)
+                for index in range(count):
+                    tier = rng.choice(["GⅠ", "GⅡ", "GⅢ", "2勝クラス", "1勝クラス", "2歳未勝利"])
+                    placing = rng.choice(["1着", "2着", "3着", "4着"])
+                    starts.append({
+                        "race_summary": f"2026年11月{index + 1}日 東京 {tier}",
+                        "result_summary": placing,
+                        "jra_profile_history_verified": True,
+                    })
+                expected_records += count
+                top5.append({
+                    "finish": str(position),
+                    "horse_name": f"Rival{case}_{position}",
+                    "next_starts": starts,
+                })
+            rng.shuffle(top5)
+            result = levels.assess({
+                "race_summary": "2026年10月18日 京都 2歳未勝利",
+                "field": field,
+                "top5_followup": top5,
+            }, f"Target{case}")
+            self.assertEqual(result["evidence_status"], "assessed", f"case={case}")
+            self.assertEqual(result["evidence"]["top_five_finishers_with_verified_followup"], 5)
+            self.assertEqual(result["evidence"]["top_five_verified_followup_records"], expected_records)
+            self.assertEqual(result["evidence"]["opponents_with_verified_career_results"], 5)
+
 
 if __name__ == "__main__":
     unittest.main()

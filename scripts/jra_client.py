@@ -188,12 +188,14 @@ def parse_race_metrics(page_text: str) -> dict:
 
 
 
-def schedule_cache_contains_date(data: dict, target_date: str) -> bool:
+def schedule_cache_contains_date(data: dict, target_date: str, venue: str | None = None, race_number: int | None = None) -> bool:
     """Return true only when cached official schedule has a server-issued race CNAME for this date."""
     if not isinstance(data, dict) or not re.fullmatch(r"20\d{6}", str(target_date or "")):
         return False
     for meeting in data.get("kaisai_info", []) or []:
         if str(meeting.get("kaisai_ymd") or "") != str(target_date):
+            continue
+        if venue and str(meeting.get("jyoname") or "") != str(venue):
             continue
         for race in meeting.get("race", []) or []:
             cname = str(race.get("para_sp") or "").strip()
@@ -202,6 +204,11 @@ def schedule_cache_contains_date(data: dict, target_date: str) -> bool:
                 cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd"))
                 and dates and dates[-1] == str(target_date)
             ):
+                number_match = re.search(r"20\d{6}(\d{2})20\d{6}", cname)
+                if race_number is not None and (
+                    not number_match or int(number_match.group(1)) != int(race_number)
+                ):
+                    continue
                 return True
     return False
 
@@ -402,7 +409,7 @@ class JRAClient:
             f"JRA official CNAME navigation failed: cname={cname}; attempted={attempted}"
         )
 
-    def post_json_cname(self, endpoint: str, cname: str, required_date: str | None = None) -> dict:
+    def post_json_cname(self, endpoint: str, cname: str, required_date: str | None = None, required_venue: str | None = None, required_race_number: int | None = None) -> dict:
         """Call official JRA JSON; reuse a stale schedule only when it contains the requested past date."""
         paths = {"accessJ.html", "accessL.html"}
         if endpoint not in paths or not re.fullmatch(r"[A-Za-z0-9/]+", cname):
@@ -422,7 +429,7 @@ class JRAClient:
                     historical_match = (
                         endpoint == "accessJ.html"
                         and required_date is not None
-                        and schedule_cache_contains_date(cached.get("data"), required_date)
+                        and schedule_cache_contains_date(cached.get("data"), required_date, required_venue, required_race_number)
                     )
                     if fresh or historical_match:
                         self.cache_hits += 1

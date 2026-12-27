@@ -47,12 +47,22 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
                 "finish": str(pos),
                 "horse_name": f"Rival{pos}",
                 "career_tracking_status": "found",
-                "next_starts": [{
+                "next_starts": ([{
+                    "date": "2026-11-01",
+                    "race_summary": "2026年11月1日 東京 1勝クラス",
+                    "result_summary": "8着",
+                    "jra_profile_history_verified": True,
+                }, {
                     "date": f"2026-11-0{pos}",
                     "race_summary": f"2026年11月{pos}日 東京 {pos}勝クラス",
                     "result_summary": f"{pos}着",
                     "jra_profile_history_verified": True,
-                }],
+                }] if pos == 1 else [{
+                    "date": f"2026-11-0{pos}",
+                    "race_summary": f"2026年11月{pos}日 東京 {pos}勝クラス",
+                    "result_summary": f"{pos}着",
+                    "jra_profile_history_verified": True,
+                }]),
             }
             for pos in range(5, 0, -1)
         ]
@@ -70,6 +80,12 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
             self.assertEqual(row["followup_status"], "verified")
         self.assertIn("Rival1", result["followup_analysis"])
         self.assertIn("Rival5", result["reason"])
+
+    def test_missing_reference_race_explicitly_reports_unavailable_top_five(self):
+        result = levels.assess(None, "Target")
+        self.assertEqual(result["evidence_status"], "missing")
+        self.assertEqual(result["top_five_followup"], [])
+        self.assertIn("判定できない", result["followup_analysis"])
 
     def test_no_later_start_and_unverified_followup_are_not_conflated(self):
         reference = {

@@ -46,6 +46,17 @@ class IndependentPredictionIsolationTests(unittest.TestCase):
         self.assertIn("点数、平均値、最高値、順位、数値ランキングは作らない", spec)
         self.assertIn("過去対戦レベルの数値・順位・平均・最高は能力点に一切反映しない", spec)
 
+    def test_independent_stage2_workflow_has_repeatable_trigger_retry_and_top_five_guards(self):
+        workflow = (ROOT / ".github" / "workflows" / "independent-stage2.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("data/stage2_request.json", workflow)
+        self.assertIn("request_id", workflow)
+        self.assertIn("for attempt in 1 2 3", workflow)
+        self.assertIn("timeout-minutes: 30", workflow)
+        self.assertIn("top5_followup", workflow)
+        self.assertIn("jra_profile_history_verified", workflow)
+        self.assertNotIn("jra-manual-ranking.yml", workflow)
+
     def test_class_tier_mapping_is_preserved_for_past_run_class_dimension(self):
         for summary, expected in (
             ("G1", "G1"),

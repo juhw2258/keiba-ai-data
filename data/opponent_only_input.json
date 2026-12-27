@@ -1,80 +1,81 @@
 {
   "date": "2026-12-27",
   "venue": "中山",
-  "race_number": 4,
-  "race_title": "2歳1勝クラス",
+  "race_number": 12,
+  "race_title": "2026ファイナルステークス",
   "conditions": {
-    "surface": "ダート",
-    "distance_m": 1200,
-    "going": "重",
+    "surface": "芝",
+    "distance_m": 1600,
+    "going": "稍重",
     "weather": "晴",
-    "class": "2歳1勝クラス",
-    "direction": "右"
+    "class": "3勝クラス",
+    "direction": "右外",
+    "handicap": true
   },
   "runners": [
     {
       "horse_number": 1,
-      "horse_name": "ソットマツモト"
+      "horse_name": "チャンネルトンネル"
     },
     {
       "horse_number": 2,
-      "horse_name": "スマートポーション"
+      "horse_name": "コートアリシアン"
     },
     {
       "horse_number": 3,
-      "horse_name": "フィリップヴィル"
+      "horse_name": "マクリール"
     },
     {
       "horse_number": 4,
-      "horse_name": "ブルドッグドン"
+      "horse_name": "レオアジャイル"
     },
     {
       "horse_number": 5,
-      "horse_name": "モミスケ"
+      "horse_name": "ロンドボス"
     },
     {
       "horse_number": 6,
-      "horse_name": "スマートブライド"
+      "horse_name": "コスモアンソロジー"
     },
     {
       "horse_number": 7,
-      "horse_name": "ライフイズアソング"
+      "horse_name": "フライングブレード"
     },
     {
       "horse_number": 8,
-      "horse_name": "ユウライクスター"
+      "horse_name": "ジャサルディア"
     },
     {
       "horse_number": 9,
-      "horse_name": "リコルディオーロ"
+      "horse_name": "ショーマンフリート"
     },
     {
       "horse_number": 10,
-      "horse_name": "ジゼルアリーナ"
+      "horse_name": "グラニット"
     },
     {
       "horse_number": 11,
-      "horse_name": "ポッドビート"
+      "horse_name": "クールデイトナ"
     },
     {
       "horse_number": 12,
-      "horse_name": "スクワミッシュ"
+      "horse_name": "クレパスキュラー"
     },
     {
       "horse_number": 13,
-      "horse_name": "サザンマキシム"
+      "horse_name": "インパクトシー"
     },
     {
       "horse_number": 14,
-      "horse_name": "マリノエスプレッソ"
+      "horse_name": "マテンロウブラボー"
     },
     {
       "horse_number": 15,
-      "horse_name": "ナイトパイロット"
+      "horse_name": "アルデトップガン"
     },
     {
       "horse_number": 16,
-      "horse_name": "アレックスケー"
+      "horse_name": "ブランデーロック"
     }
   ]
 }

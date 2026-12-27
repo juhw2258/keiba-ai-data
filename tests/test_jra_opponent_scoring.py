@@ -615,5 +615,88 @@ class OpponentScoringTests(unittest.TestCase):
         self.assertEqual(one_win_third, 66.0)
         self.assertGreater(one_win_win, maiden_win)
 
+    def test_unified_top_five_feed_all_positions_and_full_later_career_into_numeric_score(self):
+        field = [
+            {"finish": str(pos), "horse_name": f"Horse{pos}", "prior_races": []}
+            for pos in range(1, 6)
+        ]
+        top5 = []
+        for pos in range(1, 6):
+            top5.append({
+                "finish": str(pos),
+                "horse_name": f"Horse{pos}",
+                "next_starts": [
+                    {"date": "2026-10-01", "race_summary": "2歳1勝クラス",
+                     "result_summary": "1着"},
+                    {"date": "2026-11-01", "race_summary": "GⅠ 秋華賞",
+                     "result_summary": "2着"},
+                ],
+                "career_tracking_status": "found",
+            })
+        race = {
+            "race_summary": "2026年9月 ローズステークス GⅡ",
+            "field": field,
+            "top5_followup": top5,
+            # New-format data must work without either legacy split list.
+        }
+        result = scoring.score_reference_race(race)
+        self.assertEqual(len(result["top3_career_evidence"]), 3)
+        self.assertEqual(len(result["relevant_4_5_career_evidence"]), 2)
+        self.assertEqual(
+            [row["followup_result"]["date"] for row in result["top3_career_evidence"]],
+            ["2026-11-01"] * 3,
+        )
+        self.assertEqual(
+            [row["followup_result"]["date"] for row in result["relevant_4_5_career_evidence"]],
+            ["2026-11-01"] * 2,
+        )
+        self.assertEqual(result["evidence_coverage"]["top3_career"], 1.0)
+        self.assertEqual(result["evidence_coverage"]["relevant_4_5_career"], 1.0)
+
+    def test_unified_top_five_history_is_merged_when_field_rows_lack_followups(self):
+        race = {
+            "race_summary": "1勝クラス",
+            "field": [
+                {"finish": str(pos), "horse_name": f"Horse{pos}", "prior_races": []}
+                for pos in range(1, 6)
+            ],
+            "top5_followup": [{
+                "finish": str(pos), "horse_name": f"Horse{pos}",
+                "next_starts": [{
+                    "date": "2026-11-01", "race_summary": "GⅢ",
+                    "result_summary": "1着",
+                }],
+                "career_tracking_status": "found",
+            } for pos in range(1, 6)],
+        }
+        result = scoring.score_reference_race(race)
+        self.assertEqual(
+            result["top3_career_evidence"][0]["followup_result"]["race_summary"], "GⅢ"
+        )
+        self.assertEqual(
+            result["relevant_4_5_career_evidence"][0]["followup_result"]["race_summary"], "GⅢ"
+        )
+
+    def test_top_three_verified_no_later_start_uses_tracker_career_status(self):
+        race = {
+            "race_summary": "2歳新馬",
+            "field": [
+                {"finish": str(pos), "horse_name": f"Horse{pos}", "prior_races": [],
+                 "reference_race_verified_in_profile": True}
+                for pos in range(1, 4)
+            ],
+            "top5_followup": [{
+                "finish": str(pos), "horse_name": f"Horse{pos}", "next_starts": [],
+                "career_tracking_status": "no_later_start_in_profile_history",
+            } for pos in range(1, 4)],
+        }
+        result = scoring.score_reference_race(race)
+        self.assertTrue(all(
+            row["evidence_status"] == "no_later_start_in_profile_history"
+            for row in result["top3_career_evidence"]
+        ))
+        self.assertEqual(result["evidence_coverage"]["top3_career"], 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()

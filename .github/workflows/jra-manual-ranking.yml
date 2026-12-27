@@ -11,7 +11,6 @@ on:
       - 'data/manual_race_input.json'
       - 'scripts/jra_qualitative_opponent_levels.py'
       - 'scripts/jra_opponent_tracker.py'
-      - 'scripts/jra_opponent_scoring.py'
       - 'scripts/jra_week_collector.py'
       - 'scripts/jra_build_auto_input.py'
       - '.github/workflows/jra-manual-ranking.yml'

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deduplicate JRA reference races and track the full field plus top-three career results.
+"""Deduplicate JRA reference races and track the full field plus top-five career results.
 
 Date-wide runs deduplicate reference races and checkpoint verified progress.
 
@@ -101,6 +101,15 @@ def is_relevant_followup_horse(horse: dict, field: list[dict]) -> bool:
         and final_3f <= sorted(field_final_3fs)[2]
     )
     return close_to_third or fast_closer
+
+
+def build_top_five_followup(field_rows: list[dict]) -> list[dict]:
+    """Expose all 1st-5th finishers, in order, with their tracked later-start histories."""
+    rows = [
+        row for row in field_rows or []
+        if finish_position(row.get("finish")) in (1, 2, 3, 4, 5)
+    ]
+    return sorted(rows, key=lambda row: finish_position(row.get("finish")))
 
 
 def is_non_start_result(run: dict) -> bool:
@@ -653,6 +662,7 @@ def main():
             "appearances_in_target_field": reference["appearances"],
             "field": field_rows,
             "top3_followup": tracked_top3,
+            "top5_followup": build_top_five_followup(field_rows),
             "relevant_4_5_followup": [
                 row for row in field_rows
                 if row.get("followup_relevant") and finish_position(row.get("finish")) > 3
@@ -672,7 +682,7 @@ def main():
                 if url and needs_followup_enrichment(run):
                     prior_urls[url] = url
         for horse_row in (
-            list(race_row.get("top3_followup", []))
+            list(race_row.get("top5_followup", []))
             + list(race_row.get("relevant_4_5_followup", []))
         ):
             for run in horse_row.get("next_starts", []):
@@ -723,6 +733,12 @@ def main():
         prior_non_start_records_removed += trim_prior_history_to_actual_starts(
             race_row.get("field", []), args.history_limit
         )
+        # All five leading finishers are enriched from official JRA result pages.
+        # top5_followup rows reference the same dictionaries as race_row["field"].
+        enrich_horse_runs_with_official_results(
+            race_row.get("top5_followup", []), "next_starts", result_pages
+        )
+        # Retain the legacy top-three view and additional midpack evidence.
         enrich_horse_runs_with_official_results(
             race_row.get("top3_followup", []), "next_starts", result_pages
         )
@@ -769,6 +785,15 @@ def main():
         "horse_profile_failures": sum(1 for failure in failures if failure.get("kind") == "horse_profile"),
         "prior_candidate_record_count": prior_candidate_record_count,
         "prior_non_start_records_removed": prior_non_start_records_removed,
+        "top5_followup_entries": sum(len(x.get("top5_followup", [])) for x in tracked),
+        "top5_followup_entries_with_later_starts": sum(
+            1 for race in tracked for horse in race.get("top5_followup", [])
+            if horse.get("career_tracking_status") == "found"
+        ),
+        "top5_followup_later_start_records": sum(
+            len(horse.get("next_starts", []))
+            for race in tracked for horse in race.get("top5_followup", [])
+        ),
         "top3_entries": sum(len(x["top3"]) for x in reference_results),
         "top3_entries_with_next_start": next_start_counts["found"],
         "top3_entries_without_later_start_in_profile_history": next_start_counts["no_later_start_in_profile_history"],
@@ -798,7 +823,8 @@ def main():
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: output[k] for k in [
         "target_runner_count", "target_history_count", "unique_reference_race_count",
-        "reference_races_fetched", "unique_reference_field_horse_profiles", "reference_field_profiles_fetched", "reference_field_horses_without_profile_url", "target_runner_profiles_scheduled", "target_runner_profiles_deep_fetched", "target_runner_profiles_deep_fetch_failed", "top3_entries",
+        "reference_races_fetched", "unique_reference_field_horse_profiles", "reference_field_profiles_fetched", "reference_field_horses_without_profile_url", "target_runner_profiles_scheduled", "target_runner_profiles_deep_fetched", "target_runner_profiles_deep_fetch_failed", "top5_followup_entries", "top5_followup_entries_with_later_starts",
+        "top5_followup_later_start_records", "top3_entries",
         "top3_entries_with_next_start", "top3_entries_without_later_start_in_profile_history",
         "top3_entries_with_profile_error", "relevant_4_5_entries",
         "relevant_4_5_entries_with_later_start", "next_start_records", "relevant_4_5_next_start_records", "prior_race_records", "prior_race_records_scoreable", "prior_candidate_record_count", "prior_non_start_records_removed", "horse_profile_failures", "cache_hits",

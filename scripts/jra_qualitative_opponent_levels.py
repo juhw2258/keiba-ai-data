@@ -76,9 +76,16 @@ def verified_results(row: dict) -> list[dict]:
 
 
 def followup_rows_for_assessment(reference: dict) -> list[dict]:
-    """Prefer the unified 1st-5th evidence; support older tracker artifacts."""
+    """Use unified 1st-5th evidence and preserve additional relevant midpack evidence."""
     if "top5_followup" in reference:
-        return list(reference.get("top5_followup") or [])
+        top5 = list(reference.get("top5_followup") or [])
+        # The legacy supplementary list also contains 4th/5th; retain only
+        # positions beyond fifth here so those finishers are never double-counted.
+        extra_relevant = [
+            row for row in (reference.get("relevant_4_5_followup") or [])
+            if (finish_position(row.get("finish")) or 0) > 5
+        ]
+        return top5 + extra_relevant
     return (
         list(reference.get("top3_followup") or [])
         + list(reference.get("relevant_4_5_followup") or [])

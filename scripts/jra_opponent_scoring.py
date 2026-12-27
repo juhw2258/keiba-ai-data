@@ -424,9 +424,10 @@ def score_reference_race(race: dict, *, use_career_peak: bool = False) -> dict:
     else:
         field_pre_history_status = "partial"
 
-    if "top5_followup" in race:
+    unified_top5 = race.get("top5_followup") or []
+    if unified_top5:
         top3 = [
-            row for row in (race.get("top5_followup") or [])
+            row for row in unified_top5
             if finish_position(row.get("finish")) in (1, 2, 3)
         ]
     else:

@@ -9,6 +9,7 @@ on:
       - 'scripts/jra_week_collector.py'
       - 'scripts/jra_opponent_tracker.py'
       - 'scripts/jra_opponent_scoring.py'
+      - 'scripts/jra_qualitative_opponent_levels.py'
       - 'scripts/jra_manual_input.py'
       - 'scripts/jra_workout_scoring.py'
       - 'scripts/jra_workout_partner_enricher.py'
@@ -42,3 +43,20 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Run all regression tests
         run: python -m unittest discover -s tests -v
+      - name: Repeat opponent top-five regression suites 30 times
+        shell: bash
+        run: |
+          set -euo pipefail
+          for iteration in $(seq 1 30); do
+            for pattern in \
+              test_jra_opponent_scoring.py \
+              test_jra_opponent_tracker.py \
+              test_jra_qualitative_opponent_levels.py; do
+              log_file="/tmp/${pattern%.py}-${iteration}.log"
+              if ! python -m unittest discover -s tests -p "$pattern" >"$log_file" 2>&1; then
+                cat "$log_file"
+                exit 1
+              fi
+            done
+          done
+          echo "PASS: 30 repeated rounds x 3 opponent suites (90 suite executions)."

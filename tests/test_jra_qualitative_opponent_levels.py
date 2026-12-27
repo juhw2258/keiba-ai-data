@@ -47,6 +47,17 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         }
         self.assertEqual(len(levels.verified_results(row)), 1)
 
+    def test_unified_top_five_preserves_extra_relevant_midpack_without_duplicates(self):
+        reference = {
+            "top5_followup": [{"finish": str(pos)} for pos in range(1, 6)],
+            "relevant_4_5_followup": [
+                {"finish": "4"}, {"finish": "5"}, {"finish": "6"}
+            ],
+        }
+        rows = levels.followup_rows_for_assessment(reference)
+        self.assertEqual([row["finish"] for row in rows], ["1", "2", "3", "4", "5", "6"])
+
+
     def test_legacy_tracker_artifacts_still_use_top_three_and_relevant_four_five(self):
         reference = {
             "top3_followup": [{"finish": "1"}],

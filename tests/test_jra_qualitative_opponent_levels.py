@@ -50,6 +50,7 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
                 "next_starts": ([{
                     "date": "2026-10-30",
                     "race_summary": "2026年10月30日 東京 1勝クラス",
+                    "official_race_name": "東京10月30日特別",
                     "result_summary": "8着",
                     "jra_profile_history_verified": True,
                 }, {
@@ -78,7 +79,7 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         for position, row in enumerate(details, 1):
             self.assertEqual(row["horse_name"], f"Rival{position}")
             if position == 1:
-                self.assertEqual(row["next_start_race_name"], "東京第1競走")
+                self.assertEqual(row["next_start_race_name"], "東京10月30日特別")
                 self.assertEqual(row["next_start_finish"], 8)
             else:
                 self.assertEqual(row["next_start_race_name"], f"東京第{position}競走")

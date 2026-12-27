@@ -43,6 +43,10 @@ class IndependentPredictionHandoffTests(unittest.TestCase):
                  "next_starts": [{"race_summary": "2歳未勝利", "result_summary": "1着"}]}
                 for pos in range(1, 6)
             ],
+            "relevant_4_5_followup": [
+                {"finish": "6", "horse_name": "補助馬",
+                 "next_starts": [{"race_summary": "2歳未勝利", "result_summary": "2着"}]}
+            ],
             "field": [
                 {"horse_name": "相手A", "finish": "1", "result_detail": "1:35.0"},
                 {"horse_name": "テスト馬", "finish": "2", "result_detail": "1:35.1"},
@@ -81,6 +85,10 @@ class IndependentPredictionHandoffTests(unittest.TestCase):
         self.assertEqual(
             assessment["evidence"]["top5_followup"][4]["next_starts"][0]["result_summary"],
             "1着",
+        )
+        self.assertEqual(
+            assessment["evidence"]["relevant_4_5_followup"][0]["finish"],
+            "6",
         )
 
     def test_stage3_and_stage4_keep_the_three_pillars_separate(self):

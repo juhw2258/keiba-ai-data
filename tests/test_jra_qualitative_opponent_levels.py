@@ -48,8 +48,8 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
                 "horse_name": f"Rival{pos}",
                 "career_tracking_status": "found",
                 "next_starts": ([{
-                    "date": "2026-11-01",
-                    "race_summary": "2026年11月1日 東京 1勝クラス",
+                    "date": "2026-10-30",
+                    "race_summary": "2026年10月30日 東京 1勝クラス",
                     "result_summary": "8着",
                     "jra_profile_history_verified": True,
                 }, {
@@ -75,8 +75,12 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         self.assertEqual([row["finish"] for row in details], [1, 2, 3, 4, 5])
         for position, row in enumerate(details, 1):
             self.assertEqual(row["horse_name"], f"Rival{position}")
-            self.assertEqual(row["next_start_race_name"], f"2026年11月{position}日 東京 {position}勝クラス")
-            self.assertEqual(row["next_start_finish"], position)
+            if position == 1:
+                self.assertEqual(row["next_start_race_name"], "2026年10月30日 東京 1勝クラス")
+                self.assertEqual(row["next_start_finish"], 8)
+            else:
+                self.assertEqual(row["next_start_race_name"], f"2026年11月{position}日 東京 {position}勝クラス")
+                self.assertEqual(row["next_start_finish"], position)
             self.assertEqual(row["followup_status"], "verified")
         self.assertIn("Rival1", result["followup_analysis"])
         self.assertIn("Rival5", result["reason"])

@@ -454,7 +454,8 @@ def score_reference_race(race: dict, *, use_career_peak: bool = False) -> dict:
             if followup_pos is not None else None
         )
         evidence_status = followup_evidence_status(
-            best, followup_basis, horse.get("next_start_status")
+            best, followup_basis,
+            horse.get("career_tracking_status") or horse.get("next_start_status"),
         )
         top3_rows.append({
             "horse_name": horse.get("horse_name"), "finish": pos,

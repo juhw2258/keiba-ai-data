@@ -187,6 +187,25 @@ def parse_race_metrics(page_text: str) -> dict:
     }
 
 
+
+def schedule_cache_contains_date(data: dict, target_date: str) -> bool:
+    """Return true only when cached official schedule has a server-issued race CNAME for this date."""
+    if not isinstance(data, dict) or not re.fullmatch(r"20\\d{6}", str(target_date or "")):
+        return False
+    for meeting in data.get("kaisai_info", []) or []:
+        if str(meeting.get("kaisai_ymd") or "") != str(target_date):
+            continue
+        for race in meeting.get("race", []) or []:
+            cname = str(race.get("para_sp") or "").strip()
+            dates = re.findall(r"20\\d{6}", cname)
+            if (
+                cname.startswith(("sw01dde", "sw01ddd", "pw01dde", "pw01ddd"))
+                and dates and dates[-1] == str(target_date)
+            ):
+                return True
+    return False
+
+
 class JRAClient:
     def __init__(self, delay_seconds: float = 1.0, timeout: int = 25,
                  cache_dir: str = ".cache/jra"):
@@ -383,11 +402,13 @@ class JRAClient:
             f"JRA official CNAME navigation failed: cname={cname}; attempted={attempted}"
         )
 
-    def post_json_cname(self, endpoint: str, cname: str) -> dict:
-        """Call an official JRA JSON endpoint with official-host fallback."""
+    def post_json_cname(self, endpoint: str, cname: str, required_date: str | None = None) -> dict:
+        """Call official JRA JSON; reuse a stale schedule only when it contains the requested past date."""
         paths = {"accessJ.html", "accessL.html"}
         if endpoint not in paths or not re.fullmatch(r"[A-Za-z0-9/]+", cname):
             raise ValueError(f"Unsupported JRA JSON request: {endpoint}")
+        if required_date is not None and not re.fullmatch(r"20\\d{6}", str(required_date)):
+            raise ValueError(f"Invalid required JRA schedule date: {required_date}")
         hosts = ("sp.jra.jp", "www.jra.go.jp", "app.jra.jp")
         ttl_seconds = 120
         attempted = []
@@ -397,7 +418,13 @@ class JRAClient:
             if cache_path.exists():
                 try:
                     cached = json.loads(cache_path.read_text(encoding="utf-8"))
-                    if time.time() - float(cached["fetched_at"]) <= ttl_seconds:
+                    fresh = time.time() - float(cached["fetched_at"]) <= ttl_seconds
+                    historical_match = (
+                        endpoint == "accessJ.html"
+                        and required_date is not None
+                        and schedule_cache_contains_date(cached.get("data"), required_date)
+                    )
+                    if fresh or historical_match:
                         self.cache_hits += 1
                         return cached["data"]
                 except (OSError, ValueError, KeyError, TypeError):

@@ -77,8 +77,9 @@ def verified_results(row: dict) -> list[dict]:
 
 def followup_rows_for_assessment(reference: dict) -> list[dict]:
     """Prefer the unified 1st-5th evidence; support older tracker artifacts."""
-    if "top5_followup" in reference:
-        return list(reference.get("top5_followup") or [])
+    unified_top5 = list(reference.get("top5_followup") or [])
+    if unified_top5:
+        return unified_top5
     return (
         list(reference.get("top3_followup") or [])
         + list(reference.get("relevant_4_5_followup") or [])

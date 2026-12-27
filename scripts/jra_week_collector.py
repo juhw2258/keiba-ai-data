@@ -746,7 +746,17 @@ def main() -> None:
         }
     else:
         try:
-            selector = main_client.post_cname(menu_cname)
+            if target_date and target_date < today_jst.strftime("%Y%m%d"):
+                # Historical meeting menus are volatile; use the date-filtered
+                # official schedule snapshot/archive instead of re-requesting them.
+                selector = BeautifulSoup("<html></html>", "html.parser")
+                selector_debug.append({
+                    "source": "JRA_official_live_meeting_menu",
+                    "skipped": "historical_target_date",
+                    "target_date": target_date,
+                })
+            else:
+                selector = main_client.post_cname(menu_cname)
             selector_html = str(selector)
             menu_cname_samples = sorted(set(
                 unquote(value) for value in re.findall(
@@ -927,7 +937,7 @@ def main() -> None:
             days_to_sunday = (6 - today_jst.weekday()) if today_jst.weekday() < 5 else 0
             schedule_date = (today_jst + timedelta(days=days_to_sunday)).strftime("%Y%m%d")
         try:
-            official_schedule = main_client.post_json_cname("accessJ.html", "pw01iwtS3/CD")
+            official_schedule = main_client.post_json_cname(\n                "accessJ.html", "pw01iwtS3/CD",\n                required_date=(\n                    target_date if target_date and target_date < today_jst.strftime("%Y%m%d")\n                    else None\n                ),\n            )
             schedule_cards = race_cards_from_schedule(
                 official_schedule,
                 target_date=schedule_date,

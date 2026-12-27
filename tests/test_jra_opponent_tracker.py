@@ -253,6 +253,7 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         pages = {
             "https://jra.test/prior": {
                 "race_summary": "2026年9月20日 阪神 2歳未勝利 ダート1200m",
+                "race_name": "2歳未勝利",
                 "title": "JRA レース結果",
                 "runners": [{
                     "horse_name": "ＡＢＣ 　ホース",
@@ -268,6 +269,7 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         self.assertTrue(run["result_summary"].startswith("1着"))
         self.assertTrue(run["official_result_verified"])
         self.assertEqual(run["official_result_status"], "verified")
+        self.assertEqual(run["official_race_name"], "2歳未勝利")
 
     def test_prior_history_enrichment_does_not_guess_when_result_is_missing_or_ambiguous(self):
         horses = [{

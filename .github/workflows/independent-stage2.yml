@@ -42,13 +42,13 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
       - name: Restore JRA cache
-        uses: actions/cache@v4
+        id: jra-cache-restore
+        uses: actions/cache/restore@v4
         with:
           path: .cache/jra
           key: jra-pages-${{ runner.os }}-stage2-${{ github.run_id }}
           restore-keys: |
             jra-pages-${{ runner.os }}-
-          save-always: true
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Resolve one-race request
@@ -502,3 +502,10 @@ jobs:
             stage2_validation.json
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Save JRA cache even after failed tracking
+        if: always() && steps.jra-cache-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/jra
+          key: ${{ steps.jra-cache-restore.outputs.cache-primary-key }}

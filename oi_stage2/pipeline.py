@@ -73,7 +73,7 @@ def parse_rakuten_pasted_card(raw):
         bio=parts[3] if len(parts)>3 else ""
         bio_lines=[norm(x) for x in bio.splitlines() if norm(x)]
         name=bio_lines[1] if len(bio_lines)>1 else (bio_lines[0] if bio_lines else "")
-        if not name: continue
+        if not name or name in {"-","－","—","―"}: continue
         runs=[]
         for part in parts:
             run=_parse_rakuten_run(part)

@@ -424,6 +424,8 @@ def _result_points(run):
 
 def grade_reference(ref,race,profiles):
     if not race or not race.get("field"): return {"grade":"評価材料不足","score":None,"coverage":"参考レース結果未取得","evidence":[]}
+    if len(race.get("field",[]))<5:
+        return {"grade":"評価材料不足","score":None,"coverage":f"上位5頭の結果が揃わない: {len(race.get('field',[]))}/5頭","evidence":[]}
     evidence=[]; values=[]
     for h in race["field"]:
         profile=profiles.get(h.get("profile_url")); refdate=parse_date(ref["run"].get("date"))

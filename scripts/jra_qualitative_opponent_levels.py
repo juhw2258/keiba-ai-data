@@ -67,26 +67,26 @@ def race_tier(summary: object) -> str:
 
 def official_race_name_from_summary(value: object) -> str | None:
     """Extract the official race title from the JRA profile's full race summary."""
-    summary = re.sub(r"\\s+", " ", str(value or "")).strip()
+    summary = re.sub(r"\s+", " ", str(value or "")).strip()
     if not summary:
         return None
     # JRA horse-profile histories include the complete official race header,
     # even when the result page's heading selector did not yield race_name.
     body_match = re.search(
-        r"天候\\s+.+?\\s+(?:芝|ダート|ダ)\\s+(?:良|稍重|重|不良)\\s+(.+)$",
+        r"天候\s+.+?\s+(?:芝|ダート|ダ)\s+(?:良|稍重|重|不良)\s+(.+)$",
         summary,
     )
     if not body_match:
         return None
     body = body_match.group(1).strip()
     generic = re.match(
-        r"((?:2歳|3歳|3歳以上)\\s*(?:新馬|未勝利|[123]勝クラス))(?=\\s|$)",
+        r"((?:2歳|3歳|3歳以上)\s*(?:新馬|未勝利|[123]勝クラス))(?=\s|$)",
         body,
     )
     if generic:
         return generic.group(1)
     named = re.match(
-        r"(.+?)\\s+(?=(?:2歳|3歳|3歳以上|障害[34]歳以上)\\s)",
+        r"(.+?)\s+(?=(?:2歳|3歳|3歳以上|障害[34]歳以上)\s)",
         body,
     )
     if named:
@@ -95,7 +95,7 @@ def official_race_name_from_summary(value: object) -> str | None:
             return name
     # Some JRA summaries omit the explicit age/class separator; retain a
     # clearly recognizable graded/listed race title only.
-    graded = re.match(r"(.+?\\s+G[123ⅠⅡⅢ])(?=\\s|$)", body)
+    graded = re.match(r"(.+?\s+G[123ⅠⅡⅢ])(?=\s|$)", body)
     return graded.group(1).strip() if graded else None
 
 

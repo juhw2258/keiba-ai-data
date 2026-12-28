@@ -486,7 +486,12 @@ def grade_reference(ref,race,profiles):
     return {"grade":grade,"score":score,"coverage":coverage,"coverage_complete":coverage_complete,"evidence":evidence}
 
 def run_pipeline(card,client,target_date=None):
-    race=card["race"]; runners=race["runners"]
+    race=card["race"]
+    track=norm(race.get("track") or "大井")
+    if track not in ("大井","大井競馬"):
+        raise ValueError("大井専用の工程②です。他競馬場の出馬表は処理しません")
+    race["track"]="大井"
+    runners=race["runners"]
     # Resolve missing race IDs before deduplication so linked and unlinked
     # copies of the same reference race collapse into one research task.
     for horse in runners:

@@ -30,7 +30,11 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertEqual(first_run["date"],"2026-12-01")
         self.assertEqual(first_run["distance"],1600)
         resolver=NARClient(cache_dir="/tmp/oi-stage2-race-list-cache",delay=0.8,timeout=25)
-        self.assertTrue(resolver.resolve_result_url(first_run))
+        resolved=resolver.resolve_result_url(first_run)
+        self.assertTrue(resolved)
+        past_result=resolver.race_result(resolved)
+        self.assertTrue(past_result["top5_complete"])
+        self.assertEqual(past_result["field"][2]["horse_name"],"マキズシトイナ")
     def test_official_ooi_result_and_horse_profile(self):
         client=NARClient(cache_dir="/tmp/oi-stage2-live-cache",delay=0.8,timeout=25)
         url=("https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?"

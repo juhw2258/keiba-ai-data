@@ -3,7 +3,7 @@ import argparse, csv, hashlib, json, re, time, unicodedata
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs, urlencode, urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
@@ -309,6 +309,38 @@ class NARClient:
     def profile_link(self,tr):
         a=tr.find("a",href=re.compile(r"HorseMarkInfo.*k_lineageLoginCode"))
         return urljoin(BASE,a["href"]) if a else None
+
+    def horse_profile_url(self,horse_name,race_date=None,sex_age=None,affiliation=None):
+        # NAR race-result pages expose a HorseMarkInfo link for the winner only
+        # on some layouts. Resolve the remaining top-five horses by exact-name
+        # search, then disambiguate with birth year / sex-age / affiliation.
+        name=norm(horse_name)
+        if not name: return None
+        d=parse_date(race_date)
+        age_match=re.search(r"([牡牝セ])\\s*(\\d+)",norm(sex_age))
+        birth_year=(d.year-int(age_match.group(2))) if d and age_match else ""
+        params={"k_activeCode":"1","k_birthYear":str(birth_year),"k_dataKind":"1",
+                "k_fatherHorse":"","k_fatherHorseCondition":"start","k_flag":"-1",
+                "k_horseName":name,"k_horseNameCondition":"start","k_horsebelong":"*",
+                "k_motherHorse":"","k_motherHorseCondition":"start","k_pageNum":"1"}
+        url=BASE+"/KeibaWeb/DataRoom/RaceHorseList?"+urlencode(params)
+        soup=self.soup(url)
+        candidates=[]
+        for tr in soup.find_all("tr"):
+            a=tr.find("a",href=re.compile(r"HorseMarkInfo.*k_lineageLoginCode"))
+            if not a or norm(a.get_text(" ",strip=True))!=name: continue
+            cells=[norm(x.get_text(" ",strip=True)) for x in tr.find_all(["th","td"])]
+            candidates.append({"url":urljoin(BASE,a["href"]),"cells":cells})
+        if len(candidates)>1 and birth_year:
+            by_year=[x for x in candidates if str(birth_year) in x["cells"]]
+            if len(by_year)==1: candidates=by_year
+        if len(candidates)>1 and sex_age:
+            by_age=[x for x in candidates if norm(sex_age) in " ".join(x["cells"])]
+            if len(by_age)==1: candidates=by_age
+        if len(candidates)>1 and affiliation:
+            by_aff=[x for x in candidates if norm(affiliation) in " ".join(x["cells"])]
+            if len(by_aff)==1: candidates=by_aff
+        return candidates[0]["url"] if len(candidates)==1 else None
     def race_list(self,run):
         d=parse_date(run.get("date")); track=norm(run.get("track"))
         codes={"帯広":3,"門別":6,"盛岡":10,"水沢":11,"浦和":18,"船橋":19,
@@ -375,7 +407,11 @@ class NARClient:
                 name=(cells[name_idx] if name_idx is not None and name_idx<len(cells) else
                       next((x for x in cells[1:] if len(x)>1 and not re.fullmatch(r"[\d.:-]+",x)),None))
                 if name and name not in header_cells:
-                    field.append({"finish":pos,"horse_name":name,"profile_url":self.profile_link(tr),"raw_cells":cells})
+                    field.append({"finish":pos,"horse_name":name,"profile_url":self.profile_link(tr),
+                                  "sex_age":cells[5] if len(cells)>5 else None,
+                                  "affiliation":cells[4] if len(cells)>4 else None,
+                                  "horse_number":cells[2] if len(cells)>2 else None,
+                                  "raw_cells":cells})
         unique={x["finish"]:x for x in field}
         return {"url":url,"field":[unique[k] for k in sorted(unique)],"top5_complete":len(unique)==5}
     def horse_profile(self,url):
@@ -434,10 +470,15 @@ def grade_reference(ref,race,profiles):
         best=max(pts) if pts else None
         if best is not None: values.append(best)
         evidence.append({"horse_name":h["horse_name"],"finish":h["finish"],"profile_found":bool(profile),"later_starts_found":len(later),"best_later_result_points":best,"later_results":later[:8]})
-    if len(values)<3: return {"grade":"評価材料不足","score":None,"coverage":f"{len(values)}/5頭の後続成績のみ採点。判定に必要な3頭未満","evidence":evidence}
+    no_followup=sum(1 for x in evidence if x["profile_found"] and x["later_starts_found"]==0)
+    unresolved=sum(1 for x in evidence if not x["profile_found"])
+    invalid=sum(1 for x in evidence if x["profile_found"] and x["later_starts_found"]>0 and x["best_later_result_points"] is None)
+    coverage=f"{len(values)}/5頭の後続成績を採点、後続出走なし{no_followup}頭、プロフィール等未確認{unresolved+invalid}頭"
+    if len(values)<3:
+        return {"grade":"評価材料不足","score":None,"coverage":coverage+"。判定に必要な採点対象3頭未満","evidence":evidence}
     breadth=sum(x>=68 for x in values)/5; avg=sum(values)/len(values); score=round(.65*avg+35*breadth,1)
     grade=("最上位" if score>=88 and breadth>=.8 else "かなり高い" if score>=78 and breadth>=.6 else "高い" if score>=67 and breadth>=.4 else "標準" if score>=52 else "低い" if score>=38 else "とても低い")
-    return {"grade":grade,"score":score,"coverage":f"{len(values)}/5頭の後続成績を採点","evidence":evidence}
+    return {"grade":grade,"score":score,"coverage":coverage,"evidence":evidence}
 
 def run_pipeline(card,client,target_date=None):
     race=card["race"]; runners=race["runners"]
@@ -460,6 +501,13 @@ def run_pipeline(card,client,target_date=None):
             result=client.race_result(url); results[k]=result
             for h in result["field"]:
                 purl=h.get("profile_url")
+                if not purl:
+                    try:
+                        purl=client.horse_profile_url(h["horse_name"],ref["run"].get("date"),
+                                                     h.get("sex_age"),h.get("affiliation"))
+                        h["profile_url"]=purl
+                    except Exception as e:
+                        failures.append({"horse":h["horse_name"],"reason":"NAR公式馬検索失敗: "+str(e)})
                 if purl and purl not in profiles:
                     try: profiles[purl]=client.horse_profile(purl)
                     except Exception as e: failures.append({"horse":h["horse_name"],"url":purl,"reason":str(e)})
@@ -520,8 +568,28 @@ def render_markdown(r):
 
 def main():
     p=argparse.ArgumentParser(description="大井専用 工程② 過去対戦レベル")
-    p.add_argument("--input",required=True); p.add_argument("--json-out",default="oi_stage2_result.json"); p.add_argument("--md-out",default="oi_stage2_result.md"); p.add_argument("--cache-dir",default=".cache/oi_stage2"); p.add_argument("--delay",type=float,default=.7)
-    a=p.parse_args(); card=parse_pasted_card(Path(a.input).read_text(encoding="utf-8"))
+    source=p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--input",help="出馬表の貼り付けテキストまたはJSON")
+    source.add_argument("--rakuten-url",help="楽天競馬の大井出馬表URL")
+    p.add_argument("--json-out",default="oi_stage2_result.json"); p.add_argument("--md-out",default="oi_stage2_result.md"); p.add_argument("--cache-dir",default=".cache/oi_stage2"); p.add_argument("--delay",type=float,default=.7)
+    a=p.parse_args()
+    if a.rakuten_url:
+        card=fetch_rakuten_card(a.rakuten_url)
+    else:
+        card=parse_pasted_card(Path(a.input).read_text(encoding="utf-8"))
+        # Enrich pasted Rakuten cards with official linked result IDs only after
+        # exact horse-number/name validation against the corresponding card.
+        if card.get("source_format")=="rakuten_pasted_text":
+            card_url=rakuten_card_url(card["race"])
+            if card_url:
+                official=fetch_rakuten_card(card_url)
+                pasted={(x["horse_number"],norm(x["horse_name"])) for x in card["race"]["runners"]}
+                fetched={(x["horse_number"],norm(x["horse_name"])) for x in official["race"]["runners"]}
+                if pasted==fetched:
+                    card=official
+                else:
+                    card["enrichment_warning"]="楽天競馬公式出馬表と馬番・馬名が一致しないため、公式リンク補完を適用していません。"
+
     result=run_pipeline(card,NARClient(a.cache_dir,a.delay),parse_date(card["race"].get("race_date")))
     Path(a.json_out).write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     Path(a.md_out).write_text(render_markdown(result),encoding="utf-8")

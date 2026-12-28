@@ -6,6 +6,7 @@ on:
     paths:
       - "oi_stage2/**"
       - "tests/test_oi_stage2.py"
+      - "tests/test_oi_nar_live.py"
       - "docs/OI_STAGE2.md"
       - ".github/workflows/oi-stage2-tests.yml"
 permissions:

@@ -16,7 +16,13 @@ def norm(v):
 
 def parse_date(v):
     s=norm(v); m=re.search(r"(20\d{2})[年/.-](\d{1,2})[月/.-](\d{1,2})",s)
-    if not m: m=re.search(r"(20\d{2})(\d{2})(\d{2})",s)
+    if not m:
+        short=re.search(r"(?<!\d)(\d{2})\.(\d{1,2})\.(\d{1,2})(?!\d)",s)
+        if short:
+            y,mo,day=(int(x) for x in short.groups())
+            try: return date(2000+y,mo,day)
+            except ValueError: return None
+        m=re.search(r"(20\d{2})(\d{2})(\d{2})",s)
     if not m: return None
     try: return date(*(int(x) for x in m.groups()))
     except ValueError: return None
@@ -29,7 +35,57 @@ def finish_no(v):
 def _runs(r):
     return r.get("past_runs") or r.get("recent_history") or r.get("history") or []
 
+def _parse_rakuten_run(cell):
+    dm=re.search(r"(?:20\d{2}[年/.-]\d{1,2}[月/.-]\d{1,2}|\d{2}\.\d{1,2}\.\d{1,2})",cell)
+    if not dm: return None
+    d=parse_date(dm.group())
+    if not d: return None
+    prefix=cell[:dm.start()]
+    fm=re.search(r"^\s*(\d{1,2})\s+(?:良|稍|稍重|重|不良)",prefix)
+    finish=int(fm.group(1)) if fm else None
+    if re.search(r"^\s*取消",prefix): finish=None
+    venues=("大井","浦和","船橋","川崎","門別","帯広","盛岡","水沢","金沢","笠松","名古屋","園田","姫路","高知","佐賀")
+    track=next((v for v in venues if v in prefix),"")
+    dist=re.search(r"(?:内|外)?\s*(\d{3,4})\s*(?:右|左)?\s*ダ",cell)
+    if not dist: dist=re.search(r"(\d{3,4})\s*m",cell,re.I)
+    after=cell[dm.end():]
+    race_name=""
+    for line in after.splitlines():
+        line=norm(line)
+        if line and not re.search(r"\d{3,4}\s*(?:右|左)?\s*ダ",line):
+            race_name=line
+            break
+    return {"date":d.isoformat(),"track":track,"race_no":None,
+            "distance":int(dist.group(1)) if dist else None,"race_name":race_name,
+            "finish":finish,"raw":norm(cell),"result_url":None}
+
+def parse_rakuten_pasted_card(raw):
+    target=parse_date(raw[:1500])
+    rm=re.search(r"大井\s*(\d{1,2})\s*R",raw[:2000])
+    starts=list(re.finditer(r"(?m)^\s*(?:\d{1,2}|\^)\s*\|\s*(\d{1,2})\s*\|\s*\[Select\]\s*\|",raw))
+    runners=[]
+    for i,m in enumerate(starts):
+        block=raw[m.start():starts[i+1].start() if i+1<len(starts) else len(raw)]
+        parts=block.split("|")
+        bio=parts[3] if len(parts)>3 else ""
+        bio_lines=[norm(x) for x in bio.splitlines() if norm(x)]
+        name=bio_lines[1] if len(bio_lines)>1 else (bio_lines[0] if bio_lines else "")
+        if not name: continue
+        runs=[]
+        for part in parts:
+            run=_parse_rakuten_run(part)
+            if run: runs.append(run)
+        runners.append({"horse_number":int(m.group(1)),"horse_name":name,"past_runs":runs[:4]})
+    if not runners: raise ValueError("楽天競馬の出馬表行（枠番 | 馬番 | [Select]）を認識できません")
+    nums=[x["horse_number"] for x in runners]
+    if len(nums)!=len(set(nums)): raise ValueError("楽天競馬出馬表の馬番が重複しています")
+    return {"race":{"track":"大井","race_date":target.isoformat() if target else None,
+                    "race_no":int(rm.group(1)) if rm else None,"runners":runners},
+            "source_format":"rakuten_pasted_text"}
+
 def parse_pasted_card(raw):
+    if "前5走" in raw and "過去映像" in raw and "枠番" in raw:
+        return parse_rakuten_pasted_card(raw)
     if raw.lstrip().startswith("{"):
         obj=json.loads(raw); race=obj.get("race",obj); source="json"
         runners=race.get("runners") or race.get("horses") or []
@@ -137,6 +193,37 @@ class NARClient:
     def profile_link(self,tr):
         a=tr.find("a",href=re.compile(r"HorseMarkInfo.*k_lineageLoginCode"))
         return urljoin(BASE,a["href"]) if a else None
+    def race_list(self,run):
+        d=parse_date(run.get("date")); track=norm(run.get("track"))
+        codes={"帯広":3,"門別":6,"盛岡":10,"水沢":11,"浦和":18,"船橋":19,
+               "大井":20,"川崎":21,"金沢":22,"笠松":23,"名古屋":24,
+               "園田":27,"姫路":28,"高知":31,"佐賀":32}
+        code=codes.get(track)
+        if not d or not code: return []
+        url=f"{BASE}/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode={code}&k_raceDate={d:%Y%%2F%m%%2F%d}"
+        soup=self.soup(url); out=[]
+        for tr in soup.find_all("tr"):
+            row_text=norm(tr.get_text(" ",strip=True))
+            for a in tr.find_all("a",href=re.compile(r"RaceMarkTable")):
+                href=urljoin(BASE,a["href"])
+                q=parse_qs(urlparse(href).query)
+                rn=(q.get("k_raceNo") or [None])[0]
+                if not rn: continue
+                dist=re.search(r"(\d{3,4})\s*m",row_text,re.I)
+                out.append({"url":href,"race_no":int(rn),"text":row_text,
+                            "distance":int(dist.group(1)) if dist else None})
+        return out
+
+    def resolve_result_url(self,run):
+        direct=race_result_url(run)
+        if direct: return direct
+        name=norm(run.get("race_name")); distance=run.get("distance")
+        if not name: return None
+        candidates=self.race_list(run)
+        matched=[x for x in candidates
+                 if name in x["text"] and (not distance or x["distance"]==int(distance))]
+        return matched[0]["url"] if len(matched)==1 else None
+
     def race_result(self,url):
         soup=self.soup(url); field=[]
         for table in soup.find_all("table"):
@@ -223,7 +310,7 @@ def run_pipeline(card,client,target_date=None):
     race=card["race"]; runners=race["runners"]; refs=build_reference_index(runners,target_date)
     results={}; profiles={}; failures=[]
     for k,ref in refs.items():
-        url=race_result_url(ref["run"])
+        url=client.resolve_result_url(ref["run"])
         if not url: failures.append({"reference":k,"reason":"日付・競馬場・競走番号または公式結果URL不足"}); continue
         try:
             result=client.race_result(url); results[k]=result

@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 from bs4 import BeautifulSoup
-from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_key, race_result_url, rakuten_card_url, render_markdown)
+from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_key, race_result_url, rakuten_card_url, render_markdown, run_pipeline)
 
 class OiStage2Tests(unittest.TestCase):
     def test_rakuten_url_uses_eighteen_digit_race_id(self):
@@ -130,5 +130,51 @@ class OiStage2Tests(unittest.TestCase):
         card=parse_pasted_card("馬番" + chr(9) + "馬名" + chr(9) + "過去走" + chr(10) + "1" + chr(9) + "テストホース" + chr(9) + "2026/12/01 大井 1R 2着 C3" + chr(10) + "2" + chr(9) + "別ホース" + chr(9) + "2026/11/30 大井 2R 1着 C3")
         self.assertEqual([x["horse_name"] for x in card["race"]["runners"]],["テストホース","別ホース"])
         self.assertEqual(card["race"]["runners"][0]["past_runs"][0]["finish"],2)
+
+
+    def test_horse_profile_search_uses_exact_name_and_birth_year(self):
+        client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
+        html="""<table>
+        <tr><td>1</td><td><a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30000000001">ファインデイ</a></td><td>牝5</td><td>2021</td><td>大井</td></tr>
+        <tr><td>2</td><td><a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30000000002">ファインデイ</a></td><td>牝8</td><td>2018</td><td>大井</td></tr>
+        </table>"""
+        seen=[]
+        def fake_soup(url):
+            seen.append(url)
+            return BeautifulSoup(html,"html.parser")
+        client.soup=fake_soup
+        url=client.horse_profile_url("ファインデイ","2026-12-01","牝5","大井")
+        self.assertTrue(url.endswith("k_lineageLoginCode=30000000001"))
+        self.assertIn("k_birthYear=2021",seen[0])
+        self.assertIn("k_horseName=",seen[0])
+
+    def test_pipeline_resolves_missing_top_five_profile_links(self):
+        class FakeClient:
+            def resolve_result_url(self,run): return run.get("result_url")
+            def race_result(self,url):
+                return {"field":[{"finish":i,"horse_name":f"馬{i}",
+                                  "profile_url":"https://www.keiba.go.jp/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30000000001" if i==1 else None,
+                                  "sex_age":"牡5","affiliation":"大井"} for i in range(1,6)]}
+            def horse_profile_url(self,name,race_date,sex_age,affiliation):
+                return f"https://www.keiba.go.jp/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode={name}"
+            def horse_profile(self,url):
+                return {"history":[{"date":"2026-11-01","finish":1,"raw_cells":["2026/11/01","大井","1","C2"]},
+                                   {"date":"2026-11-15","finish":2,"raw_cells":["2026/11/15","大井","1","C1"]}]}
+        card={"race":{"race_date":"2026-12-01","runners":[{"horse_number":1,"horse_name":"対象馬",
+              "past_runs":[{"date":"2026-11-01","track":"大井","race_no":1,"race_name":"C2",
+                            "result_url":"https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=20&k_raceDate=2026%2F11%2F01&k_raceNo=1"}]}]}}
+        result=run_pipeline(card,FakeClient(),date(2026,12,1))
+        self.assertEqual(result["profile_count"],5)
+        self.assertEqual(result["reference_races"][0]["grade"]["coverage"],"5/5頭の後続成績を採点、後続出走なし0頭、プロフィール等未確認0頭")
+
+    def test_grade_reports_confirmed_no_followup_separately(self):
+        race={"field":[{"finish":i,"horse_name":str(i),"profile_url":str(i)} for i in range(1,6)]}
+        profiles={"1":{"history":[{"date":"2026-11-10","finish":1}]},
+                  "2":{"history":[{"date":"2026-11-01","finish":2}]},
+                  "3":{"history":[{"date":"2026-11-01","finish":3}]},
+                  "4":{"history":[{"date":"2026-11-01","finish":4}]},
+                  "5":{"history":[{"date":"2026-11-01","finish":5}]}}
+        out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
+        self.assertEqual(out["coverage"],"1/5頭の後続成績を採点、後続出走なし4頭、プロフィール等未確認0頭")
 
 if __name__=="__main__": unittest.main()

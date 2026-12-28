@@ -42,7 +42,7 @@ def _parse_rakuten_run(cell):
     d=parse_date(dm.group())
     if not d: return None
     prefix=cell[:dm.start()]
-    fm=re.search(r"^\s*(\d{1,2})\s+(?:良|稍|稍重|重|不良)",prefix)
+    fm=re.search(r"^\s*(\d{1,2})\s+(?:良|稍|稍重|重|不(?:良)?)",prefix)
     finish=int(fm.group(1)) if fm else None
     if re.search(r"^\s*取消",prefix): finish=None
     venues=("大井","浦和","船橋","川崎","門別","帯広","盛岡","水沢","金沢","笠松","名古屋","園田","姫路","高知","佐賀")

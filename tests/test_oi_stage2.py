@@ -29,7 +29,7 @@ class OiStage2Tests(unittest.TestCase):
         out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
         self.assertNotIn(out["grade"],("最上位","かなり高い"))
     def test_tab_separated_pasted_card(self):
-        card=parse_pasted_card("馬番\t馬名\\t過去走\n1\\tテストホース\\t2026/12/01 大井 1R 2着 C3\\n2\\t別ホース\\t2026/11/30 大井 2R 1着 C3")
+        card=parse_pasted_card("馬番" + chr(9) + "馬名" + chr(9) + "過去走" + chr(10) + "1" + chr(9) + "テストホース" + chr(9) + "2026/12/01 大井 1R 2着 C3" + chr(10) + "2" + chr(9) + "別ホース" + chr(9) + "2026/11/30 大井 2R 1着 C3")
         self.assertEqual([x["horse_name"] for x in card["race"]["runners"]],["テストホース","別ホース"])
         self.assertEqual(card["race"]["runners"][0]["past_runs"][0]["finish"],2)
 

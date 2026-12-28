@@ -23,7 +23,8 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertTrue(profile_url)
         profile=client.horse_profile(profile_url)
         self.assertGreater(len(profile["history"]),0)
-        self.assertTrue(any(x.get("finish") is not None for x in profile["history"]))
+        print("PROFILE_SAMPLE", profile["history"][:5])
+        self.assertTrue(any(x.get("finish") is not None for x in profile["history"]), profile["history"][:5])
 
 if __name__=="__main__":
     unittest.main()

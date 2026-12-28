@@ -63,7 +63,7 @@ def _parse_rakuten_run(cell):
 def parse_rakuten_pasted_card(raw):
     target=parse_date(raw[:1500])
     rm=re.search(r"大井\s*(\d{1,2})\s*R",raw[:2000])
-    starts=list(re.finditer(r"(?m)^\s*(?:\d{1,2}|\^)\s*\|\s*(\d{1,2})\s*\|\s*\[Select\]\s*\|",raw))
+    starts=list(re.finditer(r"(?m)^\s*(?:\d{1,2}|\^)\s*\|\s*(\d{1,2})\s*\|\s*(?:\[Select\])?\s*\|",raw))
     runners=[]
     for i,m in enumerate(starts):
         block=raw[m.start():starts[i+1].start() if i+1<len(starts) else len(raw)]

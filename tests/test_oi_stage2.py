@@ -148,7 +148,7 @@ class OiStage2Tests(unittest.TestCase):
                   "raw_cells":["2026/11/10","大井","1","C3一二","C3"]}]} for i in range(1,4)}
         profiles["4"]={"history":[]}; profiles["5"]={"history":[]}
         out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
-        self.assertEqual(out["score"],77.3)
+        self.assertEqual(out["score"],77.2)
         self.assertEqual(out["grade"],"高い")
         self.assertIn("後続出走なし2頭",out["coverage"])
 

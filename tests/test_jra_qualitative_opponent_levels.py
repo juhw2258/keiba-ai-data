@@ -88,6 +88,39 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         self.assertIn("Rival1", result["followup_analysis"])
         self.assertIn("Rival5", result["reason"])
 
+    def test_official_field_is_authoritative_when_tracker_top_five_is_incomplete_or_mismatched(self):
+        reference = {
+            "field": [
+                {"finish": str(pos), "horse_name": f"Official{pos}"}
+                for pos in range(1, 6)
+            ] + [{"finish": "6", "horse_name": "Target"}],
+            "top5_followup": [
+                {
+                    "finish": "1", "horse_name": "WrongHorse",
+                    "career_tracking_status": "found",
+                    "next_starts": [{
+                        "race_summary": "2026年11月1日 G1",
+                        "result_summary": "1着",
+                        "jra_profile_history_verified": True,
+                    }],
+                },
+                {
+                    "finish": "2", "horse_name": "Official2",
+                    "career_tracking_status": "no_later_start_in_profile_history",
+                    "next_starts": [],
+                },
+            ],
+        }
+        rows = levels.top_five_followup_summary(reference)
+        self.assertEqual(
+            [(row["finish"], row["horse_name"]) for row in rows],
+            [(1, "Official1"), (2, "Official2"), (3, "Official3"),
+             (4, "Official4"), (5, "Official5")],
+        )
+        self.assertEqual(rows[0]["followup_status"], "top_five_followup_record_missing")
+        self.assertEqual(rows[1]["followup_status"], "no_later_start_in_profile_history")
+        self.assertTrue(all(row["followup_status"] != "verified" for row in rows))
+
     def test_dead_heat_positions_preserve_every_finisher_through_fifth(self):
         reference = {"top5_followup": [
             {"finish": "5", "horse_name": "Fifth"},

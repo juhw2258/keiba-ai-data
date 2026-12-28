@@ -113,8 +113,8 @@ def race_result_url(run):
     if url and "keiba.go.jp" in url: return url
     d=parse_date(run.get("date") or run.get("race_date")); rn=run.get("race_no")
     track=norm(run.get("track"))
-    # Official NAR k_babaCode values. Codes confirmed against official NAR
-    # RaceList/RaceMarkTable pages for the active venues and published results.
+    # NAR k_babaCode lookup. Unsupported/unknown venue labels fail closed
+    # instead of constructing a possibly incorrect result URL.
     codes={"帯広":3,"門別":6,"盛岡":10,"水沢":11,"浦和":18,"船橋":19,
            "大井":20,"川崎":21,"金沢":22,"笠松":23,"名古屋":24,
            "園田":27,"姫路":28,"高知":31,"佐賀":32}

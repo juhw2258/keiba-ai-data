@@ -13,6 +13,8 @@ on:
       - 'scripts/jra_opponent_tracker.py'
       - 'scripts/jra_week_collector.py'
       - 'scripts/jra_build_auto_input.py'
+      - 'scripts/independent_prediction_handoff.py'
+      - 'tests/test_independent_prediction_handoff.py'
       - 'tests/test_jra_qualitative_opponent_levels.py'
       - 'tests/test_jra_opponent_tracker.py'
       - '.github/workflows/jra-manual-ranking.yml'

@@ -165,7 +165,7 @@ class OiStage2Tests(unittest.TestCase):
                             "result_url":"https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=20&k_raceDate=2026%2F11%2F01&k_raceNo=1"}]}]}}
         result=run_pipeline(card,FakeClient(),date(2026,12,1))
         self.assertEqual(result["profile_count"],5)
-        self.assertEqual(result["reference_races"][0]["grade"]["coverage"],"5/5頭の後続成績を採点、後続出走なし0頭、プロフィール等未確認0頭")
+        self.assertEqual(len(result["reference_races"][0]["top5_followup"]),5)\n        self.assertTrue(all(x["followup_status"]=="verified" for x in result["reference_races"][0]["top5_followup"]))
 
     def test_grade_reports_confirmed_no_followup_separately(self):
         race={"field":[{"finish":i,"horse_name":str(i),"profile_url":str(i)} for i in range(1,6)]}

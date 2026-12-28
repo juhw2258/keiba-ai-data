@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 from bs4 import BeautifulSoup
-from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_key, race_result_url, rakuten_card_url, render_markdown, run_pipeline, main)
+from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_key, race_result_url, rakuten_card_url, render_markdown, run_pipeline, main, _result_points)
 
 class OiStage2Tests(unittest.TestCase):
     def test_rakuten_url_uses_eighteen_digit_race_id(self):
@@ -218,5 +218,17 @@ class OiStage2Tests(unittest.TestCase):
         card={"race":{"track":"川崎","runners":[]}}
         with self.assertRaisesRegex(ValueError,"大井専用"):
             run_pipeline(card,NeverCalled())
+
+
+    def test_official_dnf_is_counted_as_a_real_poor_result(self):
+        self.assertEqual(_result_points({"finish":None,"raw_cells":["2026/11/17","大井","1","C3","中止"]}),0)
+
+    def test_withdrawal_is_not_counted_as_a_subsequent_start(self):
+        race={"field":[{"finish":i,"horse_name":str(i),"profile_url":str(i)} for i in range(1,6)]}
+        profiles={str(i):{"history":[{"date":"2026-11-10","finish":None,
+                  "raw_cells":["2026/11/10","大井","1","C3","取消"]}]} for i in range(1,6)}
+        out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
+        self.assertEqual(out["evidence"][0]["later_starts_found"],0)
+        self.assertIn("後続出走なし5頭",out["coverage"])
 
 if __name__=="__main__": unittest.main()

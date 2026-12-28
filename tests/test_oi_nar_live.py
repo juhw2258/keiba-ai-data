@@ -3,7 +3,7 @@ import unittest
 import requests
 from bs4 import BeautifulSoup
 
-from oi_stage2.pipeline import NARClient, fetch_rakuten_card, parse_date, parse_pasted_card, parse_rakuten_html, rakuten_card_url, run_pipeline
+from oi_stage2.pipeline import NARClient, fetch_rakuten_card, fetch_rakuten_day_race_urls, parse_date, parse_pasted_card, parse_rakuten_html, rakuten_card_url, run_pipeline
 
 @unittest.skipUnless(os.getenv("OI_LIVE_TEST") == "1", "set OI_LIVE_TEST=1 to access NAR live pages")
 class NARLiveSmokeTests(unittest.TestCase):
@@ -99,9 +99,9 @@ class NARLiveSmokeTests(unittest.TestCase):
 
 
     def test_all_scheduled_rakuten_race_cards_resolve(self):
+        urls=fetch_rakuten_day_race_urls("2026-12-28","大井")
+        self.assertEqual(sorted(urls),list(range(1,11)))
         from concurrent.futures import ThreadPoolExecutor
-        requests_to_check=[(n,rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":n}))
-                           for n in range(1,11)]
         def load(item):
             race_no,url=item
             try:
@@ -109,7 +109,7 @@ class NARLiveSmokeTests(unittest.TestCase):
             except Exception as exc:
                 raise AssertionError(f"大井{race_no}Rの出馬表取得・解析失敗: {url}: {exc}") from exc
         with ThreadPoolExecutor(max_workers=4) as pool:
-            cards=list(pool.map(load,requests_to_check))
+            cards=list(pool.map(load,sorted(urls.items())))
         for race_no,card in cards:
             with self.subTest(race_no=race_no):
                 self.assertEqual(card["race"]["race_no"],race_no)

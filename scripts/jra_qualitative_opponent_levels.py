@@ -93,12 +93,44 @@ def followup_rows_for_assessment(reference: dict) -> list[dict]:
 
 
 def top_five_followup_summary(reference: dict) -> list[dict]:
-    """Expose the verified immediate next start for every classified 1st-5th finisher."""
-    rows = [
+    """Expose next-start evidence for the official field's exact first-five finishers."""
+    source_rows = [
         row for row in followup_rows_for_assessment(reference)
         if finish_position(row.get("finish")) in (1, 2, 3, 4, 5)
     ]
-    rows.sort(key=lambda row: finish_position(row.get("finish")) or 99)
+    official_top_five = [
+        row for row in (reference.get("field") or [])
+        if finish_position(row.get("finish")) in (1, 2, 3, 4, 5)
+    ]
+    # The official result table is the identity/placing authority. Tracker
+    # records may enrich it, but may never replace it with a different horse.
+    if official_top_five:
+        official_top_five.sort(key=lambda row: finish_position(row.get("finish")) or 99)
+        rows = []
+        used = set()
+        for finisher in official_top_five:
+            position = finish_position(finisher.get("finish"))
+            name = normalized_name(finisher.get("horse_name"))
+            candidates = [
+                (index, row) for index, row in enumerate(source_rows)
+                if index not in used
+                and finish_position(row.get("finish")) == position
+                and normalized_name(row.get("horse_name")) == name
+            ]
+            if candidates:
+                index, row = candidates[0]
+                used.add(index)
+                rows.append(row)
+            else:
+                rows.append({
+                    "finish": position,
+                    "horse_name": finisher.get("horse_name"),
+                    "career_tracking_status": "top_five_followup_record_missing",
+                    "next_starts": [],
+                })
+    else:
+        rows = source_rows
+
     output = []
     seen = set()
     for row in rows:
@@ -239,6 +271,15 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
     # Legacy tracker artifacts without top5_followup retain the old two-list path.
     followup_rows = followup_rows_for_assessment(reference)
     top_five_summary = top_five_followup_summary(reference)
+    official_top_five_ids = {
+        (row.get("finish"), normalized_name(row.get("horse_name")))
+        for row in top_five_summary
+    }
+    followup_rows = [
+        row for row in followup_rows
+        if finish_position(row.get("finish")) not in (1, 2, 3, 4, 5)
+        or (finish_position(row.get("finish")), normalized_name(row.get("horse_name"))) in official_top_five_ids
+    ]
     followup_reason = top_five_followup_reason(top_five_summary)
     for followup in followup_rows:
         name = normalized_name(followup.get("horse_name"))

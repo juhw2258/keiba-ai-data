@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 from bs4 import BeautifulSoup
-from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_result_url)
+from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_key, race_result_url)
 
 class OiStage2Tests(unittest.TestCase):
     def test_json_parser_limits_history_to_four(self):
@@ -9,6 +9,10 @@ class OiStage2Tests(unittest.TestCase):
         card=parse_pasted_card(raw)
         self.assertEqual(len(card["race"]["runners"]),2)
         self.assertEqual(len(card["race"]["runners"][0]["past_runs"]),4)
+    def test_nar_url_query_order_does_not_duplicate_reference(self):
+        a={"result_url":"https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=20&k_raceDate=2026%2F12%2F01&k_raceNo=1"}
+        b={"result_url":"https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_raceDate=2026%2F12%2F01&k_raceNo=1&k_babaCode=20"}
+        self.assertEqual(race_key(a),race_key(b))
     def test_reference_races_deduplicate(self):
         runs=[{"date":"2026-11-01","track":"大井","race_no":3,"distance":1600,"race_name":"C3","finish":2}]
         runners=[{"horse_number":1,"horse_name":"A","past_runs":runs},{"horse_number":2,"horse_name":"B","past_runs":runs}]

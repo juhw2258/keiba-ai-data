@@ -91,6 +91,57 @@ class IndependentPredictionHandoffTests(unittest.TestCase):
             "6",
         )
 
+    def test_completed_stage2_top_five_analysis_is_embedded_in_final_packet(self):
+        ranking, references = self.fixture()
+        opponent_levels = {
+            "races": [{
+                "target_race": {
+                    "date": "20261227", "venue": "中山", "race_number": 9,
+                },
+                "horses": [{
+                    "horse_number": 1, "horse_name": "テスト馬",
+                    "past_races": [{
+                        "past_run": "前走",
+                        "race_url": "https://jra.test/race1",
+                        "opponent_level": {
+                            "level": "高い",
+                            "evidence_status": "assessed",
+                            "reason": "上位5頭の次走実績を反映した判定。",
+                            "evidence": {"opponent_elite_achievements": 1},
+                            "top_five_followup": [
+                                {
+                                    "finish": pos,
+                                    "horse_name": f"相手{pos}",
+                                    "next_start_race_name": f"次走競走{pos}",
+                                    "next_start_race_name_status": "verified",
+                                    "next_start_finish": pos + 1,
+                                    "followup_status": "verified",
+                                }
+                                for pos in range(1, 6)
+                            ],
+                            "followup_analysis": "相手1〜5の次走実績を照合。",
+                        },
+                    }],
+                }],
+            }],
+        }
+        packet = handoff.build_packet(
+            ranking, references, opponent_levels=opponent_levels
+        )
+        assessment = packet["races"][0]["stage2_qualitative_opponent_levels"]["horses"][0]["past_races"][0]["qualitative_opponent_assessment"]
+        self.assertEqual(assessment["level"], "高い")
+        self.assertEqual(assessment["status"], "assessed")
+        self.assertEqual(len(assessment["top_five_followup"]), 5)
+        self.assertEqual(
+            assessment["top_five_followup"][0]["next_start_race_name"],
+            "次走競走1",
+        )
+        self.assertEqual(assessment["top_five_followup"][0]["next_start_finish"], 2)
+        self.assertIn("相手1〜5", assessment["followup_analysis"])
+        self.assertIsNotNone(
+            packet["races"][0]["stage2_qualitative_opponent_levels"]["horses"][0]["past_races"][0]["reference_race_evidence"]
+        )
+
     def test_stage3_and_stage4_keep_the_three_pillars_separate(self):
         ranking, references = self.fixture()
         packet = handoff.build_packet(ranking, references)

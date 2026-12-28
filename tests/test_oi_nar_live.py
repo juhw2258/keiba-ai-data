@@ -3,7 +3,7 @@ import unittest
 import requests
 from bs4 import BeautifulSoup
 
-from oi_stage2.pipeline import NARClient, parse_date, parse_pasted_card, run_pipeline
+from oi_stage2.pipeline import NARClient, parse_date, parse_pasted_card, parse_rakuten_html, run_pipeline
 
 @unittest.skipUnless(os.getenv("OI_LIVE_TEST") == "1", "set OI_LIVE_TEST=1 to access NAR live pages")
 class NARLiveSmokeTests(unittest.TestCase):
@@ -26,7 +26,11 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertEqual(len(card["race"]["runners"]),14)
         self.assertTrue(all(x["horse_name"] for x in card["race"]["runners"]))
         self.assertGreaterEqual(len(card["race"]["runners"][0]["past_runs"]),4)
-        first_run=card["race"]["runners"][0]["past_runs"][0]
+        html_card=parse_rakuten_html(response.text)
+        self.assertEqual(len(html_card["race"]["runners"]),14)
+        first_run=html_card["race"]["runners"][0]["past_runs"][0]
+        self.assertIn("keiba.go.jp",first_run["result_url"])
+        self.assertEqual(first_run["race_no"],1)
         self.assertEqual(first_run["date"],"2026-12-01")
         self.assertEqual(first_run["distance"],1600)
         resolver=NARClient(cache_dir="/tmp/oi-stage2-race-list-cache",delay=0.8,timeout=25)
@@ -36,11 +40,13 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertTrue(past_result["top5_complete"])
         self.assertEqual(past_result["field"][2]["horse_name"],"マキズシトイナ")
         full=NARClient(cache_dir="/tmp/oi-stage2-full-pipeline-cache",delay=0.2,timeout=25)
-        report=run_pipeline(card,full,parse_date(card["race"]["race_date"]))
+        report=run_pipeline(html_card,full,parse_date(html_card["race"]["race_date"]))
         self.assertEqual(len(report["all_runner_table"]),14)
         self.assertTrue(all(len(x["past_runs"])==4 for x in report["all_runner_table"]))
         self.assertGreater(report["reference_race_count"],0)
         self.assertGreater(report["reference_races_researched"],0)
+        self.assertEqual(report["reference_race_count"],report["reference_races_researched"])
+        self.assertEqual(len(report["failures"]),0)
         print("FULL_OI_PIPELINE",report["status"],report["reference_race_count"],report["reference_races_researched"],report["profile_count"],len(report["failures"]))
         print("FULL_OI_FAILURES",report["failures"])
         print("FULL_OI_UNKNOWN_GRADES",[(x["run"].get("date"),x["run"].get("track"),x["run"].get("race_name"),x["grade"]["coverage"]) for x in report["reference_races"] if x["grade"]["grade"]=="評価材料不足"])

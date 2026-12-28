@@ -65,7 +65,7 @@ jobs:
             exit 2
           fi
       - name: Execute committed Oi race request
-        if: github.event_name == 'push' && (contains(github.event.head_commit.added, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.added, 'oi_stage2/request_url.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_url.txt'))
+        if: github.event_name == 'push' && (hashFiles('oi_stage2/request_card.txt') != '' || hashFiles('oi_stage2/request_url.txt') != '')
         shell: bash
         run: |
           set -euo pipefail
@@ -79,7 +79,7 @@ jobs:
             exit 2
           fi
       - name: Upload Stage 2 race output
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.added, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.added, 'oi_stage2/request_url.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_url.txt')))
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (hashFiles('oi_stage2/request_card.txt') != '' || hashFiles('oi_stage2/request_url.txt') != ''))
         uses: actions/upload-artifact@v4
         with:
           name: oi-stage2-race-output

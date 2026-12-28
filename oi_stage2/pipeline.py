@@ -123,17 +123,19 @@ def parse_rakuten_html(html):
             if not re.search(r"(?:20\d{2}[年/.-]\d{1,2}[月/.-]\d{1,2}|\d{2}\.\d{1,2}\.\d{1,2})",cell):
                 continue
             run=_parse_rakuten_run(cell)
-            if not run: continue
-            anchor=next((a for a in td.find_all("a",href=True)
-                         if "/race_performance/list/RACEID/" in a["href"]),None)
-            if anchor:
-                rid=re.search(r"RACEID/(\d{18})",anchor["href"])
-                if rid:
-                    digits=rid.group(1); d=parse_date(digits[:8]); rn_ref=int(digits[10:])
-                    run["date"]=d.isoformat() if d else run["date"]
-                    run["race_no"]=rn_ref
-                    run["result_url"]=race_result_url(run)
-            runs.append(run)
+            if run: runs.append(run)
+        # Rakuten may place the race-title anchor in a neighboring cell rather
+        # than the same cell that contains the date. Bind the ordered row links
+        # to the ordered past-run cells.
+        race_anchors=[a for a in tr.find_all("a",href=True)
+                      if "/race_performance/list/RACEID/" in a["href"]]
+        for run,anchor in zip(runs,race_anchors):
+            rid=re.search(r"RACEID/(\d{18})",anchor["href"])
+            if rid:
+                digits=rid.group(1); d=parse_date(digits[:8]); rn_ref=int(digits[10:])
+                run["date"]=d.isoformat() if d else run["date"]
+                run["race_no"]=rn_ref
+                run["result_url"]=race_result_url(run)
         if runs: run_meta[horse_no]=runs
     if not track or not target or not rm: raise ValueError("楽天競馬ページの開催日・競馬場・競走番号を読み取れません")
     raw=track+" "+rm.group(1)+" R"+chr(10)+target.isoformat()+chr(10)+"前5走"+chr(10)+chr(10).join(rows)

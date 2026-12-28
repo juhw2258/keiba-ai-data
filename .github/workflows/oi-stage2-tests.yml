@@ -21,3 +21,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m compileall -q oi_stage2
       - run: python -m unittest discover -s tests -p 'test_oi_stage2.py' -v
+      - name: Verify official NAR live pages
+        env:
+          OI_LIVE_TEST: "1"
+        run: python -m unittest discover -s tests -p 'test_oi_nar_live.py' -v

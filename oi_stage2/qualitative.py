@@ -31,8 +31,8 @@ def row_text(row):
 
 def tier(row):
     s = row_text(row)
-    if re.search(r"Jpn\s*(?:I(?!I)|1)|S1|G[123]|重賞", s, re.I): return "elite"
-    if re.search(r"Jpn\s*(?:II|III|2|3)|S[23]|G[23]|オープン|ＯＰ|\bOP\b|A1|A2|A3|B1|B2|B3", s, re.I): return "strong"
+    if re.search(r"Jpn\s*(?:I|II|III|1|2|3)|S[123]|G[123]|重賞", s, re.I): return "elite"
+    if re.search(r"オープン|ＯＰ|\bOP\b|A1|A2|A3|B1|B2|B3", s, re.I): return "strong"
     if re.search(r"C1|C2|C3", s, re.I): return "ordinary"
     return "unknown"
 

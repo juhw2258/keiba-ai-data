@@ -15,11 +15,11 @@ class NARLiveSmokeTests(unittest.TestCase):
         table=next(t for t in soup.find_all("table") if "前5走" in t.get_text(" ",strip=True))
         rows=[]
         for tr in table.find_all("tr"):
-            cells=[x.get_text("\\n",strip=True) for x in tr.find_all(["th","td"],recursive=False)]
+            cells=[x.get_text(chr(10),strip=True) for x in tr.find_all(["th","td"],recursive=False)]
             if not cells: continue
             if len(cells)>2 and not cells[2].strip(): cells[2]="[Select]"
             rows.append(" | ".join(cells))
-        raw="大井 1 R\\n2026年12月28日\\n前5走\\n"+"\\n".join(rows)
+        raw="大井 1 R"+chr(10)+"2026年12月28日"+chr(10)+"前5走"+chr(10)+chr(10).join(rows)
         card=parse_pasted_card(raw)
         self.assertEqual(len(card["race"]["runners"]),14)
         self.assertTrue(all(x["horse_name"] for x in card["race"]["runners"]))

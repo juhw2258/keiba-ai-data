@@ -77,10 +77,17 @@ def _extract_runs(text):
         if d: out.append({"date":d.isoformat(),"raw":chunk[:500],"finish":finish_no(chunk),"track":"","race_no":None,"result_url":None})
     return out
 
-def race_key(run):
+def race_key(run, horse_number=None):
     url=norm(run.get("result_url") or run.get("url"))
     if url: return url
-    return "|".join(norm(run.get(k)) for k in ("date","track","race_no","distance","race_name"))
+    d=norm(run.get("date") or run.get("race_date"))
+    track=norm(run.get("track")); rn=norm(run.get("race_no"))
+    distance=norm(run.get("distance")); title=norm(run.get("race_name"))
+    if d and track and rn: return "|".join((d,track,rn))
+    if d and track and distance and title: return "|".join((d,track,distance,title))
+    # Incomplete identity must not merge different races just because dates match.
+    raw=norm(run.get("raw") or json.dumps(run,ensure_ascii=False,sort_keys=True))
+    return "unresolved|" + "|".join((d, str(horse_number or ""), hashlib.sha256(raw.encode()).hexdigest()))
 
 def build_reference_index(runners,target_date=None):
     refs={}
@@ -88,7 +95,7 @@ def build_reference_index(runners,target_date=None):
         for run in h.get("past_runs",[])[:4]:
             d=parse_date(run.get("date") or run.get("race_date"))
             if not d or (target_date and d>=target_date): continue
-            k=race_key(run)
+            k=race_key(run,h["horse_number"])
             item=refs.setdefault(k,{"key":k,"run":run,"appearances":[]})
             item["appearances"].append({"horse_number":h["horse_number"],"horse_name":h["horse_name"],"finish":run.get("finish")})
     return refs
@@ -117,13 +124,25 @@ class NARClient:
         return urljoin(BASE,a["href"]) if a else None
     def race_result(self,url):
         soup=self.soup(url); field=[]
-        for tr in soup.find_all("tr"):
-            cells=[norm(x.get_text(" ",strip=True)) for x in tr.find_all(["th","td"])]
-            if len(cells)<5: continue
-            pos=finish_no(cells[0])
-            if pos is None or not 1<=pos<=5: continue
-            name=next((x for x in cells[1:] if len(x)>1 and not re.fullmatch(r"[\d.:-]+",x)),None)
-            if name: field.append({"finish":pos,"horse_name":name,"profile_url":self.profile_link(tr),"raw_cells":cells})
+        for table in soup.find_all("table"):
+            header_cells=[]
+            for tr in table.find_all("tr"):
+                ths=tr.find_all("th")
+                if ths:
+                    header_cells=[norm(x.get_text(" ",strip=True)) for x in ths]
+                    if any("馬名" in x for x in header_cells) and any("着順" in x for x in header_cells):
+                        break
+            pos_idx=next((i for i,x in enumerate(header_cells) if "着順" in x),0)
+            name_idx=next((i for i,x in enumerate(header_cells) if "馬名" in x),None)
+            for tr in table.find_all("tr"):
+                cells=[norm(x.get_text(" ",strip=True)) for x in tr.find_all(["th","td"])]
+                if len(cells)<5: continue
+                pos=finish_no(cells[pos_idx] if pos_idx<len(cells) else cells[0])
+                if pos is None or not 1<=pos<=5: continue
+                name=(cells[name_idx] if name_idx is not None and name_idx<len(cells) else
+                      next((x for x in cells[1:] if len(x)>1 and not re.fullmatch(r"[\d.:-]+",x)),None))
+                if name and name not in header_cells:
+                    field.append({"finish":pos,"horse_name":name,"profile_url":self.profile_link(tr),"raw_cells":cells})
         unique={x["finish"]:x for x in field}
         return {"url":url,"field":[unique[k] for k in sorted(unique)],"top5_complete":len(unique)==5}
     def horse_profile(self,url):
@@ -137,7 +156,19 @@ class NARClient:
 
 def _result_points(run):
     p=finish_no(run.get("finish"))
-    return {1:100,2:82,3:68,4:52,5:42}.get(p,20) if p else None
+    if p is None: return None
+    raw=norm(" ".join(run.get("raw_cells",[])))
+    class_base=None
+    tiers=((r"Jpn\s*[I１]",100),(r"Jpn\s*[II２]",92),(r"Jpn\s*[III３]",84),
+           (r"S1|Ｓ１",82),(r"S2|Ｓ２",75),(r"S3|Ｓ３",68),(r"重賞",78),
+           (r"オープン|ＯＰ|\bOP\b",70),(r"A1",64),(r"A2",60),
+           (r"B1",56),(r"B2",51),(r"B3",46),(r"C1",42),(r"C2",37),(r"C3",32))
+    for pattern,base in tiers:
+        if re.search(pattern,raw,re.I): class_base=base; break
+    placing={1:15,2:10,3:6,4:2,5:0}.get(p,-8)
+    if class_base is None:
+        return {1:100,2:82,3:68,4:52,5:42}.get(p,20)
+    return max(0,min(100,class_base+placing))
 
 def grade_reference(ref,race,profiles):
     if not race or not race.get("field"): return {"grade":"評価材料不足","score":None,"coverage":"参考レース結果未取得","evidence":[]}
@@ -173,7 +204,7 @@ def run_pipeline(card,client,target_date=None):
     for h in runners:
         cells=[]
         for i,run in enumerate(h.get("past_runs",[])[:4]):
-            g=grades.get(race_key(run),{"grade":"評価材料不足"})
+            g=grades.get(race_key(run,h["horse_number"]),{"grade":"評価材料不足"})
             cells.append({"past":i+1,"race":run,"opponent_level":g["grade"],"score":g.get("score"),"coverage":g.get("coverage")})
         while len(cells)<4: cells.append({"past":len(cells)+1,"race":None,"opponent_level":"評価材料不足","score":None,"coverage":"過去走データなし"})
         table.append({"horse_number":h["horse_number"],"horse_name":h["horse_name"],"past_runs":cells})

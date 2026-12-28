@@ -554,6 +554,8 @@ jobs:
                           for field in (
                               "finish", "horse_name", "next_start_race_name",
                               "next_start_finish", "next_start_finish_label", "followup_status",
+                                        "non_start_next_start_records",
+                              "non_start_next_start_records",
                           ):
                               if actual_row.get(field) != expected_row.get(field):
                                   raise SystemExit(

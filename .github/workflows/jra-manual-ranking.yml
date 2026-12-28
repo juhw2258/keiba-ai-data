@@ -554,7 +554,6 @@ jobs:
                           for field in (
                               "finish", "horse_name", "next_start_race_name",
                               "next_start_finish", "next_start_finish_label", "followup_status",
-                                        "non_start_next_start_records",
                               "non_start_next_start_records",
                           ):
                               if actual_row.get(field) != expected_row.get(field):
@@ -640,7 +639,8 @@ jobs:
                           raise SystemExit(f"最終パケット検証失敗: 上位5頭の次走情報が欠落 {horse_key} {label}")
                       for expected_row, actual_row in zip(expected_rows, actual_rows):
                           for field in ("finish", "horse_name", "next_start_race_name",
-                                        "next_start_finish", "followup_status"):
+                                        "next_start_finish", "next_start_finish_label",
+                                        "followup_status", "non_start_next_start_records"):
                               if actual_row.get(field) != expected_row.get(field):
                                   raise SystemExit(
                                       f"最終パケット検証失敗: 上位5頭の{field}が不一致 "

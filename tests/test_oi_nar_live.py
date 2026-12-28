@@ -54,7 +54,8 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertEqual(report["reference_race_count"],report["reference_races_researched"])
         self.assertEqual(len(report["failures"]),0)
         self.assertEqual(report["status"],"complete")
-        self.assertEqual(report["assessment_status"],"partial")\n        self.assertTrue(any(x["opponent_level"]=="評価材料不足" for h in report["all_runner_table"] for x in h["past_runs"] if x["race"] and x["race"].get("finish") is None))
+        self.assertEqual(report["assessment_status"],"partial")
+        self.assertTrue(any(x["opponent_level"]=="評価材料不足" for h in report["all_runner_table"] for x in h["past_runs"] if x["race"] and x["race"].get("finish") is None))
         print("FULL_OI_PIPELINE",report["status"],report["reference_race_count"],report["reference_races_researched"],report["profile_count"],len(report["failures"]))
         print("FULL_OI_FAILURES",report["failures"])
     def test_official_ooi_result_and_horse_profile(self):

@@ -12,15 +12,15 @@ from datetime import date
 LEVELS = ("最上位", "かなり高い", "高い", "標準", "低い", "とても低い", "評価材料不足")
 
 def norm(value):
-    return re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
 
 def finish(value):
-    m = re.search(r"(\\d+)", str(value or ""))
+    m = re.search(r"(\d+)", str(value or ""))
     return int(m.group(1)) if m else None
 
 def as_date(value):
     s = str(value or "")
-    m = re.search(r"(20\\d{2})[-/.年](\\d{1,2})[-/.月](\\d{1,2})", s)
+    m = re.search(r"(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})", s)
     if not m:
         return None
     try: return date(*(int(x) for x in m.groups()))
@@ -31,8 +31,8 @@ def row_text(row):
 
 def tier(row):
     s = row_text(row)
-    if re.search(r"Jpn\\s*[I１]|Ｓ?Ｇ?１|G1|重賞", s): return "elite"
-    if re.search(r"Jpn\\s*[II２]|Jpn\\s*[III３]|Ｓ[１２３]|S[123]|オープン|ＯＰ|\\bOP\\b|A1|A2|B1", s, re.I): return "strong"
+    if re.search(r"Jpn\s*[I１]|Ｓ?Ｇ?１|G1|重賞", s): return "elite"
+    if re.search(r"Jpn\s*[II２]|Jpn\s*[III３]|Ｓ[１２３]|S[123]|オープン|ＯＰ|\bOP\b|A1|A2|B1", s, re.I): return "strong"
     if re.search(r"B2|B3|C1|C2|C3", s, re.I): return "ordinary"
     return "unknown"
 
@@ -61,7 +61,7 @@ def verified_history(profile, ref_date, cutoff):
 def own_adjustment(target):
     p = finish(target.get("finish"))
     detail = row_text(target)
-    mm = re.search(r"\\((\\d+(?:\\.\\d+)?)\\)", detail)
+    mm = re.search(r"\((\d+(?:\.\d+)?)\)", detail)
     margin = float(mm.group(1)) if mm else None
     extreme = bool(re.search(r"大差|１０馬身|二桁馬身", detail))
     if p is None: return 0

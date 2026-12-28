@@ -144,6 +144,42 @@ def parse_rakuten_html(html):
         metadata=run_meta.get(runner["horse_number"],[])
         for run,extra in zip(runner["past_runs"],metadata):
             run.update(extra)
+    # Some Rakuten page layouts place a past-race title link outside the
+    # date/result cell. Build a page-wide index and bind by date, venue,
+    # distance and race-title text; never select an ambiguous candidate.
+    code_tracks={"03":"帯広","06":"門別","10":"盛岡","11":"水沢","18":"浦和","19":"船橋",
+                 "20":"大井","21":"川崎","22":"金沢","23":"笠松","24":"名古屋",
+                 "27":"園田","28":"姫路","31":"高知","32":"佐賀"}
+    page_links=[]
+    for a in table.find_all("a",href=True):
+        if "/race_performance/list/RACEID/" not in a["href"]: continue
+        rid=re.search(r"RACEID/(\d{18})",a["href"])
+        if not rid: continue
+        digits=rid.group(1); d=parse_date(digits[:8]); code=digits[8:10]
+        ctx=a.find_parent("td")
+        ctx_text=norm(ctx.get_text(" ",strip=True) if ctx else a.get_text(" ",strip=True))
+        dist=re.search(r"(\d{3,4})\s*(?:右|左)?\s*ダ",ctx_text)
+        page_links.append({"date":d.isoformat() if d else None,"track":code_tracks.get(code),
+                           "race_no":int(digits[10:]),"link_text":norm(a.get_text(" ",strip=True)),
+                           "distance":int(dist.group(1)) if dist else None})
+    for runner in card["race"]["runners"]:
+        for run in runner["past_runs"]:
+            candidates=[x for x in page_links if x["date"]==run.get("date") and x["track"]==run.get("track")]
+            if run.get("distance"):
+                by_distance=[x for x in candidates if x.get("distance") in (None,int(run["distance"]))]
+                if by_distance: candidates=by_distance
+            name=re.sub(r"\s+","",norm(run.get("race_name")))
+            raw_text=re.sub(r"\s+","",norm(run.get("raw")))
+            named=[x for x in candidates if x["link_text"] and
+                   (re.sub(r"\s+","",x["link_text"]) in raw_text or
+                    re.sub(r"\s+","",x["link_text"]) in name or
+                    name in re.sub(r"\s+","",x["link_text"]))]
+            if len(named)==1: chosen=named[0]
+            elif len(candidates)==1: chosen=candidates[0]
+            else: chosen=None
+            if chosen:
+                run["race_no"]=chosen["race_no"]
+                run["result_url"]=race_result_url(run)
     card["source_format"]="rakuten_html"
     card["source_url"]=rakuten_card_url(card["race"])
     return card

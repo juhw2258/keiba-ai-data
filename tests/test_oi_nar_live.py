@@ -30,6 +30,8 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertEqual(first_run["date"],"2026-12-01")
         self.assertEqual(first_run["distance"],1600)
         resolver=NARClient(cache_dir="/tmp/oi-stage2-race-list-cache",delay=0.8,timeout=25)
+        candidates=resolver.race_list(first_run)
+        print("NAR_RACE_LIST",len(candidates),candidates[:5],first_run)
         self.assertTrue(resolver.resolve_result_url(first_run))
     def test_official_ooi_result_and_horse_profile(self):
         client=NARClient(cache_dir="/tmp/oi-stage2-live-cache",delay=0.8,timeout=25)

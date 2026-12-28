@@ -494,15 +494,17 @@ def _result_points(run):
         return {1:100,2:82,3:68,4:52,5:42}.get(p,20)
     return max(0,min(100,class_base+placing))
 
-def grade_reference(ref,race,profiles):
+def grade_reference(ref,race,profiles,target_date=None):
     if not race or not race.get("field"): return {"grade":"評価材料不足","score":None,"coverage":"参考レース結果未取得","coverage_complete":False,"evidence":[]}
     if len(race.get("field",[]))<5:
         return {"grade":"評価材料不足","score":None,"coverage":f"上位5頭の結果が揃わない: {len(race.get('field',[]))}/5頭","coverage_complete":False,"evidence":[]}
-    evidence=[]; values=[]
+    evidence=[]; values=[]; cutoff=parse_date(target_date)
     for h in race["field"]:
         profile=profiles.get(h.get("profile_url")); refdate=parse_date(ref["run"].get("date"))
         later=[x for x in (profile or {}).get("history",[])
-               if (parse_date(x.get("date")) or date.min)>(refdate or date.min) and not _is_non_start(x)]
+               if (parse_date(x.get("date")) or date.min)>(refdate or date.min)
+               and (cutoff is None or (parse_date(x.get("date")) or date.min)<cutoff)
+               and not _is_non_start(x)]
         later.sort(key=lambda x:x["date"]); pts=[_result_points(x) for x in later]; pts=[x for x in pts if x is not None]
         best=max(pts) if pts else None
         if best is not None: values.append(best)
@@ -556,7 +558,7 @@ def run_pipeline(card,client,target_date=None):
                     try: profiles[purl]=client.horse_profile(purl)
                     except Exception as e: failures.append({"horse":h["horse_name"],"url":purl,"reason":str(e)})
         except Exception as e: failures.append({"reference":k,"url":url,"reason":str(e)})
-    grades={k:grade_reference(v,results.get(k),profiles) for k,v in refs.items()}
+    grades={k:grade_reference(v,results.get(k),profiles,target_date) for k,v in refs.items()}
     table=[]
     for h in runners:
         cells=[]

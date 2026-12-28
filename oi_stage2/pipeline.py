@@ -1,0 +1,202 @@
+from __future__ import annotations
+import argparse, csv, hashlib, json, re, time, unicodedata
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+import requests
+from bs4 import BeautifulSoup
+
+BASE="https://www.keiba.go.jp"
+HEADERS={"User-Agent":"Mozilla/5.0 (compatible; OiStage2Research/1.0)"}
+GRADES=("最上位","かなり高い","高い","標準","低い","とても低い","評価材料不足")
+
+def norm(v):
+    return re.sub(r"\s+"," ",unicodedata.normalize("NFKC",str(v or ""))).strip()
+
+def parse_date(v):
+    s=norm(v); m=re.search(r"(20\d{2})[年/.-](\d{1,2})[月/.-](\d{1,2})",s)
+    if not m: m=re.search(r"(20\d{2})(\d{2})(\d{2})",s)
+    if not m: return None
+    try: return date(*(int(x) for x in m.groups()))
+    except ValueError: return None
+
+def finish_no(v):
+    s=norm(v); m=re.search(r"(?<!\d)(\d{1,2})\s*着",s)
+    if not m: m=re.fullmatch(r"\s*(\d{1,2})\s*",s)
+    return int(m.group(1)) if m else None
+
+def _runs(r):
+    return r.get("past_runs") or r.get("recent_history") or r.get("history") or []
+
+def parse_pasted_card(raw):
+    if raw.lstrip().startswith("{"):
+        obj=json.loads(raw); race=obj.get("race",obj); source="json"
+        runners=race.get("runners") or race.get("horses") or []
+        normalized=[]
+        for r in runners:
+            n=r.get("horse_number",r.get("number",r.get("馬番")))
+            name=r.get("horse_name",r.get("name",r.get("馬名")))
+            if not n or not name: raise ValueError("馬番または馬名が不足")
+            history=sorted([dict(x) for x in _runs(r)],key=lambda x:parse_date(x.get("date") or x.get("race_date")) or date.min,reverse=True)
+            normalized.append({"horse_number":int(n),"horse_name":norm(name),"past_runs":history[:4]})
+    else:
+        lines=[x.strip() for x in raw.replace("\r","").split("\n") if x.strip()]
+        header=next((x for x in lines if "馬番" in x and "馬名" in x),None)
+        normalized=[]
+        if header and ("\t" in header or "," in header):
+            delim="\t" if "\t" in header else ","
+            cols=[norm(x) for x in next(csv.reader([header],delimiter=delim))]
+            ni=next((i for i,x in enumerate(cols) if "馬番" in x),None)
+            hi=next((i for i,x in enumerate(cols) if "馬名" in x),None)
+            for line in lines[lines.index(header)+1:]:
+                vals=[norm(x) for x in next(csv.reader([line],delimiter=delim))]
+                if ni is None or hi is None or max(ni,hi)>=len(vals) or not vals[ni].isdigit() or not vals[hi]: continue
+                runs=_extract_runs(" ".join(vals))
+                normalized.append({"horse_number":int(vals[ni]),"horse_name":vals[hi],"past_runs":runs[:4]})
+        if not normalized:
+            for line in lines:
+                m=re.match(r"^\s*(\d{1,2})\s+([^\s|｜]+)(?:\s+|[|｜])(.*)$",line)
+                if m and re.search(r"20\d{2}[年/.-]\d{1,2}",m.group(3)):
+                    normalized.append({"horse_number":int(m.group(1)),"horse_name":norm(m.group(2)),"past_runs":_extract_runs(m.group(3))[:4]})
+        if not normalized: raise ValueError("出馬表を解析できません。馬番・馬名・過去走欄を含むテキストを確認してください")
+        race={"track":"大井","race_date":(parse_date(raw[:1000]).isoformat() if parse_date(raw[:1000]) else None),"runners":normalized}
+        rm=re.search(r"(?:大井)?第?\s*(\d{1,2})\s*競走",raw[:1500])
+        race["race_no"]=int(rm.group(1)) if rm else None
+        return {"race":race,"source_format":"pasted_text"}
+    if not normalized: raise ValueError("出走馬データがありません")
+    nums=[x["horse_number"] for x in normalized]
+    if len(nums)!=len(set(nums)): raise ValueError("馬番が重複しています")
+    return {"race":{**race,"runners":normalized},"source_format":source}
+
+def _extract_runs(text):
+    ms=list(re.finditer(r"20\d{2}[年/.-]\d{1,2}[月/.-]\d{1,2}日?",text)); out=[]
+    for i,m in enumerate(ms):
+        chunk=text[m.start():ms[i+1].start() if i+1<len(ms) else len(text)]
+        d=parse_date(m.group())
+        if d: out.append({"date":d.isoformat(),"raw":chunk[:500],"finish":finish_no(chunk),"track":"","race_no":None,"result_url":None})
+    return out
+
+def race_key(run):
+    url=norm(run.get("result_url") or run.get("url"))
+    if url: return url
+    return "|".join(norm(run.get(k)) for k in ("date","track","race_no","distance","race_name"))
+
+def build_reference_index(runners,target_date=None):
+    refs={}
+    for h in runners:
+        for run in h.get("past_runs",[])[:4]:
+            d=parse_date(run.get("date") or run.get("race_date"))
+            if not d or (target_date and d>=target_date): continue
+            k=race_key(run)
+            item=refs.setdefault(k,{"key":k,"run":run,"appearances":[]})
+            item["appearances"].append({"horse_number":h["horse_number"],"horse_name":h["horse_name"],"finish":run.get("finish")})
+    return refs
+
+def race_result_url(run):
+    url=run.get("result_url") or run.get("url")
+    if url and "keiba.go.jp" in url: return url
+    d=parse_date(run.get("date") or run.get("race_date")); rn=run.get("race_no")
+    if not d or not rn or norm(run.get("track")) not in ("大井","大井競馬"): return None
+    return f"{BASE}/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=20&k_raceDate={d:%Y%%2F%m%%2F%d}&k_raceNo={int(rn)}"
+
+class NARClient:
+    def __init__(self,cache_dir=".cache/oi_stage2",delay=.7,timeout=20):
+        self.cache=Path(cache_dir); self.cache.mkdir(parents=True,exist_ok=True)
+        self.delay,self.timeout=delay,timeout; self.session=requests.Session(); self.session.headers.update(HEADERS)
+    def soup(self,url):
+        if urlparse(url).netloc not in ("www.keiba.go.jp","keiba.go.jp"): raise ValueError("NAR公式以外のURLは取得しません")
+        p=self.cache/(hashlib.sha256(url.encode()).hexdigest()+".html")
+        if p.exists(): html=p.read_text(encoding="utf-8")
+        else:
+            r=self.session.get(url,timeout=self.timeout); r.raise_for_status(); r.encoding=r.apparent_encoding or "utf-8"
+            html=r.text; p.write_text(html,encoding="utf-8"); time.sleep(self.delay)
+        return BeautifulSoup(html,"html.parser")
+    def profile_link(self,tr):
+        a=tr.find("a",href=re.compile(r"HorseMarkInfo.*k_lineageLoginCode"))
+        return urljoin(BASE,a["href"]) if a else None
+    def race_result(self,url):
+        soup=self.soup(url); field=[]
+        for tr in soup.find_all("tr"):
+            cells=[norm(x.get_text(" ",strip=True)) for x in tr.find_all(["th","td"])]
+            if len(cells)<5: continue
+            pos=finish_no(cells[0])
+            if pos is None or not 1<=pos<=5: continue
+            name=next((x for x in cells[1:] if len(x)>1 and not re.fullmatch(r"[\d.:-]+",x)),None)
+            if name: field.append({"finish":pos,"horse_name":name,"profile_url":self.profile_link(tr),"raw_cells":cells})
+        unique={x["finish"]:x for x in field}
+        return {"url":url,"field":[unique[k] for k in sorted(unique)],"top5_complete":len(unique)==5}
+    def horse_profile(self,url):
+        soup=self.soup(url); hist=[]
+        for tr in soup.find_all("tr"):
+            cells=[norm(x.get_text(" ",strip=True)) for x in tr.find_all(["th","td"])]
+            joined=" ".join(cells); d=parse_date(joined)
+            if d: hist.append({"date":d.isoformat(),"finish":finish_no(joined),"raw_cells":cells})
+        dedup={(x["date"],tuple(x["raw_cells"])):x for x in hist}
+        return {"url":url,"history":list(dedup.values())}
+
+def _result_points(run):
+    p=finish_no(run.get("finish"))
+    return {1:100,2:82,3:68,4:52,5:42}.get(p,20) if p else None
+
+def grade_reference(ref,race,profiles):
+    if not race or not race.get("field"): return {"grade":"評価材料不足","score":None,"coverage":"参考レース結果未取得","evidence":[]}
+    evidence=[]; values=[]
+    for h in race["field"]:
+        profile=profiles.get(h.get("profile_url")); refdate=parse_date(ref["run"].get("date"))
+        later=[x for x in (profile or {}).get("history",[]) if (parse_date(x.get("date")) or date.min)>(refdate or date.min)]
+        later.sort(key=lambda x:x["date"]); pts=[_result_points(x) for x in later]; pts=[x for x in pts if x is not None]
+        best=max(pts) if pts else None
+        if best is not None: values.append(best)
+        evidence.append({"horse_name":h["horse_name"],"finish":h["finish"],"profile_found":bool(profile),"later_starts_found":len(later),"best_later_result_points":best,"later_results":later[:8]})
+    if not values: return {"grade":"評価材料不足","score":None,"coverage":f"{sum(x['profile_found'] for x in evidence)}/5頭プロフィール確認、後続成績採点0頭","evidence":evidence}
+    breadth=sum(x>=68 for x in values)/5; avg=sum(values)/len(values); score=round(.65*avg+35*breadth,1)
+    grade=("最上位" if score>=88 and breadth>=.8 else "かなり高い" if score>=78 and breadth>=.6 else "高い" if score>=67 and breadth>=.4 else "標準" if score>=52 else "低い" if score>=38 else "とても低い")
+    return {"grade":grade,"score":score,"coverage":f"{len(values)}/5頭の後続成績を採点","evidence":evidence}
+
+def run_pipeline(card,client,target_date=None):
+    race=card["race"]; runners=race["runners"]; refs=build_reference_index(runners,target_date)
+    results={}; profiles={}; failures=[]
+    for k,ref in refs.items():
+        url=race_result_url(ref["run"])
+        if not url: failures.append({"reference":k,"reason":"日付・競馬場・競走番号または公式結果URL不足"}); continue
+        try:
+            result=client.race_result(url); results[k]=result
+            for h in result["field"]:
+                purl=h.get("profile_url")
+                if purl and purl not in profiles:
+                    try: profiles[purl]=client.horse_profile(purl)
+                    except Exception as e: failures.append({"horse":h["horse_name"],"url":purl,"reason":str(e)})
+        except Exception as e: failures.append({"reference":k,"url":url,"reason":str(e)})
+    grades={k:grade_reference(v,results.get(k),profiles) for k,v in refs.items()}
+    table=[]
+    for h in runners:
+        cells=[]
+        for i,run in enumerate(h.get("past_runs",[])[:4]):
+            g=grades.get(race_key(run),{"grade":"評価材料不足"})
+            cells.append({"past":i+1,"race":run,"opponent_level":g["grade"],"score":g.get("score"),"coverage":g.get("coverage")})
+        while len(cells)<4: cells.append({"past":len(cells)+1,"race":None,"opponent_level":"評価材料不足","score":None,"coverage":"過去走データなし"})
+        table.append({"horse_number":h["horse_number"],"horse_name":h["horse_name"],"past_runs":cells})
+    return {"race":race,"source":"NAR公式地方競馬情報サイト","reference_race_count":len(refs),"reference_races_researched":len(results),"profile_count":len(profiles),"failures":failures,"reference_grades":grades,"all_runner_table":table,"status":"complete" if not failures and all(x["grade"]!="評価材料不足" for x in grades.values()) else "incomplete","warning":"評価材料不足は未取得・不明。低評価に置換せず推測で補完しない。"}
+
+def render_markdown(r):
+    race=r["race"]; lines=["# 大井 工程② 過去対戦レベル表",f"- 開催日: {race.get('race_date') or '不明'} / {race.get('race_no') or 'R不明'}",f"- 出走頭数: {len(race['runners'])} / 参考レース: {r['reference_race_count']} / 取得済: {r['reference_races_researched']}",f"- 状態: {r['status']}","","| 馬番・馬名 | 前走 | 2走前 | 3走前 | 4走前 |","|---|---|---|---|---|"]
+    for h in r["all_runner_table"]:
+        vals=[]
+        for x in h["past_runs"]:
+            run=x["race"]; pos=run.get("finish") if run else None
+            vals.append("評価材料不足" if not run else f"{x['opponent_level']}（{str(pos)+'着' if pos else '着順不明'}）")
+        lines.append(f"| {h['horse_number']} {h['horse_name']} | "+" | ".join(vals)+" |")
+    lines += ["","## 取得状況",f"- 馬プロフィール取得数: {r['profile_count']}",f"- 失敗・未解決: {len(r['failures'])}","- 上位1〜5着馬の後続成績が確認できない場合は評価材料不足とする。"]
+    lines += [f"- {x}" for x in r["failures"][:30]]
+    return "\n".join(lines)
+
+def main():
+    p=argparse.ArgumentParser(description="大井専用 工程② 過去対戦レベル")
+    p.add_argument("--input",required=True); p.add_argument("--json-out",default="oi_stage2_result.json"); p.add_argument("--md-out",default="oi_stage2_result.md"); p.add_argument("--cache-dir",default=".cache/oi_stage2"); p.add_argument("--delay",type=float,default=.7)
+    a=p.parse_args(); card=parse_pasted_card(Path(a.input).read_text(encoding="utf-8"))
+    result=run_pipeline(card,NARClient(a.cache_dir,a.delay),parse_date(card["race"].get("race_date")))
+    Path(a.json_out).write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+    Path(a.md_out).write_text(render_markdown(result),encoding="utf-8")
+    print(json.dumps({"status":result["status"],"runners":len(result["all_runner_table"]),"references":result["reference_race_count"],"researched":result["reference_races_researched"],"profiles":result["profile_count"],"failures":len(result["failures"])},ensure_ascii=False))
+if __name__=="__main__": main()

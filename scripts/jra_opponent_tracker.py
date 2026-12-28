@@ -1040,6 +1040,7 @@ def main():
             for race in tracked for horse in race.get("top5_followup", [])
         ),
         "top5_followup_audit": top5_followup_audit,
+        "top5_followup_audit_error_count": len(top5_followup_audit["errors"]),
         "top3_entries": sum(len(x["top3"]) for x in reference_results),
         "top3_entries_with_next_start": next_start_counts["found"],
         "top3_entries_without_later_start_in_profile_history": next_start_counts["no_later_start_in_profile_history"],
@@ -1072,7 +1073,8 @@ def main():
     print(json.dumps({k: output[k] for k in [
         "target_runner_count", "target_history_count", "unique_reference_race_count",
         "reference_races_fetched", "unique_reference_field_horse_profiles", "reference_field_profiles_fetched", "reference_field_horses_without_profile_url", "target_runner_profiles_scheduled", "target_runner_profiles_deep_fetched", "target_runner_profiles_deep_fetch_failed", "top5_followup_entries", "top5_followup_entries_with_later_starts",
-        "top5_followup_later_start_records", "top3_entries",
+        "top5_followup_later_start_records", "top5_followup_non_start_records",
+        "top5_followup_audit_error_count", "top3_entries",
         "top3_entries_with_next_start", "top3_entries_without_later_start_in_profile_history",
         "top3_entries_with_profile_error", "relevant_4_5_entries",
         "relevant_4_5_entries_with_later_start", "next_start_records", "relevant_4_5_next_start_records", "prior_race_records", "prior_race_records_scoreable", "prior_candidate_record_count", "prior_non_start_records_removed", "horse_profile_failures", "cache_hits",

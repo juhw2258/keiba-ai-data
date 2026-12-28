@@ -20,6 +20,56 @@ class OiStage2Tests(unittest.TestCase):
                  {"horse_number":2,"horse_name":"B","past_runs":[{"date":"2026-11-01","raw":"2R 1400m"}]}]
         refs=build_reference_index(runners,date(2026,11,10))
         self.assertEqual(len(refs),2)
+    def test_rakuten_multiline_card_parser(self):
+        raw="""大井 1 R
+2026年12月28日
+ダ1,600m(内) 発走時刻15:25
+Ｃ３一二
+前5走
+枠番 | 馬番 | | 父馬 馬名 母馬 | 性齢 | 連対時馬体重 | 馬体重増減 | 前走 | 前々走 | 3走前
+1 | 1 | [Select] | 父A
+馬A
+母A | 牡5 | 476 | 497 | 3 稍 13頭 過去映像 大井 26.12.01
+Ｃ３一二
+Ｃ３一二
+内1600右ダ 11人
+騎手 56.0
+1:45.4 (0.2)
+41.0 502k 11番
+4-4-4-4
+ブッコワース | 2 重 15頭 過去映像 大井 26.11.17
+Ｃ３一二
+Ｃ３一二
+外1200右ダ 10人
+騎手 56.0 | 11 稍 14頭 過去映像 大井 26.10.30
+Ｃ３一二
+内1600右ダ
+2 | 2 | [Select] | 父B
+馬B
+母B | 牝4 | 452 | 463 | 5 稍 13頭 過去映像 大井 26.12.01
+Ｃ３一二
+Ｃ３一二
+内1600右ダ 4人
+騎手 54.0
+1:45.6 (0.4)
+"""
+        card=parse_pasted_card(raw)
+        self.assertEqual(card["source_format"],"rakuten_pasted_text")
+        self.assertEqual(card["race"]["race_date"],"2026-12-28")
+        self.assertEqual(card["race"]["race_no"],1)
+        self.assertEqual([x["horse_name"] for x in card["race"]["runners"]],["馬A","馬B"])
+        self.assertEqual(card["race"]["runners"][0]["past_runs"][0]["date"],"2026-12-01")
+        self.assertEqual(card["race"]["runners"][0]["past_runs"][0]["finish"],3)
+        self.assertEqual(card["race"]["runners"][0]["past_runs"][0]["distance"],1600)
+        self.assertEqual(card["race"]["runners"][0]["past_runs"][0]["field_size"],13)
+    def test_nar_race_list_resolves_name_distance_and_field_size(self):
+        client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
+        url="https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=20&k_raceDate=2026%2F12%2F01&k_raceNo=1"
+        client.race_list=lambda run:[
+            {"url":"wrong","text":"C3一二 1600m 14","distance":1600,"field_size":14},
+            {"url":url,"text":"C3一二 1600m 13","distance":1600,"field_size":13}]
+        run={"date":"2026-12-01","track":"大井","race_name":"Ｃ３一二","distance":1600,"field_size":13}
+        self.assertEqual(client.resolve_result_url(run),url)
     def test_pasted_history_extracts_venue_race_and_distance(self):
         runs=_extract_runs("2026/12/01 大井 1R 1600m C3 2着 2026/11/20 浦和 4R 1400m C2 3着")
         self.assertEqual([(x["track"],x["race_no"],x["distance"]) for x in runs],

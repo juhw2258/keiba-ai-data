@@ -3,8 +3,9 @@
 
 This handoff deliberately does not import or call legacy New Oakes AI,
 opponent scoring, opponent tracking scores, or probability-calibration code.
-It preserves the machine-generated Stage 1 ranking and packages raw evidence
-for the qualitative Stage 2 and detailed Stage 3/4 review.
+It preserves the machine-generated Stage 1 ranking, embeds the completed
+qualitative Stage 2 assessments with top-five follow-up evidence, and packages
+the raw source evidence for detailed Stage 3/4 review.
 """
 from __future__ import annotations
 

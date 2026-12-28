@@ -3,7 +3,7 @@ import unittest
 import requests
 from bs4 import BeautifulSoup
 
-from oi_stage2.pipeline import NARClient, parse_date, parse_pasted_card, parse_rakuten_html, run_pipeline
+from oi_stage2.pipeline import NARClient, fetch_rakuten_card, parse_date, parse_pasted_card, parse_rakuten_html, rakuten_card_url, run_pipeline
 
 @unittest.skipUnless(os.getenv("OI_LIVE_TEST") == "1", "set OI_LIVE_TEST=1 to access NAR live pages")
 class NARLiveSmokeTests(unittest.TestCase):

@@ -28,6 +28,6 @@
 
 ## テスト
 
-CIでは合成データの単体テストに加え、NAR公式の実在する大井競走成績ページと馬プロフィールを取得するライブ疎通テストも実行する。ローカルでは OI_LIVE_TEST=1 を設定して同テストを有効化する。
+CIでは合成データの単体テストに加え、NAR公式の実在する大井・浦和・船橋・川崎の競走成績ページと大井馬プロフィールを取得するライブ疎通テストも実行する。ローカルでは OI_LIVE_TEST=1 を設定して同テストを有効化する。
     python -m unittest discover -s tests -p 'test_oi_stage2.py' -v
     python -m compileall -q oi_stage2

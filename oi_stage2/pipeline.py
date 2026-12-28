@@ -317,7 +317,7 @@ class NARClient:
         name=norm(horse_name)
         if not name: return None
         d=parse_date(race_date)
-        age_match=re.search(r"([牡牝セ])\\s*(\\d+)",norm(sex_age))
+        age_match=re.search(r"([牡牝セ])\s*(\d+)",norm(sex_age))
         birth_year=(d.year-int(age_match.group(2))) if d and age_match else ""
         params={"k_activeCode":"1","k_birthYear":str(birth_year),"k_dataKind":"1",
                 "k_fatherHorse":"","k_fatherHorseCondition":"start","k_flag":"-1",

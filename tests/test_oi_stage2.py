@@ -66,7 +66,7 @@ class OiStage2Tests(unittest.TestCase):
         client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
         url="https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=20&k_raceDate=2026%2F12%2F01&k_raceNo=1"
         client.race_list=lambda run:[
-            {"url":"wrong","text":"C3一二 1600m 14","distance":1600,"field_size":14},
+            {"url":"wrong","text":"C3一二 1600m 10","distance":1600,"field_size":10},
             {"url":url,"text":"C3一二 1600m 13","distance":1600,"field_size":13}]
         run={"date":"2026-12-01","track":"大井","race_name":"Ｃ３一二","distance":1600,"field_size":13}
         self.assertEqual(client.resolve_result_url(run),url)

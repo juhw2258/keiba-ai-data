@@ -98,9 +98,12 @@ def parse_rakuten_html(html):
     soup=BeautifulSoup(html,"html.parser")
     page_text=soup.get_text(" ",strip=True)
     title=norm(soup.title.get_text(" ",strip=True) if soup.title else "")
-    track="大井" if "大井" in (title+" "+page_text) else ""
-    rm=re.search(r"大井\s*(\d{1,2})\s*R",page_text)
-    target=parse_date(page_text)
+    # Restrict track/date detection to the card header; later history rows may
+    # mention Oi even when the selected card is for another venue.
+    header_text=(title+" "+page_text)[:1500]
+    rm=re.search(r"大井\s*(\d{1,2})\s*R",header_text)
+    track="大井" if rm else ""
+    target=parse_date(header_text)
     tables=[t for t in soup.find_all("table") if "前5走" in t.get_text(" ",strip=True)]
     if not tables: raise ValueError("楽天競馬HTMLから前5走テーブルを特定できません")
     table=tables[0]; rows=[]; run_meta={}

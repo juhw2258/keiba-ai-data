@@ -445,10 +445,17 @@ class NARClient:
         dedup={(x["date"],tuple(x["raw_cells"])):x for x in hist}
         return {"url":url,"history":list(dedup.values())}
 
+def _is_non_start(run):
+    raw=norm(" ".join(run.get("raw_cells",[]))+" "+str(run.get("finish") or ""))
+    return bool(re.search(r"取消|除外",raw)) and not bool(re.search(r"中止|失格",raw))
+
 def _result_points(run):
     p=finish_no(run.get("finish"))
-    if p is None: return None
-    raw=norm(" ".join(run.get("raw_cells",[])))
+    raw=norm(" ".join(run.get("raw_cells",[]))+" "+str(run.get("finish") or ""))
+    # A horse that started but was pulled up / disqualified has a real,
+    # poor subsequent result. Withdrawals and exclusions are not starts.
+    if p is None:
+        return 0 if re.search(r"中止|失格|落馬",raw) else None
     class_base=None
     tiers=((r"Jpn\s*[I１]",100),(r"Jpn\s*[II２]",92),(r"Jpn\s*[III３]",84),
            (r"S1|Ｓ１",82),(r"S2|Ｓ２",75),(r"S3|Ｓ３",68),(r"重賞",78),
@@ -468,7 +475,8 @@ def grade_reference(ref,race,profiles):
     evidence=[]; values=[]
     for h in race["field"]:
         profile=profiles.get(h.get("profile_url")); refdate=parse_date(ref["run"].get("date"))
-        later=[x for x in (profile or {}).get("history",[]) if (parse_date(x.get("date")) or date.min)>(refdate or date.min)]
+        later=[x for x in (profile or {}).get("history",[])
+               if (parse_date(x.get("date")) or date.min)>(refdate or date.min) and not _is_non_start(x)]
         later.sort(key=lambda x:x["date"]); pts=[_result_points(x) for x in later]; pts=[x for x in pts if x is not None]
         best=max(pts) if pts else None
         if best is not None: values.append(best)

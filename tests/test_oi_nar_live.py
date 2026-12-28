@@ -99,10 +99,19 @@ class NARLiveSmokeTests(unittest.TestCase):
 
 
     def test_all_twelve_rakuten_race_cards_resolve(self):
-        for race_no in range(1,13):
+        from concurrent.futures import ThreadPoolExecutor
+        requests_to_check=[(n,rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":n}))
+                           for n in range(1,13)]
+        def load(item):
+            race_no,url=item
+            try:
+                return race_no,fetch_rakuten_card(url)
+            except Exception as exc:
+                raise AssertionError(f"大井{race_no}Rの出馬表取得・解析失敗: {url}: {exc}") from exc
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            cards=list(pool.map(load,requests_to_check))
+        for race_no,card in cards:
             with self.subTest(race_no=race_no):
-                url=rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":race_no})
-                card=fetch_rakuten_card(url)
                 self.assertEqual(card["race"]["race_no"],race_no)
                 self.assertEqual(card["race"]["race_date"],"2026-12-28")
                 self.assertGreater(len(card["race"]["runners"]),0)

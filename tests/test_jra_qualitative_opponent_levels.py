@@ -161,6 +161,7 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
                     "next_starts": [{
                         "date": "2026-11-01",
                         "race_summary": "2026年11月1日 東京 G1",
+                        "official_race_name": "東京G1競走",
                         "result_summary": "3着",
                         "jra_profile_history_verified": True,
                     }],

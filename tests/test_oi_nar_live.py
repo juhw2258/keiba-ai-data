@@ -24,7 +24,8 @@ class NARLiveSmokeTests(unittest.TestCase):
         profile=client.horse_profile(profile_url)
         self.assertGreater(len(profile["history"]),0)
         print("PROFILE_SAMPLE", profile["history"][:5])
-        self.assertTrue(any(x.get("finish") is not None for x in profile["history"]), profile["history"][:5])
+        winner_run=next(x for x in profile["history"] if x["date"]=="2026-07-20")
+        self.assertEqual(winner_run["finish"],1)
 
 if __name__=="__main__":
     unittest.main()

@@ -486,9 +486,9 @@ def _result_points(run):
     # automatically treated as a failed race; class progression and placing
     # are both reflected. Keep unknown classes conservative.
     class_base=None
-    tiers=((r"Jpn\\s*[I１]",100),(r"Jpn\\s*[II２]",98),(r"Jpn\\s*[III３]",96),
+    tiers=((r"Jpn\s*[I１]",100),(r"Jpn\s*[II２]",98),(r"Jpn\s*[III３]",96),
            (r"S1|Ｓ１",94),(r"S2|Ｓ２",92),(r"S3|Ｓ３",90),(r"重賞",88),
-           (r"オープン|ＯＰ|\\bOP\\b",85),(r"A1",82),(r"A2",78),
+           (r"オープン|ＯＰ|\bOP\b",85),(r"A1",82),(r"A2",78),
            (r"B1",75),(r"B2",70),(r"B3",65),(r"C1",60),(r"C2",55),(r"C3",50))
     for pattern,base in tiers:
         if re.search(pattern,raw,re.I): class_base=base; break

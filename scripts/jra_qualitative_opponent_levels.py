@@ -129,7 +129,10 @@ def top_five_followup_summary(reference: dict) -> list[dict]:
                     "next_starts": [],
                 })
     else:
-        rows = source_rows
+        rows = sorted(
+            source_rows,
+            key=lambda row: finish_position(row.get("finish")) or 99,
+        )
 
     output = []
     seen = set()

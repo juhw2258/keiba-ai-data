@@ -211,6 +211,31 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         self.assertIn("Rival1", with_followup["reason"])
         self.assertIn("G1", with_followup["reason"])
 
+    def test_official_race_names_are_recovered_from_full_jra_profile_summaries(self):
+        cases = [
+            (
+                "2026年10月4日（日曜） 4回東京2日 発走時刻：15時45分 天候 曇 芝 良 第77回 毎日王冠 3歳以上 オープン コース：1,800メートル",
+                "第77回 毎日王冠",
+            ),
+            (
+                "2026年12月19日（土曜） 5回阪神5日 発走時刻：14時55分 天候 曇 芝 良 境港特別 3歳以上 2勝クラス コース：2,400メートル",
+                "境港特別",
+            ),
+            (
+                "2026年8月16日（日曜） 1回札幌8日 発走時刻：11時00分 天候 晴 芝 良 3歳以上1勝クラス 3歳以上 1勝クラス コース：1,800メートル",
+                "3歳以上1勝クラス",
+            ),
+            (
+                "2026年5月31日（日曜） 2回東京12日 発走時刻：15時40分 天候 晴 芝 良 第93回 東京優駿 3歳 オープン コース：2,400メートル",
+                "第93回 東京優駿",
+            ),
+        ]
+        for summary, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertEqual(
+                    levels.official_race_name_from_summary(summary), expected
+                )
+
     def test_profile_date_is_not_misrepresented_as_a_verified_race_name(self):
         reference = {
             "top5_followup": [{

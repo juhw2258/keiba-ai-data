@@ -229,6 +229,16 @@ def top_five_followup_summary(reference: dict) -> list[dict]:
             "next_start_date": immediate.get("date") if immediate else None,
             "followup_status": status,
             "verified_next_start_count": len(starts),
+            "non_start_next_start_records": [{
+                "race_name": (
+                    item.get("official_race_name")
+                    or item.get("race_name")
+                    or official_race_name_from_summary(item.get("race_summary"))
+                ),
+                "result": item.get("result_summary"),
+                "finish_label": finish_display_label(item.get("result_summary")),
+                "date": item.get("date"),
+            } for item in (row.get("non_start_next_start_records") or [])],
             "verified_next_starts": [{
                 "race_name": (
                     item.get("official_race_name")
@@ -256,11 +266,21 @@ def top_five_followup_reason(rows: list[dict]) -> str:
             race = row.get("next_start_race_name")
             placing = row.get("next_start_finish_label") or "着順未確認"
             if race:
-                parts.append(f"{label}→{race} {placing}")
+                note = "（取消・除外等の非出走記録は次走から除外）" if row.get("non_start_next_start_records") else ""
+                parts.append(f"{label}→{race} {placing}{note}")
             else:
                 parts.append(f"{label}→次走レース名未確認 {placing}")
         elif row.get("followup_status") == "no_later_start_in_profile_history":
-            parts.append(f"{label}→対象日まで次走なし")
+            non_starts = row.get("non_start_next_start_records") or []
+            if non_starts:
+                details = "／".join(
+                    f"{item.get('race_name') or 'レース名未確認'} "
+                    f"{item.get('finish_label') or '着順未確認'}"
+                    for item in non_starts
+                )
+                parts.append(f"{label}→対象日まで実際の出走なし（非出走記録: {details}）")
+            else:
+                parts.append(f"{label}→対象日まで次走なし")
         else:
             parts.append(f"{label}→次走実績未確認（{row.get('followup_status')}）")
     return "上位5頭の次走実績: " + "／".join(parts) + "。"

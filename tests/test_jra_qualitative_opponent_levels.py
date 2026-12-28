@@ -211,6 +211,28 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         self.assertIn("Rival1", with_followup["reason"])
         self.assertIn("G1", with_followup["reason"])
 
+    def test_cancelled_race_is_reported_as_non_start_not_as_next_actual_start(self):
+        reference = {"top5_followup": [{
+            "finish": "1", "horse_name": "RunnerA",
+            "career_tracking_status": "no_later_start_in_profile_history",
+            "next_starts": [],
+            "non_start_next_start_records": [{
+                "date": "2026-11-01",
+                "race_summary": "2026年11月1日 東京 芝 良 第12回 秋季特別 3歳以上 オープン",
+                "result_summary": "取消",
+                "jra_profile_history_verified": True,
+            }],
+        }]}
+        row = levels.top_five_followup_summary(reference)[0]
+        self.assertIsNone(row["next_start_race_name"])
+        self.assertEqual(row["followup_status"], "no_later_start_in_profile_history")
+        self.assertEqual(
+            row["non_start_next_start_records"][0]["race_name"], "第12回 秋季特別"
+        )
+        reason = levels.top_five_followup_reason([row])
+        self.assertIn("対象日まで実際の出走なし", reason)
+        self.assertIn("第12回 秋季特別 取消", reason)
+
     def test_non_finisher_next_start_outcomes_are_preserved_without_fake_placing(self):
         reference = {"top5_followup": [
             {

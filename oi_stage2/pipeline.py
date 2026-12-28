@@ -48,6 +48,7 @@ def _parse_rakuten_run(cell):
     track=next((v for v in venues if v in prefix),"")
     dist=re.search(r"(?:内|外)?\s*(\d{3,4})\s*(?:右|左)?\s*ダ",cell)
     if not dist: dist=re.search(r"(\d{3,4})\s*m",cell,re.I)
+    field=re.search(r"(\d{1,2})\s*頭",prefix)
     after=cell[dm.end():]
     race_name=""
     for line in after.splitlines():
@@ -56,8 +57,8 @@ def _parse_rakuten_run(cell):
             race_name=line
             break
     return {"date":d.isoformat(),"track":track,"race_no":None,
-            "distance":int(dist.group(1)) if dist else None,"race_name":race_name,
-            "finish":finish,"raw":norm(cell),"result_url":None}
+            "distance":int(dist.group(1)) if dist else None,"field_size":int(field.group(1)) if field else None,
+            "race_name":race_name,"finish":finish,"raw":norm(cell),"result_url":None}
 
 def parse_rakuten_pasted_card(raw):
     target=parse_date(raw[:1500])
@@ -210,8 +211,10 @@ class NARClient:
                 rn=(q.get("k_raceNo") or [None])[0]
                 if not rn: continue
                 dist=re.search(r"(\d{3,4})\s*m",row_text,re.I)
+                nums=re.findall(r"(?<!\d)(\d{1,2})(?!\d)",row_text)
                 out.append({"url":href,"race_no":int(rn),"text":row_text,
-                            "distance":int(dist.group(1)) if dist else None})
+                            "distance":int(dist.group(1)) if dist else None,
+                            "field_size":int(nums[-1]) if nums else None})
         return out
 
     def resolve_result_url(self,run):
@@ -220,8 +223,10 @@ class NARClient:
         name=norm(run.get("race_name")); distance=run.get("distance")
         if not name: return None
         candidates=self.race_list(run)
+        field_size=run.get("field_size")
         matched=[x for x in candidates
-                 if name in x["text"] and (not distance or x["distance"]==int(distance))]
+                 if name in x["text"] and (not distance or x["distance"]==int(distance))
+                 and (not field_size or x.get("field_size")==int(field_size))]
         return matched[0]["url"] if len(matched)==1 else None
 
     def race_result(self,url):

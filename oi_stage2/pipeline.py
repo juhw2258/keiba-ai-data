@@ -416,8 +416,12 @@ class NARClient:
                                   "affiliation":cells[4] if len(cells)>4 else None,
                                   "horse_number":cells[2] if len(cells)>2 else None,
                                   "raw_cells":cells})
-        unique={x["finish"]:x for x in field}
-        return {"url":url,"field":[unique[k] for k in sorted(unique)],"top5_complete":all(k in unique for k in range(1,6))}
+        # Preserve dead-heat finishers; the official first-five evidence set
+        # may contain more than five horses when placings are tied.
+        unique={(x["finish"],norm(x["horse_name"])):x for x in field}
+        ordered=sorted(unique.values(),key=lambda x:(x["finish"],norm(x["horse_name"])))
+        top_five=[x for x in ordered if 1 <= x["finish"] <= 5]
+        return {"url":url,"field":ordered,"top5_complete":len(top_five)>=5}
     def horse_profile(self,url):
         soup=self.soup(url); hist=[]
         for table in soup.find_all("table"):

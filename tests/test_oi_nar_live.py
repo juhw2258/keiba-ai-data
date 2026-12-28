@@ -8,7 +8,7 @@ from oi_stage2.pipeline import NARClient, fetch_rakuten_card, fetch_rakuten_day_
 @unittest.skipUnless(os.getenv("OI_LIVE_TEST") == "1", "set OI_LIVE_TEST=1 to access NAR live pages")
 class NARLiveSmokeTests(unittest.TestCase):
     def test_rakuten_pasted_table_extracts_all_fourteen_runners(self):
-        page="https://keiba.rakuten.co.jp/race_card/list/RACEID/202612282000000001"
+        page="https://keiba.rakuten.co.jp/race_card/list/RACEID/202612282015140301"
         response=requests.get(page,headers={"User-Agent":"Mozilla/5.0"},timeout=25)
         response.raise_for_status()
         soup=BeautifulSoup(response.text,"html.parser")

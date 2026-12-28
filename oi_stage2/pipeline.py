@@ -77,7 +77,10 @@ def parse_rakuten_pasted_card(raw):
             run=_parse_rakuten_run(part)
             if run: runs.append(run)
         runners.append({"horse_number":int(m.group(1)),"horse_name":name,"past_runs":runs[:4]})
-    if not runners: raise ValueError("楽天競馬の出馬表行（枠番 | 馬番 | [Select]）を認識できません")
+    if not runners:
+        sample=raw[:1200].replace("\\n"," ") 
+        first_bio=(raw[starts[0].start():].split("|")[3][:300] if starts else "no row start")
+        raise ValueError(f"楽天競馬出馬表行を解析できません: starts={len(starts)} bio={first_bio!r} sample={sample!r}")
     nums=[x["horse_number"] for x in runners]
     if len(nums)!=len(set(nums)): raise ValueError("楽天競馬出馬表の馬番が重複しています")
     return {"race":{"track":"大井","race_date":target.isoformat() if target else None,

@@ -42,6 +42,8 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertGreater(report["reference_race_count"],0)
         self.assertGreater(report["reference_races_researched"],0)
         print("FULL_OI_PIPELINE",report["status"],report["reference_race_count"],report["reference_races_researched"],report["profile_count"],len(report["failures"]))
+        print("FULL_OI_FAILURES",report["failures"])
+        print("FULL_OI_UNKNOWN_GRADES",[(x["run"].get("date"),x["run"].get("track"),x["run"].get("race_name"),x["grade"]["coverage"]) for x in report["reference_races"] if x["grade"]["grade"]=="評価材料不足"])
     def test_official_ooi_result_and_horse_profile(self):
         client=NARClient(cache_dir="/tmp/oi-stage2-live-cache",delay=0.8,timeout=25)
         url=("https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?"

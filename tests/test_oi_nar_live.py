@@ -45,6 +45,7 @@ class NARLiveSmokeTests(unittest.TestCase):
         report=run_pipeline(html_card,full,parse_date(html_card["race"]["race_date"]))
         print("FULL_OI_PIPELINE",report["status"],report["reference_race_count"],report["reference_races_researched"],report["profile_count"],len(report["failures"]))
         print("FULL_OI_FAILURES",report["failures"])
+        print("FULL_OI_TOP5_FOLLOWUP_GAPS",[(x["run"],[(e["horse_name"],e["followup_status"]) for e in x["top5_followup"] if e["followup_status"]=="profile_unverified"]) for x in report["reference_races"]])
         print("FULL_OI_UNKNOWN_RUNS",[(h["horse_number"],h["horse_name"],x["race"]) for h in report["all_runner_table"] for x in h["past_runs"] if x["opponent_level"]=="評価材料不足"])
         self.assertEqual(len(report["all_runner_table"]),14)
         self.assertTrue(all(len(x["past_runs"])==4 for x in report["all_runner_table"]))
@@ -56,10 +57,6 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertEqual(report["assessment_status"],"complete")
         print("FULL_OI_PIPELINE",report["status"],report["reference_race_count"],report["reference_races_researched"],report["profile_count"],len(report["failures"]))
         print("FULL_OI_FAILURES",report["failures"])
-        print("FULL_OI_UNKNOWN_GRADES",[(x["run"].get("date"),x["run"].get("track"),x["run"].get("race_name"),x["grade"]["coverage"]) for x in report["reference_races"] if x["grade"]["grade"]=="評価材料不足"])
-        print("FULL_OI_PARTIAL_COVERAGE",[(x["run"].get("date"),x["run"].get("track"),x["run"].get("race_name"),x["grade"]["coverage"]) for x in report["reference_races"] if not x["grade"].get("coverage_complete",False)])
-        print("FULL_OI_PROFILE_GAPS",[(x["run"],[(e["horse_name"],e["finish"],e["profile_found"],e["later_starts_found"]) for e in x["grade"].get("evidence",[]) if not e["profile_found"]]) for x in report["reference_races"] if not x["grade"].get("coverage_complete",False)])
-        print("FULL_OI_INVALID_FOLLOWUPS",[(x["run"].get("date"),[(e["horse_name"],e["later_starts_found"],e.get("later_results",[])[:2]) for e in x["grade"].get("evidence",[]) if e["profile_found"] and e["later_starts_found"]>0 and e["best_later_result_points"] is None]) for x in report["reference_races"] if not x["grade"].get("coverage_complete",False)])
     def test_official_ooi_result_and_horse_profile(self):
         client=NARClient(cache_dir="/tmp/oi-stage2-live-cache",delay=0.8,timeout=25)
         url=("https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?"
@@ -96,7 +93,8 @@ class NARLiveSmokeTests(unittest.TestCase):
             profile=client.horse_profile(profile_url)
             self.assertGreater(len(profile["history"]),0,horse["horse_name"])
             resolved.append((horse["horse_name"],profile_url))
-        self.assertEqual(len({x[1] for x in resolved}),len(result["field"]))\n        self.assertEqual(len(resolved),len(result["field"]))
+        self.assertEqual(len({x[1] for x in resolved}),len(result["field"]))
+        self.assertEqual(len(resolved),len(result["field"]))
 
 
 if __name__=="__main__":

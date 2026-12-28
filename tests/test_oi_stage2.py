@@ -37,6 +37,14 @@ class OiStage2Tests(unittest.TestCase):
                  {"horse_number":2,"horse_name":"B","past_runs":[{"date":"2026-11-01","raw":"2R 1400m"}]}]
         refs=build_reference_index(runners,date(2026,11,10))
         self.assertEqual(len(refs),2)
+    def test_rakuten_parser_reads_abbreviated_unfavorable_track_condition(self):
+        from oi_stage2.pipeline import _parse_rakuten_run
+        run=_parse_rakuten_run("9 不 11頭 過去映像 大井 26.09.17 C3一二 内1600右ダ")
+        self.assertEqual(run["finish"],9)
+        self.assertEqual(run["date"],"2026-09-17")
+        cancelled=_parse_rakuten_run("取消 稍 13頭 過去映像 大井 26.12.01 C3一二 内1600右ダ")
+        self.assertIsNone(cancelled["finish"])
+
     def test_rakuten_multiline_card_parser(self):
         raw="""大井 1 R
 2026年12月28日

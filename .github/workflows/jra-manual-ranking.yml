@@ -486,6 +486,78 @@ jobs:
           if [ -f jra_track_conditions.json ]; then HANDOFF_ARGS+=(--track-conditions jra_track_conditions.json); fi
           if [ -f data/jra_track_bias.json ]; then HANDOFF_ARGS+=(--track-bias data/jra_track_bias.json); fi
           python scripts/independent_prediction_handoff.py "${HANDOFF_ARGS[@]}"
+      - name: Validate final packet carries every completed Stage 2 top-five assessment
+        if: success() && steps.mode.outputs.ranking_only != 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          levels = json.loads(Path("independent_opponent_levels.json").read_text(encoding="utf-8"))
+          packet = json.loads(Path("independent_prediction_packet.json").read_text(encoding="utf-8"))
+          def race_key(row):
+              return tuple(str(row.get(key) or "") for key in ("date", "venue", "race_number"))
+          level_races = {
+              race_key(row.get("target_race") or {}): row
+              for row in levels.get("races", [])
+          }
+          checked_horses = checked_runs = checked_followups = 0
+          for packet_race in packet.get("races", []):
+              key = race_key(packet_race.get("race") or {})
+              source_race = level_races.get(key)
+              if source_race is None:
+                  raise SystemExit(f"最終パケット検証失敗: 工程②対象レースなし {key}")
+              expected_horses = {
+                  (str(row.get("horse_number") or ""), str(row.get("horse_name") or "")): row
+                  for row in source_race.get("horses", [])
+              }
+              stage2 = packet_race.get("stage2_qualitative_opponent_levels") or {}
+              for horse in stage2.get("horses", []):
+                  horse_key = (str(horse.get("horse_number") or ""), str(horse.get("horse_name") or ""))
+                  source_horse = expected_horses.get(horse_key)
+                  if source_horse is None:
+                      raise SystemExit(f"最終パケット検証失敗: 工程②の馬が一致しない {horse_key}")
+                  expected_runs = {
+                      str(row.get("past_run") or ""): row.get("opponent_level") or {}
+                      for row in source_horse.get("past_races", [])
+                  }
+                  for past in horse.get("past_races", []):
+                      label = str(past.get("past_run") or "")
+                      expected = expected_runs.get(label)
+                      if expected is None:
+                          raise SystemExit(f"最終パケット検証失敗: 過去走が一致しない {horse_key} {label}")
+                      actual = past.get("qualitative_opponent_assessment") or {}
+                      if actual.get("level") != expected.get("level"):
+                          raise SystemExit(f"最終パケット検証失敗: 対戦レベルが未反映 {horse_key} {label}")
+                      if actual.get("status") != expected.get("evidence_status"):
+                          raise SystemExit(f"最終パケット検証失敗: 判定状態が未反映 {horse_key} {label}")
+                      if actual.get("reason") != expected.get("reason"):
+                          raise SystemExit(f"最終パケット検証失敗: 判定理由が未反映 {horse_key} {label}")
+                      expected_rows = expected.get("top_five_followup") or []
+                      actual_rows = actual.get("top_five_followup") or []
+                      if len(actual_rows) != len(expected_rows):
+                          raise SystemExit(f"最終パケット検証失敗: 上位5頭の次走情報が欠落 {horse_key} {label}")
+                      for expected_row, actual_row in zip(expected_rows, actual_rows):
+                          for field in ("finish", "horse_name", "next_start_race_name",
+                                        "next_start_finish", "followup_status"):
+                              if actual_row.get(field) != expected_row.get(field):
+                                  raise SystemExit(
+                                      f"最終パケット検証失敗: 上位5頭の{field}が不一致 "
+                                      f"{horse_key} {label} {expected_row.get('horse_name')}"
+                                  )
+                      if actual.get("followup_analysis") != expected.get("followup_analysis"):
+                          raise SystemExit(f"最終パケット検証失敗: 次走分析文が未反映 {horse_key} {label}")
+                      checked_horses += 1
+                      checked_runs += 1
+                      checked_followups += len(actual_rows)
+          print(json.dumps({
+              "stage": "final_packet_stage2_top_five_integration",
+              "horses_checked": checked_horses,
+              "past_runs_checked": checked_runs,
+              "top_five_followup_rows_checked": checked_followups,
+              "validation": "PASS",
+          }, ensure_ascii=False))
+          PY
       - name: Measure input-to-independent-Stage-1-ranking
         if: always()
         run: |

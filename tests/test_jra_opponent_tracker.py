@@ -5,7 +5,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from jra_opponent_tracker import ParsedRaceResultCache, build_reference_index, build_reference_profile_jobs, resolved_reference_race_summary, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_race_key, reference_target_cutoff, split_reference_horse_history, trim_prior_history_to_actual_starts
+from jra_opponent_tracker import ParsedRaceResultCache, build_reference_index, build_reference_profile_jobs, resolved_reference_race_summary, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_race_key, reference_target_cutoff, split_reference_horse_history, trim_prior_history_to_actual_starts, trim_followup_history_to_actual_starts
 
 
 
@@ -337,6 +337,46 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         )
         self.assertEqual(len(horses[0]["prior_non_start_records"]), 1)
 
+
+    def test_followup_cancellation_is_removed_before_selecting_the_next_actual_start(self):
+        horses = [{
+            "horse_name": "Horse A",
+            "career_tracking_status": "found",
+            "next_start_status": "found",
+            "next_starts": [
+                {"date": "2026-10-25", "result_summary": "取消",
+                 "race_summary": "2026年10月25日 京都 2歳未勝利"},
+                {"date": "2026-11-01", "result_summary": "3着",
+                 "race_summary": "2026年11月1日 東京 G1"},
+            ],
+        }]
+        removed = trim_followup_history_to_actual_starts(horses)
+        # The top-five and supplementary lists can share row objects; a second
+        # trim must not erase the preserved non-start audit record.
+        removed_again = trim_followup_history_to_actual_starts(horses)
+        self.assertEqual(removed, 1)
+        self.assertEqual(removed_again, 0)
+        self.assertEqual([row["date"] for row in horses[0]["next_starts"]], ["2026-11-01"])
+        self.assertEqual(len(horses[0]["non_start_next_start_records"]), 1)
+        self.assertEqual(horses[0]["career_tracking_status"], "found")
+        self.assertEqual(horses[0]["next_start_status"], "found")
+
+    def test_only_cancelled_followup_is_not_reported_as_an_actual_next_start(self):
+        horses = [{
+            "horse_name": "Horse B",
+            "career_tracking_status": "found",
+            "next_start_status": "found",
+            "next_starts": [
+                {"date": "2026-10-25", "result_summary": "取消",
+                 "race_summary": "2026年10月25日 京都 2歳未勝利"},
+            ],
+        }]
+        removed = trim_followup_history_to_actual_starts(horses)
+        self.assertEqual(removed, 1)
+        self.assertEqual(horses[0]["next_starts"], [])
+        self.assertEqual(horses[0]["career_tracking_status"], "no_later_start_in_profile_history")
+        self.assertEqual(horses[0]["next_start_status"], "no_later_start_in_profile_history")
+        self.assertEqual(horses[0]["non_start_next_start_records"][0]["result_summary"], "取消")
 
     def test_profile_jobs_cover_every_reference_field_runner_and_deduplicate_profiles(self):
         runners = [

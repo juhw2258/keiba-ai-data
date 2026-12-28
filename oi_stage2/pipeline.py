@@ -597,10 +597,11 @@ def render_markdown(r):
     lines += ["","## 全頭・各過去走の個別根拠"]
     for h in r["all_runner_table"]:
         lines += ["",f"### {h['horse_number']} {h['horse_name']}"]
-        for x in h["past_runs"]:
+        for idx,x in enumerate(h["past_runs"]):
             run=x.get("race"); a=x.get("assessment") or {}
             if not run: continue
-            lines.append(f"- {('前走','2走前','3走前','4走前')[x['past']-1]} {run.get('date') or '日付不明'} {run.get('track') or '競馬場不明'} {run.get('race_name') or run.get('distance') or '競走名不明'}：**{x['opponent_level']}**。{a.get('reason','根拠未確認')}")
+            past_index=x.get("past",idx+1)
+            lines.append(f"- {('前走','2走前','3走前','4走前')[past_index-1]} {run.get('date') or '日付不明'} {run.get('track') or '競馬場不明'} {run.get('race_name') or run.get('distance') or '競走名不明'}：**{x['opponent_level']}**。{a.get('reason','根拠未確認')}")
             for ev in a.get("top5_followup",[]):
                 next_text=(f"{ev.get('next_start_date')} {ev.get('next_start_race_name')} {ev.get('next_start_finish') or '着順未確認'}着"
                            if ev.get("followup_status")=="verified" else ev.get("followup_status","次走未確認"))

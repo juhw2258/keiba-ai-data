@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "system": "independent_prediction_stage2_qualitative_opponent_levels",
-  "generated_at": "2026-12-28T00:13:38.214302+00:00",
+  "generated_at": "2026-12-28T00:14:23.822533+00:00",
   "source": "GitHub repository JRA official-data collector output only",
   "numeric_scores": false,
   "averages_peaks_rankings": false,
@@ -66,6 +66,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -80,6 +81,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -94,6 +96,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -108,6 +111,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -122,6 +126,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -163,6 +168,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -186,6 +192,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -200,6 +207,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -214,6 +222,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -237,6 +246,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -287,6 +297,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -310,6 +321,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -341,6 +353,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -372,6 +385,7 @@
                     "next_start_date": "2026-09-20",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第72回 産経賞オールカマー",
@@ -411,6 +425,7 @@
                     "next_start_date": "2026-09-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第77回 チャレンジカップ",
@@ -477,6 +492,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -516,6 +532,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第61回 京都大賞典",
@@ -547,6 +564,7 @@
                     "next_start_date": "2026-08-16",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 札幌記念",
@@ -570,6 +588,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第61回 京都大賞典",
@@ -601,6 +620,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第61回 京都大賞典",
@@ -665,6 +685,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -679,6 +700,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -693,6 +715,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -707,6 +730,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -721,6 +745,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -762,6 +787,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -785,6 +811,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -799,6 +826,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -813,6 +841,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -836,6 +865,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -886,6 +916,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -909,6 +940,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -940,6 +972,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -971,6 +1004,7 @@
                     "next_start_date": "2026-09-20",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第72回 産経賞オールカマー",
@@ -1010,6 +1044,7 @@
                     "next_start_date": "2026-09-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第77回 チャレンジカップ",
@@ -1076,6 +1111,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -1123,6 +1159,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -1154,6 +1191,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -1193,6 +1231,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -1248,6 +1287,7 @@
                     "next_start_date": "2026-06-07",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第76回 安田記念",
@@ -1320,6 +1360,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -1334,6 +1375,7 @@
                     "next_start_date": "2026-11-08",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第64回 アルゼンチン共和国杯",
@@ -1357,6 +1399,7 @@
                     "next_start_date": "2026-11-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第51回 エリザベス女王杯",
@@ -1380,6 +1423,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -1394,6 +1438,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -1444,6 +1489,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -1458,6 +1504,7 @@
                     "next_start_date": "2026-08-02",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第74回 北海道新聞杯クイーンステークス",
@@ -1497,6 +1544,7 @@
                     "next_start_date": "2026-09-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第77回 チャレンジカップ",
@@ -1528,6 +1576,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -1542,6 +1591,7 @@
                     "next_start_date": "2026-08-16",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 札幌記念",
@@ -1608,6 +1658,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -1655,6 +1706,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -1686,6 +1738,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -1725,6 +1778,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -1780,6 +1834,7 @@
                     "next_start_date": "2026-06-07",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第76回 安田記念",
@@ -1846,6 +1901,7 @@
                     "next_start_date": "2026-03-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 東海テレビ杯金鯱賞",
@@ -1893,6 +1949,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -1907,6 +1964,7 @@
                     "next_start_date": "2026-04-05",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第70回 大阪杯",
@@ -1946,6 +2004,7 @@
                     "next_start_date": "2026-03-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 東海テレビ杯金鯱賞",
@@ -2001,6 +2060,7 @@
                     "next_start_date": "2026-03-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 東海テレビ杯金鯱賞",
@@ -2089,6 +2149,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -2120,6 +2181,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -2151,6 +2213,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第77回 毎日王冠",
@@ -2190,6 +2253,7 @@
                     "next_start_date": "2026-12-05",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第60回 スポーツニッポン賞ステイヤーズステークス",
@@ -2213,6 +2277,7 @@
                     "next_start_date": "2026-12-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 中日新聞杯",
@@ -2263,6 +2328,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -2302,6 +2368,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第61回 京都大賞典",
@@ -2333,6 +2400,7 @@
                     "next_start_date": "2026-08-16",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 札幌記念",
@@ -2356,6 +2424,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第61回 京都大賞典",
@@ -2387,6 +2456,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第61回 京都大賞典",
@@ -2445,6 +2515,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -2476,6 +2547,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -2515,6 +2587,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第140回 目黒記念",
@@ -2554,6 +2627,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -2568,6 +2642,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -2634,6 +2709,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -2657,6 +2733,7 @@
                     "next_start_date": "2026-03-28",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第74回 日経賞",
@@ -2712,6 +2789,7 @@
                     "next_start_date": "2026-04-05",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第70回 大阪杯",
@@ -2759,6 +2837,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -2798,6 +2877,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -2845,6 +2925,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -2859,6 +2940,7 @@
                     "next_start_date": "2026-12-05",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第60回 スポーツニッポン賞ステイヤーズステークス",
@@ -2882,6 +2964,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -2896,6 +2979,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -2910,6 +2994,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -2951,6 +3036,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -2965,6 +3051,7 @@
                     "next_start_date": "2026-11-08",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第64回 アルゼンチン共和国杯",
@@ -2988,6 +3075,7 @@
                     "next_start_date": "2026-11-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第51回 エリザベス女王杯",
@@ -3011,6 +3099,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -3025,6 +3114,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -3075,6 +3165,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -3098,6 +3189,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -3129,6 +3221,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -3160,6 +3253,7 @@
                     "next_start_date": "2026-09-20",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第72回 産経賞オールカマー",
@@ -3199,6 +3293,7 @@
                     "next_start_date": "2026-09-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第77回 チャレンジカップ",
@@ -3265,6 +3360,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -3296,6 +3392,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -3335,6 +3432,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第140回 目黒記念",
@@ -3374,6 +3472,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -3388,6 +3487,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -3460,6 +3560,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -3474,6 +3575,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -3488,6 +3590,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -3502,6 +3605,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -3516,6 +3620,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -3557,6 +3662,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -3571,6 +3677,7 @@
                     "next_start_date": "2026-11-08",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第64回 アルゼンチン共和国杯",
@@ -3594,6 +3701,7 @@
                     "next_start_date": "2026-11-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第51回 エリザベス女王杯",
@@ -3617,6 +3725,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -3631,6 +3740,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -3681,6 +3791,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -3720,6 +3831,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第61回 京都大賞典",
@@ -3751,6 +3863,7 @@
                     "next_start_date": "2026-08-16",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 札幌記念",
@@ -3774,6 +3887,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第61回 京都大賞典",
@@ -3805,6 +3919,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第61回 京都大賞典",
@@ -3863,6 +3978,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -3886,6 +4002,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第140回 目黒記念",
@@ -3925,6 +4042,7 @@
                     "next_start_date": "2026-03-28",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第74回 日経賞",
@@ -3980,6 +4098,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -4019,6 +4138,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -4091,6 +4211,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -4105,6 +4226,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -4119,6 +4241,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -4133,6 +4256,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -4147,6 +4271,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -4188,6 +4313,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -4211,6 +4337,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -4225,6 +4352,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -4239,6 +4367,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -4262,6 +4391,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -4312,6 +4442,7 @@
                     "next_start_date": "2026-11-08",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第64回 アルゼンチン共和国杯",
@@ -4335,6 +4466,7 @@
                     "next_start_date": "2026-11-21",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 福島記念",
@@ -4366,6 +4498,7 @@
                     "next_start_date": "2026-11-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第51回 エリザベス女王杯",
@@ -4389,6 +4522,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -4412,6 +4546,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -4453,6 +4588,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -4476,6 +4612,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -4507,6 +4644,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -4538,6 +4676,7 @@
                     "next_start_date": "2026-09-20",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第72回 産経賞オールカマー",
@@ -4577,6 +4716,7 @@
                     "next_start_date": "2026-09-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第77回 チャレンジカップ",
@@ -4649,6 +4789,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -4663,6 +4804,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -4677,6 +4819,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -4691,6 +4834,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -4705,6 +4849,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -4746,6 +4891,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -4769,6 +4915,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -4800,6 +4947,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -4831,6 +4979,7 @@
                     "next_start_date": "2026-09-20",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第72回 産経賞オールカマー",
@@ -4870,6 +5019,7 @@
                     "next_start_date": "2026-09-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第77回 チャレンジカップ",
@@ -4936,6 +5086,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -4983,6 +5134,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -5014,6 +5166,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -5053,6 +5206,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -5108,6 +5262,7 @@
                     "next_start_date": "2026-06-07",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第76回 安田記念",
@@ -5174,6 +5329,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -5197,6 +5353,7 @@
                     "next_start_date": "2026-03-28",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第74回 日経賞",
@@ -5252,6 +5409,7 @@
                     "next_start_date": "2026-04-05",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第70回 大阪杯",
@@ -5299,6 +5457,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -5338,6 +5497,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -5385,6 +5545,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -5408,6 +5569,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -5439,6 +5601,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -5470,6 +5633,7 @@
                     "next_start_date": "2026-09-20",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第72回 産経賞オールカマー",
@@ -5509,6 +5673,7 @@
                     "next_start_date": "2026-09-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第77回 チャレンジカップ",
@@ -5575,6 +5740,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -5598,6 +5764,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第140回 目黒記念",
@@ -5637,6 +5804,7 @@
                     "next_start_date": "2026-03-28",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第74回 日経賞",
@@ -5692,6 +5860,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -5731,6 +5900,7 @@
                     "next_start_date": "2026-05-03",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第173回 天皇賞(春)",
@@ -5797,6 +5967,7 @@
                     "next_start_date": "2025-12-28",
                     "followup_status": "verified",
                     "verified_next_start_count": 6,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第70回 有馬記念",
@@ -5860,6 +6031,7 @@
                     "next_start_date": "2026-02-21",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第76回 ダイヤモンドステークス",
@@ -5891,6 +6063,7 @@
                     "next_start_date": "2026-01-25",
                     "followup_status": "verified",
                     "verified_next_start_count": 6,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 アメリカジョッキークラブカップ",
@@ -5954,6 +6127,7 @@
                     "next_start_date": "2026-01-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "白富士ステークス",
@@ -5977,6 +6151,7 @@
                     "next_start_date": "2025-11-30",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第45回 ジャパンカップ",
@@ -6043,6 +6218,7 @@
                     "next_start_date": "2025-11-09",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第63回 アルゼンチン共和国杯",
@@ -6082,6 +6258,7 @@
                     "next_start_date": "2025-09-07",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "丹頂ステークス",
@@ -6121,6 +6298,7 @@
                     "next_start_date": "2025-09-07",
                     "followup_status": "verified",
                     "verified_next_start_count": 8,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "丹頂ステークス",
@@ -6200,6 +6378,7 @@
                     "next_start_date": "2025-09-07",
                     "followup_status": "verified",
                     "verified_next_start_count": 8,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "丹頂ステークス",
@@ -6279,6 +6458,7 @@
                     "next_start_date": "2025-09-21",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第71回 産経賞オールカマー",
@@ -6359,6 +6539,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -6373,6 +6554,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -6387,6 +6569,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -6401,6 +6584,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -6415,6 +6599,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -6456,6 +6641,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -6479,6 +6665,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -6493,6 +6680,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -6507,6 +6695,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -6530,6 +6719,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -6580,6 +6770,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -6603,6 +6794,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -6634,6 +6826,7 @@
                     "next_start_date": "2025-12-28",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第70回 有馬記念",
@@ -6689,6 +6882,7 @@
                     "next_start_date": "2026-04-05",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第70回 大阪杯",
@@ -6744,6 +6938,7 @@
                     "next_start_date": "2025-12-28",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第70回 有馬記念",
@@ -6794,6 +6989,7 @@
                     "next_start_date": "2025-11-30",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第45回 ジャパンカップ",
@@ -6833,6 +7029,7 @@
                     "next_start_date": "2025-12-28",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第70回 有馬記念",
@@ -6864,6 +7061,7 @@
                     "next_start_date": "2025-11-30",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第45回 ジャパンカップ",
@@ -6895,6 +7093,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -6909,6 +7108,7 @@
                     "next_start_date": "2026-03-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 東海テレビ杯金鯱賞",
@@ -6981,6 +7181,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -7004,6 +7205,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -7018,6 +7220,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -7032,6 +7235,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -7055,6 +7259,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -7105,6 +7310,7 @@
                     "next_start_date": "2026-11-08",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第64回 アルゼンチン共和国杯",
@@ -7128,6 +7334,7 @@
                     "next_start_date": "2026-11-21",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 福島記念",
@@ -7159,6 +7366,7 @@
                     "next_start_date": "2026-11-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第51回 エリザベス女王杯",
@@ -7182,6 +7390,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -7205,6 +7414,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -7246,6 +7456,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -7269,6 +7480,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -7300,6 +7512,7 @@
                     "next_start_date": "2026-11-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第174回 天皇賞(秋)",
@@ -7331,6 +7544,7 @@
                     "next_start_date": "2026-09-20",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第72回 産経賞オールカマー",
@@ -7370,6 +7584,7 @@
                     "next_start_date": "2026-09-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第77回 チャレンジカップ",
@@ -7436,6 +7651,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -7459,6 +7675,7 @@
                     "next_start_date": "2026-03-28",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第74回 日経賞",
@@ -7514,6 +7731,7 @@
                     "next_start_date": "2026-04-05",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第70回 大阪杯",
@@ -7561,6 +7779,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -7600,6 +7819,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -7647,6 +7867,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -7661,6 +7882,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -7675,6 +7897,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -7689,6 +7912,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -7703,6 +7927,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -7744,6 +7969,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -7758,6 +7984,7 @@
                     "next_start_date": "2026-11-08",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第64回 アルゼンチン共和国杯",
@@ -7781,6 +8008,7 @@
                     "next_start_date": "2026-11-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第51回 エリザベス女王杯",
@@ -7804,6 +8032,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -7818,6 +8047,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第46回 ジャパンカップ",
@@ -7868,6 +8098,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第67回 宝塚記念",
@@ -7907,6 +8138,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第61回 京都大賞典",
@@ -7938,6 +8170,7 @@
                     "next_start_date": "2026-08-16",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 札幌記念",
@@ -7961,6 +8194,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第61回 京都大賞典",
@@ -7992,6 +8226,7 @@
                     "next_start_date": "2026-10-04",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第61回 京都大賞典",
@@ -8050,6 +8285,7 @@
                     "next_start_date": "2026-03-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 東海テレビ杯金鯱賞",
@@ -8097,6 +8333,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -8111,6 +8348,7 @@
                     "next_start_date": "2026-04-05",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第70回 大阪杯",
@@ -8150,6 +8388,7 @@
                     "next_start_date": "2026-03-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 東海テレビ杯金鯱賞",
@@ -8205,6 +8444,7 @@
                     "next_start_date": "2026-03-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 5,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 東海テレビ杯金鯱賞",
@@ -8293,6 +8533,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -8307,6 +8548,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -8321,6 +8563,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -8335,6 +8578,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -8349,6 +8593,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -8390,6 +8635,7 @@
                     "next_start_date": "2026-10-25",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第87回 菊花賞",
@@ -8413,6 +8659,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -8427,6 +8674,7 @@
                     "next_start_date": "2026-10-25",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第87回 菊花賞",
@@ -8450,6 +8698,7 @@
                     "next_start_date": "2026-11-29",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "ウェルカムステークス",
@@ -8473,6 +8722,7 @@
                     "next_start_date": "2026-10-25",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第87回 菊花賞",
@@ -8523,6 +8773,7 @@
                     "next_start_date": "2026-09-21",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第74回 神戸新聞杯",
@@ -8554,6 +8805,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -8568,6 +8820,7 @@
                     "next_start_date": "2026-09-13",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第80回 朝日杯セントライト記念",
@@ -8599,6 +8852,7 @@
                     "next_start_date": "2026-09-13",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第80回 朝日杯セントライト記念",
@@ -8630,6 +8884,7 @@
                     "next_start_date": "2026-09-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第77回 チャレンジカップ",
@@ -8680,6 +8935,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第93回 東京優駿",
@@ -8719,6 +8975,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第93回 東京優駿",
@@ -8758,6 +9015,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第93回 東京優駿",
@@ -8805,6 +9063,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第93回 東京優駿",
@@ -8844,6 +9103,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第93回 東京優駿",
@@ -8916,6 +9176,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -8930,6 +9191,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -8944,6 +9206,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -8958,6 +9221,7 @@
                     "next_start_date": "2026-12-19",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "境港特別",
@@ -8981,6 +9245,7 @@
                     "next_start_date": "2026-12-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 中日新聞杯",
@@ -9031,6 +9296,7 @@
                     "next_start_date": "2026-11-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第51回 エリザベス女王杯",
@@ -9054,6 +9320,7 @@
                     "next_start_date": "2026-09-06",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第11回 紫苑ステークス",
@@ -9085,6 +9352,7 @@
                     "next_start_date": "2026-11-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第51回 エリザベス女王杯",
@@ -9108,6 +9376,7 @@
                     "next_start_date": "2026-08-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "燕特別",
@@ -9139,6 +9408,7 @@
                     "next_start_date": "2026-09-13",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第44回 関西テレビ放送賞ローズステークス",
@@ -9205,6 +9475,7 @@
                     "next_start_date": "2026-05-24",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第87回 優駿牝馬",
@@ -9236,6 +9507,7 @@
                     "next_start_date": "2026-06-14",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "3歳以上1勝クラス",
@@ -9283,6 +9555,7 @@
                     "next_start_date": "2026-06-21",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "遊楽部特別",
@@ -9322,6 +9595,7 @@
                     "next_start_date": "2026-07-11",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "3歳以上1勝クラス",
@@ -9369,6 +9643,7 @@
                     "next_start_date": "2026-08-01",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "3歳以上1勝クラス",
@@ -9435,6 +9710,7 @@
                     "next_start_date": "2026-04-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "忘れな草賞",
@@ -9474,6 +9750,7 @@
                     "next_start_date": "2026-03-21",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第40回 フラワーカップ",
@@ -9497,6 +9774,7 @@
                     "next_start_date": "2026-01-24",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "若駒ステークス",
@@ -9544,6 +9822,7 @@
                     "next_start_date": "2026-02-10",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "ゆりかもめ賞",
@@ -9591,6 +9870,7 @@
                     "next_start_date": "2026-03-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 6,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "ゆきやなぎ賞",
@@ -9687,6 +9967,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -9701,6 +9982,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -9715,6 +9997,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -9729,6 +10012,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -9743,6 +10027,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -9784,6 +10069,7 @@
                     "next_start_date": "2026-10-25",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第87回 菊花賞",
@@ -9807,6 +10093,7 @@
                     "next_start_date": "2026-12-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第62回 中日新聞杯",
@@ -9830,6 +10117,7 @@
                     "next_start_date": "2026-10-25",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第87回 菊花賞",
@@ -9853,6 +10141,7 @@
                     "next_start_date": "2026-10-25",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第87回 菊花賞",
@@ -9876,6 +10165,7 @@
                     "next_start_date": "2026-11-23",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "レジェンドジョッキーカップ",
@@ -9934,6 +10224,7 @@
                     "next_start_date": "2026-09-21",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第74回 神戸新聞杯",
@@ -9965,6 +10256,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -9979,6 +10271,7 @@
                     "next_start_date": "2026-09-13",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第80回 朝日杯セントライト記念",
@@ -10010,6 +10303,7 @@
                     "next_start_date": "2026-09-13",
                     "followup_status": "verified",
                     "verified_next_start_count": 2,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第80回 朝日杯セントライト記念",
@@ -10041,6 +10335,7 @@
                     "next_start_date": "2026-09-12",
                     "followup_status": "verified",
                     "verified_next_start_count": 1,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第77回 チャレンジカップ",
@@ -10091,6 +10386,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第93回 東京優駿",
@@ -10130,6 +10426,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第93回 東京優駿",
@@ -10169,6 +10466,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第93回 東京優駿",
@@ -10216,6 +10514,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第93回 東京優駿",
@@ -10255,6 +10554,7 @@
                     "next_start_date": "2026-05-31",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第93回 東京優駿",
@@ -10327,6 +10627,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -10341,6 +10642,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -10355,6 +10657,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -10369,6 +10672,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   },
                   {
@@ -10383,6 +10687,7 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": []
                   }
                 ],
@@ -10396,7 +10701,7 @@
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202405081220241124/19",
               "opponent_level": {
                 "level": "高い",
-                "reason": "相手に重賞上位実績馬、または上級条件で複数の上位実績馬が確認できる。 対象馬は6着で、相手に対する実戦結果を反映した。 上位5頭の次走実績: 1着 ドウデュース→対象日まで次走なし／2着 シンエンペラー→第45回 ジャパンカップ 8着／2着 ドゥレッツァ→第66回 宝塚記念 9着／4着 チェルヴィニア→第118回 京都記念 9着／5着 ジャスティンパレス→第69回 有馬記念 5着。",
+                "reason": "相手に重賞上位実績馬、または上級条件で複数の上位実績馬が確認できる。 対象馬は6着で、相手に対する実戦結果を反映した。 上位5頭の次走実績: 1着 ドウデュース→対象日まで実際の出走なし（非出走記録: 第69回 有馬記念 取消）／2着 シンエンペラー→第45回 ジャパンカップ 8着／2着 ドゥレッツァ→第66回 宝塚記念 9着（取消・除外等の非出走記録は次走から除外）／4着 チェルヴィニア→第118回 京都記念 9着／5着 ジャスティンパレス→第69回 有馬記念 5着。",
                 "evidence_status": "assessed",
                 "reference_race_class": "OPEN",
                 "evidence": {
@@ -10424,6 +10729,14 @@
                     "next_start_date": null,
                     "followup_status": "no_later_start_in_profile_history",
                     "verified_next_start_count": 0,
+                    "non_start_next_start_records": [
+                      {
+                        "race_name": "第69回 有馬記念",
+                        "result": "取消",
+                        "finish_label": "取消",
+                        "date": "2024-12-22"
+                      }
+                    ],
                     "verified_next_starts": []
                   },
                   {
@@ -10438,6 +10751,7 @@
                     "next_start_date": "2025-11-30",
                     "followup_status": "verified",
                     "verified_next_start_count": 4,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第45回 ジャパンカップ",
@@ -10485,6 +10799,14 @@
                     "next_start_date": "2025-06-15",
                     "followup_status": "verified",
                     "verified_next_start_count": 3,
+                    "non_start_next_start_records": [
+                      {
+                        "race_name": "第45回 ジャパンカップ",
+                        "result": "取消",
+                        "finish_label": "取消",
+                        "date": "2025-11-30"
+                      }
+                    ],
                     "verified_next_starts": [
                       {
                         "race_name": "第66回 宝塚記念",
@@ -10524,6 +10846,7 @@
                     "next_start_date": "2025-02-16",
                     "followup_status": "verified",
                     "verified_next_start_count": 8,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第118回 京都記念",
@@ -10603,6 +10926,7 @@
                     "next_start_date": "2024-12-22",
                     "followup_status": "verified",
                     "verified_next_start_count": 7,
+                    "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
                         "race_name": "第69回 有馬記念",
@@ -10663,7 +10987,7 @@
                     ]
                   }
                 ],
-                "followup_analysis": "上位5頭の次走実績: 1着 ドウデュース→対象日まで次走なし／2着 シンエンペラー→第45回 ジャパンカップ 8着／2着 ドゥレッツァ→第66回 宝塚記念 9着／4着 チェルヴィニア→第118回 京都記念 9着／5着 ジャスティンパレス→第69回 有馬記念 5着。",
+                "followup_analysis": "上位5頭の次走実績: 1着 ドウデュース→対象日まで実際の出走なし（非出走記録: 第69回 有馬記念 取消）／2着 シンエンペラー→第45回 ジャパンカップ 8着／2着 ドゥレッツァ→第66回 宝塚記念 9着（取消・除外等の非出走記録は次走から除外）／4着 チェルヴィニア→第118回 京都記念 9着／5着 ジャスティンパレス→第69回 有馬記念 5着。",
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
             }

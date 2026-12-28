@@ -27,5 +27,7 @@
 - システム担当はランク表・対戦レベル判定と上位1〜5着馬の次走以降データ取得まで。個別分析、全頭比較、共通対戦比較、工程②結論は手作業。
 
 ## テスト
+
+CIでは合成データの単体テストに加え、NAR公式の実在する大井競走成績ページと馬プロフィールを取得するライブ疎通テストも実行する。ローカルでは OI_LIVE_TEST=1 を設定して同テストを有効化する。
     python -m unittest discover -s tests -p 'test_oi_stage2.py' -v
     python -m compileall -q oi_stage2

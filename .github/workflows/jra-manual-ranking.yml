@@ -553,7 +553,7 @@ jobs:
                       for expected_row, actual_row in zip(expected_rows, actual_rows):
                           for field in (
                               "finish", "horse_name", "next_start_race_name",
-                              "next_start_finish", "followup_status",
+                              "next_start_finish", "next_start_finish_label", "followup_status",
                           ):
                               if actual_row.get(field) != expected_row.get(field):
                                   raise SystemExit(

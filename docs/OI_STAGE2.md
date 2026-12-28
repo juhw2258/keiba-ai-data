@@ -5,6 +5,10 @@
 ## 実行
     python -m oi_stage2.pipeline --input oi_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
 
+楽天競馬ページを直接指定する場合:
+
+    python -m oi_stage2.pipeline --rakuten-url https://keiba.rakuten.co.jp/race_card/list/RACEID/202612282000000001
+
 入力は楽天競馬の出馬表貼り付けテキスト、楽天競馬の出馬表URL、またはJSON。貼り付けテキストから開催日・競走番号を読み取り、楽天競馬の該当ページを再取得して全馬番・馬名を照合し、一致した場合は過去走セル内の成績ページリンクからNAR公式結果URLを補完します。JSONは race.runners[] に horse_number、horse_name、past_runs[] を持たせます。各過去走は date、track、race_no、distance、race_name、finish、必要に応じ result_url を指定。直近4走を使用します。
 
 ## 自動処理

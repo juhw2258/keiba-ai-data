@@ -232,4 +232,9 @@ class OiStage2Tests(unittest.TestCase):
         self.assertEqual(out["evidence"][0]["later_starts_found"],0)
         self.assertIn("後続出走なし5頭",out["coverage"])
 
+    def test_rakuten_url_generation_supports_all_twelve_race_numbers(self):
+        urls=[rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":n}) for n in range(1,13)]
+        self.assertEqual(len(set(urls)),12)
+        self.assertTrue(all(url.endswith(f"{202612282000000000+n:018d}") for n,url in enumerate(urls,1)))
+
 if __name__=="__main__": unittest.main()

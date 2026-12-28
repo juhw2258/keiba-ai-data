@@ -608,8 +608,15 @@ def render_markdown(r):
             lines.append("- 対象出走馬: "+", ".join(f"{x['horse_number']} {x['horse_name']}（{x.get('finish') or '?'}着）" for x in ref["appearances"]))
         for ev in grade.get("evidence",[]):
             later=ev.get("later_results",[])
-            if later:
-                follow="; ".join(f"{x.get('date','日付不明')} {x.get('finish') if x.get('finish') is not None else '?'}着 {' '.join(x.get('raw_cells',[])[1:5])}" for x in later[:5])
+            nxt=ev.get("next_result")
+            if nxt:
+                cells=nxt.get("raw_cells",[])
+                race_name=(cells[3] if len(cells)>3 else "レース名不明")
+                class_name=(cells[4] if len(cells)>4 else "")
+                follow=f"次走 {nxt.get('date','日付不明')} {nxt.get('finish') if nxt.get('finish') is not None else '?'}着 {race_name} {class_name}".strip()
+                rest=later[1:5]
+                if rest:
+                    follow += " / その後: " + "; ".join(f"{x.get('date','日付不明')} {x.get('finish') if x.get('finish') is not None else '?'}着 {' '.join(x.get('raw_cells',[])[1:5])}" for x in rest)
             else:
                 follow="次走以降の成績を取得できず"
             lines.append(f"- {ev['finish']}着 {ev['horse_name']}: {follow}")

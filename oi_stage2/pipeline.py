@@ -227,8 +227,10 @@ class NARClient:
         name=norm(run.get("race_name")); distance=run.get("distance")
         if not name: return None
         candidates=self.race_list(run)
+        compact_name=re.sub(r"\s+","",name)
         matched=[x for x in candidates
-                 if name in x["text"] and (not distance or x["distance"]==int(distance))]
+                 if compact_name in re.sub(r"\s+","",x["text"])
+                 and (not distance or x["distance"]==int(distance))]
         if len(matched)==1: return matched[0]["url"]
         field_size=run.get("field_size")
         if len(matched)>1 and field_size:

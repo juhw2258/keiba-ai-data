@@ -49,6 +49,7 @@ def _parse_rakuten_run(cell):
     dist=re.search(r"(?:内|外)?\s*(\d{3,4})\s*(?:右|左)?\s*ダ",cell)
     if not dist: dist=re.search(r"(\d{3,4})\s*m",cell,re.I)
     field=re.search(r"(\d{1,2})\s*頭",prefix)
+    if not track or not field: return None
     after=cell[dm.end():]
     race_name=""
     for line in after.splitlines():

@@ -115,6 +115,29 @@ class OiStage2Tests(unittest.TestCase):
         self.assertEqual([e["later_starts_found"] for e in out["evidence"]],[1,1,1,1,1])
         self.assertTrue(all(x["date"]<"2026-12-28" for e in out["evidence"] for x in e["later_results"]))
 
+    def test_next_start_is_used_not_best_later_result(self):
+        race={"field":[{"finish":i,"horse_name":str(i),"profile_url":str(i)} for i in range(1,6)]}
+        profiles={str(i):{"history":[
+            {"date":"2026-11-10","finish":6,"raw_cells":["2026/11/10","大井","1","C3次走","C3"]},
+            {"date":"2026-11-20","finish":1,"raw_cells":["2026/11/20","大井","2","C3後続","C3"]}
+        ]} for i in range(1,6)}
+        out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
+        self.assertEqual(out["evidence"][0]["next_result"]["date"],"2026-11-10")
+        self.assertEqual(out["evidence"][0]["next_result_points"],42)
+        self.assertEqual(out["score"],27.3)
+
+    def test_same_class_top_three_followups_are_not_automatically_very_low(self):
+        race={"field":[{"finish":i,"horse_name":str(i),"profile_url":str(i)} for i in range(1,6)]}
+        profiles={str(i):{"history":[{"date":"2026-11-10","finish":3,
+                  "raw_cells":["2026/11/10","大井","1","C3一二","C3"]}]} for i in range(1,6)}
+        out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
+        self.assertEqual(out["score"],71.4)
+        self.assertEqual(out["grade"],"高い")
+
+    def test_class_and_finish_points_are_calibrated(self):
+        self.assertEqual(_result_points({"finish":1,"raw_cells":["2026/11/10","大井","1","C3一二","C3"]}),65)
+        self.assertEqual(_result_points({"finish":5,"raw_cells":["2026/11/10","大井","1","C2一二","C2"]}),55)
+
     def test_incomplete_followup_coverage_is_unknown(self):
         race={"field":[{"finish":i,"horse_name":str(i),"profile_url":str(i)} for i in range(1,6)]}
         profiles={"1":{"history":[{"date":"2026-11-10","finish":1}]},

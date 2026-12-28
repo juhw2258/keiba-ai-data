@@ -106,6 +106,15 @@ class OiStage2Tests(unittest.TestCase):
         self.assertTrue(result["top5_complete"])
         self.assertEqual([x["horse_name"] for x in result["field"]],["馬A","馬B","馬C","馬D","馬E"])
         self.assertIn("k_lineageLoginCode=30000000001",result["field"][0]["profile_url"])
+    def test_target_date_and_later_followups_are_excluded(self):
+        race={"field":[{"finish":i,"horse_name":str(i),"profile_url":str(i)} for i in range(1,6)]}
+        profiles={str(i):{"history":[{"date":"2026-11-10","finish":1},
+                                  {"date":"2026-12-28","finish":1},
+                                  {"date":"2026-12-29","finish":1}]} for i in range(1,6)}
+        out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles,date(2026,12,28))
+        self.assertEqual([e["later_starts_found"] for e in out["evidence"]],[1,1,1,1,1])
+        self.assertTrue(all(x["date"]<"2026-12-28" for e in out["evidence"] for x in e["later_results"]))
+
     def test_incomplete_followup_coverage_is_unknown(self):
         race={"field":[{"finish":i,"horse_name":str(i),"profile_url":str(i)} for i in range(1,6)]}
         profiles={"1":{"history":[{"date":"2026-11-10","finish":1}]},

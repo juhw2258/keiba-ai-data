@@ -218,7 +218,7 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
             "next_starts": [],
             "non_start_next_start_records": [{
                 "date": "2026-11-01",
-                "race_summary": "2026年11月1日 東京 芝 良 第12回 秋季特別 3歳以上 オープン",
+                "race_summary": "2026年11月1日 東京 天候 曇 芝 良 第12回 秋季特別 3歳以上 オープン",
                 "result_summary": "取消",
                 "jra_profile_history_verified": True,
             }],

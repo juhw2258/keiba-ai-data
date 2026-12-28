@@ -12,7 +12,9 @@ class NARLiveSmokeTests(unittest.TestCase):
         response=requests.get(page,headers={"User-Agent":"Mozilla/5.0"},timeout=25)
         response.raise_for_status()
         soup=BeautifulSoup(response.text,"html.parser")
-        table=next(t for t in soup.find_all("table") if "前5走" in t.get_text(" ",strip=True))
+        tables=[t for t in soup.find_all("table") if "前5走" in t.get_text(" ",strip=True)]
+        print("RAKUTEN_TABLE_COUNTS",[(len(t.find_all("tr")),len(t.find_all("td"))) for t in tables])
+        table=tables[0]
         rows=[]
         for tr in table.find_all("tr"):
             cells=[x.get_text(chr(10),strip=True) for x in tr.find_all(["th","td"],recursive=False)]

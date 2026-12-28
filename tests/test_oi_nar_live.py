@@ -78,5 +78,23 @@ class NARLiveSmokeTests(unittest.TestCase):
         winner_run=next(x for x in profile["history"] if x["date"]=="2026-07-20")
         self.assertEqual(winner_run["finish"],1)
 
+
+    def test_official_horse_search_resolves_top_five_profiles(self):
+        client=NARClient(cache_dir="/tmp/oi-stage2-top-five-search-cache",delay=0.2,timeout=25)
+        url=("https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?"
+             "k_babaCode=20&k_raceDate=2026%2F12%2F01&k_raceNo=1")
+        result=client.race_result(url)
+        self.assertTrue(result["top5_complete"])
+        resolved=[]
+        for horse in result["field"]:
+            profile_url=horse.get("profile_url") or client.horse_profile_url(
+                horse["horse_name"],"2026-12-01",horse.get("sex_age"),horse.get("affiliation"))
+            self.assertTrue(profile_url, f"official NAR horse search failed: {horse}")
+            profile=client.horse_profile(profile_url)
+            self.assertGreater(len(profile["history"]),0,horse["horse_name"])
+            resolved.append((horse["horse_name"],profile_url))
+        self.assertEqual(len({x[1] for x in resolved}),5)
+
+
 if __name__=="__main__":
     unittest.main()

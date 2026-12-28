@@ -72,7 +72,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -s oi_stage2/request_url.txt ]]; then
-            URL="$(cat oi_stage2/request_url.txt | tr -d '\r\n')"
+            URL="$(tr -d '\r\n ' < oi_stage2/request_url.txt)"
             python -m oi_stage2.pipeline --rakuten-url "$URL" --json-out oi_stage2_result.json --md-out oi_stage2_result.md
           elif [[ -s oi_stage2/request_card.txt ]]; then
             python -m oi_stage2.pipeline --input oi_stage2/request_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md

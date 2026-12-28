@@ -231,7 +231,7 @@ def build_packet(
         })
 
     packet = {
-        "schema_version": "1.1.0",
+        "schema_version": "1.2.0",
         "system": "independent_prediction_method",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "canonical_spec": "docs/INDEPENDENT_PREDICTION_METHOD_2026-12-24.md",

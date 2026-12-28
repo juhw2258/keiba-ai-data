@@ -497,7 +497,7 @@ def build(ranking: dict, opponent_data: dict) -> dict:
             "horses": horses_out,
         })
     return {
-        "schema_version": "1.1.0",
+        "schema_version": "1.2.0",
         "system": "independent_prediction_stage2_qualitative_opponent_levels",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "GitHub repository JRA official-data collector output only",

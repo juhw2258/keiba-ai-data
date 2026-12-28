@@ -37,6 +37,11 @@ class OiStage2Tests(unittest.TestCase):
                  {"horse_number":2,"horse_name":"B","past_runs":[{"date":"2026-11-01","raw":"2R 1400m"}]}]
         refs=build_reference_index(runners,date(2026,11,10))
         self.assertEqual(len(refs),2)
+    def test_report_displays_cancellation_distinctly_from_unknown_finish(self):
+        from oi_stage2.pipeline import finish_label
+        self.assertEqual(finish_label({"finish":None,"raw":"取消 稍 13頭"}),"取消")
+        self.assertEqual(finish_label({"finish":None,"raw":"成績欄なし"}),"着順不明")
+
     def test_rakuten_parser_reads_abbreviated_unfavorable_track_condition(self):
         from oi_stage2.pipeline import _parse_rakuten_run
         run=_parse_rakuten_run("9 不 11頭 過去映像 大井 26.09.17 C3一二 内1600右ダ")

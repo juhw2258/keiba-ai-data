@@ -121,6 +121,31 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         self.assertEqual(rows[1]["followup_status"], "no_later_start_in_profile_history")
         self.assertTrue(all(row["followup_status"] != "verified" for row in rows))
 
+    def test_mismatched_tracker_horse_cannot_influence_opponent_level(self):
+        reference = {
+            "field": [
+                {"finish": str(pos), "horse_name": f"Official{pos}"}
+                for pos in range(1, 6)
+            ] + [{"finish": "6", "horse_name": "Target"}],
+            "top5_followup": [{
+                "finish": "1", "horse_name": "UnrelatedG1Winner",
+                "career_tracking_status": "found",
+                "next_starts": [{
+                    "race_summary": "2026年11月1日 東京 G1",
+                    "result_summary": "1着",
+                    "jra_profile_history_verified": True,
+                }],
+            }],
+        }
+        result = levels.assess(reference, "Target")
+        self.assertEqual(result["level"], "評価材料不足")
+        self.assertEqual(result["evidence_status"], "insufficient_opponent_evidence")
+        self.assertEqual(result["top_five_followup"][0]["horse_name"], "Official1")
+        self.assertEqual(
+            result["top_five_followup"][0]["followup_status"],
+            "top_five_followup_record_missing",
+        )
+
     def test_dead_heat_positions_preserve_every_finisher_through_fifth(self):
         reference = {"top5_followup": [
             {"finish": "5", "horse_name": "Fifth"},

@@ -29,10 +29,6 @@ class NARLiveSmokeTests(unittest.TestCase):
         html_card=parse_rakuten_html(response.text)
         html_soup=BeautifulSoup(response.text,"html.parser")
         sample_row=next(tr for tr in html_soup.find_all("tr") if "マキズシトイナ" in tr.get_text(" ",strip=True))
-        for td in sample_row.find_all(["td","th"],recursive=False):
-            cell=td.get_text(" ",strip=True)
-            if "26.12.01" in cell:
-                print("RAKUTEN_PAST_LINKS",cell[:160],[(a.get_text(" ",strip=True),a.get("href")) for a in td.find_all("a",href=True)])
         self.assertEqual(len(html_card["race"]["runners"]),14)
         first_run=html_card["race"]["runners"][0]["past_runs"][0]
         self.assertIn("keiba.go.jp",first_run["result_url"])

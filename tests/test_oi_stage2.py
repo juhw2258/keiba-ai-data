@@ -142,6 +142,16 @@ class OiStage2Tests(unittest.TestCase):
         self.assertEqual(out["score"],71.4)
         self.assertEqual(out["grade"],"高い")
 
+    def test_missing_next_starts_do_not_count_as_failed_performance(self):
+        race={"field":[{"finish":i,"horse_name":str(i),"profile_url":str(i)} for i in range(1,6)]}
+        profiles={str(i):{"history":[{"date":"2026-11-10","finish":1,
+                  "raw_cells":["2026/11/10","大井","1","C3一二","C3"]}]} for i in range(1,4)}
+        profiles["4"]={"history":[]}; profiles["5"]={"history":[]}
+        out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
+        self.assertEqual(out["score"],77.3)
+        self.assertEqual(out["grade"],"高い")
+        self.assertIn("後続出走なし2頭",out["coverage"])
+
     def test_class_and_finish_points_are_calibrated(self):
         self.assertEqual(_result_points({"finish":1,"raw_cells":["2026/11/10","大井","1","C3一二","C3"]}),65)
         self.assertEqual(_result_points({"finish":5,"raw_cells":["2026/11/10","大井","1","C2一二","C2"]}),55)

@@ -272,7 +272,7 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
     followup_rows = followup_rows_for_assessment(reference)
     top_five_summary = top_five_followup_summary(reference)
     official_top_five_ids = {
-        (row.get("finish"), normalized_name(row.get("horse_name")))
+        (finish_position(row.get("finish")), normalized_name(row.get("horse_name")))
         for row in top_five_summary
     }
     followup_rows = [

@@ -19,6 +19,7 @@ class NARLiveSmokeTests(unittest.TestCase):
             if not cells: continue
             if len(cells)>2 and not cells[2].strip(): cells[2]="[Select]"
             rows.append(" | ".join(cells))
+        print("RAKUTEN_ROWS", rows[:8])
         raw="大井 1 R"+chr(10)+"2026年12月28日"+chr(10)+"前5走"+chr(10)+chr(10).join(rows)
         card=parse_pasted_card(raw)
         self.assertEqual(len(card["race"]["runners"]),14)

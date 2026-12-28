@@ -80,7 +80,7 @@ def parse_rakuten_pasted_card(raw):
             if run: runs.append(run)
         runners.append({"horse_number":int(m.group(1)),"horse_name":name,"past_runs":runs[:4]})
     if not runners:
-        sample=raw[:1200].replace("\\n"," ") 
+        sample=raw[:1200].replace("\n"," ") 
         first_bio=(raw[starts[0].start():].split("|")[3][:300] if starts else "no row start")
         raise ValueError(f"楽天競馬出馬表行を解析できません: starts={len(starts)} bio={first_bio!r} sample={sample!r}")
     nums=[x["horse_number"] for x in runners]
@@ -594,7 +594,7 @@ def render_markdown(r):
     if r["failures"]: lines += [f"- {x}" for x in r["failures"][:50]]
     else: lines.append("- なし")
     lines.append("- 対象レース日より後の成績は対象日までに限定。未確認情報を低評価へ置換していません。")
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 def main():
     p=argparse.ArgumentParser(description="大井専用 工程② 過去対戦レベル")

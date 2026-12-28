@@ -1,9 +1,22 @@
 import unittest
 from datetime import date
 from bs4 import BeautifulSoup
-from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_key, race_result_url)
+from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_key, race_result_url, rakuten_card_url, render_markdown)
 
 class OiStage2Tests(unittest.TestCase):
+    def test_rakuten_url_uses_eighteen_digit_race_id(self):
+        self.assertEqual(rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":1}),
+                         "https://keiba.rakuten.co.jp/race_card/list/RACEID/202612282000000001")
+    def test_render_markdown_includes_reference_evidence(self):
+        result={"race":{"race_date":"2026-12-28","race_no":1,"runners":[{"horse_number":1,"horse_name":"馬A"}]},
+                "reference_race_count":1,"reference_races_researched":1,"profile_count":5,"status":"complete","assessment_status":"complete",
+                "all_runner_table":[{"horse_number":1,"horse_name":"馬A","past_runs":[{"race":{"date":"2026-12-01","race_name":"C3","finish":2},"opponent_level":"高い"},{"race":None,"opponent_level":"評価材料不足"},{"race":None,"opponent_level":"評価材料不足"},{"race":None,"opponent_level":"評価材料不足"}]}],
+                "reference_races":[{"run":{"date":"2026-12-01","track":"大井","race_name":"C3"},"appearances":[],"grade":{"grade":"高い","score":70,"coverage":"5/5頭","evidence":[{"finish":1,"horse_name":"上位馬","later_results":[{"date":"2026-12-10","finish":2,"raw_cells":["2026/12/10","大井","1","C3"]}]}]}}],
+                "failures":[]}
+        md=render_markdown(result)
+        self.assertIn("参考レース上位1〜5着馬",md)
+        self.assertIn("上位馬",md)
+        self.assertIn("高い",md)
     def test_json_parser_limits_history_to_four(self):
         raw='{"race":{"track":"大井","race_date":"2026-12-28","runners":[{"horse_number":1,"horse_name":"馬A","past_runs":['+','.join('{"date":"2026-12-%02d","finish":%d}'%(20-i,i+1) for i in range(5))+']},{"horse_number":2,"horse_name":"馬B","past_runs":[]}]}}'
         card=parse_pasted_card(raw)
@@ -99,6 +112,11 @@ class OiStage2Tests(unittest.TestCase):
                   "2":{"history":[{"date":"2026-11-10","finish":2}]}}
         out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
         self.assertEqual(out["grade"],"評価材料不足")
+    def test_incomplete_top_five_result_is_unknown(self):
+        race={"field":[{"finish":i,"horse_name":str(i),"profile_url":str(i)} for i in range(1,5)]}
+        out=grade_reference({"run":{"date":"2026-11-01"}},race,{})
+        self.assertEqual(out["grade"],"評価材料不足")
+        self.assertIn("4/5",out["coverage"])
     def test_missing_reference_is_unknown_not_low(self):
         out=grade_reference({"run":{"date":"2026-11-01"}},None,{})
         self.assertEqual(out["grade"],"評価材料不足")

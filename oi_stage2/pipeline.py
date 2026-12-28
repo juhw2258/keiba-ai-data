@@ -253,7 +253,11 @@ def _extract_runs(text):
 
 def race_key(run, horse_number=None):
     url=norm(run.get("result_url") or run.get("url"))
-    if url: return url
+    if url:
+        query=parse_qs(urlparse(url).query)
+        if all(query.get(k) for k in ("k_babaCode","k_raceDate","k_raceNo")):
+            return "|".join((query["k_babaCode"][0],query["k_raceDate"][0],query["k_raceNo"][0]))
+        return url
     d=norm(run.get("date") or run.get("race_date"))
     track=norm(run.get("track")); rn=norm(run.get("race_no"))
     distance=norm(run.get("distance")); title=norm(run.get("race_name"))

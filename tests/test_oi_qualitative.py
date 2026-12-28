@@ -1,5 +1,5 @@
 import unittest
-from oi_stage2.qualitative import assess
+from oi_stage2.qualitative import assess, tier
 
 class OiQualitativeAdapterTests(unittest.TestCase):
     def setUp(self):
@@ -36,6 +36,14 @@ class OiQualitativeAdapterTests(unittest.TestCase):
                    "別の馬",{"finish":1},self.profiles,self.cutoff)
         self.assertEqual(out["grade"],"評価材料不足")
         self.assertEqual(out["evidence_status"],"identity_unverified")
+
+    def test_nar_class_tiers_map_to_central_ordinal_evidence_bands(self):
+        self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","A1"]}),"strong")
+        self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","B2"]}),"strong")
+        self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","C3"]}),"ordinary")
+        self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","G3"]}),"elite")
+        self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","JpnII"]}),"strong")
+        self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","JpnI"]}),"elite")
 
 if __name__=="__main__":
     unittest.main()

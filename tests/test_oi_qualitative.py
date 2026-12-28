@@ -42,7 +42,7 @@ class OiQualitativeAdapterTests(unittest.TestCase):
         self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","B2"]}),"strong")
         self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","C3"]}),"ordinary")
         self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","G3"]}),"elite")
-        self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","JpnII"]}),"strong")
+        self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","JpnII"]}),"elite")\n        self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","S3"]}),"elite")
         self.assertEqual(tier({"raw_cells":["2026/10/01","大井","1","JpnI"]}),"elite")
 
 if __name__=="__main__":

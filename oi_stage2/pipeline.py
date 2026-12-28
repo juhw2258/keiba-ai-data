@@ -293,6 +293,7 @@ class NARClient:
     def __init__(self,cache_dir=".cache/oi_stage2",delay=.7,timeout=20):
         self.cache=Path(cache_dir); self.cache.mkdir(parents=True,exist_ok=True)
         self.delay,self.timeout=delay,timeout; self.session=requests.Session(); self.session.headers.update(HEADERS)
+        self._resolution_cache={}
     def soup(self,url):
         if urlparse(url).netloc not in ("www.keiba.go.jp","keiba.go.jp"): raise ValueError("NAR公式以外のURLは取得しません")
         p=self.cache/(hashlib.sha256(url.encode()).hexdigest()+".html")
@@ -330,20 +331,25 @@ class NARClient:
     def resolve_result_url(self,run):
         direct=race_result_url(run)
         if direct: return direct
+        key="|".join(norm(run.get(k)) for k in ("date","track","distance","race_name","field_size"))
+        if key in self._resolution_cache: return self._resolution_cache[key]
         name=norm(run.get("race_name")); distance=run.get("distance")
-        if not name: return None
+        if not name:
+            self._resolution_cache[key]=None
+            return None
         candidates=self.race_list(run)
         compact_name=re.sub(r"\s+","",name)
         matched=[x for x in candidates
                  if compact_name in re.sub(r"\s+","",x["text"])
                  and (not distance or x["distance"]==int(distance))]
-        if len(matched)==1: return matched[0]["url"]
+        resolved=matched[0]["url"] if len(matched)==1 else None
         field_size=run.get("field_size")
         if len(matched)>1 and field_size:
             close=[x for x in matched if x.get("field_size") is not None
                    and abs(x["field_size"]-int(field_size))<=1]
-            if len(close)==1: return close[0]["url"]
-        return None
+            if len(close)==1: resolved=close[0]["url"]
+        self._resolution_cache[key]=resolved
+        return resolved
 
     def race_result(self,url):
         soup=self.soup(url); field=[]
@@ -428,7 +434,18 @@ def grade_reference(ref,race,profiles):
     return {"grade":grade,"score":score,"coverage":f"{len(values)}/5頭の後続成績を採点","evidence":evidence}
 
 def run_pipeline(card,client,target_date=None):
-    race=card["race"]; runners=race["runners"]; refs=build_reference_index(runners,target_date)
+    race=card["race"]; runners=race["runners"]
+    # Resolve missing race IDs before deduplication so linked and unlinked
+    # copies of the same reference race collapse into one research task.
+    for horse in runners:
+        for run in horse.get("past_runs",[])[:4]:
+            if run.get("result_url"): continue
+            resolved=client.resolve_result_url(run)
+            if resolved:
+                run["result_url"]=resolved
+                q=parse_qs(urlparse(resolved).query)
+                if q.get("k_raceNo"): run["race_no"]=int(q["k_raceNo"][0])
+    refs=build_reference_index(runners,target_date)
     results={}; profiles={}; failures=[]
     for k,ref in refs.items():
         url=client.resolve_result_url(ref["run"])
@@ -451,7 +468,7 @@ def run_pipeline(card,client,target_date=None):
         while len(cells)<4: cells.append({"past":len(cells)+1,"race":None,"opponent_level":"評価材料不足","score":None,"coverage":"過去走データなし"})
         table.append({"horse_number":h["horse_number"],"horse_name":h["horse_name"],"past_runs":cells})
     reference_races=[{"key":k,"run":v["run"],"appearances":v["appearances"],"result":results.get(k),"grade":grades[k]} for k,v in refs.items()]
-    return {"race":race,"source":"NAR公式地方競馬情報サイト","reference_race_count":len(refs),"reference_races_researched":len(results),"profile_count":len(profiles),"failures":failures,"reference_grades":grades,"reference_races":reference_races,"all_runner_table":table,"status":"complete" if not failures and all(x["grade"]!="評価材料不足" for x in grades.values()) else "incomplete","warning":"評価材料不足は未取得・不明。低評価に置換せず推測で補完しない。","input_enrichment_warning":card.get("enrichment_warning")}
+    return {"race":race,"source":"NAR公式地方競馬情報サイト","reference_race_count":len(refs),"reference_races_researched":len(results),"profile_count":len(profiles),"failures":failures,"reference_grades":grades,"reference_races":reference_races,"all_runner_table":table,"status":"complete" if not failures and len(results)==len(refs) else "incomplete","assessment_status":"partial" if any(x["grade"]=="評価材料不足" for x in grades.values()) else "complete","warning":"評価材料不足は未取得・不明。低評価に置換せず推測で補完しない。","input_enrichment_warning":card.get("enrichment_warning")}
 
 def render_markdown(r):
     race=r["race"]
@@ -459,7 +476,7 @@ def render_markdown(r):
            f"- 開催日: {race.get('race_date') or '不明'} / {race.get('race_no') or 'R不明'}",
            f"- 出走頭数: {len(race['runners'])} / 参考レース: {r['reference_race_count']} / 取得済: {r['reference_races_researched']}",
            f"- 馬プロフィール取得数: {r['profile_count']} / 未解決・取得失敗: {len(r['failures'])}",
-           f"- 状態: {r['status']}", "",
+           f"- データ取得状態: {r['status']} / 対戦レベル判定材料: {r.get('assessment_status','不明')}", "",
            "| 馬番・馬名 | 前走 | 2走前 | 3走前 | 4走前 |", "|---|---|---|---|---|"]
     for h in r["all_runner_table"]:
         vals=[]

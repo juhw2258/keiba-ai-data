@@ -302,12 +302,38 @@ class NARClient:
         self.delay,self.timeout=delay,timeout; self.session=requests.Session(); self.session.headers.update(HEADERS)
         self._resolution_cache={}
     def soup(self,url):
-        if urlparse(url).netloc not in ("www.keiba.go.jp","keiba.go.jp"): raise ValueError("NAR公式以外のURLは取得しません")
+        host=urlparse(url).netloc
+        if host not in ("www.keiba.go.jp","keiba.go.jp","sp.keiba.go.jp"):
+            raise ValueError("NAR公式以外のURLは取得しません")
         p=self.cache/(hashlib.sha256(url.encode()).hexdigest()+".html")
-        if p.exists(): html=p.read_text(encoding="utf-8")
+        if p.exists():
+            html=p.read_text(encoding="utf-8")
         else:
-            r=self.session.get(url,timeout=self.timeout); r.raise_for_status(); r.encoding=r.apparent_encoding or "utf-8"
-            html=r.text; p.write_text(html,encoding="utf-8"); time.sleep(self.delay)
+            # NAR's desktop host can return HTTP 404 to automated clients while
+            # the official mobile host serves the same RaceMarkTable / horse
+            # history page. Retry only on the official sp.keiba.go.jp host.
+            candidates=[url]
+            if host!="sp.keiba.go.jp":
+                candidates.append(url.replace("://"+host,"://sp.keiba.go.jp",1))
+            last_error=None
+            for candidate in candidates:
+                try:
+                    r=self.session.get(candidate,timeout=self.timeout)
+                    if r.status_code==404 and candidate!=candidates[-1]:
+                        continue
+                    r.raise_for_status()
+                    r.encoding=r.apparent_encoding or "utf-8"
+                    html=r.text
+                    break
+                except requests.RequestException as exc:
+                    last_error=exc
+                    if candidate==candidates[-1]:
+                        raise
+            else:
+                if last_error: raise last_error
+                raise RuntimeError("NAR公式ページを取得できません")
+            p.write_text(html,encoding="utf-8")
+            time.sleep(self.delay)
         return BeautifulSoup(html,"html.parser")
     def profile_link(self,tr):
         a=tr.find("a",href=re.compile(r"HorseMarkInfo.*k_lineageLoginCode"))

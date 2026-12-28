@@ -538,8 +538,13 @@ def run_pipeline(card,client,target_date=None):
             key=race_key(run,h["horse_number"])
             ref=refs.get(key); result=results.get(key)
             if ref and result:
+                official_subject=next((x for x in (result.get("field") or [])
+                                       if norm(x.get("horse_name"))==norm(h["horse_name"])),None)
+                own_result=({"finish":official_subject.get("finish"),
+                             "raw_cells":official_subject.get("raw_cells") or []}
+                            if official_subject else {"finish":None,"raw_cells":[]})
                 assessment=assess_qualitative({"run":ref["run"],"field":result.get("field") or []},
-                    h["horse_name"],{"finish":run.get("finish"),"raw":run.get("raw")},profiles,race.get("race_date"))
+                    h["horse_name"],own_result,profiles,race.get("race_date"))
             else:
                 assessment={"grade":"評価材料不足","reason":"参考レース結果または公式プロフィールを取得できない。",
                             "top5_followup":[],"evidence_status":"missing","numeric_score":None}

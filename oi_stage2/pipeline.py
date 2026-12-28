@@ -227,11 +227,15 @@ class NARClient:
         name=norm(run.get("race_name")); distance=run.get("distance")
         if not name: return None
         candidates=self.race_list(run)
-        field_size=run.get("field_size")
         matched=[x for x in candidates
-                 if name in x["text"] and (not distance or x["distance"]==int(distance))
-                 and (not field_size or x.get("field_size")==int(field_size))]
-        return matched[0]["url"] if len(matched)==1 else None
+                 if name in x["text"] and (not distance or x["distance"]==int(distance))]
+        if len(matched)==1: return matched[0]["url"]
+        field_size=run.get("field_size")
+        if len(matched)>1 and field_size:
+            close=[x for x in matched if x.get("field_size") is not None
+                   and abs(x["field_size"]-int(field_size))<=1]
+            if len(close)==1: return close[0]["url"]
+        return None
 
     def race_result(self,url):
         soup=self.soup(url); field=[]

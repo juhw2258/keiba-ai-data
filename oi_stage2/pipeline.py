@@ -109,7 +109,7 @@ def parse_rakuten_html(html):
     track="大井" if rm else ""
     target=parse_date(header_text)
     tables=[t for t in soup.find_all("table") if "前5走" in t.get_text(" ",strip=True)]
-    if not tables: raise ValueError("楽天競馬HTMLから前5走テーブルを特定できません")
+    if not tables: raise ValueError(f"楽天競馬HTMLから前5走テーブルを特定できません: title={title!r} body={page_text[:500]!r}")
     table=tables[0]; rows=[]; run_meta={}
     for tr in table.find_all("tr"):
         tds=tr.find_all(["th","td"],recursive=False)

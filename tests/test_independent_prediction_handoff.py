@@ -65,7 +65,7 @@ class IndependentPredictionHandoffTests(unittest.TestCase):
         self.assertNotIn("opponent_level_peak", horse)
         self.assertFalse(packet["legacy_numeric_opponent_ranking_used"])
         self.assertFalse(packet["legacy_probability_calibration_used"])
-        self.assertEqual(packet["schema_version"], "1.1.0")
+        self.assertEqual(packet["schema_version"], "1.2.0")
 
     def test_stage2_is_qualitative_only_and_uses_raw_reference_field(self):
         ranking, references = self.fixture()

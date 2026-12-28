@@ -91,7 +91,7 @@ def parse_rakuten_pasted_card(raw):
 def rakuten_card_url(race):
     d=parse_date(race.get("race_date")); rn=race.get("race_no")
     if not d or not rn or norm(race.get("track")) not in ("大井","大井競馬"): return None
-    race_id=f"{d:%Y%m%d}20{int(rn):06d}"
+    race_id=f"{d:%Y%m%d}20{int(rn):08d}"
     return f"https://keiba.rakuten.co.jp/race_card/list/RACEID/{race_id}"
 
 def parse_rakuten_html(html):
@@ -127,7 +127,7 @@ def parse_rakuten_html(html):
             anchor=next((a for a in td.find_all("a",href=True)
                          if "/race_performance/list/RACEID/" in a["href"]),None)
             if anchor:
-                rid=re.search(r"RACEID/(\d{16})",anchor["href"])
+                rid=re.search(r"RACEID/(\d{18})",anchor["href"])
                 if rid:
                     digits=rid.group(1); d=parse_date(digits[:8]); rn_ref=int(digits[10:])
                     run["date"]=d.isoformat() if d else run["date"]

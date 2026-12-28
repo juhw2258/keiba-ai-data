@@ -2,7 +2,7 @@ name: Oi Stage 2 isolated tests
 on:
   workflow_dispatch:
   push:
-    branches: [feature/oi-only-stage2]
+    branches: [feature/oi-only-stage2, main]
     paths:
       - "oi_stage2/**"
       - "tests/test_oi_stage2.py"

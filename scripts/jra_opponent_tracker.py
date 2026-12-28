@@ -182,6 +182,7 @@ def audit_top_five_followups(reference_results: list[dict]) -> dict:
     entries = 0
     entries_with_later_starts = 0
     later_start_records = 0
+    non_start_records = 0
     status_counts = Counter()
 
     def add_error(reference, horse, kind, **details):
@@ -241,6 +242,24 @@ def audit_top_five_followups(reference_results: list[dict]) -> dict:
             if starts:
                 entries_with_later_starts += 1
             later_start_records += len(starts)
+            non_starts = horse.get("non_start_next_start_records") or []
+            if not isinstance(non_starts, list):
+                add_error(reference, horse, "non_start_next_start_records_not_list")
+                non_starts = []
+            non_start_records += len(non_starts)
+            for non_start in non_starts:
+                if not is_non_start_result(non_start):
+                    add_error(reference, horse, "non_start_audit_record_is_not_non_start")
+                if non_start.get("jra_profile_history_verified") is not True:
+                    add_error(reference, horse, "non_start_source_not_jra_profile_verified")
+                non_start_date = (
+                    parse_target_date(non_start.get("date"))
+                    or parse_jra_date(non_start.get("race_summary", ""))
+                )
+                if race_date is None or cutoff is None:
+                    add_error(reference, horse, "non_start_reference_or_target_cutoff_missing")
+                elif non_start_date is None or not (race_date < non_start_date < cutoff):
+                    add_error(reference, horse, "non_start_date_outside_allowed_window")
             seen = set()
             previous_date = None
             for start in starts:
@@ -281,6 +300,7 @@ def audit_top_five_followups(reference_results: list[dict]) -> dict:
         "entries": entries,
         "entries_with_later_starts": entries_with_later_starts,
         "later_start_records": later_start_records,
+        "non_start_records": non_start_records,
         "status_counts": dict(status_counts),
         "errors": errors,
     }
@@ -967,6 +987,8 @@ def main():
             race_row.get("relevant_4_5_followup", []), "next_starts"
         )
 
+    top5_followup_audit = audit_top_five_followups(tracked)
+
     prior_record_count = sum(
         len(horse.get("prior_races", []))
         for race_row in tracked for horse in race_row.get("field", [])
@@ -1013,6 +1035,11 @@ def main():
             len(horse.get("next_starts", []))
             for race in tracked for horse in race.get("top5_followup", [])
         ),
+        "top5_followup_non_start_records": sum(
+            len(horse.get("non_start_next_start_records", []))
+            for race in tracked for horse in race.get("top5_followup", [])
+        ),
+        "top5_followup_audit": top5_followup_audit,
         "top3_entries": sum(len(x["top3"]) for x in reference_results),
         "top3_entries_with_next_start": next_start_counts["found"],
         "top3_entries_without_later_start_in_profile_history": next_start_counts["no_later_start_in_profile_history"],

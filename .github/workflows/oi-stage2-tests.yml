@@ -39,7 +39,7 @@ jobs:
             python -m unittest discover -s tests -p 'test_oi_stage2.py' -q
           done
       - name: Verify official NAR live pages
-        if: github.event_name == 'push' && !(contains(github.event.head_commit.added, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_card.txt'))
+        if: github.event_name == 'push' && !(contains(github.event.head_commit.added, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.added, 'oi_stage2/request_url.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_url.txt'))
         env:
           OI_LIVE_TEST: "1"
         run: python -m unittest discover -s tests -p 'test_oi_nar_live.py' -v
@@ -68,7 +68,12 @@ jobs:
         if: github.event_name == 'push' && (contains(github.event.head_commit.added, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_card.txt'))
         run: |
           set -euo pipefail
-          python -m oi_stage2.pipeline --input oi_stage2/request_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
+          if [[ -s oi_stage2/request_url.txt ]]; then
+  URL="$(cat oi_stage2/request_url.txt | tr -d '\r\n')"
+  python -m oi_stage2.pipeline --rakuten-url "$URL" --json-out oi_stage2_result.json --md-out oi_stage2_result.md
+else
+  python -m oi_stage2.pipeline --input oi_stage2/request_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
+fi
       - name: Upload Stage 2 race output
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.added, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_card.txt')))
         uses: actions/upload-artifact@v4

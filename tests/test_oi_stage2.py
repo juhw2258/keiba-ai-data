@@ -211,4 +211,12 @@ class OiStage2Tests(unittest.TestCase):
         self.assertFalse(out["coverage_complete"])
         self.assertIn("プロフィール等未確認2頭",out["coverage"])
 
+
+    def test_pipeline_rejects_non_oi_racecards(self):
+        class NeverCalled:
+            def resolve_result_url(self,run): raise AssertionError("must reject before data access")
+        card={"race":{"track":"川崎","runners":[]}}
+        with self.assertRaisesRegex(ValueError,"大井専用"):
+            run_pipeline(card,NeverCalled())
+
 if __name__=="__main__": unittest.main()

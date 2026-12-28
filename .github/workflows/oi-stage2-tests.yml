@@ -33,3 +33,12 @@ jobs:
         env:
           OI_LIVE_TEST: "1"
         run: python -m unittest discover -s tests -p 'test_oi_nar_live.py' -v
+
+      - name: Upload Oi 2026-12-28 1R Stage 2 report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oi-stage2-20261228-oi1-report
+          path: oi_stage2_test_output/
+          if-no-files-found: warn
+          retention-days: 14

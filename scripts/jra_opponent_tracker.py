@@ -310,6 +310,29 @@ def trim_prior_history_to_actual_starts(horses: list[dict], limit: int = 4) -> i
     return removed
 
 
+def trim_followup_history_to_actual_starts(
+    horses: list[dict], run_key: str = "next_starts"
+) -> int:
+    """Remove scratches/cancellations after official enrichment, retaining them for audit."""
+    removed = 0
+    for horse in horses or []:
+        runs = sorted(
+            horse.get(run_key, []) or [],
+            key=lambda item: str(item.get("date", "")),
+        )
+        non_starts = [run for run in runs if is_non_start_result(run)]
+        actual_starts = [run for run in runs if not is_non_start_result(run)]
+        horse["non_start_next_start_records"] = non_starts
+        horse[run_key] = actual_starts
+        removed += len(non_starts)
+        if not actual_starts and non_starts:
+            if "career_tracking_status" in horse:
+                horse["career_tracking_status"] = "no_later_start_in_profile_history"
+            if "next_start_status" in horse:
+                horse["next_start_status"] = "no_later_start_in_profile_history"
+    return removed
+
+
 def needs_followup_enrichment(run: dict) -> bool:
     """Fetch an official result page only when the JRA profile row lacks a scoreable class or placing."""
     result_text = str(run.get("result_summary", ""))
@@ -921,14 +944,25 @@ def main():
         enrich_horse_runs_with_official_results(
             race_row.get("top5_followup", []), "next_starts", result_pages
         )
+        # A cancelled/scratched race is not the horse's next actual start.
+        # Keep it separately for audit, then use the first real start in Stage 2.
+        trim_followup_history_to_actual_starts(
+            race_row.get("top5_followup", []), "next_starts"
+        )
         # Retain the legacy top-three view and additional midpack evidence.
         enrich_horse_runs_with_official_results(
             race_row.get("top3_followup", []), "next_starts", result_pages
         )
+        trim_followup_history_to_actual_starts(
+            race_row.get("top3_followup", []), "next_starts"
+        )
         # These are references to the same field-row dictionaries, so the
-        # enrichment is reflected in race_row["field"] for scoring.
+        # enrichment and non-start filtering are reflected in race_row["field"].
         enrich_horse_runs_with_official_results(
             race_row.get("relevant_4_5_followup", []), "next_starts", result_pages
+        )
+        trim_followup_history_to_actual_starts(
+            race_row.get("relevant_4_5_followup", []), "next_starts"
         )
 
     prior_record_count = sum(

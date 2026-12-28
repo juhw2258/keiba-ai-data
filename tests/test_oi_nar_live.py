@@ -98,5 +98,15 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertEqual(len(resolved),len(result["field"]))
 
 
+    def test_all_twelve_rakuten_race_cards_resolve(self):
+        for race_no in range(1,13):
+            url=rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":race_no})
+            card=fetch_rakuten_card(url)
+            self.assertEqual(card["race"]["race_no"],race_no)
+            self.assertEqual(card["race"]["race_date"],"2026-12-28")
+            self.assertGreater(len(card["race"]["runners"]),0)
+            self.assertEqual(len({x["horse_number"] for x in card["race"]["runners"]}),
+                             len(card["race"]["runners"]))
+
 if __name__=="__main__":
     unittest.main()

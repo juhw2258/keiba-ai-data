@@ -3,7 +3,7 @@ import argparse, csv, hashlib, json, re, time, unicodedata
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 

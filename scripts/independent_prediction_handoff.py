@@ -115,6 +115,40 @@ def qualitative_opponent_evidence(reference: dict | None) -> dict:
     }
 
 
+def opponent_assessment_map(payload: dict | None) -> dict:
+    """Index completed Stage 2 assessments by target race, horse and past-run label."""
+    result = {}
+    for race in (payload or {}).get("races", []) or []:
+        target_key = race_key(race.get("target_race") or {})
+        for horse in race.get("horses", []) or []:
+            horse_key = (
+                str(horse.get("horse_number") or ""),
+                str(horse.get("horse_name") or ""),
+            )
+            for past in horse.get("past_races", []) or []:
+                result[(
+                    target_key,
+                    horse_key[0],
+                    horse_key[1],
+                    str(past.get("past_run") or ""),
+                )] = past.get("opponent_level") or {}
+    return result
+
+
+def completed_qualitative_assessment(assessment: dict | None) -> dict | None:
+    if not isinstance(assessment, dict) or not assessment:
+        return None
+    return {
+        "level": assessment.get("level"),
+        "status": assessment.get("evidence_status") or "判定材料不足",
+        "reason": assessment.get("reason"),
+        "evidence": assessment.get("evidence"),
+        "top_five_followup": assessment.get("top_five_followup") or [],
+        "followup_analysis": assessment.get("followup_analysis"),
+        "limitations": assessment.get("limitations"),
+    }
+
+
 def build_packet(
     ranking_payload: dict,
     reference_payload: dict | None = None,
@@ -122,25 +156,38 @@ def build_packet(
     market: dict | None = None,
     track_conditions: dict | None = None,
     track_bias: dict | None = None,
+    opponent_levels: dict | None = None,
 ) -> dict:
     reference_payload = reference_payload or {}
     ref_map = reference_race_map(reference_payload)
+    completed_map = opponent_assessment_map(opponent_levels)
     clean_races = []
     for race in ranking_payload.get("races", []) or []:
         clean_race = strip_legacy_fields(race)
         horses = clean_race.get("ranking", []) or []
+        target_key = race_key(clean_race)
         stage2_horses = []
         stage3_horses = []
         for horse in horses:
             past_runs = horse.get("past_runs", []) or []
             stage2_runs = []
-            for run in past_runs:
+            for run_index, run in enumerate(past_runs):
                 url = run.get("race_url")
                 ref = strip_legacy_fields(ref_map.get(str(url))) if url else None
+                raw_assessment = qualitative_opponent_evidence(ref)
+                past_label = ["前走", "2走前", "3走前", "4走前"][run_index] if run_index < 4 else f"{run_index + 1}走前"
+                completed = completed_qualitative_assessment(completed_map.get((
+                    target_key,
+                    str(horse.get("horse_number") or ""),
+                    str(horse.get("horse_name") or ""),
+                    past_label,
+                )))
                 stage2_runs.append({
+                    "past_run": past_label,
                     "race_summary": run.get("race_summary"),
                     "race_url": url,
-                    "qualitative_opponent_assessment": qualitative_opponent_evidence(ref),
+                    "qualitative_opponent_assessment": completed or raw_assessment,
+                    "reference_race_evidence": raw_assessment.get("evidence"),
                 })
             stage2_horses.append({
                 "horse_number": horse.get("horse_number"),
@@ -216,6 +263,7 @@ def main():
     parser.add_argument("--market", default="")
     parser.add_argument("--track-conditions", default="")
     parser.add_argument("--track-bias", default="")
+    parser.add_argument("--opponent-levels", default="")
     parser.add_argument("--output", default="independent_prediction_packet.json")
     args = parser.parse_args()
 
@@ -229,6 +277,7 @@ def main():
         market=read_optional(args.market),
         track_conditions=read_optional(args.track_conditions),
         track_bias=read_optional(args.track_bias),
+        opponent_levels=read_optional(args.opponent_levels),
     )
     Path(args.output).write_text(
         json.dumps(packet, ensure_ascii=False, indent=2), encoding="utf-8"

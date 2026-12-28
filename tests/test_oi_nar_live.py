@@ -13,13 +13,13 @@ class NARLiveSmokeTests(unittest.TestCase):
         response.raise_for_status()
         soup=BeautifulSoup(response.text,"html.parser")
         tables=[t for t in soup.find_all("table") if "前5走" in t.get_text(" ",strip=True)]
-        print("RAKUTEN_TABLE_COUNTS",[(len(t.find_all("tr")),len(t.find_all("td"))) for t in tables])
         table=tables[0]
         rows=[]
         for tr in table.find_all("tr"):
             cells=[x.get_text(chr(10),strip=True) for x in tr.find_all(["th","td"],recursive=False)]
             if not cells: continue
-            if len(cells)>2 and not cells[2].strip(): cells[2]="[Select]"
+            if len(cells)>1 and cells[0].strip().isdigit() and not cells[1].strip().isdigit():
+                cells=["^",cells[0]]+cells[1:]
             rows.append(" | ".join(cells))
         raw="大井 1 R"+chr(10)+"2026年12月28日"+chr(10)+"前5走"+chr(10)+chr(10).join(rows)
         card=parse_pasted_card(raw)

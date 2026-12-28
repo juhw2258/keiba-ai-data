@@ -462,9 +462,9 @@ def _result_points(run):
     return max(0,min(100,class_base+placing))
 
 def grade_reference(ref,race,profiles):
-    if not race or not race.get("field"): return {"grade":"評価材料不足","score":None,"coverage":"参考レース結果未取得","evidence":[]}
+    if not race or not race.get("field"): return {"grade":"評価材料不足","score":None,"coverage":"参考レース結果未取得","coverage_complete":False,"evidence":[]}
     if len(race.get("field",[]))<5:
-        return {"grade":"評価材料不足","score":None,"coverage":f"上位5頭の結果が揃わない: {len(race.get('field',[]))}/5頭","evidence":[]}
+        return {"grade":"評価材料不足","score":None,"coverage":f"上位5頭の結果が揃わない: {len(race.get('field',[]))}/5頭","coverage_complete":False,"evidence":[]}
     evidence=[]; values=[]
     for h in race["field"]:
         profile=profiles.get(h.get("profile_url")); refdate=parse_date(ref["run"].get("date"))
@@ -477,11 +477,13 @@ def grade_reference(ref,race,profiles):
     unresolved=sum(1 for x in evidence if not x["profile_found"])
     invalid=sum(1 for x in evidence if x["profile_found"] and x["later_starts_found"]>0 and x["best_later_result_points"] is None)
     coverage=f"{len(values)}/5頭の後続成績を採点、後続出走なし{no_followup}頭、プロフィール等未確認{unresolved+invalid}頭"
+    coverage_complete=(unresolved+invalid)==0
     if len(values)<3:
-        return {"grade":"評価材料不足","score":None,"coverage":coverage+"。判定に必要な採点対象3頭未満","evidence":evidence}
+        return {"grade":"評価材料不足","score":None,"coverage":coverage+"。判定に必要な採点対象3頭未満",
+                "coverage_complete":coverage_complete,"evidence":evidence}
     breadth=sum(x>=68 for x in values)/5; avg=sum(values)/len(values); score=round(.65*avg+35*breadth,1)
     grade=("最上位" if score>=88 and breadth>=.8 else "かなり高い" if score>=78 and breadth>=.6 else "高い" if score>=67 and breadth>=.4 else "標準" if score>=52 else "低い" if score>=38 else "とても低い")
-    return {"grade":grade,"score":score,"coverage":coverage,"evidence":evidence}
+    return {"grade":grade,"score":score,"coverage":coverage,"coverage_complete":coverage_complete,"evidence":evidence}
 
 def run_pipeline(card,client,target_date=None):
     race=card["race"]; runners=race["runners"]
@@ -525,7 +527,7 @@ def run_pipeline(card,client,target_date=None):
         while len(cells)<4: cells.append({"past":len(cells)+1,"race":None,"opponent_level":"評価材料不足","score":None,"coverage":"過去走データなし"})
         table.append({"horse_number":h["horse_number"],"horse_name":h["horse_name"],"past_runs":cells})
     reference_races=[{"key":k,"run":v["run"],"appearances":v["appearances"],"result":results.get(k),"grade":grades[k]} for k,v in refs.items()]
-    return {"race":race,"source":"NAR公式地方競馬情報サイト","reference_race_count":len(refs),"reference_races_researched":len(results),"profile_count":len(profiles),"failures":failures,"reference_grades":grades,"reference_races":reference_races,"all_runner_table":table,"status":"complete" if not failures and len(results)==len(refs) else "incomplete","assessment_status":"partial" if any(x["grade"]=="評価材料不足" for x in grades.values()) else "complete","warning":"評価材料不足は未取得・不明。低評価に置換せず推測で補完しない。","input_enrichment_warning":card.get("enrichment_warning")}
+    return {"race":race,"source":"NAR公式地方競馬情報サイト","reference_race_count":len(refs),"reference_races_researched":len(results),"profile_count":len(profiles),"failures":failures,"reference_grades":grades,"reference_races":reference_races,"all_runner_table":table,"status":"complete" if not failures and len(results)==len(refs) else "incomplete","assessment_status":"partial" if any(x["grade"]=="評価材料不足" or not x.get("coverage_complete",False) for x in grades.values()) else "complete","warning":"評価材料不足は未取得・不明。低評価に置換せず推測で補完しない。","input_enrichment_warning":card.get("enrichment_warning")}
 
 def render_markdown(r):
     race=r["race"]

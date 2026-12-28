@@ -3,7 +3,7 @@ import unittest
 import requests
 from bs4 import BeautifulSoup
 
-from oi_stage2.pipeline import NARClient, parse_pasted_card
+from oi_stage2.pipeline import NARClient, parse_date, parse_pasted_card, run_pipeline
 
 @unittest.skipUnless(os.getenv("OI_LIVE_TEST") == "1", "set OI_LIVE_TEST=1 to access NAR live pages")
 class NARLiveSmokeTests(unittest.TestCase):
@@ -35,6 +35,13 @@ class NARLiveSmokeTests(unittest.TestCase):
         past_result=resolver.race_result(resolved)
         self.assertTrue(past_result["top5_complete"])
         self.assertEqual(past_result["field"][2]["horse_name"],"マキズシトイナ")
+        full=NARClient(cache_dir="/tmp/oi-stage2-full-pipeline-cache",delay=0.2,timeout=25)
+        report=run_pipeline(card,full,parse_date(card["race"]["race_date"]))
+        self.assertEqual(len(report["all_runner_table"]),14)
+        self.assertTrue(all(len(x["past_runs"])==4 for x in report["all_runner_table"]))
+        self.assertGreater(report["reference_race_count"],0)
+        self.assertGreater(report["reference_races_researched"],0)
+        print("FULL_OI_PIPELINE",report["status"],report["reference_race_count"],report["reference_races_researched"],report["profile_count"],len(report["failures"]))
     def test_official_ooi_result_and_horse_profile(self):
         client=NARClient(cache_dir="/tmp/oi-stage2-live-cache",delay=0.8,timeout=25)
         url=("https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?"

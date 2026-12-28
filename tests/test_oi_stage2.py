@@ -202,4 +202,13 @@ class OiStage2Tests(unittest.TestCase):
             self.assertTrue(Path(tmp+"/out.json").exists())
             self.assertTrue(Path(tmp+"/out.md").exists())
 
+
+    def test_grade_marks_incomplete_profile_coverage_as_partial(self):
+        race={"field":[{"finish":i,"horse_name":str(i),"profile_url":str(i)} for i in range(1,6)]}
+        profiles={str(i):{"history":[{"date":"2026-11-10","finish":1}]} for i in range(1,4)}
+        out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
+        self.assertIsNotNone(out["score"])
+        self.assertFalse(out["coverage_complete"])
+        self.assertIn("プロフィール等未確認2頭",out["coverage"])
+
 if __name__=="__main__": unittest.main()

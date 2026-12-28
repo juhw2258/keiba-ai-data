@@ -417,7 +417,7 @@ class NARClient:
                                   "horse_number":cells[2] if len(cells)>2 else None,
                                   "raw_cells":cells})
         unique={x["finish"]:x for x in field}
-        return {"url":url,"field":[unique[k] for k in sorted(unique)],"top5_complete":len(unique)==5}
+        return {"url":url,"field":[unique[k] for k in sorted(unique)],"top5_complete":all(k in unique for k in range(1,6))}
     def horse_profile(self,url):
         soup=self.soup(url); hist=[]
         for table in soup.find_all("table"):

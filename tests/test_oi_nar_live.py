@@ -24,6 +24,11 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertEqual(len(card["race"]["runners"]),14)
         self.assertTrue(all(x["horse_name"] for x in card["race"]["runners"]))
         self.assertGreaterEqual(len(card["race"]["runners"][0]["past_runs"]),4)
+        first_run=card["race"]["runners"][0]["past_runs"][0]
+        self.assertEqual(first_run["date"],"2026-12-01")
+        self.assertEqual(first_run["distance"],1600)
+        resolver=NARClient(cache_dir="/tmp/oi-stage2-race-list-cache",delay=0.8,timeout=25)
+        self.assertTrue(resolver.resolve_result_url(first_run))
     def test_official_ooi_result_and_horse_profile(self):
         client=NARClient(cache_dir="/tmp/oi-stage2-live-cache",delay=0.8,timeout=25)
         url=("https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?"
@@ -42,7 +47,6 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertTrue(profile_url)
         profile=client.horse_profile(profile_url)
         self.assertGreater(len(profile["history"]),0)
-        print("PROFILE_SAMPLE", profile["history"][:5])
         winner_run=next(x for x in profile["history"] if x["date"]=="2026-07-20")
         self.assertEqual(winner_run["finish"],1)
 

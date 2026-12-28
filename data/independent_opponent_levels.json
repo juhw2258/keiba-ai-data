@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "system": "independent_prediction_stage2_qualitative_opponent_levels",
-  "generated_at": "2026-12-28T00:12:25.868663+00:00",
+  "generated_at": "2026-12-28T00:13:38.214302+00:00",
   "source": "GitHub repository JRA official-data collector output only",
   "numeric_scores": false,
   "averages_peaks_rankings": false,
@@ -10396,7 +10396,7 @@
               "race_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202405081220241124/19",
               "opponent_level": {
                 "level": "高い",
-                "reason": "相手に重賞上位実績馬、または上級条件で複数の上位実績馬が確認できる。 対象馬は6着で、相手に対する実戦結果を反映した。 上位5頭の次走実績: 1着 ドウデュース→第69回 有馬記念 取消／2着 シンエンペラー→第45回 ジャパンカップ 8着／2着 ドゥレッツァ→第66回 宝塚記念 9着／4着 チェルヴィニア→第118回 京都記念 9着／5着 ジャスティンパレス→第69回 有馬記念 5着。",
+                "reason": "相手に重賞上位実績馬、または上級条件で複数の上位実績馬が確認できる。 対象馬は6着で、相手に対する実戦結果を反映した。 上位5頭の次走実績: 1着 ドウデュース→対象日まで次走なし／2着 シンエンペラー→第45回 ジャパンカップ 8着／2着 ドゥレッツァ→第66回 宝塚記念 9着／4着 チェルヴィニア→第118回 京都記念 9着／5着 ジャスティンパレス→第69回 有馬記念 5着。",
                 "evidence_status": "assessed",
                 "reference_race_class": "OPEN",
                 "evidence": {
@@ -10408,32 +10408,23 @@
                   "subject_finish": 6,
                   "subject_result_detail": "2:26.0 (アタマ) / 33.5",
                   "subject_performance_adjustment": -1,
-                  "top_five_finishers_with_verified_followup": 5,
-                  "top_five_verified_followup_records": 24
+                  "top_five_finishers_with_verified_followup": 4,
+                  "top_five_verified_followup_records": 22
                 },
                 "top_five_followup": [
                   {
                     "finish": 1,
                     "horse_name": "ドウデュース",
-                    "next_start_race_name": "第69回 有馬記念",
-                    "next_start_race_name_status": "verified",
-                    "next_start_race_summary": "2024年12月22日（日曜） 5回中山8日 発走時刻： 15時40分 天候 晴 芝 良 第69回 有馬記念 3歳以上 オープン （国際）（指定） 定量 コース： 2,500 メートル （芝・右）",
+                    "next_start_race_name": null,
+                    "next_start_race_name_status": "not_applicable",
+                    "next_start_race_summary": null,
                     "next_start_finish": null,
-                    "next_start_finish_label": "取消",
-                    "next_start_result": "取消",
-                    "next_start_date": "2024-12-22",
-                    "followup_status": "verified",
-                    "verified_next_start_count": 1,
-                    "verified_next_starts": [
-                      {
-                        "race_name": "第69回 有馬記念",
-                        "race_summary": "2024年12月22日（日曜） 5回中山8日 発走時刻： 15時40分 天候 晴 芝 良 第69回 有馬記念 3歳以上 オープン （国際）（指定） 定量 コース： 2,500 メートル （芝・右）",
-                        "finish": null,
-                        "finish_label": "取消",
-                        "result": "取消",
-                        "date": "2024-12-22"
-                      }
-                    ]
+                    "next_start_finish_label": null,
+                    "next_start_result": null,
+                    "next_start_date": null,
+                    "followup_status": "no_later_start_in_profile_history",
+                    "verified_next_start_count": 0,
+                    "verified_next_starts": []
                   },
                   {
                     "finish": 2,
@@ -10493,7 +10484,7 @@
                     "next_start_result": "9着 2:12.4 (１／２) / 36.7",
                     "next_start_date": "2025-06-15",
                     "followup_status": "verified",
-                    "verified_next_start_count": 4,
+                    "verified_next_start_count": 3,
                     "verified_next_starts": [
                       {
                         "race_name": "第66回 宝塚記念",
@@ -10510,14 +10501,6 @@
                         "finish_label": "8着",
                         "result": "8着 2:24.5 (クビ) / 35.4",
                         "date": "2025-10-05"
-                      },
-                      {
-                        "race_name": "第45回 ジャパンカップ",
-                        "race_summary": "2025年11月30日（日曜） 5回東京8日 発走時刻： 15時40分 天候 晴 芝 良 第45回 ジャパンカップ 3歳以上 オープン （国際）（指定） 定量 コース： 2,400 メートル （芝・左）",
-                        "finish": null,
-                        "finish_label": "取消",
-                        "result": "取消",
-                        "date": "2025-11-30"
                       },
                       {
                         "race_name": "第62回 農林水産省賞典 新潟記念",
@@ -10680,7 +10663,7 @@
                     ]
                   }
                 ],
-                "followup_analysis": "上位5頭の次走実績: 1着 ドウデュース→第69回 有馬記念 取消／2着 シンエンペラー→第45回 ジャパンカップ 8着／2着 ドゥレッツァ→第66回 宝塚記念 9着／4着 チェルヴィニア→第118回 京都記念 9着／5着 ジャスティンパレス→第69回 有馬記念 5着。",
+                "followup_analysis": "上位5頭の次走実績: 1着 ドウデュース→対象日まで次走なし／2着 シンエンペラー→第45回 ジャパンカップ 8着／2着 ドゥレッツァ→第66回 宝塚記念 9着／4着 チェルヴィニア→第118回 京都記念 9着／5着 ジャスティンパレス→第69回 有馬記念 5着。",
                 "limitations": "JRA公式取得データで検証できた相手実績と対象馬の当該レース結果のみ使用。"
               }
             }

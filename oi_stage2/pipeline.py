@@ -162,10 +162,23 @@ class NARClient:
         return {"url":url,"field":[unique[k] for k in sorted(unique)],"top5_complete":len(unique)==5}
     def horse_profile(self,url):
         soup=self.soup(url); hist=[]
-        for tr in soup.find_all("tr"):
-            cells=[norm(x.get_text(" ",strip=True)) for x in tr.find_all(["th","td"])]
-            joined=" ".join(cells); d=parse_date(joined)
-            if d: hist.append({"date":d.isoformat(),"finish":finish_no(joined),"raw_cells":cells})
+        for table in soup.find_all("table"):
+            header_cells=[]
+            for tr in table.find_all("tr"):
+                ths=tr.find_all("th")
+                if ths:
+                    header_cells=[norm(x.get_text(" ",strip=True)) for x in ths]
+                    if any("着順" in x or "順位" in x for x in header_cells): break
+            finish_idx=next((i for i,x in enumerate(header_cells) if "着順" in x or "順位" in x),None)
+            for tr in table.find_all("tr"):
+                cells=[norm(x.get_text(" ",strip=True)) for x in tr.find_all(["th","td"])]
+                joined=" ".join(cells); d=parse_date(joined)
+                if not d: continue
+                # NAR horse-history table: when its responsive header is absent,
+                # observed official row layout places 着順 at zero-based column 13.
+                finish=(finish_no(cells[finish_idx]) if finish_idx is not None and finish_idx<len(cells)
+                        else finish_no(cells[13]) if len(cells)>13 else finish_no(joined))
+                hist.append({"date":d.isoformat(),"finish":finish,"raw_cells":cells})
         dedup={(x["date"],tuple(x["raw_cells"])):x for x in hist}
         return {"url":url,"history":list(dedup.values())}
 

@@ -71,10 +71,18 @@ def parse_pasted_card(raw):
 
 def _extract_runs(text):
     ms=list(re.finditer(r"20\d{2}[年/.-]\d{1,2}[月/.-]\d{1,2}日?",text)); out=[]
+    venues=("大井","浦和","船橋","川崎","門別","帯広","盛岡","水沢","金沢","笠松","名古屋","園田","姫路","高知","佐賀")
     for i,m in enumerate(ms):
         chunk=text[m.start():ms[i+1].start() if i+1<len(ms) else len(text)]
         d=parse_date(m.group())
-        if d: out.append({"date":d.isoformat(),"raw":chunk[:500],"finish":finish_no(chunk),"track":"","race_no":None,"result_url":None})
+        track=next((v for v in venues if v in chunk),"")
+        rn=re.search(r"(?:第)?\s*(\d{1,2})\s*R(?:\s|$|[・,])",chunk,re.I)
+        if not rn: rn=re.search(r"(\d{1,2})\s*競走",chunk)
+        dm=re.search(r"(\d{3,4})\s*m",chunk,re.I)
+        if d:
+            out.append({"date":d.isoformat(),"raw":chunk[:500],"finish":finish_no(chunk),"track":track,
+                        "race_no":int(rn.group(1)) if rn else None,"distance":int(dm.group(1)) if dm else None,
+                        "race_name":"","result_url":None})
     return out
 
 def race_key(run, horse_number=None):
@@ -104,8 +112,15 @@ def race_result_url(run):
     url=run.get("result_url") or run.get("url")
     if url and "keiba.go.jp" in url: return url
     d=parse_date(run.get("date") or run.get("race_date")); rn=run.get("race_no")
-    if not d or not rn or norm(run.get("track")) not in ("大井","大井競馬"): return None
-    return f"{BASE}/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=20&k_raceDate={d:%Y%%2F%m%%2F%d}&k_raceNo={int(rn)}"
+    track=norm(run.get("track"))
+    # Official NAR k_babaCode values. Codes confirmed against official NAR
+    # RaceList/RaceMarkTable pages for the active venues and published results.
+    codes={"帯広":3,"門別":6,"盛岡":10,"水沢":11,"浦和":18,"船橋":19,
+           "大井":20,"川崎":21,"金沢":22,"笠松":23,"名古屋":24,
+           "園田":27,"姫路":28,"高知":31,"佐賀":32}
+    code=codes.get(track)
+    if not d or not rn or not code: return None
+    return f"{BASE}/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode={code}&k_raceDate={d:%Y%%2F%m%%2F%d}&k_raceNo={int(rn)}"
 
 class NARClient:
     def __init__(self,cache_dir=".cache/oi_stage2",delay=.7,timeout=20):
@@ -180,7 +195,7 @@ def grade_reference(ref,race,profiles):
         best=max(pts) if pts else None
         if best is not None: values.append(best)
         evidence.append({"horse_name":h["horse_name"],"finish":h["finish"],"profile_found":bool(profile),"later_starts_found":len(later),"best_later_result_points":best,"later_results":later[:8]})
-    if not values: return {"grade":"評価材料不足","score":None,"coverage":f"{sum(x['profile_found'] for x in evidence)}/5頭プロフィール確認、後続成績採点0頭","evidence":evidence}
+    if len(values)<3: return {"grade":"評価材料不足","score":None,"coverage":f"{len(values)}/5頭の後続成績のみ採点。判定に必要な3頭未満","evidence":evidence}
     breadth=sum(x>=68 for x in values)/5; avg=sum(values)/len(values); score=round(.65*avg+35*breadth,1)
     grade=("最上位" if score>=88 and breadth>=.8 else "かなり高い" if score>=78 and breadth>=.6 else "高い" if score>=67 and breadth>=.4 else "標準" if score>=52 else "低い" if score>=38 else "とても低い")
     return {"grade":grade,"score":score,"coverage":f"{len(values)}/5頭の後続成績を採点","evidence":evidence}

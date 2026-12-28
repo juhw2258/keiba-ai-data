@@ -94,11 +94,11 @@ def parse_rakuten_pasted_card(raw):
 
 def rakuten_card_url(race):
     race_id=str(race.get("race_id") or "").strip()
-    if re.fullmatch(r"\\d{18}",race_id):
+    if re.fullmatch(r"\d{18}",race_id):
         return f"https://keiba.rakuten.co.jp/race_card/list/RACEID/{race_id}"
     d=parse_date(race.get("race_date")); rn=race.get("race_no")
     prefix=str(race.get("race_id_prefix") or "").strip()
-    if not d or not rn or not re.fullmatch(r"\\d{8}",prefix) or norm(race.get("track")) not in ("大井","大井競馬"):
+    if not d or not rn or not re.fullmatch(r"\d{8}",prefix) or norm(race.get("track")) not in ("大井","大井競馬"):
         return None
     return f"https://keiba.rakuten.co.jp/race_card/list/RACEID/{d:%Y%m%d}{prefix}{int(rn):02d}"
 
@@ -112,7 +112,7 @@ def fetch_rakuten_day_race_urls(race_date, track="大井"):
     soup=BeautifulSoup(response.text,"html.parser")
     urls={}
     for a in soup.find_all("a",href=True):
-        m=re.search(r"/race_card/list/RACEID/(\\d{18})",a["href"])
+        m=re.search(r"/race_card/list/RACEID/(\d{18})",a["href"])
         if not m: continue
         race_id=m.group(1)
         if race_id[:8] != f"{d:%Y%m%d}": continue

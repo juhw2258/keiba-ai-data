@@ -21,7 +21,14 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
       - run: python -m compileall -q oi_stage2
-      - run: python -m unittest discover -s tests -p 'test_oi_stage2.py' -v
+      - name: Repeat isolated Oi regression suite 20 times
+        shell: bash
+        run: |
+          set -euo pipefail
+          for iteration in $(seq 1 20); do
+            echo "Oi Stage 2 regression pass ${iteration}/20"
+            python -m unittest discover -s tests -p 'test_oi_stage2.py' -q
+          done
       - name: Verify official NAR live pages
         env:
           OI_LIVE_TEST: "1"

@@ -59,6 +59,7 @@ class NARLiveSmokeTests(unittest.TestCase):
         print("FULL_OI_UNKNOWN_GRADES",[(x["run"].get("date"),x["run"].get("track"),x["run"].get("race_name"),x["grade"]["coverage"]) for x in report["reference_races"] if x["grade"]["grade"]=="評価材料不足"])
         print("FULL_OI_PARTIAL_COVERAGE",[(x["run"].get("date"),x["run"].get("track"),x["run"].get("race_name"),x["grade"]["coverage"]) for x in report["reference_races"] if not x["grade"].get("coverage_complete",False)])
         print("FULL_OI_PROFILE_GAPS",[(x["run"],[(e["horse_name"],e["finish"],e["profile_found"],e["later_starts_found"]) for e in x["grade"].get("evidence",[]) if not e["profile_found"]]) for x in report["reference_races"] if not x["grade"].get("coverage_complete",False)])
+        print("FULL_OI_INVALID_FOLLOWUPS",[(x["run"].get("date"),[(e["horse_name"],e["later_starts_found"],e.get("later_results",[])[:2]) for e in x["grade"].get("evidence",[]) if e["profile_found"] and e["later_starts_found"]>0 and e["best_later_result_points"] is None]) for x in report["reference_races"] if not x["grade"].get("coverage_complete",False)])
     def test_official_ooi_result_and_horse_profile(self):
         client=NARClient(cache_dir="/tmp/oi-stage2-live-cache",delay=0.8,timeout=25)
         url=("https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?"

@@ -345,7 +345,7 @@ def run_pipeline(card,client,target_date=None):
             cells.append({"past":i+1,"race":run,"opponent_level":g["grade"],"score":g.get("score"),"coverage":g.get("coverage")})
         while len(cells)<4: cells.append({"past":len(cells)+1,"race":None,"opponent_level":"評価材料不足","score":None,"coverage":"過去走データなし"})
         table.append({"horse_number":h["horse_number"],"horse_name":h["horse_name"],"past_runs":cells})
-    reference_races=[{"key":k,"run":v["run"],"appearances":v["appearances"],"result":race_results.get(k),"grade":grades[k]} for k,v in refs.items()]
+    reference_races=[{"key":k,"run":v["run"],"appearances":v["appearances"],"result":results.get(k),"grade":grades[k]} for k,v in refs.items()]
     return {"race":race,"source":"NAR公式地方競馬情報サイト","reference_race_count":len(refs),"reference_races_researched":len(results),"profile_count":len(profiles),"failures":failures,"reference_grades":grades,"reference_races":reference_races,"all_runner_table":table,"status":"complete" if not failures and all(x["grade"]!="評価材料不足" for x in grades.values()) else "incomplete","warning":"評価材料不足は未取得・不明。低評価に置換せず推測で補完しない。"}
 
 def render_markdown(r):

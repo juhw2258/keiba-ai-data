@@ -1,9 +1,10 @@
 import os
+import json
 import unittest
 import requests
 from bs4 import BeautifulSoup
 
-from oi_stage2.pipeline import NARClient, parse_date, parse_pasted_card, parse_rakuten_html, run_pipeline
+from oi_stage2.pipeline import NARClient, parse_date, parse_pasted_card, parse_rakuten_html, render_markdown, run_pipeline
 
 @unittest.skipUnless(os.getenv("OI_LIVE_TEST") == "1", "set OI_LIVE_TEST=1 to access NAR live pages")
 class NARLiveSmokeTests(unittest.TestCase):
@@ -43,6 +44,11 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertEqual(past_result["field"][2]["horse_name"],"マキズシトイナ")
         full=NARClient(cache_dir="/tmp/oi-stage2-full-pipeline-cache",delay=0.2,timeout=25)
         report=run_pipeline(html_card,full,parse_date(html_card["race"]["race_date"]))
+        os.makedirs("oi_stage2_test_output",exist_ok=True)
+        with open("oi_stage2_test_output/20261228_oi1.json","w",encoding="utf-8") as f:
+            json.dump(report,f,ensure_ascii=False,indent=2,default=str)
+        with open("oi_stage2_test_output/20261228_oi1.md","w",encoding="utf-8") as f:
+            f.write(render_markdown(report))
         print("FULL_OI_PIPELINE",report["status"],report["reference_race_count"],report["reference_races_researched"],report["profile_count"],len(report["failures"]))
         print("FULL_OI_FAILURES",report["failures"])
         print("FULL_OI_UNKNOWN_GRADES",[(x["run"],x["grade"]["coverage"]) for x in report["reference_races"] if x["grade"]["grade"]=="評価材料不足"])

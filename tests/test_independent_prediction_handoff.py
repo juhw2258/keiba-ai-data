@@ -115,6 +115,7 @@ class IndependentPredictionHandoffTests(unittest.TestCase):
                                     "next_start_race_name": f"次走競走{pos}",
                                     "next_start_race_name_status": "verified",
                                     "next_start_finish": pos + 1,
+                                    "next_start_finish_label": f"{pos + 1}着",
                                     "followup_status": "verified",
                                 }
                                 for pos in range(1, 6)
@@ -137,6 +138,7 @@ class IndependentPredictionHandoffTests(unittest.TestCase):
             "次走競走1",
         )
         self.assertEqual(assessment["top_five_followup"][0]["next_start_finish"], 2)
+        self.assertEqual(assessment["top_five_followup"][0]["next_start_finish_label"], "2着")
         self.assertIn("相手1〜5", assessment["followup_analysis"])
         self.assertIsNotNone(
             packet["races"][0]["stage2_qualitative_opponent_levels"]["horses"][0]["past_races"][0]["reference_race_evidence"]

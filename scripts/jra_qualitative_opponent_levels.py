@@ -126,6 +126,18 @@ def followup_rows_for_assessment(reference: dict) -> list[dict]:
     )
 
 
+def finish_display_label(value: object) -> str:
+    """Preserve official non-finisher outcomes instead of inventing a placing."""
+    position = finish_position(value)
+    if position is not None:
+        return f"{position}着"
+    text = str(value or "")
+    for label in ("競走中止", "中止", "取消", "除外", "失格", "落馬"):
+        if label in text:
+            return label
+    return "着順未確認"
+
+
 def top_five_followup_summary(reference: dict) -> list[dict]:
     """Expose next-start evidence for the official field's exact first-five finishers."""
     source_rows = [
@@ -212,6 +224,7 @@ def top_five_followup_summary(reference: dict) -> list[dict]:
             ),
             "next_start_race_summary": immediate.get("race_summary") if immediate else None,
             "next_start_finish": finish_position(immediate.get("result_summary")) if immediate else None,
+            "next_start_finish_label": finish_display_label(immediate.get("result_summary")) if immediate else None,
             "next_start_result": immediate.get("result_summary") if immediate else None,
             "next_start_date": immediate.get("date") if immediate else None,
             "followup_status": status,
@@ -224,6 +237,7 @@ def top_five_followup_summary(reference: dict) -> list[dict]:
                 ),
                 "race_summary": item.get("race_summary"),
                 "finish": finish_position(item.get("result_summary")),
+                "finish_label": finish_display_label(item.get("result_summary")),
                 "result": item.get("result_summary"),
                 "date": item.get("date"),
             } for item in starts],
@@ -240,11 +254,7 @@ def top_five_followup_reason(rows: list[dict]) -> str:
         label = f"{row.get('finish')}着 {row.get('horse_name') or '馬名未確認'}"
         if row.get("followup_status") == "verified":
             race = row.get("next_start_race_name")
-            placing = (
-                f"{row.get('next_start_finish')}着"
-                if row.get("next_start_finish") is not None
-                else "着順未確認"
-            )
+            placing = row.get("next_start_finish_label") or "着順未確認"
             if race:
                 parts.append(f"{label}→{race} {placing}")
             else:

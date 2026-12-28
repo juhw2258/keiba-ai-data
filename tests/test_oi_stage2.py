@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 from bs4 import BeautifulSoup
-from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_key, race_result_url, rakuten_card_url, render_markdown, run_pipeline)
+from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_key, race_result_url, rakuten_card_url, render_markdown, run_pipeline, main)
 
 class OiStage2Tests(unittest.TestCase):
     def test_rakuten_url_uses_eighteen_digit_race_id(self):
@@ -177,5 +177,29 @@ class OiStage2Tests(unittest.TestCase):
         out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
         self.assertIn("後続出走なし4頭",out["coverage"])
         self.assertIn("採点対象3頭未満",out["coverage"])
+
+
+    def test_cli_accepts_rakuten_url(self):
+        import tempfile
+        from unittest.mock import patch
+        card={"race":{"track":"大井","race_date":"2026-12-28","race_no":1,
+                      "runners":[{"horse_number":1,"horse_name":"テスト馬","past_runs":[]}]}}
+        report={"race":card["race"],"reference_race_count":0,"reference_races_researched":0,
+                "profile_count":0,"failures":[],"status":"complete","assessment_status":"complete",
+                "all_runner_table":[{"horse_number":1,"horse_name":"テスト馬",
+                    "past_runs":[{"race":None},{"race":None},{"race":None},{"race":None}]}],
+                "reference_races":[]}
+        with tempfile.TemporaryDirectory() as tmp:
+            argv=["oi-stage2","--rakuten-url",
+                  "https://keiba.rakuten.co.jp/race_card/list/RACEID/202612282000000001",
+                  "--json-out",tmp+"/out.json","--md-out",tmp+"/out.md"]
+            with patch("sys.argv",argv), \
+                 patch("oi_stage2.pipeline.fetch_rakuten_card",return_value=card) as fetch, \
+                 patch("oi_stage2.pipeline.run_pipeline",return_value=report):
+                main()
+                fetch.assert_called_once_with(argv[2])
+            from pathlib import Path
+            self.assertTrue(Path(tmp+"/out.json").exists())
+            self.assertTrue(Path(tmp+"/out.md").exists())
 
 if __name__=="__main__": unittest.main()

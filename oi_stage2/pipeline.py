@@ -482,16 +482,19 @@ def _result_points(run):
     # poor subsequent result. Withdrawals and exclusions are not starts.
     if p is None:
         return 0 if re.search(r"中止|失格|落馬",raw) else None
+    # Class base is calibrated so an ordinary same-class C3 placing is not
+    # automatically treated as a failed race; class progression and placing
+    # are both reflected. Keep unknown classes conservative.
     class_base=None
-    tiers=((r"Jpn\s*[I１]",100),(r"Jpn\s*[II２]",92),(r"Jpn\s*[III３]",84),
-           (r"S1|Ｓ１",82),(r"S2|Ｓ２",75),(r"S3|Ｓ３",68),(r"重賞",78),
-           (r"オープン|ＯＰ|\bOP\b",70),(r"A1",64),(r"A2",60),
-           (r"B1",56),(r"B2",51),(r"B3",46),(r"C1",42),(r"C2",37),(r"C3",32))
+    tiers=((r"Jpn\\s*[I１]",100),(r"Jpn\\s*[II２]",98),(r"Jpn\\s*[III３]",96),
+           (r"S1|Ｓ１",94),(r"S2|Ｓ２",92),(r"S3|Ｓ３",90),(r"重賞",88),
+           (r"オープン|ＯＰ|\\bOP\\b",85),(r"A1",82),(r"A2",78),
+           (r"B1",75),(r"B2",70),(r"B3",65),(r"C1",60),(r"C2",55),(r"C3",50))
     for pattern,base in tiers:
         if re.search(pattern,raw,re.I): class_base=base; break
     placing={1:15,2:10,3:6,4:2,5:0}.get(p,-8)
     if class_base is None:
-        return {1:100,2:82,3:68,4:52,5:42}.get(p,20)
+        return {1:70,2:60,3:52,4:45,5:40}.get(p,30)
     return max(0,min(100,class_base+placing))
 
 def grade_reference(ref,race,profiles,target_date=None):
@@ -505,10 +508,16 @@ def grade_reference(ref,race,profiles,target_date=None):
                if (parse_date(x.get("date")) or date.min)>(refdate or date.min)
                and (cutoff is None or (parse_date(x.get("date")) or date.min)<cutoff)
                and not _is_non_start(x)]
-        later.sort(key=lambda x:x["date"]); pts=[_result_points(x) for x in later]; pts=[x for x in pts if x is not None]
-        best=max(pts) if pts else None
-        if best is not None: values.append(best)
-        evidence.append({"horse_name":h["horse_name"],"finish":h["finish"],"profile_found":bool(profile),"later_starts_found":len(later),"best_later_result_points":best,"later_results":later[:8]})
+        later.sort(key=lambda x:x["date"])
+        # The primary grade uses each top-five horse's first subsequent start,
+        # not its best later result (which would cherry-pick a peak).
+        next_result=later[0] if later else None
+        next_points=_result_points(next_result) if next_result else None
+        if next_points is not None: values.append(next_points)
+        evidence.append({"horse_name":h["horse_name"],"finish":h["finish"],"profile_found":bool(profile),
+                         "later_starts_found":len(later),"next_result":next_result,
+                         "next_result_points":next_points,"best_later_result_points":next_points,
+                         "later_results":later[:8]})
     no_followup=sum(1 for x in evidence if x["profile_found"] and x["later_starts_found"]==0)
     unresolved=sum(1 for x in evidence if not x["profile_found"])
     invalid=sum(1 for x in evidence if x["profile_found"] and x["later_starts_found"]>0 and x["best_later_result_points"] is None)
@@ -517,7 +526,7 @@ def grade_reference(ref,race,profiles,target_date=None):
     if len(values)<3:
         return {"grade":"評価材料不足","score":None,"coverage":coverage+"。判定に必要な採点対象3頭未満",
                 "coverage_complete":coverage_complete,"evidence":evidence}
-    breadth=sum(x>=68 for x in values)/5; avg=sum(values)/len(values); score=round(.65*avg+35*breadth,1)
+    breadth=sum(x>=56 for x in values)/5; avg=sum(values)/len(values); score=round(.65*avg+35*breadth,1)
     grade=("最上位" if score>=88 and breadth>=.8 else "かなり高い" if score>=78 and breadth>=.6 else "高い" if score>=67 and breadth>=.4 else "標準" if score>=52 else "低い" if score>=38 else "とても低い")
     return {"grade":grade,"score":score,"coverage":coverage,"coverage_complete":coverage_complete,"evidence":evidence}
 

@@ -52,6 +52,8 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertGreater(report["reference_races_researched"],0)
         self.assertEqual(report["reference_race_count"],report["reference_races_researched"])
         self.assertEqual(len(report["failures"]),0)
+        self.assertEqual(report["status"],"complete")
+        self.assertEqual(report["assessment_status"],"partial")
         print("FULL_OI_PIPELINE",report["status"],report["reference_race_count"],report["reference_races_researched"],report["profile_count"],len(report["failures"]))
         print("FULL_OI_FAILURES",report["failures"])
         print("FULL_OI_UNKNOWN_GRADES",[(x["run"].get("date"),x["run"].get("track"),x["run"].get("race_name"),x["grade"]["coverage"]) for x in report["reference_races"] if x["grade"]["grade"]=="評価材料不足"])

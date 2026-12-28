@@ -31,9 +31,9 @@ def row_text(row):
 
 def tier(row):
     s = row_text(row)
-    if re.search(r"Jpn\s*[I１]|Ｓ?Ｇ?１|G1|重賞", s): return "elite"
-    if re.search(r"Jpn\s*[II２]|Jpn\s*[III３]|Ｓ[１２３]|S[123]|オープン|ＯＰ|\bOP\b|A1|A2|B1", s, re.I): return "strong"
-    if re.search(r"B2|B3|C1|C2|C3", s, re.I): return "ordinary"
+    if re.search(r"Jpn\s*[I１]|Ｓ?Ｇ?１|S1|G1|重賞", s): return "elite"
+    if re.search(r"Jpn\s*[II２]|Jpn\s*[III３]|Ｓ[２３]|S[23]|オープン|ＯＰ|\bOP\b|A1|A2|A3|B1|B2|B3", s, re.I): return "strong"
+    if re.search(r"C1|C2|C3", s, re.I): return "ordinary"
     return "unknown"
 
 def achievement_counts(rows):

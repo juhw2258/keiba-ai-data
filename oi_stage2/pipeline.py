@@ -176,8 +176,14 @@ class NARClient:
                 if not d: continue
                 # NAR horse-history table: when its responsive header is absent,
                 # observed official row layout places 着順 at zero-based column 13.
-                finish=(finish_no(cells[finish_idx]) if finish_idx is not None and finish_idx<len(cells)
-                        else finish_no(cells[13]) if len(cells)>13 else finish_no(joined))
+                # The official HorseMarkInfo history table has a stable data-row
+                # layout: date, venue, R, race title, class, distance, ...,
+                # field size, frame, horse number, popularity, finish, time.
+                # Header cells may be merged/reordered in responsive HTML, so
+                # use the verified data column (index 13) before header fallback.
+                finish=(finish_no(cells[13]) if len(cells)>13 else
+                        finish_no(cells[finish_idx]) if finish_idx is not None and finish_idx<len(cells)
+                        else finish_no(joined))
                 hist.append({"date":d.isoformat(),"finish":finish,"raw_cells":cells})
         dedup={(x["date"],tuple(x["raw_cells"])):x for x in hist}
         return {"url":url,"history":list(dedup.values())}

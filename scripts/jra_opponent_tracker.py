@@ -322,7 +322,9 @@ def trim_followup_history_to_actual_starts(
         )
         non_starts = [run for run in runs if is_non_start_result(run)]
         actual_starts = [run for run in runs if not is_non_start_result(run)]
-        horse["non_start_next_start_records"] = non_starts
+        horse["non_start_next_start_records"] = (
+            list(horse.get("non_start_next_start_records") or []) + non_starts
+        )
         horse[run_key] = actual_starts
         removed += len(non_starts)
         if not actual_starts and non_starts:

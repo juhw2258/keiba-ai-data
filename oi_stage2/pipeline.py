@@ -100,7 +100,7 @@ def parse_rakuten_html(html):
     title=norm(soup.title.get_text(" ",strip=True) if soup.title else "")
     # Restrict track/date detection to the card header; later history rows may
     # mention Oi even when the selected card is for another venue.
-    header_text=(title+" "+page_text)[:1500]
+    header_text=(title+" "+page_text.split("前5走",1)[0])[:1500]
     rm=re.search(r"大井\s*(\d{1,2})\s*R",header_text)
     track="大井" if rm else ""
     target=parse_date(header_text)

@@ -1,6 +1,7 @@
 import unittest
 from datetime import date
-from oi_stage2.pipeline import build_reference_index, grade_reference, parse_pasted_card
+from bs4 import BeautifulSoup
+from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_result_url)
 
 class OiStage2Tests(unittest.TestCase):
     def test_json_parser_limits_history_to_four(self):
@@ -19,6 +20,31 @@ class OiStage2Tests(unittest.TestCase):
                  {"horse_number":2,"horse_name":"B","past_runs":[{"date":"2026-11-01","raw":"2R 1400m"}]}]
         refs=build_reference_index(runners,date(2026,11,10))
         self.assertEqual(len(refs),2)
+    def test_pasted_history_extracts_venue_race_and_distance(self):
+        runs=_extract_runs("2026/12/01 大井 1R 1600m C3 2着 2026/11/20 浦和 4R 1400m C2 3着")
+        self.assertEqual([(x["track"],x["race_no"],x["distance"]) for x in runs],
+                         [("大井",1,1600),("浦和",4,1400)])
+        self.assertIn("k_babaCode=20",race_result_url(runs[0]))
+        self.assertIn("k_babaCode=18",race_result_url(runs[1]))
+    def test_nar_result_parser_reads_top_five_and_profile_links(self):
+        html="""<table><tr><th>着順</th><th>枠</th><th>馬番</th><th>馬名</th><th>所属</th></tr>
+        <tr><td>1</td><td>3</td><td>3</td><td><a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30000000001">馬A</a></td><td>大井</td></tr>
+        <tr><td>2</td><td>1</td><td>1</td><td><a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30000000002">馬B</a></td><td>大井</td></tr>
+        <tr><td>3</td><td>2</td><td>2</td><td><a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30000000003">馬C</a></td><td>大井</td></tr>
+        <tr><td>4</td><td>4</td><td>4</td><td><a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30000000004">馬D</a></td><td>大井</td></tr>
+        <tr><td>5</td><td>5</td><td>5</td><td><a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30000000005">馬E</a></td><td>大井</td></tr></table>"""
+        client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
+        client.soup=lambda url: BeautifulSoup(html,"html.parser")
+        result=client.race_result("https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?x=1")
+        self.assertTrue(result["top5_complete"])
+        self.assertEqual([x["horse_name"] for x in result["field"]],["馬A","馬B","馬C","馬D","馬E"])
+        self.assertIn("k_lineageLoginCode=30000000001",result["field"][0]["profile_url"])
+    def test_incomplete_followup_coverage_is_unknown(self):
+        race={"field":[{"finish":i,"horse_name":str(i),"profile_url":str(i)} for i in range(1,6)]}
+        profiles={"1":{"history":[{"date":"2026-11-10","finish":1}]},
+                  "2":{"history":[{"date":"2026-11-10","finish":2}]}}
+        out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
+        self.assertEqual(out["grade"],"評価材料不足")
     def test_missing_reference_is_unknown_not_low(self):
         out=grade_reference({"run":{"date":"2026-11-01"}},None,{})
         self.assertEqual(out["grade"],"評価材料不足")

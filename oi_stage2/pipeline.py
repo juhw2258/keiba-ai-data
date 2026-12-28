@@ -88,6 +88,73 @@ def parse_rakuten_pasted_card(raw):
                     "race_no":int(rm.group(1)) if rm else None,"runners":runners},
             "source_format":"rakuten_pasted_text"}
 
+def rakuten_card_url(race):
+    d=parse_date(race.get("race_date")); rn=race.get("race_no")
+    if not d or not rn or norm(race.get("track")) not in ("大井","大井競馬"): return None
+    race_id=f"{d:%Y%m%d}20{int(rn):06d}"
+    return f"https://keiba.rakuten.co.jp/race_card/list/RACEID/{race_id}"
+
+def parse_rakuten_html(html):
+    soup=BeautifulSoup(html,"html.parser")
+    page_text=soup.get_text(" ",strip=True)
+    title=norm(soup.title.get_text(" ",strip=True) if soup.title else "")
+    track="大井" if "大井" in (title+" "+page_text) else ""
+    rm=re.search(r"大井\s*(\d{1,2})\s*R",page_text)
+    target=parse_date(page_text)
+    tables=[t for t in soup.find_all("table") if "前5走" in t.get_text(" ",strip=True)]
+    if not tables: raise ValueError("楽天競馬HTMLから前5走テーブルを特定できません")
+    table=tables[0]; rows=[]; run_meta={}
+    for tr in table.find_all("tr"):
+        tds=tr.find_all(["th","td"],recursive=False)
+        if not tds: continue
+        vals=[x.get_text(chr(10),strip=True) for x in tds]
+        if len(vals)>1 and vals[0].strip().isdigit() and not vals[1].strip().isdigit():
+            vals=["^",vals[0]]+vals[1:]
+        rows.append(" | ".join(vals))
+        if len(vals)>1 and vals[0].strip().isdigit() and vals[1].strip().isdigit():
+            horse_no=int(vals[1])
+        elif vals[0].strip().isdigit() and len(vals)>1:
+            horse_no=int(vals[0])
+        else:
+            continue
+        runs=[]
+        for td in tds:
+            cell=td.get_text(chr(10),strip=True)
+            if not re.search(r"(?:20\d{2}[年/.-]\d{1,2}[月/.-]\d{1,2}|\d{2}\.\d{1,2}\.\d{1,2})",cell):
+                continue
+            run=_parse_rakuten_run(cell)
+            if not run: continue
+            anchor=next((a for a in td.find_all("a",href=True)
+                         if "/race_performance/list/RACEID/" in a["href"]),None)
+            if anchor:
+                rid=re.search(r"RACEID/(\d{16})",anchor["href"])
+                if rid:
+                    digits=rid.group(1); d=parse_date(digits[:8]); rn_ref=int(digits[10:])
+                    run["date"]=d.isoformat() if d else run["date"]
+                    run["race_no"]=rn_ref
+                    run["result_url"]=race_result_url(run)
+            runs.append(run)
+        if runs: run_meta[horse_no]=runs
+    if not track or not target or not rm: raise ValueError("楽天競馬ページの開催日・競馬場・競走番号を読み取れません")
+    raw=track+" "+rm.group(1)+" R"+chr(10)+target.isoformat()+chr(10)+"前5走"+chr(10)+chr(10).join(rows)
+    card=parse_rakuten_pasted_card(raw)
+    for runner in card["race"]["runners"]:
+        metadata=run_meta.get(runner["horse_number"],[])
+        for run,extra in zip(runner["past_runs"],metadata):
+            run.update(extra)
+    card["source_format"]="rakuten_html"
+    card["source_url"]=rakuten_card_url(card["race"])
+    return card
+
+def fetch_rakuten_card(url):
+    parsed=urlparse(url)
+    if parsed.netloc not in ("keiba.rakuten.co.jp","www.keiba.rakuten.co.jp"):
+        raise ValueError("楽天競馬の出馬表URLのみ取得できます")
+    response=requests.get(url,headers=HEADERS,timeout=25)
+    response.raise_for_status()
+    response.encoding=response.apparent_encoding or "utf-8"
+    return parse_rakuten_html(response.text)
+
 def parse_pasted_card(raw):
     if "前5走" in raw and "過去映像" in raw and "枠番" in raw:
         return parse_rakuten_pasted_card(raw)
@@ -346,7 +413,7 @@ def run_pipeline(card,client,target_date=None):
         while len(cells)<4: cells.append({"past":len(cells)+1,"race":None,"opponent_level":"評価材料不足","score":None,"coverage":"過去走データなし"})
         table.append({"horse_number":h["horse_number"],"horse_name":h["horse_name"],"past_runs":cells})
     reference_races=[{"key":k,"run":v["run"],"appearances":v["appearances"],"result":results.get(k),"grade":grades[k]} for k,v in refs.items()]
-    return {"race":race,"source":"NAR公式地方競馬情報サイト","reference_race_count":len(refs),"reference_races_researched":len(results),"profile_count":len(profiles),"failures":failures,"reference_grades":grades,"reference_races":reference_races,"all_runner_table":table,"status":"complete" if not failures and all(x["grade"]!="評価材料不足" for x in grades.values()) else "incomplete","warning":"評価材料不足は未取得・不明。低評価に置換せず推測で補完しない。"}
+    return {"race":race,"source":"NAR公式地方競馬情報サイト","reference_race_count":len(refs),"reference_races_researched":len(results),"profile_count":len(profiles),"failures":failures,"reference_grades":grades,"reference_races":reference_races,"all_runner_table":table,"status":"complete" if not failures and all(x["grade"]!="評価材料不足" for x in grades.values()) else "incomplete","warning":"評価材料不足は未取得・不明。低評価に置換せず推測で補完しない。","input_enrichment_warning":card.get("enrichment_warning")}
 
 def render_markdown(r):
     race=r["race"]

@@ -211,6 +211,39 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         self.assertIn("Rival1", with_followup["reason"])
         self.assertIn("G1", with_followup["reason"])
 
+    def test_non_finisher_next_start_outcomes_are_preserved_without_fake_placing(self):
+        reference = {"top5_followup": [
+            {
+                "finish": "1", "horse_name": "RunnerA",
+                "career_tracking_status": "found",
+                "next_starts": [{
+                    "date": "2026-11-01",
+                    "race_summary": "2026年11月1日 東京",
+                    "official_race_name": "白富士ステークス",
+                    "result_summary": "中止",
+                    "jra_profile_history_verified": True,
+                }],
+            },
+            {
+                "finish": "2", "horse_name": "RunnerB",
+                "career_tracking_status": "found",
+                "next_starts": [{
+                    "date": "2026-11-02",
+                    "race_summary": "2026年11月2日 東京",
+                    "official_race_name": "秋季特別",
+                    "result_summary": "取消",
+                    "jra_profile_history_verified": True,
+                }],
+            },
+        ]}
+        rows = levels.top_five_followup_summary(reference)
+        self.assertIsNone(rows[0]["next_start_finish"])
+        self.assertEqual(rows[0]["next_start_finish_label"], "中止")
+        self.assertEqual(rows[1]["next_start_finish_label"], "取消")
+        reason = levels.top_five_followup_reason(rows)
+        self.assertIn("白富士ステークス 中止", reason)
+        self.assertIn("秋季特別 取消", reason)
+
     def test_official_race_names_are_recovered_from_full_jra_profile_summaries(self):
         cases = [
             (

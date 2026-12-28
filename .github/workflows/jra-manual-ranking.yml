@@ -476,6 +476,7 @@ jobs:
         run: |
           python - <<'PY'
           import json
+          import subprocess
           import sys
           from pathlib import Path
           sys.path.insert(0, "scripts")
@@ -501,11 +502,21 @@ jobs:
                       } for past in horse.get("past_races", [])],
                   })
               ranking["races"].append(ranking_race)
-          packet = handoff.build_packet(
-              ranking,
-              reference_payload=references,
-              opponent_levels=levels,
+          Path("handoff_probe_ranking.json").write_text(
+              json.dumps(ranking, ensure_ascii=False), encoding="utf-8"
           )
+          subprocess.run([
+              sys.executable, "scripts/independent_prediction_handoff.py",
+              "--ranking", "handoff_probe_ranking.json",
+              "--reference-data", "jra_opponent_data.json",
+              "--opponent-levels", "independent_opponent_levels.json",
+              "--output", "handoff_probe_packet.json",
+          ], check=True)
+          packet = json.loads(
+              Path("handoff_probe_packet.json").read_text(encoding="utf-8")
+          )
+          if packet.get("schema_version") != "1.2.0":
+              raise SystemExit("実データ連携検証失敗: パケットschema_version不一致")
           expected = {}
           for source_race in levels.get("races", []):
               key = handoff.race_key(source_race.get("target_race") or {})
@@ -567,6 +578,7 @@ jobs:
               "stage": "real_data_stage2_to_final_packet_handoff_probe",
               "past_runs_checked": checked_runs,
               "top_five_followup_rows_checked": checked_followups,
+              "packet_schema_version": packet.get("schema_version"),
               "published_packet": False,
               "validation": "PASS",
           }, ensure_ascii=False))

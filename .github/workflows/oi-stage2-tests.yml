@@ -14,7 +14,7 @@ on:
     branches: [feature/oi-only-stage2, main]
     paths:
       - "oi_stage2/**"
-      - "tests/test_oi_stage2.py"
+      - "tests/test_oi_stage2.py"\n      - "tests/test_oi_qualitative.py"
       - "tests/test_oi_nar_live.py"
       - "docs/OI_STAGE2.md"
       - ".github/workflows/oi-stage2-tests.yml"
@@ -36,7 +36,7 @@ jobs:
           set -euo pipefail
           for iteration in $(seq 1 20); do
             echo "Oi Stage 2 regression pass ${iteration}/20"
-            python -m unittest discover -s tests -p 'test_oi_stage2.py' -q
+            python -m unittest discover -s tests -p 'test_oi_stage2.py' -q\n            python -m unittest discover -s tests -p 'test_oi_qualitative.py' -q
           done
       - name: Verify official NAR live pages
         if: github.event_name == 'push' && !(contains(github.event.head_commit.added, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.added, 'oi_stage2/request_url.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_url.txt'))
@@ -65,7 +65,7 @@ jobs:
             exit 2
           fi
       - name: Execute committed Oi race request
-        if: github.event_name == 'push' && (hashFiles('oi_stage2/request_card.txt') != '' || hashFiles('oi_stage2/request_url.txt') != '')
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-oi-stage2]')
         shell: bash
         run: |
           set -euo pipefail
@@ -79,7 +79,7 @@ jobs:
             exit 2
           fi
       - name: Upload Stage 2 race output
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (hashFiles('oi_stage2/request_card.txt') != '' || hashFiles('oi_stage2/request_url.txt') != ''))
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-oi-stage2]'))
         uses: actions/upload-artifact@v4
         with:
           name: oi-stage2-race-output

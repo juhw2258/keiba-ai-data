@@ -508,7 +508,7 @@ jobs:
           )
           expected = {}
           for source_race in levels.get("races", []):
-              key = race_key(source_race.get("target_race") or {})
+              key = handoff.race_key(source_race.get("target_race") or {})
               for source_horse in source_race.get("horses", []):
                   horse_key = (
                       str(source_horse.get("horse_number") or ""),
@@ -521,7 +521,7 @@ jobs:
                       )] = source_past.get("opponent_level") or {}
           checked_runs = checked_followups = 0
           for race in packet.get("races", []):
-              key = race_key(race.get("race") or {})
+              key = handoff.race_key(race.get("race") or {})
               for horse in race["stage2_qualitative_opponent_levels"]["horses"]:
                   horse_key = (
                       str(horse.get("horse_number") or ""),

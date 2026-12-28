@@ -84,9 +84,7 @@ def assess(reference, target_name, target_result, profiles, cutoff_date):
         return {"grade":"評価材料不足","reason":"公式結果・基準日・対象日を確認できない。","top5_followup":[],"evidence_status":"missing"}
     target = norm(target_name)
     matches = [h for h in field if norm(h.get("horse_name")) == target]
-    if len(matches) != 1:
-        return {"grade":"評価材料不足","reason":"対象馬を参考レースの公式結果と一意に照合できない。","top5_followup":[],"evidence_status":"identity_unverified"}
-    subject = matches[0]
+    subject = matches[0] if len(matches) == 1 else None
     top5 = []
     histories = {}
     for h in sorted(field, key=lambda x: finish(x.get("finish")) or 99):
@@ -106,6 +104,9 @@ def assess(reference, target_name, target_result, profiles, cutoff_date):
                 "verified_next_starts":[{"date":x.get("date"),"finish":finish(x.get("finish")),
                     "race_name":" ".join((x.get("raw_cells") or [])[1:5])} for x in nexts[:8]]
             })
+    if subject is None:
+        return {"grade":"評価材料不足","reason":"対象馬を参考レースの公式結果と一意に照合できない。",
+                "top5_followup":top5,"evidence_status":"identity_unverified"}
     rivals = [h for h in field if norm(h.get("horse_name")) != target]
     counts = [achievement_counts(histories.get(norm(h.get("horse_name")), [])) for h in rivals]
     elite = sum(x[0] for x in counts); strong = sum(x[1] for x in counts); ordinary = sum(x[2] for x in counts)

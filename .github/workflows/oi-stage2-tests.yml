@@ -39,7 +39,7 @@ jobs:
             python -m unittest discover -s tests -p 'test_oi_stage2.py' -q
           done
       - name: Verify official NAR live pages
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && !(contains(github.event.head_commit.added, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_card.txt'))
         env:
           OI_LIVE_TEST: "1"
         run: python -m unittest discover -s tests -p 'test_oi_nar_live.py' -v
@@ -64,8 +64,13 @@ jobs:
             echo "race_card_text または rakuten_url のどちらかが必要です" >&2
             exit 2
           fi
+      - name: Execute committed Oi race request
+        if: github.event_name == 'push' && (contains(github.event.head_commit.added, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_card.txt'))
+        run: |
+          set -euo pipefail
+          python -m oi_stage2.pipeline --input oi_stage2/request_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
       - name: Upload Stage 2 race output
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.added, 'oi_stage2/request_card.txt') || contains(github.event.head_commit.modified, 'oi_stage2/request_card.txt')))
         uses: actions/upload-artifact@v4
         with:
           name: oi-stage2-race-output

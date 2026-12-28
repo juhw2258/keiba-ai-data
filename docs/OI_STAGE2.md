@@ -32,3 +32,4 @@ CIでは合成データの単体テストに加え、NAR公式の実在する大
     python -m unittest discover -s tests -p 'test_oi_stage2.py' -v
     python -m compileall -q oi_stage2
 
+

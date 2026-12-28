@@ -471,6 +471,68 @@ jobs:
               "validation": "PASS",
           }, ensure_ascii=False))
           PY
+      - name: Probe final Stage 2 handoff against current real data in ranking-only mode
+        if: success() && steps.mode.outputs.ranking_only == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "scripts")
+          import independent_prediction_handoff as handoff
+
+          levels = json.loads(Path("independent_opponent_levels.json").read_text(encoding="utf-8"))
+          references = json.loads(Path("jra_opponent_data.json").read_text(encoding="utf-8"))
+          ranking = {"schema_version": "handoff-probe", "status": "VALIDATION_ONLY", "races": []}
+          for source_race in levels.get("races", []):
+              target = source_race.get("target_race") or {}
+              ranking_race = {
+                  **target,
+                  "ranking": [],
+              }
+              for index, horse in enumerate(source_race.get("horses", []), 1):
+                  ranking_race["ranking"].append({
+                      "horse_number": horse.get("horse_number"),
+                      "horse_name": horse.get("horse_name"),
+                      "rank": index,
+                      "past_runs": [{
+                          "race_url": past.get("race_url"),
+                          "race_summary": past.get("race_summary"),
+                      } for past in horse.get("past_races", [])],
+                  })
+              ranking["races"].append(ranking_race)
+          packet = handoff.build_packet(
+              ranking,
+              reference_payload=references,
+              opponent_levels=levels,
+          )
+          checked_runs = checked_followups = 0
+          for race in packet.get("races", []):
+              for horse in race["stage2_qualitative_opponent_levels"]["horses"]:
+                  for past in horse.get("past_races", []):
+                      assessment = past.get("qualitative_opponent_assessment") or {}
+                      if assessment.get("status") != "assessed":
+                          raise SystemExit(
+                              f"実データ連携検証失敗: 工程②判定未反映 "
+                              f"{horse.get('horse_name')} {past.get('past_run')}"
+                          )
+                      if len(assessment.get("top_five_followup") or []) != 5:
+                          raise SystemExit(
+                              f"実データ連携検証失敗: 上位5頭の次走詳細が不足 "
+                              f"{horse.get('horse_name')} {past.get('past_run')}"
+                          )
+                      if not assessment.get("followup_analysis"):
+                          raise SystemExit("実データ連携検証失敗: 次走分析文が空")
+                      checked_runs += 1
+                      checked_followups += len(assessment["top_five_followup"])
+          print(json.dumps({
+              "stage": "real_data_stage2_to_final_packet_handoff_probe",
+              "past_runs_checked": checked_runs,
+              "top_five_followup_rows_checked": checked_followups,
+              "published_packet": False,
+              "validation": "PASS",
+          }, ensure_ascii=False))
+          PY
       - name: Prepare independent 12-stage analysis packet
         if: success() && steps.mode.outputs.ranking_only != 'true'
         run: |

@@ -5,7 +5,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from jra_opponent_tracker import ParsedRaceResultCache, build_reference_index, build_reference_profile_jobs, resolved_reference_race_summary, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_race_key, reference_target_cutoff, split_reference_horse_history, trim_prior_history_to_actual_starts, trim_followup_history_to_actual_starts
+from jra_opponent_tracker import ParsedRaceResultCache, audit_top_five_followups, build_reference_index, build_reference_profile_jobs, resolved_reference_race_summary, enrich_horse_runs_with_official_results, horse_profile_key, latest_history_rows, match_followup_runner, needs_followup_enrichment, parse_target_date, profile_contains_reference_race, reference_race_key, reference_target_cutoff, split_reference_horse_history, trim_prior_history_to_actual_starts, trim_followup_history_to_actual_starts
 
 
 
@@ -377,6 +377,43 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         self.assertEqual(horses[0]["career_tracking_status"], "no_later_start_in_profile_history")
         self.assertEqual(horses[0]["next_start_status"], "no_later_start_in_profile_history")
         self.assertEqual(horses[0]["non_start_next_start_records"][0]["result_summary"], "取消")
+
+    def test_top_five_audit_counts_cancelled_non_starts_separately(self):
+        field = [
+            {"finish": str(pos), "horse_name": f"Horse{pos}"}
+            for pos in range(1, 6)
+        ]
+        top5 = [
+            {
+                "finish": str(pos),
+                "horse_name": f"Horse{pos}",
+                "reference_race_verified_in_profile": True,
+                "career_tracking_status": (
+                    "no_later_start_in_profile_history" if pos == 1
+                    else "no_later_start_in_profile_history"
+                ),
+                "next_starts": [],
+                "non_start_next_start_records": (
+                    [{
+                        "date": "2026-10-25",
+                        "race_summary": "2026年10月25日 京都",
+                        "result_summary": "取消",
+                        "jra_profile_history_verified": True,
+                    }] if pos == 1 else []
+                ),
+            }
+            for pos in range(1, 6)
+        ]
+        audit = audit_top_five_followups([{
+            "race_summary": "2026年10月1日 京都",
+            "race_date": "2026-10-01",
+            "target_date_cutoff": "2026-12-01",
+            "field": field,
+            "top5_followup": top5,
+        }])
+        self.assertEqual(audit["entries"], 5)
+        self.assertEqual(audit["non_start_records"], 1)
+        self.assertEqual(audit["errors"], [])
 
     def test_profile_jobs_cover_every_reference_field_runner_and_deduplicate_profiles(self):
         runners = [

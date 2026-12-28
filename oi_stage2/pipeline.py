@@ -556,8 +556,18 @@ def run_pipeline(card,client,target_date=None):
                                         "top5_followup":[],"evidence_status":"missing"},
                           "coverage":"過去走データなし"})
         table.append({"horse_number":h["horse_number"],"horse_name":h["horse_name"],"past_runs":cells})
+    reference_top5={}
+    for h in table:
+        for cell in h["past_runs"]:
+            run=cell.get("race")
+            if not run: continue
+            key=race_key(run,h["horse_number"])
+            follow=(cell.get("assessment") or {}).get("top5_followup") or []
+            if key in refs and follow and key not in reference_top5:
+                reference_top5[key]=follow
     reference_races=[{"key":k,"run":v["run"],"appearances":v["appearances"],
-                      "result":results.get(k),"top5_complete":bool(results.get(k) and results[k].get("top5_complete"))}
+                      "result":results.get(k),"top5_complete":bool(results.get(k) and results[k].get("top5_complete")),
+                      "top5_followup":reference_top5.get(k,[])}
                      for k,v in refs.items()]
     missing=sum(1 for h in table for x in h["past_runs"] if x.get("race") and x["opponent_level"]=="評価材料不足")
     return {"race":race,"source":"NAR公式地方競馬情報サイト",
@@ -595,6 +605,26 @@ def render_markdown(r):
                 next_text=(f"{ev.get('next_start_date')} {ev.get('next_start_race_name')} {ev.get('next_start_finish') or '着順未確認'}着"
                            if ev.get("followup_status")=="verified" else ev.get("followup_status","次走未確認"))
                 lines.append(f"  - 上位{ev.get('finish')}着 {ev.get('horse_name')}：{next_text}")
+    lines += ["","## 参考レース上位1〜5着馬の次走以降成績"]
+    for ref in r.get("reference_races",[]):
+        run=ref.get("run") or {}
+        label=" ".join(str(run.get(k) or "") for k in ("date","track","race_no","race_name","distance"))
+        lines.append(f"### {label or ref.get('key','参考レース')}")
+        follow=ref.get("top5_followup") or []
+        if not follow:
+            # Backward-compatible rendering for older in-memory test fixtures only.
+            follow=(ref.get("grade") or {}).get("evidence") or []
+        for ev in follow:
+            if "followup_status" in ev:
+                detail=(f"{ev.get('next_start_date') or '次走日未確認'} "
+                        f"{ev.get('next_start_race_name') or 'レース名未確認'} "
+                        f"{str(ev.get('next_start_finish'))+'着' if ev.get('next_start_finish') is not None else '着順未確認'}"
+                        if ev.get("followup_status")=="verified" else ev.get("followup_status"))
+            else:
+                later=ev.get("later_results") or []
+                detail=("; ".join(str(x.get("date") or "")+" "+str(x.get("finish") or "着順未確認")+"着" for x in later)
+                        if later else "次走以降の成績未確認")
+            lines.append(f"- {ev.get('finish')}着 {ev.get('horse_name')}: {detail}")
     lines += ["","## 取得失敗・未解決"]
     if r["failures"]: lines += [f"- {x}" for x in r["failures"][:50]]
     else: lines.append("- なし")

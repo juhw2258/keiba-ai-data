@@ -55,7 +55,7 @@ def verified_history(profile, ref_date, cutoff):
         # Withdrawals/exclusions are not starts; DNF/disqualification are real results.
         if re.search(r"取消|除外", raw) and not re.search(r"中止|失格|落馬", raw):
             continue
-        if not d or d > cutoff or d == ref_date: continue
+        if not d or d >= cutoff or d == ref_date: continue
         if ref_date and d < ref_date:
             out.append(row)
         elif ref_date and d > ref_date:

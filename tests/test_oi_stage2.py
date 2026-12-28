@@ -5,8 +5,8 @@ from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index,
 
 class OiStage2Tests(unittest.TestCase):
     def test_rakuten_url_uses_eighteen_digit_race_id(self):
-        self.assertEqual(rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":1}),
-                         "https://keiba.rakuten.co.jp/race_card/list/RACEID/202612282000000001")
+        self.assertEqual(rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":1,"race_id_prefix":"20151403"}),
+                         "https://keiba.rakuten.co.jp/race_card/list/RACEID/202612282015140301")
     def test_render_markdown_includes_reference_evidence(self):
         result={"race":{"race_date":"2026-12-28","race_no":1,"runners":[{"horse_number":1,"horse_name":"馬A"}]},
                 "reference_race_count":1,"reference_races_researched":1,"profile_count":5,"status":"complete","assessment_status":"complete",

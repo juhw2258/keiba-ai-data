@@ -98,10 +98,10 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertEqual(len(resolved),len(result["field"]))
 
 
-    def test_all_twelve_rakuten_race_cards_resolve(self):
+    def test_all_scheduled_rakuten_race_cards_resolve(self):
         from concurrent.futures import ThreadPoolExecutor
         requests_to_check=[(n,rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":n}))
-                           for n in range(1,13)]
+                           for n in range(1,11)]
         def load(item):
             race_no,url=item
             try:

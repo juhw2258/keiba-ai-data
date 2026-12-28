@@ -506,25 +506,62 @@ jobs:
               reference_payload=references,
               opponent_levels=levels,
           )
+          expected = {}
+          for source_race in levels.get("races", []):
+              key = race_key(source_race.get("target_race") or {})
+              for source_horse in source_race.get("horses", []):
+                  horse_key = (
+                      str(source_horse.get("horse_number") or ""),
+                      str(source_horse.get("horse_name") or ""),
+                  )
+                  for source_past in source_horse.get("past_races", []):
+                      expected[(
+                          key, horse_key[0], horse_key[1],
+                          str(source_past.get("past_run") or ""),
+                      )] = source_past.get("opponent_level") or {}
           checked_runs = checked_followups = 0
           for race in packet.get("races", []):
+              key = race_key(race.get("race") or {})
               for horse in race["stage2_qualitative_opponent_levels"]["horses"]:
+                  horse_key = (
+                      str(horse.get("horse_number") or ""),
+                      str(horse.get("horse_name") or ""),
+                  )
                   for past in horse.get("past_races", []):
+                      label = str(past.get("past_run") or "")
+                      source = expected.get((key, horse_key[0], horse_key[1], label))
+                      if source is None:
+                          raise SystemExit("実データ連携検証失敗: 対象の工程②評価が見つからない")
                       assessment = past.get("qualitative_opponent_assessment") or {}
-                      if assessment.get("status") != "assessed":
-                          raise SystemExit(
-                              f"実データ連携検証失敗: 工程②判定未反映 "
-                              f"{horse.get('horse_name')} {past.get('past_run')}"
+                      for field in ("level", "status", "reason", "followup_analysis"):
+                          expected_value = (
+                              source.get("evidence_status") if field == "status"
+                              else source.get(field)
                           )
-                      if len(assessment.get("top_five_followup") or []) != 5:
+                          if assessment.get(field) != expected_value:
+                              raise SystemExit(
+                                  f"実データ連携検証失敗: {field} が一致しない "
+                                  f"{horse.get('horse_name')} {label}"
+                              )
+                      expected_rows = source.get("top_five_followup") or []
+                      actual_rows = assessment.get("top_five_followup") or []
+                      if len(actual_rows) != len(expected_rows) or len(actual_rows) != 5:
                           raise SystemExit(
                               f"実データ連携検証失敗: 上位5頭の次走詳細が不足 "
-                              f"{horse.get('horse_name')} {past.get('past_run')}"
+                              f"{horse.get('horse_name')} {label}"
                           )
-                      if not assessment.get("followup_analysis"):
-                          raise SystemExit("実データ連携検証失敗: 次走分析文が空")
+                      for expected_row, actual_row in zip(expected_rows, actual_rows):
+                          for field in (
+                              "finish", "horse_name", "next_start_race_name",
+                              "next_start_finish", "followup_status",
+                          ):
+                              if actual_row.get(field) != expected_row.get(field):
+                                  raise SystemExit(
+                                      f"実データ連携検証失敗: {field} が一致しない "
+                                      f"{horse.get('horse_name')} {label}"
+                                  )
                       checked_runs += 1
-                      checked_followups += len(assessment["top_five_followup"])
+                      checked_followups += len(actual_rows)
           print(json.dumps({
               "stage": "real_data_stage2_to_final_packet_handoff_probe",
               "past_runs_checked": checked_runs,

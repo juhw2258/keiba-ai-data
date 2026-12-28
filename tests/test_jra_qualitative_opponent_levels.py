@@ -109,6 +109,49 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         self.assertEqual(result["top_five_followup"], [])
         self.assertIn("判定できない", result["followup_analysis"])
 
+    def test_verified_top_five_next_start_changes_opponent_level_assessment(self):
+        field = [
+            {"finish": "1", "horse_name": "Rival1"},
+            {"finish": "2", "horse_name": "Rival2"},
+            {"finish": "3", "horse_name": "Rival3"},
+            {"finish": "4", "horse_name": "Rival4"},
+            {"finish": "5", "horse_name": "Rival5"},
+            {"finish": "6", "horse_name": "Target"},
+        ]
+        reference_without_followup = {"field": field}
+        reference_with_followup = {
+            "field": field,
+            "top5_followup": [
+                {
+                    "finish": "1", "horse_name": "Rival1",
+                    "career_tracking_status": "found",
+                    "next_starts": [{
+                        "date": "2026-11-01",
+                        "race_summary": "2026年11月1日 東京 G1",
+                        "result_summary": "3着",
+                        "jra_profile_history_verified": True,
+                    }],
+                },
+                *[
+                    {
+                        "finish": str(pos), "horse_name": f"Rival{pos}",
+                        "career_tracking_status": "no_later_start_in_profile_history",
+                        "next_starts": [],
+                    }
+                    for pos in range(2, 6)
+                ],
+            ],
+        }
+        without = levels.assess(reference_without_followup, "Target")
+        with_followup = levels.assess(reference_with_followup, "Target")
+        self.assertEqual(without["level"], "評価材料不足")
+        self.assertEqual(with_followup["level"], "高い")
+        self.assertEqual(
+            with_followup["evidence"]["opponent_elite_achievements"], 1
+        )
+        self.assertIn("Rival1", with_followup["reason"])
+        self.assertIn("G1", with_followup["reason"])
+
     def test_profile_date_is_not_misrepresented_as_a_verified_race_name(self):
         reference = {
             "top5_followup": [{

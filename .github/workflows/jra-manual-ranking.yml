@@ -472,7 +472,7 @@ jobs:
       - name: Prepare independent 12-stage analysis packet
         if: success() && steps.mode.outputs.ranking_only != 'true'
         run: |
-          HANDOFF_ARGS=(--ranking jra_provisional_ranking.json --reference-data jra_opponent_data.json --output independent_prediction_packet.json)
+          HANDOFF_ARGS=(--ranking jra_provisional_ranking.json --reference-data jra_opponent_data.json --opponent-levels independent_opponent_levels.json --output independent_prediction_packet.json)
           if [ -f jra_merged_workouts.json ]; then
             HANDOFF_ARGS+=(--workouts jra_merged_workouts.json)
           elif [ -f jra_workouts.json ]; then

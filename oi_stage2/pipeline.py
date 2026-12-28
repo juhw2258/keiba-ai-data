@@ -526,7 +526,7 @@ def grade_reference(ref,race,profiles,target_date=None):
     if len(values)<3:
         return {"grade":"評価材料不足","score":None,"coverage":coverage+"。判定に必要な採点対象3頭未満",
                 "coverage_complete":coverage_complete,"evidence":evidence}
-    breadth=sum(x>=56 for x in values)/5; avg=sum(values)/len(values); score=round(.65*avg+35*breadth,1)
+    breadth=sum(x>=56 for x in values)/len(values); avg=sum(values)/len(values); score=round(.65*avg+35*breadth,1)
     grade=("最上位" if score>=88 and breadth>=.8 else "かなり高い" if score>=78 and breadth>=.6 else "高い" if score>=67 and breadth>=.4 else "標準" if score>=52 else "低い" if score>=38 else "とても低い")
     return {"grade":grade,"score":score,"coverage":coverage,"coverage_complete":coverage_complete,"evidence":evidence}
 

@@ -233,8 +233,10 @@ class OiStage2Tests(unittest.TestCase):
         self.assertIn("後続出走なし5頭",out["coverage"])
 
     def test_rakuten_url_generation_supports_all_twelve_race_numbers(self):
-        urls=[rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":n}) for n in range(1,13)]
+        urls=[rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":n,
+                                "race_id_prefix":"20151403"}) for n in range(1,13)]
         self.assertEqual(len(set(urls)),12)
-        self.assertTrue(all(url.endswith(f"{202612282000000000+n:018d}") for n,url in enumerate(urls,1)))
+        self.assertTrue(all(url.endswith(f"2026122820151403{n:02d}") for n,url in enumerate(urls,1)))
+        self.assertIsNone(rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":2}))
 
 if __name__=="__main__": unittest.main()

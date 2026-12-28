@@ -35,6 +35,15 @@ def finish_no(v):
 def _runs(r):
     return r.get("past_runs") or r.get("recent_history") or r.get("history") or []
 
+def finish_label(run):
+    if run.get("finish") is not None:
+        return f"{run['finish']}着"
+    raw=norm(run.get("raw") or " ".join(run.get("raw_cells",[])))
+    for label in ("取消","除外","中止","失格","落馬"):
+        if label in raw:
+            return label
+    return "着順不明"
+
 def _parse_rakuten_run(cell):
     dm=re.search(r"(?:20\d{2}[年/.-]\d{1,2}[月/.-]\d{1,2}|\d{2}\.\d{1,2}\.\d{1,2})",cell)
     if not dm: return None
@@ -279,7 +288,7 @@ def build_reference_index(runners,target_date=None):
             if not d or (target_date and d>=target_date): continue
             k=race_key(run,h["horse_number"])
             item=refs.setdefault(k,{"key":k,"run":run,"appearances":[]})
-            item["appearances"].append({"horse_number":h["horse_number"],"horse_name":h["horse_name"],"finish":run.get("finish")})
+            item["appearances"].append({"horse_number":h["horse_number"],"horse_name":h["horse_name"],"finish":run.get("finish"),"raw":run.get("raw")})
     return refs
 
 def race_result_url(run):
@@ -596,8 +605,8 @@ def render_markdown(r):
                 continue
             date_text=run.get("date") or "日付不明"
             race_text=run.get("race_name") or run.get("distance") or "競走名不明"
-            pos=run.get("finish")
-            vals.append(f"{x['opponent_level']}（{date_text} {race_text} / {str(pos)+'着' if pos else '着順不明'}）")
+            pos=finish_label(run)
+            vals.append(f"{x['opponent_level']}（{date_text} {race_text} / {pos}）")
         lines.append(f"| {h['horse_number']} {h['horse_name']} | "+" | ".join(vals)+" |")
     lines += ["", "## 参考レース上位1〜5着馬の次走以降成績"]
     for ref in r.get("reference_races",[]):
@@ -605,7 +614,7 @@ def render_markdown(r):
         label=" ".join(str(run.get(k) or "") for k in ("date","track","race_no","race_name","distance"))
         lines += ["", f"### {label}", f"- 対戦レベル: {grade['grade']} / 点数: {grade.get('score') if grade.get('score') is not None else '算定不可'} / 根拠範囲: {grade.get('coverage','不明')}"]
         if ref.get("appearances"):
-            lines.append("- 対象出走馬: "+", ".join(f"{x['horse_number']} {x['horse_name']}（{x.get('finish') or '?'}着）" for x in ref["appearances"]))
+            lines.append("- 対象出走馬: "+", ".join(f"{x['horse_number']} {x['horse_name']}（{finish_label(x)}）" for x in ref["appearances"]))
         for ev in grade.get("evidence",[]):
             later=ev.get("later_results",[])
             nxt=ev.get("next_result")

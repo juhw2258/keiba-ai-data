@@ -1,6 +1,15 @@
-name: Oi Stage 2 isolated tests
+name: Oi Stage 2 tests and race execution
 on:
   workflow_dispatch:
+    inputs:
+      race_card_text:
+        description: "楽天競馬の大井出馬表テキスト（URLを使う場合は空欄）"
+        required: false
+        type: string
+      rakuten_url:
+        description: "楽天競馬の大井出馬表URL（テキストを使う場合は空欄）"
+        required: false
+        type: string
   push:
     branches: [feature/oi-only-stage2, main]
     paths:
@@ -30,6 +39,38 @@ jobs:
             python -m unittest discover -s tests -p 'test_oi_stage2.py' -q
           done
       - name: Verify official NAR live pages
+        if: github.event_name == 'push'
         env:
           OI_LIVE_TEST: "1"
         run: python -m unittest discover -s tests -p 'test_oi_nar_live.py' -v
+      - name: Execute requested Oi race card
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          OI_RACE_CARD_TEXT: ${{ inputs.race_card_text }}
+          OI_RAKUTEN_URL: ${{ inputs.rakuten_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "${OI_RAKUTEN_URL//[[:space:]]/}" ]]; then
+            python -m oi_stage2.pipeline --rakuten-url "$OI_RAKUTEN_URL" --json-out oi_stage2_result.json --md-out oi_stage2_result.md
+          elif [[ -n "${OI_RACE_CARD_TEXT//[[:space:]]/}" ]]; then
+            python - <<'PY'
+          import os
+          from pathlib import Path
+          Path("oi_card.txt").write_text(os.environ["OI_RACE_CARD_TEXT"], encoding="utf-8")
+          PY
+            python -m oi_stage2.pipeline --input oi_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
+          else
+            echo "race_card_text または rakuten_url のどちらかが必要です" >&2
+            exit 2
+          fi
+      - name: Upload Stage 2 race output
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: oi-stage2-race-output
+          path: |
+            oi_stage2_result.json
+            oi_stage2_result.md
+          if-no-files-found: error
+          retention-days: 14

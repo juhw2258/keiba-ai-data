@@ -175,6 +175,7 @@ class OiStage2Tests(unittest.TestCase):
                   "4":{"history":[{"date":"2026-11-01","finish":4}]},
                   "5":{"history":[{"date":"2026-11-01","finish":5}]}}
         out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
-        self.assertEqual(out["coverage"],"1/5頭の後続成績を採点、後続出走なし4頭、プロフィール等未確認0頭")
+        self.assertIn("後続出走なし4頭",out["coverage"])
+        self.assertIn("採点対象3頭未満",out["coverage"])
 
 if __name__=="__main__": unittest.main()

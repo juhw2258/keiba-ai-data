@@ -14,6 +14,11 @@ class OiStage2Tests(unittest.TestCase):
         refs=build_reference_index(runners,date(2026,11,10))
         self.assertEqual(len(refs),1)
         self.assertEqual(len(next(iter(refs.values()))["appearances"]),2)
+    def test_unresolved_races_do_not_merge_on_date_only(self):
+        runners=[{"horse_number":1,"horse_name":"A","past_runs":[{"date":"2026-11-01","raw":"1R 1600m"}]},
+                 {"horse_number":2,"horse_name":"B","past_runs":[{"date":"2026-11-01","raw":"2R 1400m"}]}]
+        refs=build_reference_index(runners,date(2026,11,10))
+        self.assertEqual(len(refs),2)
     def test_missing_reference_is_unknown_not_low(self):
         out=grade_reference({"run":{"date":"2026-11-01"}},None,{})
         self.assertEqual(out["grade"],"評価材料不足")
@@ -24,7 +29,7 @@ class OiStage2Tests(unittest.TestCase):
         out=grade_reference({"run":{"date":"2026-11-01"}},race,profiles)
         self.assertNotIn(out["grade"],("最上位","かなり高い"))
     def test_tab_separated_pasted_card(self):
-        card=parse_pasted_card("馬番\\t馬名\\t過去走\\n1\\tテストホース\\t2026/12/01 大井 1R 2着 C3\\n2\\t別ホース\\t2026/11/30 大井 2R 1着 C3")
+        card=parse_pasted_card("馬番\t馬名\\t過去走\n1\\tテストホース\\t2026/12/01 大井 1R 2着 C3\\n2\\t別ホース\\t2026/11/30 大井 2R 1着 C3")
         self.assertEqual([x["horse_name"] for x in card["race"]["runners"]],["テストホース","別ホース"])
         self.assertEqual(card["race"]["runners"][0]["past_runs"][0]["finish"],2)
 

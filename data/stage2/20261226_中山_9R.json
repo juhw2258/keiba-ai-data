@@ -1,7 +1,7 @@
 {
   "schema_version": "1.2.0",
   "system": "independent_prediction_stage2_qualitative_opponent_levels",
-  "generated_at": "2026-12-29T21:04:08.878115+00:00",
+  "generated_at": "2026-12-29T21:11:06.676238+00:00",
   "source": "GitHub repository JRA official-data collector output only",
   "numeric_scores": false,
   "averages_peaks_rankings": false,
@@ -43,9 +43,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 14,
-                  "opponents_with_verified_career_results": 14,
+                  "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 24,
+                  "opponent_strong_achievements": 23,
                   "opponent_ordinary_achievements": 2,
                   "subject_finish": 9,
                   "subject_result_detail": "1:21.6 (アタマ) / 34.3",
@@ -214,9 +214,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 9,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 17,
+                  "opponent_strong_achievements": 13,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 2,
                   "subject_result_detail": "1:09.9 (３ 1/2) / 34.5",
@@ -385,9 +385,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 14,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 22,
+                  "opponent_strong_achievements": 21,
                   "opponent_ordinary_achievements": 4,
                   "subject_finish": 4,
                   "subject_result_detail": "1:09.5 (３／４) / 34.7",
@@ -596,7 +596,7 @@
                 "reference_race_class": "1WIN",
                 "evidence": {
                   "opponents_checked": 9,
-                  "opponents_with_verified_career_results": 9,
+                  "opponents_with_verified_career_results": 8,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 3,
                   "opponent_ordinary_achievements": 1,
@@ -789,9 +789,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 14,
-                  "opponents_with_verified_career_results": 14,
+                  "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 25,
+                  "opponent_strong_achievements": 24,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 8,
                   "subject_result_detail": "1:21.6 (ハナ) / 34.6",
@@ -960,9 +960,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 20,
+                  "opponent_strong_achievements": 17,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 3,
                   "subject_result_detail": "1:08.0 (１) / 35.1",
@@ -1163,10 +1163,10 @@
                 "reference_race_class": "1WIN",
                 "evidence": {
                   "opponents_checked": 17,
-                  "opponents_with_verified_career_results": 17,
+                  "opponents_with_verified_career_results": 9,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 17,
-                  "opponent_ordinary_achievements": 20,
+                  "opponent_strong_achievements": 16,
+                  "opponent_ordinary_achievements": 8,
                   "subject_finish": 1,
                   "subject_result_detail": "1:21.2 / 33.1",
                   "subject_performance_adjustment": 1,
@@ -1398,10 +1398,10 @@
                 "reference_race_class": "OPEN",
                 "evidence": {
                   "opponents_checked": 8,
-                  "opponents_with_verified_career_results": 8,
+                  "opponents_with_verified_career_results": 5,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 10,
-                  "opponent_ordinary_achievements": 9,
+                  "opponent_ordinary_achievements": 7,
                   "subject_finish": 6,
                   "subject_result_detail": "1:34.9 (８) / 37.1",
                   "subject_performance_adjustment": -1,
@@ -1703,10 +1703,10 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 13,
-                  "opponents_with_verified_career_results": 13,
+                  "opponents_with_verified_career_results": 5,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 13,
-                  "opponent_ordinary_achievements": 4,
+                  "opponent_strong_achievements": 6,
+                  "opponent_ordinary_achievements": 1,
                   "subject_finish": 13,
                   "subject_result_detail": "1:14.8 (１) / 38.9",
                   "subject_performance_adjustment": -2,
@@ -1874,10 +1874,10 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 9,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 19,
-                  "opponent_ordinary_achievements": 3,
+                  "opponent_strong_achievements": 14,
+                  "opponent_ordinary_achievements": 0,
                   "subject_finish": 10,
                   "subject_result_detail": "1:08.4 (２) / 36.3",
                   "subject_performance_adjustment": -2,
@@ -2077,9 +2077,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 11,
-                  "opponents_with_verified_career_results": 11,
+                  "opponents_with_verified_career_results": 9,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 21,
+                  "opponent_strong_achievements": 20,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 4,
                   "subject_result_detail": "1:11.8 (クビ) / 35.6",
@@ -2320,10 +2320,10 @@
                 "reference_race_class": "1WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 6,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 12,
-                  "opponent_ordinary_achievements": 5,
+                  "opponent_ordinary_achievements": 1,
                   "subject_finish": 1,
                   "subject_result_detail": "1:09.0 / 36.7",
                   "subject_performance_adjustment": 1,
@@ -2593,10 +2593,10 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 13,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 27,
-                  "opponent_ordinary_achievements": 2,
+                  "opponent_strong_achievements": 26,
+                  "opponent_ordinary_achievements": 1,
                   "subject_finish": 9,
                   "subject_result_detail": "1:10.8 (１／２) / 35.3",
                   "subject_performance_adjustment": -1,
@@ -2756,10 +2756,10 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 12,
-                  "opponents_with_verified_career_results": 12,
+                  "opponents_with_verified_career_results": 10,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 9,
-                  "opponent_ordinary_achievements": 3,
+                  "opponent_strong_achievements": 8,
+                  "opponent_ordinary_achievements": 2,
                   "subject_finish": 3,
                   "subject_result_detail": "1:07.4 (クビ) / 33.1",
                   "subject_performance_adjustment": 0,
@@ -2919,7 +2919,7 @@
                 "reference_race_class": "1WIN",
                 "evidence": {
                   "opponents_checked": 8,
-                  "opponents_with_verified_career_results": 8,
+                  "opponents_with_verified_career_results": 7,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 5,
                   "opponent_ordinary_achievements": 1,
@@ -3112,9 +3112,9 @@
                 "reference_race_class": "1WIN",
                 "evidence": {
                   "opponents_checked": 7,
-                  "opponents_with_verified_career_results": 7,
+                  "opponents_with_verified_career_results": 6,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 8,
+                  "opponent_strong_achievements": 7,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 2,
                   "subject_result_detail": "1:08.0 (１／２) / 32.9",
@@ -3337,10 +3337,10 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 13,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 28,
-                  "opponent_ordinary_achievements": 2,
+                  "opponent_strong_achievements": 27,
+                  "opponent_ordinary_achievements": 1,
                   "subject_finish": 11,
                   "subject_result_detail": "1:11.2 (１ 3/4) / 36.1",
                   "subject_performance_adjustment": -2,
@@ -3500,10 +3500,10 @@
                 "reference_race_class": "1WIN",
                 "evidence": {
                   "opponents_checked": 11,
-                  "opponents_with_verified_career_results": 11,
+                  "opponents_with_verified_career_results": 8,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 10,
-                  "opponent_ordinary_achievements": 7,
+                  "opponent_strong_achievements": 9,
+                  "opponent_ordinary_achievements": 5,
                   "subject_finish": 1,
                   "subject_result_detail": "1:08.7 / 34.4",
                   "subject_performance_adjustment": 1,
@@ -3695,10 +3695,10 @@
                 "reference_race_class": "1WIN",
                 "evidence": {
                   "opponents_checked": 17,
-                  "opponents_with_verified_career_results": 17,
+                  "opponents_with_verified_career_results": 9,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 17,
-                  "opponent_ordinary_achievements": 20,
+                  "opponent_strong_achievements": 16,
+                  "opponent_ordinary_achievements": 8,
                   "subject_finish": 2,
                   "subject_result_detail": "1:21.2 (アタマ) / 33.2",
                   "subject_performance_adjustment": 0,
@@ -3930,10 +3930,10 @@
                 "reference_race_class": "1WIN",
                 "evidence": {
                   "opponents_checked": 11,
-                  "opponents_with_verified_career_results": 11,
+                  "opponents_with_verified_career_results": 5,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 10,
-                  "opponent_ordinary_achievements": 12,
+                  "opponent_strong_achievements": 9,
+                  "opponent_ordinary_achievements": 8,
                   "subject_finish": 4,
                   "subject_result_detail": "1:33.9 (３／４) / 35.6",
                   "subject_performance_adjustment": 0,
@@ -4171,9 +4171,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 13,
-                  "opponents_with_verified_career_results": 13,
+                  "opponents_with_verified_career_results": 11,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 29,
+                  "opponent_strong_achievements": 25,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 11,
                   "subject_result_detail": "1:22.7 (１／２) / 33.7",
@@ -4406,7 +4406,7 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 10,
-                  "opponents_with_verified_career_results": 10,
+                  "opponents_with_verified_career_results": 8,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 13,
                   "opponent_ordinary_achievements": 0,
@@ -4673,10 +4673,10 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 7,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 21,
-                  "opponent_ordinary_achievements": 1,
+                  "opponent_strong_achievements": 12,
+                  "opponent_ordinary_achievements": 0,
                   "subject_finish": 14,
                   "subject_result_detail": "1:12.9 (クビ) / 37.3",
                   "subject_performance_adjustment": -2,
@@ -4964,15 +4964,15 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 14,
-                  "opponents_with_verified_career_results": 14,
+                  "opponents_with_verified_career_results": 13,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 39,
+                  "opponent_strong_achievements": 38,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 10,
                   "subject_result_detail": "1:20.9 (１／２) / 33.4",
                   "subject_performance_adjustment": -2,
                   "top_five_finishers_with_verified_followup": 5,
-                  "top_five_verified_followup_records": 28
+                  "top_five_verified_followup_records": 27
                 },
                 "top_five_followup": [
                   {
@@ -5202,7 +5202,7 @@
                     "next_start_result": "3着 1:20.1 (ハナ) / 34.5",
                     "next_start_date": "2025-12-07",
                     "followup_status": "verified",
-                    "verified_next_start_count": 9,
+                    "verified_next_start_count": 8,
                     "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
@@ -5268,14 +5268,6 @@
                         "finish_label": "11着",
                         "result": "11着 1:21.5 (クビ) / 32.9",
                         "date": "2026-11-14"
-                      },
-                      {
-                        "race_name": "3歳以上2勝クラス",
-                        "race_summary": "2026年12月6日（日曜） 5回阪神2日 発走時刻： 16時01分 天候 曇 芝 稍重 3歳以上2勝クラス 3歳以上 2勝クラス （混合）［指定］ 定量 コース： 1,400 メートル （芝・右）",
-                        "finish": 8,
-                        "finish_label": "8着",
-                        "result": "8着 1:21.5 (クビ) / 33.8",
-                        "date": "2026-12-06"
                       }
                     ]
                   }
@@ -5301,9 +5293,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 17,
-                  "opponents_with_verified_career_results": 17,
+                  "opponents_with_verified_career_results": 14,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 26,
+                  "opponent_strong_achievements": 24,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 17,
                   "subject_result_detail": "1:09.3 (ハナ) / 35.4",
@@ -5463,9 +5455,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 14,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 25,
+                  "opponent_strong_achievements": 24,
                   "opponent_ordinary_achievements": 4,
                   "subject_finish": 13,
                   "subject_result_detail": "1:10.3 (１ 3/4) / 35.2",
@@ -5674,10 +5666,10 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 13,
-                  "opponents_with_verified_career_results": 13,
+                  "opponents_with_verified_career_results": 9,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 18,
-                  "opponent_ordinary_achievements": 3,
+                  "opponent_strong_achievements": 17,
+                  "opponent_ordinary_achievements": 2,
                   "subject_finish": 3,
                   "subject_result_detail": "1:09.4 (クビ) / 34.2",
                   "subject_performance_adjustment": 0,
@@ -5877,7 +5869,7 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 9,
-                  "opponents_with_verified_career_results": 9,
+                  "opponents_with_verified_career_results": 8,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 8,
                   "opponent_ordinary_achievements": 0,
@@ -6028,9 +6020,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 17,
-                  "opponents_with_verified_career_results": 17,
+                  "opponents_with_verified_career_results": 14,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 24,
+                  "opponent_strong_achievements": 22,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 10,
                   "subject_result_detail": "1:08.6 (ハナ) / 33.7",
@@ -6190,10 +6182,10 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 11,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 16,
-                  "opponent_ordinary_achievements": 2,
+                  "opponent_strong_achievements": 15,
+                  "opponent_ordinary_achievements": 1,
                   "subject_finish": 3,
                   "subject_result_detail": "1:08.7 (クビ) / 33.5",
                   "subject_performance_adjustment": 0,
@@ -6369,10 +6361,10 @@
                 "reference_race_class": "OPEN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 29,
-                  "opponent_ordinary_achievements": 8,
+                  "opponent_strong_achievements": 24,
+                  "opponent_ordinary_achievements": 4,
                   "subject_finish": 4,
                   "subject_result_detail": "1:07.9 (１) / 33.7",
                   "subject_performance_adjustment": 0,
@@ -6572,10 +6564,10 @@
                 "reference_race_class": "1WIN",
                 "evidence": {
                   "opponents_checked": 13,
-                  "opponents_with_verified_career_results": 13,
+                  "opponents_with_verified_career_results": 7,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 11,
-                  "opponent_ordinary_achievements": 13,
+                  "opponent_strong_achievements": 9,
+                  "opponent_ordinary_achievements": 10,
                   "subject_finish": 1,
                   "subject_result_detail": "1:08.8 / 33.8",
                   "subject_performance_adjustment": 1,
@@ -6845,9 +6837,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 14,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 19,
+                  "opponent_strong_achievements": 17,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 2,
                   "subject_result_detail": "1:07.5 (クビ) / 34.5",
@@ -6947,9 +6939,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 18,
+                  "opponent_strong_achievements": 15,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 8,
                   "subject_result_detail": "1:08.3 (１／２) / 35.0",
@@ -7150,9 +7142,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 13,
-                  "opponents_with_verified_career_results": 13,
+                  "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 10,
+                  "opponent_strong_achievements": 9,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 3,
                   "subject_result_detail": "1:08.2 (クビ) / 33.6",
@@ -7401,10 +7393,10 @@
                 "reference_race_class": "1WIN",
                 "evidence": {
                   "opponents_checked": 14,
-                  "opponents_with_verified_career_results": 14,
+                  "opponents_with_verified_career_results": 7,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 11,
-                  "opponent_ordinary_achievements": 1,
+                  "opponent_strong_achievements": 10,
+                  "opponent_ordinary_achievements": 0,
                   "subject_finish": 1,
                   "subject_result_detail": "1:08.5 / 34.0",
                   "subject_performance_adjustment": 1,
@@ -7682,9 +7674,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 17,
-                  "opponents_with_verified_career_results": 17,
+                  "opponents_with_verified_career_results": 14,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 26,
+                  "opponent_strong_achievements": 24,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 11,
                   "subject_result_detail": "1:08.7 (１) / 34.0",
@@ -7844,10 +7836,10 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 12,
-                  "opponents_with_verified_career_results": 12,
+                  "opponents_with_verified_career_results": 10,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 10,
-                  "opponent_ordinary_achievements": 3,
+                  "opponent_strong_achievements": 9,
+                  "opponent_ordinary_achievements": 2,
                   "subject_finish": 6,
                   "subject_result_detail": "1:07.7 (ハナ) / 33.1",
                   "subject_performance_adjustment": -1,
@@ -8007,9 +7999,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 13,
-                  "opponents_with_verified_career_results": 13,
+                  "opponents_with_verified_career_results": 11,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 28,
+                  "opponent_strong_achievements": 24,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 12,
                   "subject_result_detail": "1:23.4 (４) / 34.5",
@@ -8242,9 +8234,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 13,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 21,
+                  "opponent_strong_achievements": 20,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 5,
                   "subject_result_detail": "1:21.6 (１ 1/4) / 32.9",
@@ -8475,9 +8467,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 11,
-                  "opponents_with_verified_career_results": 11,
+                  "opponents_with_verified_career_results": 7,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 21,
+                  "opponent_strong_achievements": 13,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 10,
                   "subject_result_detail": "1:35.9 (１ 3/4) / 35.0",
@@ -8595,9 +8587,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 10,
-                  "opponents_with_verified_career_results": 10,
+                  "opponents_with_verified_career_results": 7,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 16,
+                  "opponent_strong_achievements": 11,
                   "opponent_ordinary_achievements": 3,
                   "subject_finish": 4,
                   "subject_result_detail": "1:25.0 (１／２) / 36.2",
@@ -8742,9 +8734,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 10,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 20,
+                  "opponent_strong_achievements": 15,
                   "opponent_ordinary_achievements": 2,
                   "subject_finish": 6,
                   "subject_result_detail": "1:18.3 (１／２) / 36.4",
@@ -8905,9 +8897,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 7,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 28,
+                  "opponent_strong_achievements": 25,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 7,
                   "subject_result_detail": "1:25.0 (１ 1/2) / 36.7",
@@ -9178,10 +9170,10 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 11,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 20,
-                  "opponent_ordinary_achievements": 4,
+                  "opponent_strong_achievements": 17,
+                  "opponent_ordinary_achievements": 0,
                   "subject_finish": 3,
                   "subject_result_detail": "1:10.7 (１) / 37.0",
                   "subject_performance_adjustment": 0,
@@ -9298,9 +9290,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 14,
-                  "opponents_with_verified_career_results": 14,
+                  "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 13,
+                  "opponent_strong_achievements": 12,
                   "opponent_ordinary_achievements": 3,
                   "subject_finish": 2,
                   "subject_result_detail": "1:19.7 (クビ) / 34.1",
@@ -9461,15 +9453,15 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 9,
-                  "opponents_with_verified_career_results": 9,
+                  "opponents_with_verified_career_results": 6,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 25,
+                  "opponent_strong_achievements": 17,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 4,
                   "subject_result_detail": "1:08.4 (１) / 35.8",
                   "subject_performance_adjustment": 0,
                   "top_five_finishers_with_verified_followup": 5,
-                  "top_five_verified_followup_records": 34
+                  "top_five_verified_followup_records": 25
                 },
                 "top_five_followup": [
                   {
@@ -9531,7 +9523,7 @@
                     "next_start_result": "2着 1:08.2 (１／２) / 34.4",
                     "next_start_date": "2025-06-29",
                     "followup_status": "verified",
-                    "verified_next_start_count": 12,
+                    "verified_next_start_count": 8,
                     "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
@@ -9597,38 +9589,6 @@
                         "finish_label": "2着",
                         "result": "2着 1:08.1 (２ 1/2) / 33.9",
                         "date": "2026-04-11"
-                      },
-                      {
-                        "race_name": null,
-                        "race_summary": "2026年4月25日（土曜） 1回福島5日 発走時刻： 14時40分 天候 晴 芝 良 医王寺特別 4歳以上 2勝クラス （混合）［指定］ 定量 コース： 1,200 メートル （芝・右）",
-                        "finish": 2,
-                        "finish_label": "2着",
-                        "result": "2着 1:07.7 (アタマ) / 33.7",
-                        "date": "2026-04-25"
-                      },
-                      {
-                        "race_name": null,
-                        "race_summary": "2026年5月23日（土曜） 1回新潟7日 発走時刻： 15時20分 天候 晴 芝 稍重 大日岳特別 4歳以上 2勝クラス （混合）（特指） 定量 コース： 1,200 メートル （芝・左）",
-                        "finish": 3,
-                        "finish_label": "3着",
-                        "result": "3着 1:09.3 (アタマ) / 34.7",
-                        "date": "2026-05-23"
-                      },
-                      {
-                        "race_name": "南相馬特別",
-                        "race_summary": "2026年7月19日（日曜） 2回福島8日 発走時刻： 14時20分 天候 晴 芝 良 南相馬特別 3歳以上 2勝クラス （混合）（特指） 定量 コース： 1,200 メートル （芝・右）",
-                        "finish": 6,
-                        "finish_label": "6着",
-                        "result": "6着 1:08.8 (アタマ) / 33.8",
-                        "date": "2026-07-19"
-                      },
-                      {
-                        "race_name": "飯坂温泉特別",
-                        "race_summary": "2026年11月7日（土曜） 3回福島1日 発走時刻： 14時45分 天候 小雨 芝 稍重 飯坂温泉特別 3歳以上 2勝クラス （混合） 定量 コース： 1,200 メートル （芝・右）",
-                        "finish": 7,
-                        "finish_label": "7着",
-                        "result": "7着 1:10.9 (１／２) / 36.6",
-                        "date": "2026-11-07"
                       }
                     ]
                   },
@@ -9715,7 +9675,7 @@
                     "next_start_result": "15着 1:10.0 (１ 3/4) / 35.8",
                     "next_start_date": "2025-04-26",
                     "followup_status": "verified",
-                    "verified_next_start_count": 13,
+                    "verified_next_start_count": 8,
                     "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
@@ -9781,46 +9741,6 @@
                         "finish_label": "3着",
                         "result": "3着 1:11.5 (１ 1/4) / 36.6",
                         "date": "2025-12-06"
-                      },
-                      {
-                        "race_name": "4歳以上2勝クラス",
-                        "race_summary": "2026年1月17日（土曜） 1回中山6日 発走時刻： 13時55分 天候 晴 ダート 良 4歳以上2勝クラス 4歳以上 2勝クラス （混合）［指定］ 定量 コース： 1,200 メートル （ダート・右）",
-                        "finish": 8,
-                        "finish_label": "8着",
-                        "result": "8着 1:12.6 (クビ) / 38.8",
-                        "date": "2026-01-17"
-                      },
-                      {
-                        "race_name": "4歳以上2勝クラス",
-                        "race_summary": "2026年2月10日（火曜） 2回京都4日 発走時刻： 16時10分 天候 曇 ダート 良 4歳以上2勝クラス 4歳以上 2勝クラス （混合）［指定］ 定量 コース： 1,200 メートル （ダート・右）",
-                        "finish": 5,
-                        "finish_label": "5着",
-                        "result": "5着 1:12.9 (ハナ) / 38.1",
-                        "date": "2026-02-10"
-                      },
-                      {
-                        "race_name": "4歳以上2勝クラス",
-                        "race_summary": "2026年3月1日（日曜） 2回中山2日 発走時刻： 16時25分 天候 晴 ダート 良 4歳以上2勝クラス 4歳以上 2勝クラス （混合）［指定］ 定量 コース： 1,200 メートル （ダート・右）",
-                        "finish": 2,
-                        "finish_label": "2着",
-                        "result": "2着 1:11.3 (１ 1/2) / 36.7",
-                        "date": "2026-03-01"
-                      },
-                      {
-                        "race_name": null,
-                        "race_summary": "2026年5月24日（日曜） 1回新潟8日 発走時刻： 14時40分 天候 曇 ダート 稍重 火打山特別 4歳以上 2勝クラス （混合）［指定］ 定量 コース： 1,200 メートル （ダート・左）",
-                        "finish": 10,
-                        "finish_label": "10着",
-                        "result": "10着 1:12.7 (クビ) / 37.0",
-                        "date": "2026-05-24"
-                      },
-                      {
-                        "race_name": "3歳以上2勝クラス",
-                        "race_summary": "2026年10月31日（土曜） 4回京都10日 発走時刻： 14時01分 天候 晴 ダート 重 3歳以上2勝クラス 3歳以上 2勝クラス （混合）［指定］ 定量 コース： 1,200 メートル （ダート・右）",
-                        "finish": 14,
-                        "finish_label": "14着",
-                        "result": "14着 1:12.6 (１／２) / 36.8",
-                        "date": "2026-10-31"
                       }
                     ]
                   }
@@ -9840,15 +9760,15 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 17,
-                  "opponents_with_verified_career_results": 17,
+                  "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 37,
+                  "opponent_strong_achievements": 24,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 4,
                   "subject_result_detail": "1:08.9 (クビ) / 35.3",
                   "subject_performance_adjustment": 0,
                   "top_five_finishers_with_verified_followup": 5,
-                  "top_five_verified_followup_records": 48
+                  "top_five_verified_followup_records": 32
                 },
                 "top_five_followup": [
                   {
@@ -9862,7 +9782,7 @@
                     "next_start_result": "1着 1:09.0 / 34.8",
                     "next_start_date": "2025-03-30",
                     "followup_status": "verified",
-                    "verified_next_start_count": 19,
+                    "verified_next_start_count": 8,
                     "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
@@ -9928,94 +9848,6 @@
                         "finish_label": "7着",
                         "result": "7着 1:08.7 (クビ) / 34.5",
                         "date": "2025-11-09"
-                      },
-                      {
-                        "race_name": "ラピスラズリステークス",
-                        "race_summary": "2025年12月7日（日曜） 5回中山2日 発走時刻： 15時25分 天候 晴 芝 良 ラピスラズリステークス 3歳以上 オープン （国際）（特指） 別定 コース： 1,200 メートル （芝・右 外）",
-                        "finish": 9,
-                        "finish_label": "9着",
-                        "result": "9着 1:08.0 (クビ) / 34.0",
-                        "date": "2025-12-07"
-                      },
-                      {
-                        "race_name": "北九州短距離ステークス",
-                        "race_summary": "2026年2月15日（日曜） 1回小倉8日 発走時刻： 15時15分 天候 晴 芝 稍重 北九州短距離ステークス 4歳以上 オープン （国際）（特指） 別定 コース： 1,200 メートル （芝・右）",
-                        "finish": 1,
-                        "finish_label": "1着",
-                        "result": "1着 1:08.4 / 34.1",
-                        "date": "2026-02-15"
-                      },
-                      {
-                        "race_name": "米子城ステークス",
-                        "race_summary": "2026年3月15日（日曜） 1回阪神8日 発走時刻： 15時30分 天候 晴 芝 良 米子城ステークス 4歳以上 オープン （国際）（特指） ハンデ コース： 1,200 メートル （芝・右）",
-                        "finish": 9,
-                        "finish_label": "9着",
-                        "result": "9着 1:08.2 (クビ) / 34.1",
-                        "date": "2026-03-15"
-                      },
-                      {
-                        "race_name": "春雷ステークス",
-                        "race_summary": "2026年4月12日（日曜） 3回中山6日 発走時刻： 15時25分 天候 晴 芝 良 春雷ステークス 4歳以上 オープン （国際）（特指） ハンデ コース： 1,200 メートル （芝・右 外）",
-                        "finish": 10,
-                        "finish_label": "10着",
-                        "result": "10着 1:08.0 (アタマ) / 33.9",
-                        "date": "2026-04-12"
-                      },
-                      {
-                        "race_name": "モルガナイトステークス",
-                        "race_summary": "2026年4月26日（日曜） 1回福島6日 発走時刻： 15時15分 天候 晴 芝 良 モルガナイトステークス 4歳以上 オープン （国際）（特指） ハンデ コース： 1,200 メートル （芝・右）",
-                        "finish": 3,
-                        "finish_label": "3着",
-                        "result": "3着 1:07.6 (１／２) / 33.4",
-                        "date": "2026-04-26"
-                      },
-                      {
-                        "race_name": "第33回 函館スプリントステークス",
-                        "race_summary": "2026年6月13日（土曜） 1回函館1日 発走時刻： 15時45分 天候 晴 芝 稍重 第33回 函館スプリントステークス 3歳以上 オープン （国際）（特指） 別定 コース： 1,200 メートル （芝・右）",
-                        "finish": 8,
-                        "finish_label": "8着",
-                        "result": "8着 1:07.9 (ハナ) / 33.6",
-                        "date": "2026-06-13"
-                      },
-                      {
-                        "race_name": "青函ステークス",
-                        "race_summary": "2026年6月27日（土曜） 1回函館5日 発走時刻： 15時20分 天候 晴 芝 稍重 青函ステークス 3歳以上 オープン （国際）（特指） ハンデ コース： 1,200 メートル （芝・右）",
-                        "finish": 6,
-                        "finish_label": "6着",
-                        "result": "6着 1:08.6 (クビ) / 34.0",
-                        "date": "2026-06-27"
-                      },
-                      {
-                        "race_name": "UHB賞",
-                        "race_summary": "2026年8月9日（日曜） 1回札幌6日 発走時刻： 15時25分 天候 晴 芝 良 UHB賞 3歳以上 オープン （国際）（特指） 別定 コース： 1,200 メートル （芝・右）",
-                        "finish": 8,
-                        "finish_label": "8着",
-                        "result": "8着 1:08.9 (クビ) / 34.7",
-                        "date": "2026-08-09"
-                      },
-                      {
-                        "race_name": "第21回 キーンランドカップ",
-                        "race_summary": "2026年8月23日（日曜） 2回札幌2日 発走時刻： 15時45分 天候 晴 芝 良 第21回 キーンランドカップ 3歳以上 オープン （国際）（指定） 別定 コース： 1,200 メートル （芝・右）",
-                        "finish": 12,
-                        "finish_label": "12着",
-                        "result": "12着 1:08.8 (１／２) / 34.3",
-                        "date": "2026-08-23"
-                      },
-                      {
-                        "race_name": "室町ステークス",
-                        "race_summary": "2026年11月7日（土曜） 5回京都1日 発走時刻： 15時45分 天候 晴 ダート 良 室町ステークス 3歳以上 オープン （国際）（特指） ハンデ コース： 1,200 メートル （ダート・右）",
-                        "finish": 3,
-                        "finish_label": "3着",
-                        "result": "3着 1:10.9 (１ 1/4) / 36.0",
-                        "date": "2026-11-07"
-                      },
-                      {
-                        "race_name": "りんくうステークス",
-                        "race_summary": "2026年12月6日（日曜） 5回阪神2日 発走時刻： 15時11分 天候 曇 ダート 不良 りんくうステークス 3歳以上 オープン （国際）（特指） ハンデ コース： 1,200 メートル （ダート・右）",
-                        "finish": 1,
-                        "finish_label": "1着",
-                        "result": "1着 1:09.0 / 34.8",
-                        "date": "2026-12-06"
                       }
                     ]
                   },
@@ -10086,7 +9918,7 @@
                     "next_start_result": "1着 1:08.3 / 33.5",
                     "next_start_date": "2025-04-26",
                     "followup_status": "verified",
-                    "verified_next_start_count": 11,
+                    "verified_next_start_count": 8,
                     "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
@@ -10152,30 +9984,6 @@
                         "finish_label": "10着",
                         "result": "10着 1:08.5 (クビ) / 34.5",
                         "date": "2026-06-21"
-                      },
-                      {
-                        "race_name": "稲妻ステークス",
-                        "race_summary": "2026年8月16日（日曜） 2回新潟8日 発走時刻： 14時50分 天候 晴 芝 良 稲妻ステークス 3歳以上 3勝クラス （混合）（特指） 定量 コース： 1,000 メートル （芝・直）",
-                        "finish": 7,
-                        "finish_label": "7着",
-                        "result": "7着 0:55.3 (ハナ) / 32.8",
-                        "date": "2026-08-16"
-                      },
-                      {
-                        "race_name": "ルミエールオータムダッシュ",
-                        "race_summary": "2026年10月25日（日曜） 4回新潟4日 発走時刻： 15時11分 天候 雨 芝 不良 ルミエールオータムダッシュ 3歳以上 オープン （国際）（特指） ハンデ コース： 1,000 メートル （芝・直）",
-                        "finish": 9,
-                        "finish_label": "9着",
-                        "result": "9着 0:57.4 (アタマ) / 34.0",
-                        "date": "2026-10-25"
-                      },
-                      {
-                        "race_name": "知立ステークス",
-                        "race_summary": "2026年12月13日（日曜） 4回中京4日 発走時刻： 15時11分 天候 曇 芝 良 知立ステークス 3歳以上 3勝クラス （混合）（特指） 定量 コース： 1,200 メートル （芝・左）",
-                        "finish": 5,
-                        "finish_label": "5着",
-                        "result": "5着 1:09.1 (クビ) / 33.5",
-                        "date": "2026-12-13"
                       }
                     ]
                   },
@@ -10230,7 +10038,7 @@
                     "next_start_result": "3着 1:09.9 (クビ) / 33.9",
                     "next_start_date": "2025-05-24",
                     "followup_status": "verified",
-                    "verified_next_start_count": 10,
+                    "verified_next_start_count": 8,
                     "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
@@ -10296,22 +10104,6 @@
                         "finish_label": "6着",
                         "result": "6着 1:21.0 (アタマ) / 33.6",
                         "date": "2026-05-10"
-                      },
-                      {
-                        "race_name": "テレビ山梨杯",
-                        "race_summary": "2026年6月6日（土曜） 3回東京1日 発走時刻： 15時10分 天候 晴 芝 良 テレビ山梨杯 3歳以上 2勝クラス （混合）［指定］ ハンデ コース： 1,400 メートル （芝・左）",
-                        "finish": 16,
-                        "finish_label": "16着",
-                        "result": "16着 1:21.3 (１ 1/2) / 33.2",
-                        "date": "2026-06-06"
-                      },
-                      {
-                        "race_name": "豊栄特別",
-                        "race_summary": "2026年7月25日（土曜） 2回新潟1日 発走時刻： 15時10分 天候 曇 芝 良 豊栄特別 3歳以上 2勝クラス （混合）（特指） 定量 コース： 1,600 メートル （芝・左 外）",
-                        "finish": 10,
-                        "finish_label": "10着",
-                        "result": "10着 1:32.6 (１ 1/4) / 33.8",
-                        "date": "2026-07-25"
                       }
                     ]
                   }
@@ -10337,9 +10129,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 16,
-                  "opponents_with_verified_career_results": 16,
+                  "opponents_with_verified_career_results": 13,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 21,
+                  "opponent_strong_achievements": 20,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 8,
                   "subject_result_detail": "1:21.4 (アタマ) / 34.4",
@@ -10465,9 +10257,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 9,
-                  "opponents_with_verified_career_results": 9,
+                  "opponents_with_verified_career_results": 6,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 10,
+                  "opponent_strong_achievements": 9,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 8,
                   "subject_result_detail": "1:29.2 (１／２) / 34.8",
@@ -10692,9 +10484,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 21,
+                  "opponent_strong_achievements": 18,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 12,
                   "subject_result_detail": "1:08.8 (アタマ) / 36.1",
@@ -10895,9 +10687,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 8,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 22,
+                  "opponent_strong_achievements": 14,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 8,
                   "subject_result_detail": "0:55.2 (ハナ) / 32.4",
@@ -11152,9 +10944,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 14,
-                  "opponents_with_verified_career_results": 14,
+                  "opponents_with_verified_career_results": 10,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 23,
+                  "opponent_strong_achievements": 21,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 10,
                   "subject_result_detail": "1:32.6 (１ 1/4) / 33.8",
@@ -11347,7 +11139,7 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 16,
-                  "opponents_with_verified_career_results": 16,
+                  "opponents_with_verified_career_results": 15,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 30,
                   "opponent_ordinary_achievements": 5,
@@ -11566,7 +11358,7 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 10,
-                  "opponents_with_verified_career_results": 10,
+                  "opponents_with_verified_career_results": 8,
                   "opponent_elite_achievements": 0,
                   "opponent_strong_achievements": 13,
                   "opponent_ordinary_achievements": 0,
@@ -11833,9 +11625,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 10,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 35,
+                  "opponent_strong_achievements": 30,
                   "opponent_ordinary_achievements": 1,
                   "subject_finish": 8,
                   "subject_result_detail": "1:21.4 (クビ) / 33.1",
@@ -12129,10 +11921,10 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 17,
-                  "opponents_with_verified_career_results": 17,
+                  "opponents_with_verified_career_results": 13,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 13,
-                  "opponent_ordinary_achievements": 2,
+                  "opponent_strong_achievements": 11,
+                  "opponent_ordinary_achievements": 1,
                   "subject_finish": 18,
                   "subject_result_detail": "0:57.3 (７) / 35.2",
                   "subject_performance_adjustment": -2,
@@ -12249,9 +12041,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 8,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 21,
+                  "opponent_strong_achievements": 13,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 3,
                   "subject_result_detail": "0:54.9 (１ 1/4) / 33.1",
@@ -12500,9 +12292,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 17,
-                  "opponents_with_verified_career_results": 17,
+                  "opponents_with_verified_career_results": 13,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 27,
+                  "opponent_strong_achievements": 22,
                   "opponent_ordinary_achievements": 0,
                   "subject_finish": 13,
                   "subject_result_detail": "1:22.4 (３／４) / 34.8",
@@ -12823,15 +12615,15 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 13,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 26,
+                  "opponent_strong_achievements": 24,
                   "opponent_ordinary_achievements": 6,
                   "subject_finish": 14,
                   "subject_result_detail": "1:09.3 (クビ) / 35.8",
                   "subject_performance_adjustment": -2,
                   "top_five_finishers_with_verified_followup": 5,
-                  "top_five_verified_followup_records": 34
+                  "top_five_verified_followup_records": 33
                 },
                 "top_five_followup": [
                   {
@@ -12925,7 +12717,7 @@
                     "next_start_result": "3着 1:08.1 (ハナ) / 33.5",
                     "next_start_date": "2026-01-17",
                     "followup_status": "verified",
-                    "verified_next_start_count": 9,
+                    "verified_next_start_count": 8,
                     "non_start_next_start_records": [],
                     "verified_next_starts": [
                       {
@@ -12991,14 +12783,6 @@
                         "finish_label": "13着",
                         "result": "13着 1:10.8 (１／２) / 35.7",
                         "date": "2026-09-05"
-                      },
-                      {
-                        "race_name": "3歳以上2勝クラス",
-                        "race_summary": "2026年12月5日（土曜） 5回中山1日 発走時刻： 16時20分 天候 晴 芝 良 3歳以上2勝クラス 3歳以上 2勝クラス （混合）［指定］ 定量 コース： 1,200 メートル （芝・右 外）",
-                        "finish": 7,
-                        "finish_label": "7着",
-                        "result": "7着 1:07.9 (クビ) / 34.7",
-                        "date": "2026-12-05"
                       }
                     ]
                   },
@@ -13208,9 +12992,9 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 14,
-                  "opponents_with_verified_career_results": 14,
+                  "opponents_with_verified_career_results": 12,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 26,
+                  "opponent_strong_achievements": 25,
                   "opponent_ordinary_achievements": 2,
                   "subject_finish": 15,
                   "subject_result_detail": "1:23.0 (６) / 36.3",
@@ -13379,10 +13163,10 @@
                 "reference_race_class": "2WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 11,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 17,
-                  "opponent_ordinary_achievements": 2,
+                  "opponent_strong_achievements": 16,
+                  "opponent_ordinary_achievements": 1,
                   "subject_finish": 14,
                   "subject_result_detail": "1:09.9 (３／４) / 35.2",
                   "subject_performance_adjustment": -2,
@@ -13558,10 +13342,10 @@
                 "reference_race_class": "1WIN",
                 "evidence": {
                   "opponents_checked": 15,
-                  "opponents_with_verified_career_results": 15,
+                  "opponents_with_verified_career_results": 10,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 12,
-                  "opponent_ordinary_achievements": 6,
+                  "opponent_strong_achievements": 10,
+                  "opponent_ordinary_achievements": 4,
                   "subject_finish": 1,
                   "subject_result_detail": "1:08.5 / 34.6",
                   "subject_performance_adjustment": 1,
@@ -13761,10 +13545,10 @@
                 "reference_race_class": "1WIN",
                 "evidence": {
                   "opponents_checked": 9,
-                  "opponents_with_verified_career_results": 9,
+                  "opponents_with_verified_career_results": 4,
                   "opponent_elite_achievements": 0,
-                  "opponent_strong_achievements": 6,
-                  "opponent_ordinary_achievements": 4,
+                  "opponent_strong_achievements": 5,
+                  "opponent_ordinary_achievements": 3,
                   "subject_finish": 5,
                   "subject_result_detail": "1:33.9 (２) / 35.2",
                   "subject_performance_adjustment": 0,

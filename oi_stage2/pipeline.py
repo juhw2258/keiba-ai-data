@@ -608,6 +608,32 @@ def grade_reference(ref,race,profiles):
     grade=("最上位" if score>=88 and breadth>=.8 else "かなり高い" if score>=78 and breadth>=.6 else "高い" if score>=67 and breadth>=.4 else "標準" if score>=52 else "低い" if score>=38 else "とても低い")
     return {"grade":grade,"score":score,"coverage":coverage,"coverage_complete":coverage_complete,"evidence":evidence}
 
+def reference_integrity(reference_races, profiles):
+    """Require official 1st-5th results and retrievable profiles for all five."""
+    missing_results=[]; missing_profiles=[]; missing_followups=[]
+    for ref in reference_races:
+        key=ref.get("key")
+        result=ref.get("result") or {}
+        field=result.get("field") or []
+        top5=[h for h in field if finish_no(h.get("finish")) in (1,2,3,4,5)]
+        places={finish_no(h.get("finish")) for h in top5}
+        if not result.get("top5_complete") or places != {1,2,3,4,5} or len(top5)!=5:
+            missing_results.append(key)
+        for horse in top5:
+            url=horse.get("profile_url")
+            if not url or url not in profiles:
+                missing_profiles.append({"reference":key,"horse":horse.get("horse_name")})
+        follow=ref.get("top5_followup") or []
+        if len(follow)!=5 or {x.get("finish") for x in follow} != {1,2,3,4,5} or any(
+            x.get("followup_status")=="profile_unverified" for x in follow
+        ):
+            missing_followups.append(key)
+    return {"complete":not (missing_results or missing_profiles or missing_followups),
+            "reference_results_missing_top5":missing_results,
+            "top5_profiles_missing":missing_profiles,
+            "followup_records_incomplete":missing_followups}
+
+
 def run_pipeline(card,client,target_date=None):
     race=card["race"]
     track=norm(race.get("track") or "大井")
@@ -726,6 +752,14 @@ def run_pipeline(card,client,target_date=None):
                       "result":results.get(k),"top5_complete":bool(results.get(k) and results[k].get("top5_complete")),
                       "top5_followup":reference_top5.get(k,[])}
                      for k,v in refs.items()]
+    integrity=reference_integrity(reference_races,profiles)
+    for key in integrity["reference_results_missing_top5"]:
+        failures.append({"reference":key,"reason":"公式結果の1〜5着が揃っていない。"})
+    for item in integrity["top5_profiles_missing"]:
+        failures.append({"reference":item["reference"],"horse":item["horse"],
+                         "reason":"上位5頭の公式プロフィールを取得できていない。"})
+    for key in integrity["followup_records_incomplete"]:
+        failures.append({"reference":key,"reason":"上位5頭の次走確認レコードが5頭分揃っていない。"})
     missing=sum(1 for h in table for x in h["past_runs"] if x.get("race") and x["opponent_level"]=="評価材料不足")
     return {"race":race,"source":"NAR公式地方競馬情報サイト",
             "reference_race_count":len(refs),"reference_races_researched":len(results),
@@ -735,9 +769,10 @@ def run_pipeline(card,client,target_date=None):
                                    for k,v in excluded_refs.items()],
             "profile_count":len(profiles),"failures":failures,
             "reference_races":reference_races,"all_runner_table":table,
-            "status":"complete" if not failures and len(results)==len(refs) else "incomplete",
-            "assessment_status":"partial" if missing else "complete","numeric_scores":False,
-            "warning":"中央工程②の定性7段階方式を大井用アダプターで適用。未確認情報は評価材料不足とし数値採点しない。",
+            "reference_integrity":integrity,
+            "status":"complete" if not failures and len(results)==len(refs) and integrity["complete"] else "incomplete",
+            "assessment_status":"partial" if missing or excluded_refs or not integrity["complete"] else "complete","numeric_scores":False,
+            "warning":"地方競馬専用の定性7段階方式。未確認情報は評価材料不足とし数値採点しない。",
             "input_enrichment_warning":card.get("enrichment_warning")}
 
 def render_markdown(r):
@@ -748,7 +783,8 @@ def render_markdown(r):
            f"- 地方対象外参考レース: {r.get('excluded_reference_count',0)}（照合・取得なし）",
            f"- 馬プロフィール取得数: {r['profile_count']} / 取得失敗: {len(r['failures'])}",
            f"- データ取得状態: {r['status']} / 判定材料: {r.get('assessment_status','不明')}",
-           "- 評価方式: 中央工程②の定性7段階方式を大井用に変換。数値採点なし。","",
+           f"- 上位5頭・次走データ整合性: {'完全' if r.get('reference_integrity',{}).get('complete') else '未完了'}",
+           "- 評価方式: 地方競馬専用の定性7段階方式。数値採点なし。","",
            "| 馬番・馬名 | 前走 | 2走前 | 3走前 | 4走前 |","|---|---|---|---|---|"]
     for h in r["all_runner_table"]:
         vals=[]

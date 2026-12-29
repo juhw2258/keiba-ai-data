@@ -336,11 +336,13 @@ class NARClient:
         p=self.cache/(hashlib.sha256(url.encode()).hexdigest()+".html")
         if p.exists():
             html=p.read_text(encoding="utf-8")
+            self._local.last_url=url
         else:
             session=getattr(self._local,"session",None)
             if session is None:
                 session=requests.Session(); session.headers.update(HEADERS); self._local.session=session
             r=session.get(url,timeout=self.timeout); r.raise_for_status(); r.encoding=r.apparent_encoding or "utf-8"
+            self._local.last_url=r.url
             html=r.text
             tmp=p.with_suffix(".tmp"); tmp.write_text(html,encoding="utf-8"); tmp.replace(p)
             time.sleep(self.delay)
@@ -381,6 +383,9 @@ class NARClient:
                 params["k_horsebelong"]=belong
             url=BASE+"/KeibaWeb/DataRoom/RaceHorseList?"+urlencode(params)
             soup=self.soup(url)
+            resolved_url=getattr(self._local,"last_url",url)
+            if "HorseMarkInfo" in resolved_url:
+                return resolved_url
             for tr in soup.find_all("tr"):
                 a=tr.find("a",href=re.compile(r"HorseMarkInfo.*k_lineageLoginCode"))
                 if not a or norm(a.get_text(" ",strip=True))!=name: continue
@@ -561,6 +566,31 @@ class NARClient:
         ordered=sorted(unique.values(),key=lambda x:(x["finish"],norm(x["horse_name"])))
         top_five=[x for x in ordered if 1 <= x["finish"] <= 5]
         return {"url":url,"field":ordered,"top5_complete":len(top_five)>=5}
+
+    def horse_profile(self,url):
+        soup=self.soup(url); hist=[]
+        for table in soup.find_all("table"):
+            header_cells=[]
+            for tr in table.find_all("tr"):
+                ths=tr.find_all("th")
+                if ths:
+                    header_cells=[norm(x.get_text(" ",strip=True)) for x in ths]
+                    if any("着順" in x or "順位" in x for x in header_cells): break
+            finish_idx=next((i for i,x in enumerate(header_cells) if "着順" in x or "順位" in x),None)
+            for tr in table.find_all("tr"):
+                cells=[norm(x.get_text(" ",strip=True)) for x in tr.find_all(["th","td"])]
+                joined=" ".join(cells); d=parse_date(joined)
+                if not d: continue
+                # Official HorseMarkInfo history uses finish at data column 13.
+                finish=(finish_no(cells[13]) if len(cells)>13 else
+                        finish_no(cells[finish_idx]) if finish_idx is not None and finish_idx<len(cells)
+                        else finish_no(joined))
+                result_anchor=tr.find("a",href=re.compile(r"RaceMarkTable"))
+                result_url=urljoin(BASE,result_anchor["href"]) if result_anchor else None
+                hist.append({"date":d.isoformat(),"finish":finish,"raw_cells":cells,
+                             "result_url":result_url})
+        dedup={(x["date"],tuple(x["raw_cells"])):x for x in hist}
+        return {"url":url,"history":list(dedup.values())}
 
 def _is_non_start(run):
     raw=norm(" ".join(run.get("raw_cells",[]))+" "+str(run.get("finish") or ""))

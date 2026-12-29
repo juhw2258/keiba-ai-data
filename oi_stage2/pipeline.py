@@ -549,7 +549,7 @@ class NARClient:
                               "profile_url":self.profile_link(tr),
                               "sex_age":sex_age,"affiliation":affiliation,
                               "horse_number":number,"raw_cells":cells})
-        unique={(x["finish"],norm(x["horse_name")):x for x in field}
+        unique={(x["finish"],norm(x["horse_name"])):x for x in field}
         ordered=sorted(unique.values(),key=lambda x:(x["finish"],norm(x["horse_name"])))
         top_five=[x for x in ordered if 1 <= x["finish"] <= 5]
         return {"url":url,"field":ordered,"top5_complete":len(top_five)>=5}

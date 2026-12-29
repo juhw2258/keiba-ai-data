@@ -531,7 +531,7 @@ class NARClient:
                 name=(cells[name_idx] if name_idx is not None and name_idx<len(cells)
                       else linked_name or next(
                           (x for x in cells[1:] if len(x)>1 and
-                           not re.fullmatch(r"[\\d.:-]+",x)),None))
+                           not re.fullmatch(r"[\d.:-]+",x)),None))
                 if linked_name: name=linked_name
                 if not name or name in header_cells: continue
                 pos=finish_no(cells[pos_idx] if pos_idx<len(cells) else "")

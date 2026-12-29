@@ -327,7 +327,7 @@ def race_result_url(run):
     return f"{BASE}/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode={code}&k_raceDate={d:%Y%%2F%m%%2F%d}&k_raceNo={int(rn)}"
 
 class NARClient:
-    def __init__(self,cache_dir=".cache/oi_stage2",delay=.7,timeout=20):
+    def __init__(self,cache_dir=".cache/oi_stage2",delay=.3,timeout=20):
         self.cache=Path(cache_dir); self.cache.mkdir(parents=True,exist_ok=True)
         self.delay,self.timeout=delay,timeout; self._local=threading.local(); self._cache_lock=threading.Lock()
         self._resolution_cache={}; self._day_race_cache={}
@@ -864,7 +864,7 @@ def main():
     source=p.add_mutually_exclusive_group(required=True)
     source.add_argument("--input",help="出馬表の貼り付けテキストまたはJSON")
     source.add_argument("--rakuten-url",help="楽天競馬の大井出馬表URL")
-    p.add_argument("--json-out",default="oi_stage2_result.json"); p.add_argument("--md-out",default="oi_stage2_result.md"); p.add_argument("--cache-dir",default=".cache/oi_stage2"); p.add_argument("--delay",type=float,default=.7)
+    p.add_argument("--json-out",default="oi_stage2_result.json"); p.add_argument("--md-out",default="oi_stage2_result.md"); p.add_argument("--cache-dir",default=".cache/oi_stage2"); p.add_argument("--delay",type=float,default=.3)
     a=p.parse_args()
     if a.rakuten_url:
         card=fetch_rakuten_card(a.rakuten_url)

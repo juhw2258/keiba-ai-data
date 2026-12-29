@@ -523,7 +523,18 @@ def run_pipeline(card,client,target_date=None):
     results={}; profiles={}; failures=[]
     for k,ref in refs.items():
         url=client.resolve_result_url(ref["run"])
-        if not url: failures.append({"reference":k,"reason":"日付・競馬場・競走番号または公式結果URL不足"}); continue
+        if not url:
+            diagnostic=[]
+            try:
+                diagnostic=[{"race_no":x.get("race_no"),"text":x.get("text"),
+                             "distance":x.get("distance"),"field_size":x.get("field_size")}
+                            for x in client.race_list(ref["run"])]
+            except Exception as e:
+                diagnostic=[{"error":str(e)}]
+            failures.append({"reference":k,
+                             "reason":"日付・競馬場・競走番号または公式結果URL不足",
+                             "race_list_candidates":diagnostic})
+            continue
         try:
             result=client.race_result(url); results[k]=result
             # Stage 2 follow-up evidence requires only the top five finishers.

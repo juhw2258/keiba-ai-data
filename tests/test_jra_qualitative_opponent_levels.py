@@ -139,7 +139,7 @@ class QualitativeTopFiveEvidenceTests(unittest.TestCase):
         }
         result = levels.assess(reference, "Target")
         self.assertEqual(result["level"], "評価材料不足")
-        self.assertEqual(result["evidence_status"], "insufficient_opponent_evidence")
+        self.assertEqual(result["evidence_status"], "insufficient_top_five_followup")
         self.assertEqual(result["top_five_followup"][0]["horse_name"], "Official1")
         self.assertEqual(
             result["top_five_followup"][0]["followup_status"],

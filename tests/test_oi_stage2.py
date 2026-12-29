@@ -109,11 +109,14 @@ class OiStage2Tests(unittest.TestCase):
         from urllib.parse import parse_qs, urlparse
         client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
         html=BeautifulSoup('<table><tr><td>2024</td><td>牡2</td><td>大井</td><td><a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30000000001">転入馬テスト</a></td></tr></table>',"html.parser")
-        client.soup=lambda url: html
-        url=client.horse_profile_url("転入馬テスト","2026-12-01","牡2","大井")
-        self.assertIn("HorseMarkInfo",url)
-        params=parse_qs(urlparse(client._last_profile_search_url).query) if hasattr(client,"_last_profile_search_url") else None
-        self.assertIsNotNone(url)
+        seen=[]
+        client.soup=lambda url: (seen.append(url) or html)
+        profile=client.horse_profile_url("転入馬テスト","2026-12-01","牡2","大井")
+        self.assertIn("HorseMarkInfo",profile)
+        params=parse_qs(urlparse(seen[0]).query)
+        self.assertEqual(params["k_activeCode"],["-1"])
+        self.assertEqual(params["k_horsebelong"],["*"])
+        self.assertEqual(params["k_birthYear"],["2024"])
     def test_pasted_history_extracts_venue_race_and_distance(self):
         runs=_extract_runs("2026/12/01 大井 1R 1600m C3 2着 2026/11/20 浦和 4R 1400m C2 3着")
         self.assertEqual([(x["track"],x["race_no"],x["distance"]) for x in runs],

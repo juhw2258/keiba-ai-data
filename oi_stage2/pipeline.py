@@ -1,5 +1,6 @@
 from __future__ import annotations
-import argparse, csv, hashlib, json, re, time, unicodedata
+import argparse, csv, hashlib, json, re, time, unicodedata, threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
@@ -326,15 +327,21 @@ def race_result_url(run):
 class NARClient:
     def __init__(self,cache_dir=".cache/oi_stage2",delay=.7,timeout=20):
         self.cache=Path(cache_dir); self.cache.mkdir(parents=True,exist_ok=True)
-        self.delay,self.timeout=delay,timeout; self.session=requests.Session(); self.session.headers.update(HEADERS)
-        self._resolution_cache={}
+        self.delay,self.timeout=delay,timeout; self._local=threading.local(); self._cache_lock=threading.Lock()
+        self._resolution_cache={}; self._day_race_cache={}
     def soup(self,url):
         if urlparse(url).netloc not in ("www.keiba.go.jp","keiba.go.jp"): raise ValueError("NAR公式以外のURLは取得しません")
         p=self.cache/(hashlib.sha256(url.encode()).hexdigest()+".html")
-        if p.exists(): html=p.read_text(encoding="utf-8")
+        if p.exists():
+            html=p.read_text(encoding="utf-8")
         else:
-            r=self.session.get(url,timeout=self.timeout); r.raise_for_status(); r.encoding=r.apparent_encoding or "utf-8"
-            html=r.text; p.write_text(html,encoding="utf-8"); time.sleep(self.delay)
+            session=getattr(self._local,"session",None)
+            if session is None:
+                session=requests.Session(); session.headers.update(HEADERS); self._local.session=session
+            r=session.get(url,timeout=self.timeout); r.raise_for_status(); r.encoding=r.apparent_encoding or "utf-8"
+            html=r.text
+            tmp=p.with_suffix(".tmp"); tmp.write_text(html,encoding="utf-8"); tmp.replace(p)
+            time.sleep(self.delay)
         return BeautifulSoup(html,"html.parser")
     def profile_link(self,tr):
         a=tr.find("a",href=re.compile(r"HorseMarkInfo.*k_lineageLoginCode"))
@@ -378,6 +385,10 @@ class NARClient:
                "園田":27,"姫路":28,"高知":31,"佐賀":32}
         code=codes.get(track)
         if not d or not code: return []
+        day_key=(d.isoformat(),track)
+        with self._cache_lock:
+            cached=self._day_race_cache.get(day_key)
+        if cached is not None: return cached
         url=f"{BASE}/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode={code}&k_raceDate={d:%Y%%2F%m%%2F%d}"
         soup=self.soup(url); out=[]
         for tr in soup.find_all("tr"):
@@ -392,6 +403,7 @@ class NARClient:
                 out.append({"url":href,"race_no":int(rn),"text":row_text,
                             "distance":int(dist.group(1)) if dist else None,
                             "field_size":int(nums[-1]) if nums else None})
+        with self._cache_lock: self._day_race_cache[day_key]=out
         return out
 
     def resolve_result_url(self,run):
@@ -543,23 +555,53 @@ def run_pipeline(card,client,target_date=None):
                 if q.get("k_raceNo"): run["race_no"]=int(q["k_raceNo"][0])
     refs=build_reference_index(runners,target_date)
     results={}; profiles={}; failures=[]
+    resolved_urls={}
     for k,ref in refs.items():
         url=client.resolve_result_url(ref["run"])
-        if not url: failures.append({"reference":k,"reason":"日付・競馬場・競走番号または公式結果URL不足"}); continue
-        try:
-            result=client.race_result(url); results[k]=result
-            for h in result["field"]:
-                purl=h.get("profile_url")
-                if not purl:
-                    try:
-                        purl=client.horse_profile_url(h["horse_name"],ref["run"].get("date"),
-                                                     h.get("sex_age"),h.get("affiliation"))
-                        h["profile_url"]=purl
-                    except Exception as e:
-                        failures.append({"horse":h["horse_name"],"reason":"NAR公式馬検索失敗: "+str(e)})
-                if purl and purl not in profiles:
-                    try: profiles[purl]=client.horse_profile(purl)
-                    except Exception as e: failures.append({"horse":h["horse_name"],"url":purl,"reason":str(e)})
+        if url: resolved_urls[k]=url
+        else: failures.append({"reference":k,"reason":"日付・競馬場・競走番号または公式結果URL不足"})
+
+    def fetch_result(item):
+        key,url=item
+        return key,client.race_result(url)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futures=[pool.submit(fetch_result,item) for item in resolved_urls.items()]
+        for future in as_completed(futures):
+            try:
+                key,result=future.result(); results[key]=result
+            except Exception as e:
+                failures.append({"reference_result_error":str(e)})
+
+    profile_jobs={}
+    for key,result in results.items():
+        ref=refs[key]
+        for h in result["field"]:
+            if not h.get("profile_url"):
+                profile_jobs[(key,norm(h.get("horse_name")))]=(h,ref)
+    def find_profile(item):
+        (key,name),(horse,ref)=item
+        url=client.horse_profile_url(horse["horse_name"],ref["run"].get("date"),
+                                    horse.get("sex_age"),horse.get("affiliation"))
+        return key,name,url
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futures=[pool.submit(find_profile,item) for item in profile_jobs.items()]
+        for future in as_completed(futures):
+            try:
+                key,name,url=future.result()
+                horse=next(h for h in results[key]["field"] if norm(h.get("horse_name"))==name)
+                horse["profile_url"]=url
+            except Exception as e:
+                failures.append({"profile_lookup_error":str(e)})
+    profile_urls={h.get("profile_url") for result in results.values()
+                  for h in result["field"] if h.get("profile_url")}
+    def fetch_profile(url): return url,client.horse_profile(url)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futures=[pool.submit(fetch_profile,url) for url in profile_urls]
+        for future in as_completed(futures):
+            try:
+                url,profile=future.result(); profiles[url]=profile
+            except Exception as e:
+                failures.append({"profile_download_error":str(e)})
         except Exception as e: failures.append({"reference":k,"url":url,"reason":str(e)})
     table=[]
     for h in runners:

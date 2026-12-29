@@ -576,20 +576,23 @@ def run_pipeline(card,client,target_date=None):
     for key,result in results.items():
         ref=refs[key]
         for h in result["field"]:
-            if not h.get("profile_url"):
-                profile_jobs[(key,norm(h.get("horse_name")))]=(h,ref)
+            if h.get("profile_url"): continue
+            identity=(norm(h.get("horse_name")),norm(h.get("sex_age")),
+                      norm(h.get("affiliation")))
+            profile_jobs.setdefault(identity,[]).append((h,ref))
     def find_profile(item):
-        (key,name),(horse,ref)=item
+        identity,entries=item
+        horse,ref=entries[0]
         url=client.horse_profile_url(horse["horse_name"],ref["run"].get("date"),
                                     horse.get("sex_age"),horse.get("affiliation"))
-        return key,name,url
+        return identity,url
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures=[pool.submit(find_profile,item) for item in profile_jobs.items()]
         for future in as_completed(futures):
             try:
-                key,name,url=future.result()
-                horse=next(h for h in results[key]["field"] if norm(h.get("horse_name"))==name)
-                horse["profile_url"]=url
+                identity,url=future.result()
+                for horse,ref in profile_jobs[identity]:
+                    horse["profile_url"]=url
             except Exception as e:
                 failures.append({"profile_lookup_error":str(e)})
     profile_urls={h.get("profile_url") for result in results.values()

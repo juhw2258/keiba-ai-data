@@ -32,7 +32,7 @@ def load_request(path):
     race_no = expected.get("race_no")
     if track not in RAKUTEN_TRACK_CODES:
         raise ValueError(f"未対応の競馬場です: {track or '未指定'}")
-    if not re.fullmatch(r"20\\d{2}-\\d{2}-\\d{2}", race_date):
+    if not re.fullmatch(r"20\d{2}-\d{2}-\d{2}", race_date):
         raise ValueError("expected.race_date は YYYY-MM-DD で指定してください")
     try:
         race_no = int(race_no)
@@ -49,7 +49,7 @@ def load_request(path):
     if has_url:
         url = _norm(request["rakuten_url"])
         parsed = urlparse(url)
-        match = re.search(r"/RACEID/(\\d{18})(?:/)?$", parsed.path)
+        match = re.search(r"/RACEID/(\d{18})(?:/)?$", parsed.path)
         if parsed.scheme != "https" or parsed.netloc not in ("keiba.rakuten.co.jp", "www.keiba.rakuten.co.jp") or not match:
             raise ValueError("楽天競馬の18桁RACEID出馬表URLを指定してください")
         race_id = match.group(1)
@@ -76,11 +76,11 @@ def prepare_request(request_path, card_file, github_output):
         Path(card_file).write_text(request["race_card_text"], encoding="utf-8")
         value = str(card_file)
     with Path(github_output).open("a", encoding="utf-8") as output:
-        output.write(f"kind={kind}\\n")
+        output.write(f"kind={kind}\n")
         if kind == "url":
-            output.write(f"url={value}\\n")
+            output.write(f"url={value}\n")
         else:
-            output.write(f"card_file={value}\\n")
+            output.write(f"card_file={value}\n")
 
 
 def validate_result(request_path, result_path, manifest_path):

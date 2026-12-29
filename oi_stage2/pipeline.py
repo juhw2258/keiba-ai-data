@@ -452,11 +452,18 @@ class NARClient:
                 pool=compatible(candidates)
                 scored=[]
                 for item in pool:
-                    text_value=compact(item.get("text",""))
+                    raw_title=norm(item.get("text",""))
+                    # Strip the row's race number and trailing distance /
+                    # field-size columns before comparing titles. Otherwise
+                    # those metadata tokens depress similarity for abbreviated
+                    # titles such as "夢と誇りあるふるさと2歳四五".
+                    raw_title=re.sub(r"^\\s*\\d{1,2}\\s*R\\s*","",raw_title,flags=re.I)
+                    raw_title=re.split(r"\\d{3,4}\\s*(?:m|メートル)",raw_title,flags=re.I)[0]
+                    raw_title=re.sub(r"\\d{1,2}\\s*頭.*$","",raw_title)
+                    text_value=compact(raw_title or item.get("text",""))
                     score=SequenceMatcher(None,needle,text_value).ratio() if needle and text_value else 0
-                    # Candidate row text contains race number/distance/field
-                    # size as well as title; allow a shorter title to match a
-                    # longer official title, but require a clear margin.
+                    # Allow inserted official suffixes while requiring a
+                    # clear best match; never choose an ambiguous same-day race.
                     if needle and needle in text_value: score=1.0
                     scored.append((score,item))
                 scored.sort(key=lambda pair:pair[0],reverse=True)

@@ -658,3 +658,5 @@ def main():
     Path(a.md_out).write_text(render_markdown(result),encoding="utf-8")
     print(json.dumps({"status":result["status"],"runners":len(result["all_runner_table"]),"references":result["reference_race_count"],"researched":result["reference_races_researched"],"profiles":result["profile_count"],"failures":len(result["failures"])},ensure_ascii=False))
 if __name__=="__main__": main()
+
+# Trigger requested Oi 12R Stage 2 execution.

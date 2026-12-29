@@ -115,7 +115,7 @@ class OiStage2Tests(unittest.TestCase):
         self.assertIn("HorseMarkInfo",profile)
         params=parse_qs(urlparse(seen[0]).query)
         self.assertEqual(params["k_activeCode"],["-1"])
-        self.assertEqual(params["k_horsebelong"],["*"])
+        self.assertNotIn("k_horsebelong",params)  # omitted means nationwide on the NAR site
         self.assertEqual(params["k_birthYear"],["2024"])
     def test_pasted_history_extracts_venue_race_and_distance(self):
         runs=_extract_runs("2026/12/01 大井 1R 1600m C3 2着 2026/11/20 浦和 4R 1400m C2 3着")

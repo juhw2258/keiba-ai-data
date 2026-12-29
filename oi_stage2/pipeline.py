@@ -680,6 +680,26 @@ def run_pipeline(card,client,target_date=None):
             except Exception as e:
                 failures.append({"reference_result_error":str(e)})
 
+    # Reuse an official HorseMarkInfo link found for the same exact horse
+    # elsewhere in this race's reference set. NAR result pages do not expose
+    # profile links consistently across every row; searching again for a horse
+    # already identified on another result page wastes several network calls.
+    known_profile_links=defaultdict(set)
+    for result in results.values():
+        for h in result["field"]:
+            if h.get("profile_url"):
+                identity=(norm(h.get("horse_name")),norm(h.get("sex_age")))
+                if all(identity):
+                    known_profile_links[identity].add(h["profile_url"])
+    for result in results.values():
+        for h in result["field"]:
+            if h.get("profile_url"):
+                continue
+            identity=(norm(h.get("horse_name")),norm(h.get("sex_age")))
+            links=known_profile_links.get(identity,set()) if all(identity) else set()
+            if len(links)==1:
+                h["profile_url"]=next(iter(links))
+
     profile_jobs={}
     for key,result in results.items():
         ref=refs[key]

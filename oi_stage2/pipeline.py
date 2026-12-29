@@ -457,9 +457,9 @@ class NARClient:
                     # field-size columns before comparing titles. Otherwise
                     # those metadata tokens depress similarity for abbreviated
                     # titles such as "夢と誇りあるふるさと2歳四五".
-                    raw_title=re.sub(r"^\\s*\\d{1,2}\\s*R\\s*","",raw_title,flags=re.I)
-                    raw_title=re.split(r"\\d{3,4}\\s*(?:m|メートル)",raw_title,flags=re.I)[0]
-                    raw_title=re.sub(r"\\d{1,2}\\s*頭.*$","",raw_title)
+                    raw_title=re.sub(r"^\s*\d{1,2}\\s*R\\s*","",raw_title,flags=re.I)
+                    raw_title=re.split(r"\d{3,4}\s*(?:m|メートル)",raw_title,flags=re.I)[0]
+                    raw_title=re.sub(r"\d{1,2}\s*頭.*$","",raw_title)
                     text_value=compact(raw_title or item.get("text",""))
                     score=SequenceMatcher(None,needle,text_value).ratio() if needle and text_value else 0
                     # Allow inserted official suffixes while requiring a

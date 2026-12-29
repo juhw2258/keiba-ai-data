@@ -58,6 +58,33 @@ class NARLiveSmokeTests(unittest.TestCase):
         self.assertTrue(any(x["opponent_level"]=="評価材料不足" for h in report["all_runner_table"] for x in h["past_runs"] if x["race"] and x["race"].get("finish") is None))
         print("FULL_OI_PIPELINE",report["status"],report["reference_race_count"],report["reference_races_researched"],report["profile_count"],len(report["failures"]))
         print("FULL_OI_FAILURES",report["failures"])
+    def test_resolves_previously_missing_nar_reference_races_across_venues(self):
+        client=NARClient(cache_dir="/tmp/oi-stage2-cross-venue-resolution",delay=0.2,timeout=25)
+        cases=[
+            {"date":"2026-11-02","track":"船橋","distance":1500,
+             "race_name":"船橋デビュー馬限定未勝利選抜2歳"},
+            {"date":"2026-10-29","track":"大井","distance":1200,
+             "race_name":"夢と誇りあるふるさと2歳四五"},
+            {"date":"2026-10-30","track":"大井","distance":1600,
+             "race_name":"駆け抜けろ粋な街中央2歳二三"},
+        ]
+        for run in cases:
+            with self.subTest(run=run):
+                resolved=client.resolve_result_url(run)
+                self.assertTrue(resolved, f"NAR公式開催一覧から一意に解決できない: {run}")
+                result=client.race_result(resolved)
+                self.assertTrue(result["top5_complete"], f"上位5頭の結果不足: {run} -> {resolved}")
+
+    def test_profile_lookup_finds_horse_transferred_from_another_nar_venue(self):
+        client=NARClient(cache_dir="/tmp/oi-stage2-transfer-profile",delay=0.2,timeout=25)
+        # アルレーヴは笠松での出走後に大井へ移籍した実データ。
+        profile_url=client.horse_profile_url("アルレーヴ","2026-10-23","牡2","笠松")
+        self.assertTrue(profile_url, "他場在籍馬のNAR全場検索でプロフィール未取得")
+        profile=client.horse_profile(profile_url)
+        dates={x["date"] for x in profile["history"]}
+        self.assertIn("2026-10-23",dates)
+        self.assertIn("2026-10-08",dates)
+
     def test_official_ooi_result_and_horse_profile(self):
         client=NARClient(cache_dir="/tmp/oi-stage2-live-cache",delay=0.8,timeout=25)
         url=("https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?"

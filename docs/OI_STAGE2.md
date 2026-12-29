@@ -55,3 +55,10 @@ CIでは単体テスト・回帰テストを20周し、NAR公式の実在する�
     python -m unittest discover -s tests -p 'test_oi_stage2.py' -v
     python -m unittest discover -s tests -p 'test_oi_qualitative.py' -v
     python -m compileall -q oi_stage2
+
+## 依頼単位の実行と再利用
+
+- GitHub Actionsでは、1回の依頼につき「対象レースを実行する」ステップを1本だけ通します。push依頼と手動実行の条件を同じステップにまとめ、二重起動を防ぎます。
+- 同じブランチの実行は concurrency group で直列化し、古い依頼が新しい依頼と競合して二重に走らないようにします。
+- NAR公式ページのHTMLキャッシュ（.cache/oi_stage2）をGitHub Actions Cacheで実行間共有します。次のレースで同じ参考レース・プロフィールURLが必要になった場合は保存済みページを再利用し、新規URLだけ取得します。
+- キャッシュは取得元URL単位です。まだ取得していない新しい参考レースのページは初回取得が必要で、キャッシュだけで全レースが即時完了するとは限りません。

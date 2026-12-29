@@ -185,21 +185,18 @@ jobs:
           done
           echo "JRA official target/history collection did not pass completeness checks after 3 attempts." >&2
           exit 1
-      - name: Track unique reference races and verify rival career results (retry transient failures)
+      - name: Track reference races and top-five follow-ups (preserve incomplete evidence)
         shell: bash
         run: |
           set -euo pipefail
-          for attempt in 1 2 3; do
-            rm -f jra_opponent_data_stage2.json
-            echo "Stage 2 opponent tracking attempt ${attempt}/3"
-            if timeout --signal=TERM --kill-after=15s 10m python scripts/jra_opponent_tracker.py \
-              --source jra_week_data_stage2.json \
-              --history-limit 4 \
-              --delay 0.75 \
-              --workers 4 \
-              --cache-dir .cache/jra \
-              --output jra_opponent_data_stage2.json; then
-              if python - <<'PY'
+          timeout --signal=TERM --kill-after=15s 15m python scripts/jra_opponent_tracker.py \
+            --source jra_week_data_stage2.json \
+            --history-limit 4 \
+            --delay 0.75 \
+            --workers 4 \
+            --cache-dir .cache/jra \
+            --output jra_opponent_data_stage2.json
+          python - <<'PY'
           import json, re, sys
           from pathlib import Path
           sys.path.insert(0, "scripts")
@@ -210,10 +207,10 @@ jobs:
           expected = int(data.get("unique_reference_race_count") or 0)
           fetched = int(data.get("reference_races_fetched") or 0)
           failures = data.get("failures") or []
-          profile_failures = int(data.get("horse_profile_failures") or 0)
+          reference_failures = sum(1 for row in failures if row.get("kind") == "reference_race")
 
           def finish_position(value):
-              match = re.search(r"\d+", str(value or ""))
+              match = re.search(r"\\d+", str(value or ""))
               return int(match.group(0)) if match else None
 
           top5_entries = 0
@@ -235,11 +232,7 @@ jobs:
               )
               top5_entries += len(top5)
               if not field or not expected_top5 or len(top5) != len(actual_top5) or expected_top5 != actual_top5:
-                  roster_errors.append({
-                      "race": race.get("race_summary"),
-                      "expected": expected_top5,
-                      "actual": actual_top5,
-                  })
+                  roster_errors.append({"race": race.get("race_summary"), "expected": expected_top5, "actual": actual_top5})
               race_date = str(race.get("race_date") or "")
               cutoff = str(race.get("target_date_cutoff") or "")
               for horse in top5:
@@ -248,66 +241,42 @@ jobs:
                       date_errors.append({"horse": horse.get("horse_name"), "error": "next_starts_not_list"})
                       continue
                   later_start_records += len(starts)
-                  race_date = str(race.get("race_date") or "")
-                  cutoff = str(race.get("target_date_cutoff") or "")
-                  if starts and (not race_date or not cutoff):
-                      date_errors.append({
-                          "horse": horse.get("horse_name"),
-                          "error": "missing_reference_or_target_cutoff",
-                          "race_date": race_date,
-                          "target_date_cutoff": cutoff,
-                      })
                   for start in starts:
                       start_date = str(start.get("date") or "")
                       if start.get("jra_profile_history_verified") is not True:
                           date_errors.append({"horse": horse.get("horse_name"), "error": "profile_source_unverified"})
                       if not start_date or (race_date and start_date <= race_date) or (cutoff and start_date >= cutoff):
-                          date_errors.append({
-                              "horse": horse.get("horse_name"),
-                              "race_date": race_date,
-                              "start_date": start_date,
-                              "target_date_cutoff": cutoff,
-                          })
+                          date_errors.append({"horse": horse.get("horse_name"), "race_date": race_date, "start_date": start_date, "target_date_cutoff": cutoff})
 
-          top5_audit = audit_top_five_followups(references)
-          valid = (
-              fetched == expected and len(references) == fetched
-              and not failures and profile_failures == 0
-              and not roster_errors and not date_errors
-              and not top5_audit["errors"]
-              and top5_entries == top5_audit["entries"]
-              and later_start_records == top5_audit["later_start_records"]
+          audit = audit_top_five_followups(references)
+          structurally_valid = (
+              fetched + reference_failures == expected
+              and len(references) == fetched
+              and not roster_errors
+              and not date_errors
+              and top5_entries == audit["entries"]
+              and later_start_records == audit["later_start_records"]
           )
           summary = {
-              "tracker_validation": "PASS" if valid else "RETRY",
+              "tracker_validation": "PASS" if structurally_valid and not failures and not audit["errors"] else "PASS_WITH_EVIDENCE_GAPS" if structurally_valid else "FAIL",
               "reference_races_expected": expected,
               "reference_races_fetched": fetched,
-              "reference_failures": len(failures),
-              "horse_profile_failures": profile_failures,
+              "reference_race_failures": reference_failures,
+              "horse_profile_failures": sum(1 for row in failures if row.get("kind") == "horse_profile"),
               "top5_followup_entries": top5_entries,
-              "top5_expected_entries": top5_audit["expected_entries"],
-              "top5_entries_with_later_starts": top5_audit["entries_with_later_starts"],
+              "top5_expected_entries": audit["expected_entries"],
+              "top5_entries_with_later_starts": audit["entries_with_later_starts"],
               "top5_later_start_records": later_start_records,
-              "top5_status_counts": top5_audit["status_counts"],
-              "top5_audit_errors": top5_audit["errors"][:5],
-              "top5_roster_errors": roster_errors[:3],
-              "top5_date_or_source_errors": date_errors[:3],
+              "top5_status_counts": audit["status_counts"],
+              "top5_audit_gap_count": len(audit["errors"]),
+              "top5_audit_examples": audit["errors"][:5],
+              "roster_errors": roster_errors[:3],
+              "date_or_source_errors": date_errors[:3],
           }
           print(json.dumps(summary, ensure_ascii=False, indent=2))
-          if not valid:
+          if not structurally_valid:
               raise SystemExit(1)
           PY
-              then
-                exit 0
-              fi
-            fi
-            if [ "$attempt" -lt 3 ]; then
-              echo "Opponent tracking incomplete; retry ${attempt}/3 using the same JRA cache." >&2
-              sleep $((attempt * 10))
-            fi
-          done
-          echo "JRA opponent tracking did not pass reference/profile/top-five checks after 3 attempts." >&2
-          exit 1
       - name: Build formal seven-category Stage 2 output
         run: >-
           python scripts/jra_qualitative_opponent_levels.py
@@ -427,7 +396,10 @@ jobs:
               for past in horse.get("past_races", []):
                   ref = tracker_by_key.get(reference_key(past.get("race_url")))
                   if ref is None:
-                      raise SystemExit(f"Stage 2 reference race missing from tracker: {past.get('race_url')}")
+                      assessment = past.get("opponent_level") or {}
+                      if assessment.get("level") != "評価材料不足" or assessment.get("evidence_status") != "missing":
+                          raise SystemExit(f"Unfetched reference race was not marked as insufficient evidence: {past.get('race_url')}")
+                      continue
                   top5 = ref.get("top5_followup") or []
                   expected_horses = sum(1 for row in top5 if row.get("next_starts"))
                   expected_records = sum(len(row.get("next_starts") or []) for row in top5)

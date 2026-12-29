@@ -1,0 +1,468 @@
+{
+  "race": {
+    "track": "高知",
+    "race_date": "2026-12-29",
+    "race_no": 12,
+    "distance": 1400,
+    "surface": "ダート",
+    "going": "重",
+    "runners": [
+      {
+        "horse_number": 1,
+        "horse_name": "ブラックオレンジ",
+        "past_runs": [
+          {
+            "date": "2026-12-12",
+            "track": "高知",
+            "distance": 1300,
+            "race_name": "Ｃ３－４",
+            "finish": 9,
+            "field_size": 11
+          },
+          {
+            "date": "2026-11-28",
+            "track": "高知",
+            "distance": 1600,
+            "race_name": "Ｃ３－４",
+            "finish": 7,
+            "field_size": 10
+          },
+          {
+            "date": "2026-11-14",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "ユズ特別Ｃ３－４",
+            "finish": 4,
+            "field_size": 11
+          },
+          {
+            "date": "2026-11-01",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "シクラメン特別Ｃ３－１選抜馬",
+            "finish": 10,
+            "field_size": 10
+          }
+        ]
+      },
+      {
+        "horse_number": 2,
+        "horse_name": "グロリアスヒーロー",
+        "past_runs": [
+          {
+            "date": "2026-12-12",
+            "track": "高知",
+            "distance": 1300,
+            "race_name": "Ｃ３－４",
+            "finish": 4,
+            "field_size": 11
+          },
+          {
+            "date": "2026-11-28",
+            "track": "高知",
+            "distance": 1600,
+            "race_name": "Ｃ３－４",
+            "finish": 3,
+            "field_size": 10
+          },
+          {
+            "date": "2026-11-14",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "ユズ特別Ｃ３－４",
+            "finish": 7,
+            "field_size": 11
+          },
+          {
+            "date": "2026-11-01",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "シクラメン特別Ｃ３－１選抜馬",
+            "finish": 4,
+            "field_size": 10
+          }
+        ]
+      },
+      {
+        "horse_number": 3,
+        "horse_name": "ナムラルッコラ",
+        "past_runs": [
+          {
+            "date": "2026-12-13",
+            "track": "高知",
+            "distance": 1300,
+            "race_name": "Ｃ３－２",
+            "finish": 7,
+            "field_size": 9
+          },
+          {
+            "date": "2026-11-29",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ２Ｃ３混合",
+            "finish": 4,
+            "field_size": 12
+          },
+          {
+            "date": "2026-11-14",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "ファイナルレースＣ３－６記者選",
+            "finish": 5,
+            "field_size": 12
+          },
+          {
+            "date": "2026-10-31",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ３－３",
+            "finish": 10,
+            "field_size": 12
+          }
+        ]
+      },
+      {
+        "horse_number": 4,
+        "horse_name": "クールジャーマン",
+        "past_runs": [
+          {
+            "date": "2026-12-13",
+            "track": "高知",
+            "distance": 1300,
+            "race_name": "Ｃ３－２",
+            "finish": 6,
+            "field_size": 9
+          },
+          {
+            "date": "2026-11-29",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ２Ｃ３混合",
+            "finish": 6,
+            "field_size": 12
+          },
+          {
+            "date": "2026-11-15",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ３－２",
+            "finish": 3,
+            "field_size": 11
+          },
+          {
+            "date": "2026-11-01",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "シクラメン特別Ｃ３－１選抜馬",
+            "finish": 9,
+            "field_size": 10
+          }
+        ]
+      },
+      {
+        "horse_number": 5,
+        "horse_name": "サミアド",
+        "past_runs": [
+          {
+            "date": "2026-11-29",
+            "track": "高知",
+            "distance": 1600,
+            "race_name": "Ｃ３－３",
+            "finish": 8,
+            "field_size": 10
+          },
+          {
+            "date": "2026-10-31",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ３－３",
+            "finish": 7,
+            "field_size": 12
+          },
+          {
+            "date": "2026-10-17",
+            "track": "高知",
+            "distance": 1300,
+            "race_name": "Ｃ３－３",
+            "finish": 4,
+            "field_size": 10
+          },
+          {
+            "date": "2026-08-16",
+            "track": "Ｊ新潟",
+            "distance": 2850,
+            "race_name": "障害３歳未勝利",
+            "finish": null,
+            "field_size": 12
+          }
+        ]
+      },
+      {
+        "horse_number": 6,
+        "horse_name": "ライトスリー",
+        "past_runs": [
+          {
+            "date": "2026-12-12",
+            "track": "高知",
+            "distance": 1300,
+            "race_name": "Ｃ３－３",
+            "finish": 9,
+            "field_size": 11
+          },
+          {
+            "date": "2026-11-28",
+            "track": "高知",
+            "distance": 1600,
+            "race_name": "Ｃ３－４",
+            "finish": 4,
+            "field_size": 10
+          },
+          {
+            "date": "2026-11-14",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "ユズ特別Ｃ３－４",
+            "finish": 3,
+            "field_size": 11
+          },
+          {
+            "date": "2026-10-31",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ３－５",
+            "finish": 3,
+            "field_size": 9
+          }
+        ]
+      },
+      {
+        "horse_number": 7,
+        "horse_name": "スマラグドス",
+        "past_runs": [
+          {
+            "date": "2026-12-12",
+            "track": "高知",
+            "distance": 1300,
+            "race_name": "Ｃ３－３",
+            "finish": 5,
+            "field_size": 11
+          },
+          {
+            "date": "2026-11-29",
+            "track": "高知",
+            "distance": 1600,
+            "race_name": "Ｃ３－３",
+            "finish": 5,
+            "field_size": 10
+          },
+          {
+            "date": "2026-11-15",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ３－３",
+            "finish": 11,
+            "field_size": 11
+          },
+          {
+            "date": "2026-10-31",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ３－３",
+            "finish": 11,
+            "field_size": 12
+          }
+        ]
+      },
+      {
+        "horse_number": 8,
+        "horse_name": "フジルバーブ",
+        "past_runs": [
+          {
+            "date": "2026-11-29",
+            "track": "高知",
+            "distance": 1600,
+            "race_name": "タマムラサキ特別Ｃ３－１選抜馬",
+            "finish": 6,
+            "field_size": 8
+          },
+          {
+            "date": "2026-11-14",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "ユズ特別Ｃ３－４",
+            "finish": 2,
+            "field_size": 11
+          },
+          {
+            "date": "2026-06-13",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ３－５",
+            "finish": 4,
+            "field_size": 10
+          },
+          {
+            "date": "2026-05-23",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ３－８",
+            "finish": 2,
+            "field_size": 11
+          }
+        ]
+      },
+      {
+        "horse_number": 9,
+        "horse_name": "ノアプレスリー",
+        "past_runs": [
+          {
+            "date": "2026-12-12",
+            "track": "高知",
+            "distance": 1300,
+            "race_name": "Ｃ３－３",
+            "finish": 6,
+            "field_size": 11
+          },
+          {
+            "date": "2026-11-29",
+            "track": "高知",
+            "distance": 1600,
+            "race_name": "ファイナルレースＣ３－６記者選",
+            "finish": 5,
+            "field_size": 11
+          },
+          {
+            "date": "2026-11-14",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "ファイナルレースＣ３－６記者選",
+            "finish": 8,
+            "field_size": 12
+          },
+          {
+            "date": "2026-10-31",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ３－４",
+            "finish": 6,
+            "field_size": 11
+          }
+        ]
+      },
+      {
+        "horse_number": 10,
+        "horse_name": "リゼレインボー",
+        "past_runs": [
+          {
+            "date": "2026-12-19",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ３－７",
+            "finish": 2,
+            "field_size": 10
+          },
+          {
+            "date": "2026-12-05",
+            "track": "高知",
+            "distance": 1300,
+            "race_name": "Ｃ３－８",
+            "finish": 4,
+            "field_size": 8
+          },
+          {
+            "date": "2026-11-21",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "高知ユナイテッドＳＣ特別Ｃ３",
+            "finish": 5,
+            "field_size": 9
+          },
+          {
+            "date": "2026-11-07",
+            "track": "高知",
+            "distance": 1300,
+            "race_name": "Ｃ３－９",
+            "finish": 5,
+            "field_size": 10
+          }
+        ]
+      },
+      {
+        "horse_number": 11,
+        "horse_name": "ガーデンプランナー",
+        "past_runs": [
+          {
+            "date": "2026-12-12",
+            "track": "高知",
+            "distance": 1300,
+            "race_name": "Ｃ３－４",
+            "finish": 5,
+            "field_size": 11
+          },
+          {
+            "date": "2026-11-28",
+            "track": "高知",
+            "distance": 1600,
+            "race_name": "Ｃ３－４",
+            "finish": 8,
+            "field_size": 10
+          },
+          {
+            "date": "2026-11-14",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "ファイナルレースＣ３－６記者選",
+            "finish": 3,
+            "field_size": 12
+          },
+          {
+            "date": "2026-10-31",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ３－５",
+            "finish": 6,
+            "field_size": 9
+          }
+        ]
+      },
+      {
+        "horse_number": 12,
+        "horse_name": "マカオンドール",
+        "past_runs": [
+          {
+            "date": "2026-11-29",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ２Ｃ３混合",
+            "finish": 10,
+            "field_size": 12
+          },
+          {
+            "date": "2026-11-15",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "ポインセチア特別Ｃ３－１選抜馬",
+            "finish": 7,
+            "field_size": 9
+          },
+          {
+            "date": "2026-10-31",
+            "track": "高知",
+            "distance": 1400,
+            "race_name": "Ｃ３－３",
+            "finish": 2,
+            "field_size": 12
+          },
+          {
+            "date": "2026-10-17",
+            "track": "高知",
+            "distance": 1300,
+            "race_name": "Ｃ３－３",
+            "finish": 8,
+            "field_size": 10
+          }
+        ]
+      }
+    ]
+  }
+}

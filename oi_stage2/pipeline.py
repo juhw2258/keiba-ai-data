@@ -370,8 +370,8 @@ class NARClient:
         # Empty affiliation means nationwide. Avoid repeating the same
         # nationwide lookup with the literal "*" filter: several NAR site
         # versions reject it, and it doubles requests without adding coverage.
-        search_variants=[("-1",str(birth_year)),("-1",""),
-                         ("1",str(birth_year)),("1","")]
+        search_variants=[("-1",str(birth_year),None),("-1","",None),
+                          ("1",str(birth_year),None),("1","",None)]
         for active_code,year_filter,belong in search_variants:
             params={"k_activeCode":active_code,"k_birthYear":year_filter,"k_dataKind":"1",
                     "k_fatherHorse":"","k_fatherHorseCondition":"start","k_flag":"-1",

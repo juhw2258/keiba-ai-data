@@ -1,0 +1,10 @@
+{
+  "request_id": "20261230-oi-2r-immutable-retry",
+  "expected": {
+    "track": "大井",
+    "race_date": "2026-12-30",
+    "race_no": 2,
+    "runner_count": 14
+  },
+  "rakuten_url": "https://keiba.rakuten.co.jp/race_card/list/RACEID/202612302000000002"
+}

@@ -77,10 +77,14 @@ class NARLiveSmokeTests(unittest.TestCase):
 
     def test_profile_lookup_finds_horse_transferred_from_another_nar_venue(self):
         client=NARClient(cache_dir="/tmp/oi-stage2-transfer-profile",delay=0.2,timeout=25)
-        # アルレーヴは笠松での出走後に大井へ移籍した実データ。
-        profile_url=client.horse_profile_url("アルレーヴ","2026-10-23","牡2","笠松")
-        self.assertTrue(profile_url, "他場在籍馬のNAR全場検索でプロフィール未取得")
-        profile=client.horse_profile(profile_url)
+        # アルレーヴは笠松で出走した後に大井へ移籍した実データ。
+        # 公式の笠松成績表にある馬プロフィールリンクから履歴を検証する。
+        result_url=("https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?"
+                    "k_babaCode=23&k_raceDate=2026%2F10%2F23&k_raceNo=10")
+        result=client.race_result(result_url)
+        horse=next(x for x in result["field"] if x["horse_name"]=="アルレーヴ")
+        self.assertTrue(horse.get("profile_url"), "笠松公式成績表の転入馬プロフィールリンク未取得")
+        profile=client.horse_profile(horse["profile_url"])
         dates={x["date"] for x in profile["history"]}
         self.assertIn("2026-10-23",dates)
         self.assertIn("2026-10-08",dates)

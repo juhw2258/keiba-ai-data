@@ -14,6 +14,7 @@ on:
     branches: [feature/oi-stage2-adapter-isolated, feature/nar-stage2-multitrack]
     paths:
       - "oi_stage2/**"
+      - "nar_stage2/**"
       - "tests/test_oi_stage2.py"
       - "tests/test_oi_qualitative.py"
       - "tests/test_oi_nar_live.py"
@@ -65,13 +66,15 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$EVENT_NAME" == "push" ]]; then
-            if [[ -s oi_stage2/request_card.txt ]]; then
+            if [[ -s nar_stage2/request_card.json ]]; then
+              python -m oi_stage2.pipeline --input nar_stage2/request_card.json --json-out nar_stage2_result.json --md-out nar_stage2_result.md
+            elif [[ -s oi_stage2/request_card.txt ]]; then
               python -m oi_stage2.pipeline --input oi_stage2/request_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
             elif [[ -s oi_stage2/request_url.txt ]]; then
               URL="$(tr -d '\r\n ' < oi_stage2/request_url.txt)"
               python -m oi_stage2.pipeline --rakuten-url "$URL" --json-out oi_stage2_result.json --md-out oi_stage2_result.md
             else
-              echo "oi_stage2/request_card.txt または request_url.txt が必要です" >&2
+              echo "nar_stage2/request_card.json、oi_stage2/request_card.txt または request_url.txt が必要です" >&2
               exit 2
             fi
           elif [[ -n "${OI_RAKUTEN_URL//[[:space:]]/}" ]]; then
@@ -87,8 +90,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-oi-stage2]'))
         uses: actions/upload-artifact@v4
         with:
-          name: oi-stage2-race-output-${{ github.run_id }}
+          name: nar-stage2-race-output-${{ github.run_id }}
           path: |
+            nar_stage2_result.json
+            nar_stage2_result.md
             oi_stage2_result.json
             oi_stage2_result.md
           if-no-files-found: error

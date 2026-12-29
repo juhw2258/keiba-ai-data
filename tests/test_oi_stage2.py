@@ -338,4 +338,38 @@ class OiStage2Tests(unittest.TestCase):
                          ["門別馬1","門別馬2","門別馬3","門別馬4","門別馬5"])
         self.assertTrue(all(x["profile_url"] for x in result["field"]))
 
+
+    def test_mombetsu_uses_official_nar_baba_code_36(self):
+        run={"date":"2026-11-12","track":"門別","race_no":7}
+        self.assertIn("k_babaCode=36",race_result_url(run))
+        client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
+        seen=[]
+        client.soup=lambda url: (seen.append(url) or BeautifulSoup(
+            '<table><tr><td><a href="/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=36&k_raceDate=2026%2F11%2F12&k_raceNo=7">7R</a></td></tr></table>',
+            "html.parser"))
+        client.race_list(run)
+        self.assertIn("k_babaCode=36",seen[0])
+
+    def test_horse_profile_url_accepts_nationwide_search_redirect(self):
+        client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
+        profile_url="https://www.keiba.go.jp/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30000000001"
+        def fake_soup(url):
+            client._local.last_url=profile_url
+            return BeautifulSoup("<html><title>地方競馬 データ情報</title></html>","html.parser")
+        client.soup=fake_soup
+        self.assertEqual(client.horse_profile_url("転入馬テスト","2026-12-01"),profile_url)
+
+    def test_horse_profile_uses_header_finish_column_not_time_column(self):
+        headers=["年月日","競馬場","R","競走名","格組","距離","天候","馬場","頭数","枠","馬番","人気","着順","タイム","着差","上3F","馬体重","騎手"]
+        values=["2026/11/12","門別","7","ビアパーティー","C3","1200","雨","稍重","13","8","12","2","2","1:15.9","0.8","39.7","502","小野楓"]
+        html="<table><tr>"+ "".join(f"<th>{x}</th>" for x in headers)+"</tr><tr>"+ "".join(f"<td>{x}</td>" for x in values)+"</tr></table>"
+        client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
+        client.soup=lambda url: BeautifulSoup(html,"html.parser")
+        profile=client.horse_profile("https://www.keiba.go.jp/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30000000001")
+        self.assertEqual(len(profile["history"]),1)
+        self.assertEqual(profile["history"][0]["finish"],2)
+        self.assertEqual(profile["history"][0]["track"],"門別")
+        self.assertEqual(profile["history"][0]["race_no"],7)
+        self.assertEqual(profile["history"][0]["distance"],1200)
+
 if __name__=="__main__": unittest.main()

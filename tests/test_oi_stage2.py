@@ -1,9 +1,25 @@
 import unittest
 from datetime import date
 from bs4 import BeautifulSoup
-from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_key, race_result_url, rakuten_card_url, render_markdown, run_pipeline, main, _result_points)
+from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_key, race_result_url, rakuten_card_url, render_markdown, run_pipeline, main, _result_points, reference_integrity)
 
 class OiStage2Tests(unittest.TestCase):
+    def test_reference_integrity_requires_all_top_five_profiles_and_followups(self):
+        field=[{"finish":i,"horse_name":f"馬{i}","profile_url":f"url{i}"} for i in range(1,6)]
+        follow=[{"finish":i,"horse_name":f"馬{i}","followup_status":"verified"} for i in range(1,6)]
+        ref={"key":"race-1","result":{"top5_complete":True,"field":field},
+             "top5_followup":follow}
+        complete=reference_integrity([ref],{f"url{i}":{"history":[]} for i in range(1,6)})
+        self.assertTrue(complete["complete"])
+        incomplete=reference_integrity([ref],{f"url{i}":{"history":[]} for i in range(1,5)})
+        self.assertFalse(incomplete["complete"])
+        self.assertEqual(len(incomplete["top5_profiles_missing"]),1)
+        broken=dict(ref)
+        broken["top5_followup"]=follow[:4]
+        incomplete_followup=reference_integrity([broken],{f"url{i}":{"history":[]} for i in range(1,6)})
+        self.assertFalse(incomplete_followup["complete"])
+        self.assertEqual(incomplete_followup["followup_records_incomplete"],["race-1"])
+
     def test_rakuten_url_uses_eighteen_digit_race_id(self):
         self.assertEqual(rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":1,"race_id_prefix":"20151403"}),
                          "https://keiba.rakuten.co.jp/race_card/list/RACEID/202612282015140301")

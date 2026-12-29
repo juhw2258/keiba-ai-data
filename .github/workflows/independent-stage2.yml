@@ -212,7 +212,7 @@ jobs:
           reference_failures = sum(1 for row in failures if row.get("kind") == "reference_race")
 
           def finish_position(value):
-              match = re.search(r"\\d+", str(value or ""))
+              match = re.search(r"\d+", str(value or ""))
               return int(match.group(0)) if match else None
 
           top5_entries = 0

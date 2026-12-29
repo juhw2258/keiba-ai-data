@@ -429,7 +429,7 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         self.assertNotIn("https://jra.test/horse/16", jobs)
 
 
-    def test_reference_followup_keeps_all_actual_starts_without_eight_start_cap(self):
+    def test_reference_followup_is_capped_at_eight_actual_starts(self):
         history = [
             {"race_summary": "2026年10月18日 京都 2歳未勝利", "result_summary": "1着", "race_result_url": "reference"},
             {"race_summary": "2026年10月25日 京都 2歳未勝利", "result_summary": "取消", "race_result_url": "scratch"},
@@ -447,8 +447,8 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         prior, subsequent = split_reference_horse_history(
             history, date(2026, 10, 18), date(2026, 12, 20)
         )
-        self.assertEqual([row["race_result_url"] for row in subsequent], expected)
-        self.assertEqual(len(subsequent), 10)
+        self.assertEqual([row["race_result_url"] for row in subsequent], expected[:8])
+        self.assertEqual(len(subsequent), 8)
         self.assertTrue(all(row.get("jra_profile_history_verified") is True for row in subsequent))
 
 

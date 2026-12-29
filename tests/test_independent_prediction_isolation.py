@@ -46,7 +46,7 @@ class IndependentPredictionIsolationTests(unittest.TestCase):
         self.assertIn("点数、平均値、最高値、順位、数値ランキングは作らない", spec)
         self.assertIn("過去対戦レベルの数値・順位・平均・最高は能力点に一切反映しない", spec)
 
-    def test_independent_stage2_workflow_has_repeatable_trigger_retry_and_top_five_guards(self):
+    def test_independent_stage2_workflow_has_repeatable_trigger_and_bounded_top_five_tracking(self):
         workflow = (ROOT / ".github" / "workflows" / "independent-stage2.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("data/stage2_requests/*.json", workflow)
@@ -54,9 +54,12 @@ class IndependentPredictionIsolationTests(unittest.TestCase):
         self.assertIn("REQUEST_FILE", workflow)
         self.assertNotIn('Path("data/stage2_request.json")', workflow)
         self.assertIn("request_id", workflow)
-        self.assertIn("for attempt in 1 2 3", workflow)
+        self.assertIn("for attempt in 1 2 3", workflow)  # target/history collection retry
         self.assertIn("timeout-minutes: 40", workflow)
-        self.assertIn("timeout --signal=TERM --kill-after=15s 10m", workflow)
+        self.assertIn("Track reference races and top-five follow-ups", workflow)
+        self.assertIn("timeout --signal=TERM --kill-after=15s 15m", workflow)
+        self.assertNotIn("timeout --signal=TERM --kill-after=15s 10m", workflow)
+        self.assertIn("PASS_WITH_EVIDENCE_GAPS", workflow)
         self.assertIn("actions/cache/restore@v4", workflow)
         self.assertIn("actions/cache/save@v4", workflow)
         self.assertIn("if: always() && steps.jra-cache-restore.outcome == 'success' && steps.jra-cache-restore.outputs.cache-hit != 'true'", workflow)

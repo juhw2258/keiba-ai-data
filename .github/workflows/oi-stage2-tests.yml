@@ -72,17 +72,7 @@ jobs:
               if [[ "$URL" =~ ^(20[0-9]{2}-[0-9]{2}-[0-9]{2})#([0-9]{1,2})$ ]]; then
                 export OI_RACE_DATE="${BASH_REMATCH[1]}"
                 export OI_RACE_NO="${BASH_REMATCH[2]}"
-                URL="$(python - <<'PY'
-import os
-from oi_stage2.pipeline import fetch_rakuten_day_race_urls
-date=os.environ["OI_RACE_DATE"]
-race_no=int(os.environ["OI_RACE_NO"])
-urls=fetch_rakuten_day_race_urls(date, "大井")
-if race_no not in urls:
-    raise SystemExit(f"指定日の大井{race_no}Rが楽天競馬公式一覧にありません: {date}")
-print(urls[race_no])
-PY
-)"
+                URL="$(python -c 'import os; from oi_stage2.pipeline import fetch_rakuten_day_race_urls; d=os.environ["OI_RACE_DATE"]; n=int(os.environ["OI_RACE_NO"]); u=fetch_rakuten_day_race_urls(d, "大井"); print(u[n] if n in u else (_ for _ in ()).throw(SystemExit(f"大井{n}Rが公式一覧にありません: {d}")) )')"
               fi
               python -m oi_stage2.pipeline --rakuten-url "$URL" --json-out oi_stage2_result.json --md-out oi_stage2_result.md
             else

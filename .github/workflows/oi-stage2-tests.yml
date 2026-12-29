@@ -35,11 +35,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -s oi_stage2/request_url.txt ]]; then
+          if [[ -s oi_stage2/request_card.txt ]]; then
+            python -m oi_stage2.pipeline --input oi_stage2/request_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
+          elif [[ -s oi_stage2/request_url.txt ]]; then
             URL="$(tr -d '\r\n ' < oi_stage2/request_url.txt)"
             python -m oi_stage2.pipeline --rakuten-url "$URL" --json-out oi_stage2_result.json --md-out oi_stage2_result.md
-          elif [[ -s oi_stage2/request_card.txt ]]; then
-            python -m oi_stage2.pipeline --input oi_stage2/request_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
           else
             echo "oi_stage2/request_url.txt または request_card.txt が必要です" >&2
             exit 2

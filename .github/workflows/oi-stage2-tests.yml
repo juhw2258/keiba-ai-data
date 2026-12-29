@@ -1,4 +1,4 @@
-name: Oi Stage 2 tests and race execution
+name: NAR Stage 2 tests and race execution
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +11,7 @@ on:
         required: false
         type: string
   push:
-    branches: [feature/oi-stage2-adapter-isolated]
+    branches: [feature/oi-stage2-adapter-isolated, feature/nar-stage2-multitrack]
     paths:
       - "oi_stage2/**"
       - "tests/test_oi_stage2.py"

@@ -49,7 +49,10 @@ class IndependentPredictionIsolationTests(unittest.TestCase):
     def test_independent_stage2_workflow_has_repeatable_trigger_retry_and_top_five_guards(self):
         workflow = (ROOT / ".github" / "workflows" / "independent-stage2.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn("data/stage2_request.json", workflow)
+        self.assertIn("data/stage2_requests/*.json", workflow)
+        self.assertIn("diff-filter=A", workflow)
+        self.assertIn("REQUEST_FILE", workflow)
+        self.assertNotIn('Path("data/stage2_request.json")', workflow)
         self.assertIn("request_id", workflow)
         self.assertIn("for attempt in 1 2 3", workflow)
         self.assertIn("timeout-minutes: 40", workflow)

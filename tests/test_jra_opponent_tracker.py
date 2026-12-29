@@ -415,17 +415,18 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         self.assertEqual(audit["non_start_records"], 1)
         self.assertEqual(audit["errors"], [])
 
-    def test_profile_jobs_cover_every_reference_field_runner_and_deduplicate_profiles(self):
+    def test_profile_jobs_cover_top_five_and_deduplicate_profiles(self):
         runners = [
-            {"horse_name": f"Horse{i}", "horse_profile_url": f"https://jra.test/horse/{i}"}
+            {"horse_name": f"Horse{i}", "finish": str(i), "horse_profile_url": f"https://jra.test/horse/{i}"}
             for i in range(1, 17)
         ]
         jobs = build_reference_profile_jobs([
             {"runners": runners},
-            {"runners": [runners[0], {"horse_name": "No profile"}]},
+            {"runners": [runners[0], {"horse_name": "No profile", "finish": "16"}]},
         ])
-        self.assertEqual(len(jobs), 16)
+        self.assertEqual(len(jobs), 5)
         self.assertEqual(jobs["https://jra.test/horse/1"][1], "Horse1")
+        self.assertNotIn("https://jra.test/horse/16", jobs)
 
 
     def test_reference_followup_keeps_all_actual_starts_without_eight_start_cap(self):

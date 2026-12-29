@@ -51,6 +51,12 @@ jobs:
           echo "path=\${request_files[0]}" >> "$GITHUB_OUTPUT"
           echo "REQUEST_FILE=\${request_files[0]}" >> "$GITHUB_ENV"
 
+      - name: Run Stage 2 preflight tests
+        run: |
+          python -m compileall -q oi_stage2
+          python -m unittest discover -s tests -p 'test_oi_stage2.py' -q
+          python -m unittest discover -s tests -p 'test_oi_qualitative.py' -q
+
       - name: Validate and prepare immutable request
         id: prepare
         run: |

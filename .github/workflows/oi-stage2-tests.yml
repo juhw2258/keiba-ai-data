@@ -13,7 +13,7 @@ permissions:
 
 # Each request commit gets its own run. Never cancel another race or share a mutable input.
 concurrency:
-  group: nar-stage2-request-\${{ github.run_id }}
+  group: nar-stage2-request-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -43,13 +43,13 @@ jobs:
             git diff-tree --no-commit-id --name-only --diff-filter=A -r "$GITHUB_SHA" \
               | grep -E '^nar_stage2/requests/[^/]+\.json$' || true
           )
-          if [[ "\${#request_files[@]}" -ne 1 ]]; then
-            echo "このコミットで新規追加されたレース依頼JSONが1件ではありません: \${#request_files[@]}" >&2
-            printf '%s\n' "\${request_files[@]}" >&2
+          if [[ "${#request_files[@]}" -ne 1 ]]; then
+            echo "このコミットで新規追加されたレース依頼JSONが1件ではありません: ${#request_files[@]}" >&2
+            printf '%s\n' "${request_files[@]}" >&2
             exit 2
           fi
-          echo "path=\${request_files[0]}" >> "$GITHUB_OUTPUT"
-          echo "REQUEST_FILE=\${request_files[0]}" >> "$GITHUB_ENV"
+          echo "path=${request_files[0]}" >> "$GITHUB_OUTPUT"
+          echo "REQUEST_FILE=${request_files[0]}" >> "$GITHUB_ENV"
 
       - name: Run Stage 2 preflight tests
         run: |
@@ -66,9 +66,9 @@ jobs:
 
       - name: Execute only the requested race
         env:
-          REQUEST_KIND: \${{ steps.prepare.outputs.kind }}
-          REQUEST_URL: \${{ steps.prepare.outputs.url }}
-          REQUEST_CARD_FILE: \${{ steps.prepare.outputs.card_file }}
+          REQUEST_KIND: ${{ steps.prepare.outputs.kind }}
+          REQUEST_URL: ${{ steps.prepare.outputs.url }}
+          REQUEST_CARD_FILE: ${{ steps.prepare.outputs.card_file }}
         shell: bash
         run: |
           set -euo pipefail
@@ -95,9 +95,9 @@ jobs:
       - name: Upload verified Stage 2 result
         uses: actions/upload-artifact@v4
         with:
-          name: nar-stage2-\${{ github.run_id }}-\${{ github.sha }}
+          name: nar-stage2-${{ github.run_id }}-${{ github.sha }}
           path: |
-            \${{ steps.request_file.outputs.path }}
+            ${{ steps.request_file.outputs.path }}
             nar_stage2_result.json
             nar_stage2_result.md
             nar_stage2_manifest.json

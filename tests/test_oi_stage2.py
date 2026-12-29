@@ -1,6 +1,10 @@
 import unittest
+import json
+import tempfile
+from pathlib import Path
 from datetime import date
 from bs4 import BeautifulSoup
+from oi_stage2.request import load_request, validate_result
 from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index, grade_reference, parse_pasted_card, race_key, race_result_url, rakuten_card_url, render_markdown, run_pipeline, main, _result_points, reference_integrity)
 
 class OiStage2Tests(unittest.TestCase):
@@ -263,12 +267,60 @@ class OiStage2Tests(unittest.TestCase):
         self.assertIn("プロフィール等未確認2頭",out["coverage"])
 
 
-    def test_pipeline_rejects_non_oi_racecards(self):
+    def test_pipeline_accepts_all_supported_nar_racecards(self):
         class NeverCalled:
-            def resolve_result_url(self,run): raise AssertionError("must reject before data access")
+            def resolve_result_url(self,run): raise AssertionError("no past runs should require lookup")
         card={"race":{"track":"川崎","runners":[]}}
-        with self.assertRaisesRegex(ValueError,"大井専用"):
-            run_pipeline(card,NeverCalled())
+        result=run_pipeline(card,NeverCalled())
+        self.assertEqual(result["race"]["track"],"川崎")
+        self.assertEqual(result["status"],"complete")
+
+    def test_immutable_request_rejects_url_for_another_race(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"request.json"
+            path.write_text(json.dumps({
+                "request_id":"oi-2r",
+                "expected":{"track":"大井","race_date":"2026-12-30","race_no":2},
+                "rakuten_url":"https://keiba.rakuten.co.jp/race_card/list/RACEID/202612302000000001"
+            }),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"競走番号"):
+                load_request(path)
+
+    def test_immutable_request_accepts_exact_race_and_writes_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"request.json"
+            path.write_text(json.dumps({
+                "request_id":"oi-2r",
+                "expected":{"track":"大井","race_date":"2026-12-30","race_no":2,"runner_count":14},
+                "rakuten_url":"https://keiba.rakuten.co.jp/race_card/list/RACEID/202612302000000002"
+            }),encoding="utf-8")
+            runners=[{"horse_number":n,"horse_name":f"馬{n}"} for n in range(1,15)]
+            result={"race":{"track":"大井","race_date":"2026-12-30","race_no":2,
+                            "runners":runners,"source_url":"https://example.test/card"},
+                    "status":"complete","assessment_status":"complete"}
+            result_path=Path(tmp)/"result.json"
+            manifest_path=Path(tmp)/"manifest.json"
+            result_path.write_text(json.dumps(result),encoding="utf-8")
+            manifest=validate_result(path,result_path,manifest_path)
+            self.assertEqual(manifest["actual"]["race_no"],2)
+            self.assertEqual(manifest["runner_count"],14)
+            self.assertTrue(manifest_path.exists())
+
+    def test_immutable_request_rejects_result_with_wrong_race_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"request.json"
+            path.write_text(json.dumps({
+                "request_id":"oi-2r",
+                "expected":{"track":"大井","race_date":"2026-12-30","race_no":2},
+                "rakuten_url":"https://keiba.rakuten.co.jp/race_card/list/RACEID/202612302000000002"
+            }),encoding="utf-8")
+            result_path=Path(tmp)/"result.json"
+            result_path.write_text(json.dumps({
+                "race":{"track":"高知","race_date":"2026-12-29","race_no":12,
+                        "runners":[{"horse_number":1,"horse_name":"別レース馬"}]}
+            }),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"対象レース不一致"):
+                validate_result(path,result_path,Path(tmp)/"manifest.json")
 
 
     def test_official_dnf_is_counted_as_a_real_poor_result(self):

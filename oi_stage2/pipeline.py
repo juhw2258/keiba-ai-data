@@ -638,10 +638,10 @@ def reference_integrity(reference_races, profiles):
 
 def run_pipeline(card,client,target_date=None):
     race=card["race"]
-    track=norm(race.get("track") or "大井")
-    if track not in ("大井","大井競馬"):
-        raise ValueError("大井専用の工程②です。他競馬場の出馬表は処理しません")
-    race["track"]="大井"
+    track=norm(race.get("track") or "")
+    if track not in NAR_TRACKS:
+        raise ValueError(f"NAR対応競馬場を指定してください: {track or '未指定'}")
+    race["track"]=track
     runners=race["runners"]
     # Resolve missing race IDs before deduplication so linked and unlinked
     # copies of the same reference race collapse into one research task.
@@ -839,7 +839,7 @@ def render_markdown(r):
     return "\n".join(lines)
 
 def main():
-    p=argparse.ArgumentParser(description="大井専用 工程② 過去対戦レベル")
+    p=argparse.ArgumentParser(description="地方競馬共通 工程② 過去対戦レベル")
     source=p.add_mutually_exclusive_group(required=True)
     source.add_argument("--input",help="出馬表の貼り付けテキストまたはJSON")
     source.add_argument("--rakuten-url",help="楽天競馬の大井出馬表URL")

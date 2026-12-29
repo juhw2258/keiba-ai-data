@@ -21,63 +21,63 @@ on:
       - ".github/workflows/oi-stage2-tests.yml"
 permissions:
   contents: read
+concurrency:
+  group: oi-stage2-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Restore NAR reference-page cache
+        id: nar-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/oi_stage2
+          key: nar-pages-${{ runner.os }}-oi-stage2-${{ hashFiles('oi_stage2/*.py') }}-${{ github.run_id }}
+          restore-keys: |
+            nar-pages-${{ runner.os }}-oi-stage2-${{ hashFiles('oi_stage2/*.py') }}-
+            nar-pages-${{ runner.os }}-oi-stage2-
       - run: python -m pip install -r requirements.txt
-      - name: Execute committed Oi race request
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-oi-stage2]')
+      - name: Run isolated Oi regression checks
+        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[run-oi-stage2]')
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -s oi_stage2/request_card.txt ]]; then
-            python -m oi_stage2.pipeline --input oi_stage2/request_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
-          elif [[ -s oi_stage2/request_url.txt ]]; then
-            URL="$(tr -d '\r\n ' < oi_stage2/request_url.txt)"
-            python -m oi_stage2.pipeline --rakuten-url "$URL" --json-out oi_stage2_result.json --md-out oi_stage2_result.md
-          else
-            echo "oi_stage2/request_url.txt または request_card.txt が必要です" >&2
-            exit 2
-          fi
-      - name: Compile Oi Stage 2 code
-        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[run-oi-stage2]')
-        run: python -m compileall -q oi_stage2
-      - name: Repeat isolated Oi regression suite 20 times
-        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[run-oi-stage2]')
-        shell: bash
-        run: |
-          set -euo pipefail
+          python -m compileall -q oi_stage2
           for iteration in $(seq 1 20); do
             echo "Oi Stage 2 regression pass ${iteration}/20"
             python -m unittest discover -s tests -p 'test_oi_stage2.py' -q
             python -m unittest discover -s tests -p 'test_oi_qualitative.py' -q
           done
-      - name: Verify official NAR live pages
-        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[run-oi-stage2]')
+          OI_LIVE_TEST=1 python -m unittest discover -s tests -p 'test_oi_nar_live.py' -v
+      - name: Execute exactly one requested Oi race
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-oi-stage2]'))
         env:
-          OI_LIVE_TEST: "1"
-        run: python -m unittest discover -s tests -p 'test_oi_nar_live.py' -v
-      - name: Execute requested Oi race card
-        if: github.event_name == 'workflow_dispatch'
-        env:
+          EVENT_NAME: ${{ github.event_name }}
           OI_RACE_CARD_TEXT: ${{ inputs.race_card_text }}
           OI_RAKUTEN_URL: ${{ inputs.rakuten_url }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -n "${OI_RAKUTEN_URL//[[:space:]]/}" ]]; then
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            if [[ -s oi_stage2/request_card.txt ]]; then
+              python -m oi_stage2.pipeline --input oi_stage2/request_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
+            elif [[ -s oi_stage2/request_url.txt ]]; then
+              URL="$(tr -d '\r\n ' < oi_stage2/request_url.txt)"
+              python -m oi_stage2.pipeline --rakuten-url "$URL" --json-out oi_stage2_result.json --md-out oi_stage2_result.md
+            else
+              echo "oi_stage2/request_card.txt または request_url.txt が必要です" >&2
+              exit 2
+            fi
+          elif [[ -n "${OI_RAKUTEN_URL//[[:space:]]/}" ]]; then
             python -m oi_stage2.pipeline --rakuten-url "$OI_RAKUTEN_URL" --json-out oi_stage2_result.json --md-out oi_stage2_result.md
           elif [[ -n "${OI_RACE_CARD_TEXT//[[:space:]]/}" ]]; then
-            python - <<'PY'
-          import os
-          from pathlib import Path
-          Path("oi_card.txt").write_text(os.environ["OI_RACE_CARD_TEXT"], encoding="utf-8")
-          PY
+            printf '%s' "$OI_RACE_CARD_TEXT" > oi_card.txt
             python -m oi_stage2.pipeline --input oi_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
           else
             echo "race_card_text または rakuten_url のどちらかが必要です" >&2
@@ -87,9 +87,15 @@ jobs:
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-oi-stage2]'))
         uses: actions/upload-artifact@v4
         with:
-          name: oi-stage2-race-output
+          name: oi-stage2-race-output-${{ github.run_id }}
           path: |
             oi_stage2_result.json
             oi_stage2_result.md
           if-no-files-found: error
           retention-days: 14
+      - name: Save NAR reference-page cache
+        if: always() && steps.nar-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/oi_stage2
+          key: ${{ steps.nar-cache.outputs.cache-primary-key }}

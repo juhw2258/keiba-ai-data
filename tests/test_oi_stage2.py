@@ -5,8 +5,12 @@ from oi_stage2.pipeline import (NARClient, _extract_runs, build_reference_index,
 
 class OiStage2Tests(unittest.TestCase):
     def test_reference_integrity_requires_all_top_five_profiles_and_followups(self):
-        field=[{"finish":i,"horse_name":f"馬{i}","profile_url":f"url{i}"} for i in range(1,6)]
-        follow=[{"finish":i,"horse_name":f"馬{i}","followup_status":"verified"} for i in range(1,6)]
+        # Official dead-heats can skip a placing (e.g. 1, 1, 3, 4, 5).
+        places=[1,1,3,4,5]
+        field=[{"finish":place,"horse_name":f"馬{i}","profile_url":f"url{i}"}
+               for i,place in enumerate(places,1)]
+        follow=[{"finish":place,"horse_name":f"馬{i}","followup_status":"verified"}
+                for i,place in enumerate(places,1)]
         ref={"key":"race-1","result":{"top5_complete":True,"field":field},
              "top5_followup":follow}
         complete=reference_integrity([ref],{f"url{i}":{"history":[]} for i in range(1,6)})

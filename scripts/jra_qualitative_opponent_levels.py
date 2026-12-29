@@ -361,10 +361,13 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
         if finish_position(row.get("finish")) in (1, 2, 3, 4, 5)
     ]
     top_five_complete = (
-        len(top_five_summary) == len(expected_top_five)
-        and all(
-            row.get("followup_status") in {"verified", "no_later_start_in_profile_history"}
-            for row in top_five_summary
+        "top5_followup" not in reference
+        or (
+            len(top_five_summary) == len(expected_top_five)
+            and all(
+                row.get("followup_status") in {"verified", "no_later_start_in_profile_history"}
+                for row in top_five_summary
+            )
         )
     )
     for followup in followup_rows:
@@ -398,14 +401,7 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
     strong = sum(x[1] for x in rival_evidence)
     ordinary = sum(x[2] for x in rival_evidence)
     verified_rivals = sum(bool(verified_prior_results(h) or verified_results(h)) for h in rivals)
-    minimum_verified_rivals = min(
-        4,
-        sum(
-            1 for row in expected_top_five
-            if normalized_name(row.get("horse_name")) != target
-        ),
-    )
-    if minimum_verified_rivals == 0 or verified_rivals < minimum_verified_rivals:
+    if verified_rivals == 0:
         return {
             "level": "評価材料不足",
             "reason": "上位5頭の追跡結果を含め、相手実績の確認件数が判定に必要な最低数へ達していない。",

@@ -319,12 +319,12 @@ def race_result_url(run):
     track=norm(run.get("track"))
     # NAR k_babaCode lookup. Unsupported/unknown venue labels fail closed
     # instead of constructing a possibly incorrect result URL.
-    codes={"帯広":3,"門別":6,"盛岡":10,"水沢":11,"浦和":18,"船橋":19,
+    codes={"帯広":3,"門別":36,"盛岡":10,"水沢":11,"浦和":18,"船橋":19,
            "大井":20,"川崎":21,"金沢":22,"笠松":23,"名古屋":24,
            "園田":27,"姫路":28,"高知":31,"佐賀":32}
     code=codes.get(track)
     if not d or not rn or not code: return None
-    return f"{BASE}/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode={code}&k_raceDate={d:%Y%%2F%m%%2F%d}&k_raceNo={int(rn)}"
+    return f"{BASE}/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode={code:02d}&k_raceDate={d:%Y%%2F%m%%2F%d}&k_raceNo={int(rn)}"
 
 class NARClient:
     def __init__(self,cache_dir=".cache/oi_stage2",delay=.3,timeout=20):
@@ -334,9 +334,10 @@ class NARClient:
     def soup(self,url):
         if urlparse(url).netloc not in ("www.keiba.go.jp","keiba.go.jp"): raise ValueError("NAR公式以外のURLは取得しません")
         p=self.cache/(hashlib.sha256(url.encode()).hexdigest()+".html")
-        if p.exists():
+        url_sidecar=p.with_suffix(".url")
+        if p.exists() and (url_sidecar.exists() or "/DataRoom/RaceHorseList?" not in url):
             html=p.read_text(encoding="utf-8")
-            self._local.last_url=url
+            self._local.last_url=url_sidecar.read_text(encoding="utf-8").strip() if url_sidecar.exists() else url
         else:
             session=getattr(self._local,"session",None)
             if session is None:
@@ -345,6 +346,8 @@ class NARClient:
             self._local.last_url=r.url
             html=r.text
             tmp=p.with_suffix(".tmp"); tmp.write_text(html,encoding="utf-8"); tmp.replace(p)
+            url_tmp=url_sidecar.with_suffix(".url.tmp")
+            url_tmp.write_text(r.url,encoding="utf-8"); url_tmp.replace(url_sidecar)
             time.sleep(self.delay)
         return BeautifulSoup(html,"html.parser")
     def profile_link(self,tr):
@@ -407,7 +410,7 @@ class NARClient:
         return candidates[0]["url"] if len(candidates)==1 else None
     def race_list(self,run):
         d=parse_date(run.get("date")); track=norm(run.get("track"))
-        codes={"帯広":3,"門別":6,"盛岡":10,"水沢":11,"浦和":18,"船橋":19,
+        codes={"帯広":3,"門別":36,"盛岡":10,"水沢":11,"浦和":18,"船橋":19,
                "大井":20,"川崎":21,"金沢":22,"笠松":23,"名古屋":24,
                "園田":27,"姫路":28,"高知":31,"佐賀":32}
         code=codes.get(track)
@@ -416,7 +419,7 @@ class NARClient:
         with self._cache_lock:
             cached=self._day_race_cache.get(day_key)
         if cached is not None: return cached
-        url=f"{BASE}/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode={code}&k_raceDate={d:%Y%%2F%m%%2F%d}"
+        url=f"{BASE}/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode={code:02d}&k_raceDate={d:%Y%%2F%m%%2F%d}"
         soup=self.soup(url); out=[]
         for tr in soup.find_all("tr"):
             row_text=norm(tr.get_text(" ",strip=True))
@@ -582,13 +585,19 @@ class NARClient:
                 joined=" ".join(cells); d=parse_date(joined)
                 if not d: continue
                 # Official HorseMarkInfo history uses finish at data column 13.
-                finish=(finish_no(cells[13]) if len(cells)>13 else
-                        finish_no(cells[finish_idx]) if finish_idx is not None and finish_idx<len(cells)
-                        else finish_no(joined))
-                result_anchor=tr.find("a",href=re.compile(r"RaceMarkTable"))
+                # Prefer the actual header index. In the nationwide profile
+                # table, finish is column 12 (zero-based); column 13 is the time.
+                finish=(finish_no(cells[finish_idx]) if finish_idx is not None and finish_idx<len(cells)
+                        else finish_no(cells[12]) if len(cells)>12 else finish_no(joined))
+                track=cells[1] if len(cells)>1 else None
+                race_no=finish_no(cells[2]) if len(cells)>2 else None
+                race_name=cells[3] if len(cells)>3 else None
+                distance=finish_no(cells[5]) if len(cells)>5 else None
+                result_anchor=tr.find("a",href=re.compile(r"RaceMarkTable|S_RaceMarkTable"))
                 result_url=urljoin(BASE,result_anchor["href"]) if result_anchor else None
                 hist.append({"date":d.isoformat(),"finish":finish,"raw_cells":cells,
-                             "result_url":result_url})
+                             "track":track,"race_no":race_no,"race_name":race_name,
+                             "distance":distance,"result_url":result_url})
         dedup={(x["date"],tuple(x["raw_cells"])):x for x in hist}
         return {"url":url,"history":list(dedup.values())}
 

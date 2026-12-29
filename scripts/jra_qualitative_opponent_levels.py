@@ -356,6 +356,17 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
         or (finish_position(row.get("finish")), normalized_name(row.get("horse_name"))) in official_top_five_ids
     ]
     followup_reason = top_five_followup_reason(top_five_summary)
+    expected_top_five = [
+        row for row in (reference.get("field") or [])
+        if finish_position(row.get("finish")) in (1, 2, 3, 4, 5)
+    ]
+    top_five_complete = (
+        len(top_five_summary) == len(expected_top_five)
+        and all(
+            row.get("followup_status") in {"verified", "no_later_start_in_profile_history"}
+            for row in top_five_summary
+        )
+    )
     for followup in followup_rows:
         name = normalized_name(followup.get("horse_name"))
         matches = [row for row in field if normalized_name(row.get("horse_name")) == name]
@@ -372,16 +383,25 @@ def assess(reference: dict | None, target_horse_name: object = None) -> dict:
             "followup_analysis": followup_reason,
         }
     subject = matched[0]
+    if not top_five_complete:
+        return {
+            "level": "評価材料不足",
+            "reason": "参考レース上位5頭の次走以降実績が全頭分そろっていないため、対戦レベルを確定しない。",
+            "evidence_status": "insufficient_top_five_followup",
+            "subject_finish": finish_position(subject.get("finish")),
+            "top_five_followup": top_five_summary,
+            "followup_analysis": followup_reason,
+        }
     rivals = [h for h in field if normalized_name(h.get("horse_name")) != target]
     rival_evidence = [opponent_achievement(h) for h in rivals]
     elite = sum(x[0] for x in rival_evidence)
     strong = sum(x[1] for x in rival_evidence)
     ordinary = sum(x[2] for x in rival_evidence)
     verified_rivals = sum(bool(verified_prior_results(h) or verified_results(h)) for h in rivals)
-    if verified_rivals == 0:
+    if verified_rivals < min(4, len(rivals)):
         return {
             "level": "評価材料不足",
-            "reason": "対象馬以外の相手について、過去実績または確認済み次走実績が取得できていない。",
+            "reason": "上位5頭の追跡結果を含め、相手実績の確認件数が判定に必要な最低数へ達していない。",
             "evidence_status": "insufficient_opponent_evidence",
             "subject_finish": finish_position(subject.get("finish")),
             "top_five_followup": top_five_summary,

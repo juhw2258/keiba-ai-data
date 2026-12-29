@@ -25,7 +25,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: independent-stage2-${{ github.ref }}
+  # Each immutable race request has its own run; race-specific artifacts are
+  # published independently and commits are rebased before push.
+  group: independent-stage2-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:

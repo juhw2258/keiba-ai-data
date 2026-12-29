@@ -518,7 +518,10 @@ def run_pipeline(card,client,target_date=None):
         if not url: failures.append({"reference":k,"reason":"日付・競馬場・競走番号または公式結果URL不足"}); continue
         try:
             result=client.race_result(url); results[k]=result
-            for h in result["field"]:
+            # Stage 2 follow-up evidence requires only the top five finishers.
+            # Resolving every horse in every reference field causes hundreds of
+            # unnecessary NAR profile requests and can stall a live race run.
+            for h in result["field"][:5]:
                 purl=h.get("profile_url")
                 if not purl:
                     try:

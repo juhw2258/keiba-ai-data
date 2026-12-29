@@ -401,11 +401,17 @@ class NARClient:
                 q=parse_qs(urlparse(href).query)
                 rn=(q.get("k_raceNo") or [None])[0]
                 if not rn: continue
-                dist=re.search(r"(\d{3,4})\s*m",row_text,re.I)
-                nums=re.findall(r"(?<!\d)(\d{1,2})(?!\d)",row_text)
+                normalized_row=row_text.replace(",","").replace("，","")
+                dist=re.search(r"(\d{3,4})\s*(?:m|メートル)",normalized_row,re.I)
+                field=re.search(r"(\d{1,2})\s*頭",row_text)
+                if not field:
+                    nums=re.findall(r"(?<!\d)(\d{1,2})(?!\d)",normalized_row)
+                    field_value=int(nums[-1]) if nums else None
+                else:
+                    field_value=int(field.group(1))
                 out.append({"url":href,"race_no":int(rn),"text":row_text,
                             "distance":int(dist.group(1)) if dist else None,
-                            "field_size":int(nums[-1]) if nums else None})
+                            "field_size":field_value})
         with self._cache_lock: self._day_race_cache[day_key]=out
         return out
 
@@ -419,7 +425,7 @@ class NARClient:
         # Match in descending order of certainty. Race names in third-party
         # cards can omit suffixes such as "中央区賞" or differ in spacing,
         # while the official NAR day list still identifies the same race.
-        compact=lambda value: re.sub(r"[\\s　・･,，.。:：()（）「」『』【】\[\]_-]+","",norm(value)).lower()
+        compact=lambda value: re.sub(r"[\s　・･,，.。:：()（）「」『』【】\[\]_-]+","",norm(value)).lower()
         def compatible(items):
             narrowed=list(items)
             if distance:

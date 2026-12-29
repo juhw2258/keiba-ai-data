@@ -671,7 +671,7 @@ def run_pipeline(card,client,target_date=None):
     def fetch_result(item):
         key,url=item
         return key,client.race_result(url)
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=8) as pool:
         futures=[pool.submit(fetch_result,item) for item in resolved_urls.items()]
         for future in as_completed(futures):
             try:
@@ -693,7 +693,7 @@ def run_pipeline(card,client,target_date=None):
         url=client.horse_profile_url(horse["horse_name"],ref["run"].get("date"),
                                     horse.get("sex_age"),horse.get("affiliation"))
         return identity,url
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=8) as pool:
         futures=[pool.submit(find_profile,item) for item in profile_jobs.items()]
         for future in as_completed(futures):
             try:
@@ -705,7 +705,7 @@ def run_pipeline(card,client,target_date=None):
     profile_urls={h.get("profile_url") for result in results.values()
                   for h in result["field"] if h.get("profile_url")}
     def fetch_profile(url): return url,client.horse_profile(url)
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=8) as pool:
         futures=[pool.submit(fetch_profile,url) for url in profile_urls]
         for future in as_completed(futures):
             try:

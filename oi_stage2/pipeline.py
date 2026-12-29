@@ -516,6 +516,14 @@ class NARClient:
                         and any("着順" in x or "順位" in x for x in candidate)):
                     header_cells=candidate
                     break
+            has_profile_rows=any(
+                tr.find("a",href=re.compile(r"HorseMarkInfo.*k_lineageLoginCode"))
+                for tr in rows
+            )
+            # Ignore unrelated summary/statistics tables. Without this guard,
+            # cells such as "着別回数 / 1着 / 2着" can be misread as runners.
+            if not header_cells and not has_profile_rows:
+                continue
             pos_idx=next((i for i,x in enumerate(header_cells)
                           if "着順" in x or "順位" in x),0)
             name_idx=next((i for i,x in enumerate(header_cells) if "馬名" in x),None)

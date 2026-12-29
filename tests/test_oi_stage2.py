@@ -289,4 +289,37 @@ class OiStage2Tests(unittest.TestCase):
         self.assertTrue(all(url.endswith(f"2026122820151403{n:02d}") for n,url in enumerate(urls,1)))
         self.assertIsNone(rakuten_card_url({"race_date":"2026-12-28","track":"大井","race_no":2}))
 
+
+    def test_pipeline_reuses_unique_profile_link_across_reference_races(self):
+        class FakeClient:
+            def __init__(self):
+                self.lookups=[]
+            def resolve_result_url(self,run): return run.get("result_url")
+            def race_result(self,url):
+                common_url=("https://www.keiba.go.jp/KeibaWeb/DataRoom/HorseMarkInfo?"
+                            "k_lineageLoginCode=30000000009")
+                field=[]
+                for i,name in enumerate(("対象馬","共有馬","相手C","相手D","相手E"),1):
+                    field.append({"finish":i,"horse_name":name,
+                                  "profile_url":common_url if name=="共有馬" and "raceNo=1" in url else None,
+                                  "sex_age":"牡5","affiliation":"大井"})
+                return {"field":field,"top5_complete":True}
+            def horse_profile_url(self,name,race_date,sex_age,affiliation):
+                self.lookups.append(name)
+                return "https://www.keiba.go.jp/KeibaWeb/DataRoom/HorseMarkInfo?horse="+name
+            def horse_profile(self,url):
+                return {"history":[{"date":"2026-11-20","finish":2,
+                                    "raw_cells":["2026/11/20","大井","1","C1"]}]}
+        client=FakeClient()
+        card={"race":{"track":"大井","race_date":"2026-12-01","runners":[
+            {"horse_number":1,"horse_name":"対象馬","past_runs":[
+                {"date":"2026-11-01","track":"大井","race_no":1,"race_name":"C2",
+                 "result_url":"https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?raceNo=1"},
+                {"date":"2026-11-02","track":"大井","race_no":2,"race_name":"C2",
+                 "result_url":"https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?raceNo=2"}]}]}}
+        result=run_pipeline(card,client,date(2026,12,1))
+        self.assertNotIn("共有馬",client.lookups)
+        self.assertEqual(result["profile_count"],5)
+        self.assertEqual(len(result["reference_races"]),2)
+
 if __name__=="__main__": unittest.main()

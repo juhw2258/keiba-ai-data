@@ -609,22 +609,23 @@ def grade_reference(ref,race,profiles):
     return {"grade":grade,"score":score,"coverage":coverage,"coverage_complete":coverage_complete,"evidence":evidence}
 
 def reference_integrity(reference_races, profiles):
-    """Require official 1st-5th results and retrievable profiles for all five."""
+    """Require five or more official top-five finishers and every matching profile."""
     missing_results=[]; missing_profiles=[]; missing_followups=[]
     for ref in reference_races:
         key=ref.get("key")
         result=ref.get("result") or {}
         field=result.get("field") or []
         top5=[h for h in field if finish_no(h.get("finish")) in (1,2,3,4,5)]
-        places={finish_no(h.get("finish")) for h in top5}
-        if not result.get("top5_complete") or places != {1,2,3,4,5} or len(top5)!=5:
+        names={norm(h.get("horse_name")) for h in top5 if norm(h.get("horse_name"))}
+        if not result.get("top5_complete") or len(top5)<5 or len(names)!=len(top5):
             missing_results.append(key)
         for horse in top5:
             url=horse.get("profile_url")
             if not url or url not in profiles:
                 missing_profiles.append({"reference":key,"horse":horse.get("horse_name")})
         follow=ref.get("top5_followup") or []
-        if len(follow)!=5 or {x.get("finish") for x in follow} != {1,2,3,4,5} or any(
+        follow_names={norm(x.get("horse_name")) for x in follow if norm(x.get("horse_name"))}
+        if len(follow)!=len(top5) or follow_names!=names or any(
             x.get("followup_status")=="profile_unverified" for x in follow
         ):
             missing_followups.append(key)
@@ -632,6 +633,7 @@ def reference_integrity(reference_races, profiles):
             "reference_results_missing_top5":missing_results,
             "top5_profiles_missing":missing_profiles,
             "followup_records_incomplete":missing_followups}
+
 
 
 def run_pipeline(card,client,target_date=None):

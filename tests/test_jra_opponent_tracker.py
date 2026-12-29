@@ -310,7 +310,7 @@ class OpponentTrackerDateCutoffTests(unittest.TestCase):
         )
         self.assertEqual(
             [row["race_result_url"] for row in prior],
-            ["prior1", "prior2", "prior3", "prior4", "prior5"],
+            ["prior1", "prior2", "prior3", "prior4"],
         )
         self.assertEqual(
             [row["race_result_url"] for row in subsequent],

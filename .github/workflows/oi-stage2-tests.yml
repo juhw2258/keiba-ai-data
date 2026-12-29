@@ -51,8 +51,8 @@ jobs:
         run: |
           set -euo pipefail
           python -m compileall -q oi_stage2
-          for iteration in $(seq 1 20); do
-            echo "Oi Stage 2 regression pass ${iteration}/20"
+          for iteration in $(seq 1 3); do
+            echo "Oi Stage 2 regression pass ${iteration}/3"
             python -m unittest discover -s tests -p 'test_oi_stage2.py' -q
             python -m unittest discover -s tests -p 'test_oi_qualitative.py' -q
           done

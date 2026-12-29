@@ -1,4 +1,5 @@
 import os
+import re
 import unittest
 import requests
 from bs4 import BeautifulSoup

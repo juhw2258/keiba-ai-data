@@ -505,61 +505,54 @@ class NARClient:
     def race_result(self,url):
         soup=self.soup(url); field=[]
         for table in soup.find_all("table"):
+            rows=table.find_all("tr")
             header_cells=[]
-            for tr in table.find_all("tr"):
-                ths=tr.find_all("th")
-                if ths:
-                    header_cells=[norm(x.get_text(" ",strip=True)) for x in ths]
-                    if any("馬名" in x for x in header_cells) and any("着順" in x for x in header_cells):
-                        break
-            pos_idx=next((i for i,x in enumerate(header_cells) if "着順" in x),0)
+            # NAR result tables differ by venue: some use <th>, others <td>
+            # for their heading row. Detect both instead of requiring <th>.
+            for tr in rows:
+                candidate=[norm(x.get_text(" ",strip=True))
+                           for x in tr.find_all(["th","td"],recursive=False)]
+                if (any("馬名" in x for x in candidate)
+                        and any("着順" in x or "順位" in x for x in candidate)):
+                    header_cells=candidate
+                    break
+            pos_idx=next((i for i,x in enumerate(header_cells)
+                          if "着順" in x or "順位" in x),0)
             name_idx=next((i for i,x in enumerate(header_cells) if "馬名" in x),None)
-            for tr in table.find_all("tr"):
-                cells=[norm(x.get_text(" ",strip=True)) for x in tr.find_all(["th","td"])]
-                if len(cells)<5: continue
-                pos=finish_no(cells[pos_idx] if pos_idx<len(cells) else cells[0])
-                if pos is None or not 1<=pos<=30: continue
-                name=(cells[name_idx] if name_idx is not None and name_idx<len(cells) else
-                      next((x for x in cells[1:] if len(x)>1 and not re.fullmatch(r"[\d.:-]+",x)),None))
-                if name and name not in header_cells:
-                    field.append({"finish":pos,"horse_name":name,"profile_url":self.profile_link(tr),
-                                  "sex_age":cells[5] if len(cells)>5 else None,
-                                  "affiliation":cells[4] if len(cells)>4 else None,
-                                  "horse_number":cells[2] if len(cells)>2 else None,
-                                  "raw_cells":cells})
-        # Preserve dead-heat finishers; the official first-five evidence set
-        # may contain more than five horses when placings are tied.
-        unique={(x["finish"],norm(x["horse_name"])):x for x in field}
+            number_idx=next((i for i,x in enumerate(header_cells) if "馬番" in x),None)
+            age_idx=next((i for i,x in enumerate(header_cells) if "性齢" in x or "性別" in x),None)
+            affiliation_idx=next((i for i,x in enumerate(header_cells) if "所属" in x),None)
+            for tr in rows:
+                cells=[norm(x.get_text(" ",strip=True))
+                       for x in tr.find_all(["th","td"],recursive=False)]
+                if len(cells)<2: continue
+                profile_anchor=tr.find("a",href=re.compile(r"HorseMarkInfo.*k_lineageLoginCode"))
+                linked_name=norm(profile_anchor.get_text(" ",strip=True)) if profile_anchor else ""
+                name=(cells[name_idx] if name_idx is not None and name_idx<len(cells)
+                      else linked_name or next(
+                          (x for x in cells[1:] if len(x)>1 and
+                           not re.fullmatch(r"[\\d.:-]+",x)),None))
+                if linked_name: name=linked_name
+                if not name or name in header_cells: continue
+                pos=finish_no(cells[pos_idx] if pos_idx<len(cells) else "")
+                if pos is None or not 1<=pos<=30:
+                    pos=next((finish_no(x) for x in cells[:4]
+                              if finish_no(x) is not None and 1<=finish_no(x)<=30),None)
+                if pos is None: continue
+                number=(cells[number_idx] if number_idx is not None and number_idx<len(cells)
+                        else cells[2] if len(cells)>2 else None)
+                sex_age=(cells[age_idx] if age_idx is not None and age_idx<len(cells)
+                         else cells[5] if len(cells)>5 else None)
+                affiliation=(cells[affiliation_idx] if affiliation_idx is not None and affiliation_idx<len(cells)
+                             else cells[4] if len(cells)>4 else None)
+                field.append({"finish":pos,"horse_name":name,
+                              "profile_url":self.profile_link(tr),
+                              "sex_age":sex_age,"affiliation":affiliation,
+                              "horse_number":number,"raw_cells":cells})
+        unique={(x["finish"],norm(x["horse_name")):x for x in field}
         ordered=sorted(unique.values(),key=lambda x:(x["finish"],norm(x["horse_name"])))
         top_five=[x for x in ordered if 1 <= x["finish"] <= 5]
         return {"url":url,"field":ordered,"top5_complete":len(top_five)>=5}
-    def horse_profile(self,url):
-        soup=self.soup(url); hist=[]
-        for table in soup.find_all("table"):
-            header_cells=[]
-            for tr in table.find_all("tr"):
-                ths=tr.find_all("th")
-                if ths:
-                    header_cells=[norm(x.get_text(" ",strip=True)) for x in ths]
-                    if any("着順" in x or "順位" in x for x in header_cells): break
-            finish_idx=next((i for i,x in enumerate(header_cells) if "着順" in x or "順位" in x),None)
-            for tr in table.find_all("tr"):
-                cells=[norm(x.get_text(" ",strip=True)) for x in tr.find_all(["th","td"])]
-                joined=" ".join(cells); d=parse_date(joined)
-                if not d: continue
-                # NAR horse-history table: when its responsive header is absent,
-                # observed official row layout places 着順 at zero-based column 13.
-                # The official HorseMarkInfo history table has a stable data-row
-                # layout: date, venue, R, race title, class, distance, ...,
-                # field size, frame, horse number, popularity, finish, time.
-                # Header cells may be merged/reordered in responsive HTML, so
-                # use the verified data column (index 13) before header fallback.
-                finish=(finish_no(cells[13]) if len(cells)>13 else
-                        finish_no(cells[finish_idx]) if finish_idx is not None and finish_idx<len(cells)
-                        else finish_no(joined))
-                hist.append({"date":d.isoformat(),"finish":finish,"raw_cells":cells})
-        dedup={(x["date"],tuple(x["raw_cells"])):x for x in hist}
-        return {"url":url,"history":list(dedup.values())}
 
 def _is_non_start(run):
     raw=norm(" ".join(run.get("raw_cells",[]))+" "+str(run.get("finish") or ""))

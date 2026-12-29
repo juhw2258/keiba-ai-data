@@ -552,7 +552,8 @@ def run_pipeline(card,client,target_date=None):
                           "coverage":"過去走データなし"})
         table.append({"horse_number":h["horse_number"],"horse_name":h["horse_name"],"past_runs":cells})
     reference_races=[{"key":k,"run":v["run"],"appearances":v["appearances"],
-                      "result":results.get(k),"top5_complete":bool(results.get(k) and results[k].get("top5_complete"))}
+                      "result":results.get(k),"top5_complete":bool(results.get(k) and results[k].get("top5_complete")),
+                      "grade":grade_reference(v,results.get(k),profiles)}
                      for k,v in refs.items()]
     missing=sum(1 for h in table for x in h["past_runs"] if x.get("race") and x["opponent_level"]=="評価材料不足")
     return {"race":race,"source":"NAR公式地方競馬情報サイト",
@@ -576,20 +577,30 @@ def render_markdown(r):
     for h in r["all_runner_table"]:
         vals=[]
         for x in h["past_runs"]:
-            run=x["race"]
+            run=x.get("race")
             vals.append(f"{x['opponent_level']}（{run.get('date') or '日付不明'} {run.get('race_name') or run.get('distance') or '競走名不明'} / {str(run.get('finish'))+'着' if run and run.get('finish') else '着順不明'}）" if run else "評価材料不足")
         lines.append(f"| {h['horse_number']} {h['horse_name']} | "+" | ".join(vals)+" |")
     lines += ["","## 全頭・各過去走の個別根拠"]
     for h in r["all_runner_table"]:
         lines += ["",f"### {h['horse_number']} {h['horse_name']}"]
-        for x in h["past_runs"]:
+        for idx,x in enumerate(h["past_runs"]):
             run=x.get("race"); a=x.get("assessment") or {}
             if not run: continue
-            lines.append(f"- {('前走','2走前','3走前','4走前')[x['past']-1]} {run.get('date') or '日付不明'} {run.get('track') or '競馬場不明'} {run.get('race_name') or run.get('distance') or '競走名不明'}：**{x['opponent_level']}**。{a.get('reason','根拠未確認')}")
+            past_no=x.get("past",idx+1)
+            lines.append(f"- {('前走','2走前','3走前','4走前')[past_no-1]} {run.get('date') or '日付不明'} {run.get('track') or '競馬場不明'} {run.get('race_name') or run.get('distance') or '競走名不明'}：**{x['opponent_level']}**。{a.get('reason','根拠未確認')}")
             for ev in a.get("top5_followup",[]):
                 next_text=(f"{ev.get('next_start_date')} {ev.get('next_start_race_name')} {ev.get('next_start_finish') or '着順未確認'}着"
                            if ev.get("followup_status")=="verified" else ev.get("followup_status","次走未確認"))
                 lines.append(f"  - 上位{ev.get('finish')}着 {ev.get('horse_name')}：{next_text}")
+    lines += ["","## 参考レース上位1〜5着馬の後続成績"]
+    for ref in r.get("reference_races",[]):
+        run=ref.get("run") or {}; grade=ref.get("grade") or {}
+        lines.append(f"- {run.get('date') or '日付不明'} {run.get('track') or '競馬場不明'} {run.get('race_name') or run.get('distance') or '競走名不明'}：**{grade.get('grade','評価材料不足')}**。後続成績 {grade.get('coverage','未確認')}")
+        for ev in grade.get("evidence",[]):
+            later=ev.get("later_results") or []
+            latest=later[0] if later else None
+            detail=(f"{latest.get('date')} {latest.get('finish') or '着順未確認'}着" if latest else "次走未確認")
+            lines.append(f"  - {ev.get('finish')}着 {ev.get('horse_name')}：{detail}")
     lines += ["","## 取得失敗・未解決"]
     if r["failures"]: lines += [f"- {x}" for x in r["failures"][:50]]
     else: lines.append("- なし")

@@ -605,7 +605,6 @@ def run_pipeline(card,client,target_date=None):
                 url,profile=future.result(); profiles[url]=profile
             except Exception as e:
                 failures.append({"profile_download_error":str(e)})
-        except Exception as e: failures.append({"reference":k,"url":url,"reason":str(e)})
     table=[]
     for h in runners:
         cells=[]

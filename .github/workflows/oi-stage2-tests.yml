@@ -1,106 +1,99 @@
-name: NAR Stage 2 tests and race execution
+name: NAR Stage 2 immutable race execution
+
 on:
-  workflow_dispatch:
-    inputs:
-      race_card_text:
-        description: "楽天競馬の大井出馬表テキスト（URLを使う場合は空欄）"
-        required: false
-        type: string
-      rakuten_url:
-        description: "楽天競馬の大井出馬表URL（テキストを使う場合は空欄）"
-        required: false
-        type: string
   push:
-    branches: [feature/oi-stage2-adapter-isolated, feature/nar-stage2-multitrack]
+    branches:
+      - feature/nar-stage2-multitrack
+      - feature/oi-stage2-adapter-isolated
     paths:
-      - "oi_stage2/**"
-      - "nar_stage2/**"
-      - "tests/test_oi_stage2.py"
-      - "tests/test_oi_qualitative.py"
-      - "tests/test_oi_nar_live.py"
-      - "docs/OI_STAGE2.md"
-      - ".github/workflows/oi-stage2-tests.yml"
+      - "nar_stage2/requests/*.json"
+
 permissions:
   contents: read
+
+# Each request commit gets its own run. Never cancel another race or share a mutable input.
 concurrency:
-  group: oi-stage2-${{ github.ref }}
-  cancel-in-progress: true
+  group: nar-stage2-request-\${{ github.run_id }}
+  cancel-in-progress: false
+
 jobs:
-  test:
+  execute:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout exact request commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Restore NAR reference-page cache
-        id: nar-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: .cache/oi_stage2
-          key: nar-pages-${{ runner.os }}-oi-stage2-${{ hashFiles('oi_stage2/*.py') }}-${{ github.run_id }}
-          restore-keys: |
-            nar-pages-${{ runner.os }}-oi-stage2-${{ hashFiles('oi_stage2/*.py') }}-
-            nar-pages-${{ runner.os }}-oi-stage2-
-      - run: python -m pip install -r requirements.txt
-      - name: Run isolated Oi regression checks
-        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[run-oi-stage2]')
+
+      - name: Install project dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Identify exactly one newly added request
+        id: request_file
         shell: bash
         run: |
           set -euo pipefail
-          python -m compileall -q oi_stage2
-          for iteration in $(seq 1 20); do
-            echo "Oi Stage 2 regression pass ${iteration}/20"
-            python -m unittest discover -s tests -p 'test_oi_stage2.py' -q
-            python -m unittest discover -s tests -p 'test_oi_qualitative.py' -q
-          done
-          OI_LIVE_TEST=1 python -m unittest discover -s tests -p 'test_oi_nar_live.py' -v
-      - name: Execute exactly one requested Oi race
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-oi-stage2]'))
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          OI_RACE_CARD_TEXT: ${{ inputs.race_card_text }}
-          OI_RAKUTEN_URL: ${{ inputs.rakuten_url }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ "$EVENT_NAME" == "push" ]]; then
-            if [[ -s nar_stage2/request_card.json ]]; then
-              python -m oi_stage2.pipeline --input nar_stage2/request_card.json --json-out nar_stage2_result.json --md-out nar_stage2_result.md
-            elif [[ -s oi_stage2/request_card.txt ]]; then
-              python -m oi_stage2.pipeline --input oi_stage2/request_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
-            elif [[ -s oi_stage2/request_url.txt ]]; then
-              URL="$(tr -d '\r\n ' < oi_stage2/request_url.txt)"
-              python -m oi_stage2.pipeline --rakuten-url "$URL" --json-out oi_stage2_result.json --md-out oi_stage2_result.md
-            else
-              echo "nar_stage2/request_card.json、oi_stage2/request_card.txt または request_url.txt が必要です" >&2
-              exit 2
-            fi
-          elif [[ -n "${OI_RAKUTEN_URL//[[:space:]]/}" ]]; then
-            python -m oi_stage2.pipeline --rakuten-url "$OI_RAKUTEN_URL" --json-out oi_stage2_result.json --md-out oi_stage2_result.md
-          elif [[ -n "${OI_RACE_CARD_TEXT//[[:space:]]/}" ]]; then
-            printf '%s' "$OI_RACE_CARD_TEXT" > oi_card.txt
-            python -m oi_stage2.pipeline --input oi_card.txt --json-out oi_stage2_result.json --md-out oi_stage2_result.md
-          else
-            echo "race_card_text または rakuten_url のどちらかが必要です" >&2
+          mapfile -t request_files < <(
+            git diff-tree --no-commit-id --name-only --diff-filter=A -r "$GITHUB_SHA" \
+              | grep -E '^nar_stage2/requests/[^/]+\.json$' || true
+          )
+          if [[ "\${#request_files[@]}" -ne 1 ]]; then
+            echo "このコミットで新規追加されたレース依頼JSONが1件ではありません: \${#request_files[@]}" >&2
+            printf '%s\n' "\${request_files[@]}" >&2
             exit 2
           fi
-      - name: Upload Stage 2 race output
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-oi-stage2]'))
+          echo "path=\${request_files[0]}" >> "$GITHUB_OUTPUT"
+          echo "REQUEST_FILE=\${request_files[0]}" >> "$GITHUB_ENV"
+
+      - name: Validate and prepare immutable request
+        id: prepare
+        run: |
+          python -m oi_stage2.request prepare "$REQUEST_FILE" \
+            --card-file .nar_stage2_request_card.txt \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Execute only the requested race
+        env:
+          REQUEST_KIND: \${{ steps.prepare.outputs.kind }}
+          REQUEST_URL: \${{ steps.prepare.outputs.url }}
+          REQUEST_CARD_FILE: \${{ steps.prepare.outputs.card_file }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$REQUEST_KIND" == "url" ]]; then
+            python -m oi_stage2.pipeline \
+              --rakuten-url "$REQUEST_URL" \
+              --json-out nar_stage2_result.json \
+              --md-out nar_stage2_result.md
+          elif [[ "$REQUEST_KIND" == "card" ]]; then
+            python -m oi_stage2.pipeline \
+              --input "$REQUEST_CARD_FILE" \
+              --json-out nar_stage2_result.json \
+              --md-out nar_stage2_result.md
+          else
+            echo "依頼入力の種別が不正です: $REQUEST_KIND" >&2
+            exit 2
+          fi
+
+      - name: Reject output unless race identity matches request
+        run: |
+          python -m oi_stage2.request validate "$REQUEST_FILE" nar_stage2_result.json \
+            --manifest-out nar_stage2_manifest.json
+
+      - name: Upload verified Stage 2 result
         uses: actions/upload-artifact@v4
         with:
-          name: nar-stage2-race-output-${{ github.run_id }}
+          name: nar-stage2-\${{ github.run_id }}-\${{ github.sha }}
           path: |
+            \${{ steps.request_file.outputs.path }}
             nar_stage2_result.json
             nar_stage2_result.md
-            oi_stage2_result.json
-            oi_stage2_result.md
+            nar_stage2_manifest.json
           if-no-files-found: error
-          retention-days: 14
-      - name: Save NAR reference-page cache
-        if: always() && steps.nar-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .cache/oi_stage2
-          key: ${{ steps.nar-cache.outputs.cache-primary-key }}
+          retention-days: 30

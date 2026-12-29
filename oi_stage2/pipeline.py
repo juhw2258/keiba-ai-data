@@ -363,12 +363,20 @@ class NARClient:
         # to transferred horses. Retry the all-venue register with relaxed
         # filters before declaring a transfer horse missing.
         candidates_by_url={}
-        for active_code,year_filter in (("-1",str(birth_year)),("1",str(birth_year)),
-                                        ("-1",""),("1","")):
+        # An omitted affiliation filter is the official NAR site's nationwide
+        # search. Some site versions reject the literal "*" even though the UI
+        # labels that option as 全国, so try both forms before giving up.
+        search_variants=[(active,year,belong) for active,year in
+                         (("-1",str(birth_year)),("1",str(birth_year)),
+                          ("-1",""),("1",""))
+                         for belong in ("", "*")]
+        for active_code,year_filter,belong in search_variants:
             params={"k_activeCode":active_code,"k_birthYear":year_filter,"k_dataKind":"1",
                     "k_fatherHorse":"","k_fatherHorseCondition":"start","k_flag":"-1",
-                    "k_horseName":name,"k_horseNameCondition":"start","k_horsebelong":"*",
+                    "k_horseName":name,"k_horseNameCondition":"start",
                     "k_motherHorse":"","k_motherHorseCondition":"start","k_pageNum":"1"}
+            if belong:
+                params["k_horsebelong"]=belong
             url=BASE+"/KeibaWeb/DataRoom/RaceHorseList?"+urlencode(params)
             soup=self.soup(url)
             for tr in soup.find_all("tr"):
@@ -377,10 +385,8 @@ class NARClient:
                 cells=[norm(x.get_text(" ",strip=True)) for x in tr.find_all(["th","td"])]
                 profile_url=urljoin(BASE,a["href"])
                 candidates_by_url[profile_url]={"url":profile_url,"cells":cells}
-            if candidates_by_url:
-                # Continue relaxed searches only when needed to disambiguate.
-                if len(candidates_by_url)==1:
-                    break
+            if candidates_by_url and len(candidates_by_url)==1:
+                break
         candidates=list(candidates_by_url.values())
         if len(candidates)>1 and birth_year:
             by_year=[x for x in candidates if str(birth_year) in x["cells"]]

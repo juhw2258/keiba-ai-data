@@ -546,10 +546,20 @@ def resolved_reference_race_summary(reference: dict, result: dict) -> str:
 
 
 def build_reference_profile_jobs(reference_results: list[dict]) -> dict[str, tuple[str, str]]:
-    """Collect one deep-profile job for every horse in every reference-race field."""
+    """Fetch deep profiles only for mandatory top-five and specified supplementary runners.
+
+    The previous all-field strategy fetched profiles for every horse in every
+    reference race, although Stage 2's required follow-up evidence is the top
+    five plus close-to-third / top-three-closing-speed supplementary runners.
+    That multiplied JRA profile requests several-fold without adding required
+    follow-up coverage.
+    """
     jobs = {}
     for reference in reference_results or []:
-        for horse in reference.get("runners", []) or []:
+        field = reference.get("runners", []) or []
+        for horse in field:
+            if not is_relevant_followup_horse(horse, field):
+                continue
             profile_url = horse.get("horse_profile_url")
             profile_key = horse_profile_key(profile_url)
             if profile_key:

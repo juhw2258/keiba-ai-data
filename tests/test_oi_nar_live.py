@@ -83,6 +83,14 @@ class NARLiveSmokeTests(unittest.TestCase):
                 resolved=client.resolve_result_url(run)
                 self.assertTrue(resolved, f"NAR公式開催一覧から一意に解決できない: {run}")
                 result=client.race_result(resolved)
+                if not result["top5_complete"]:
+                    page=client.soup(resolved)
+                    print("DEBUG_NAR_RESULT",run,"TITLE",page.title.get_text(" ",strip=True) if page.title else "")
+                    print("DEBUG_NAR_TEXT",page.get_text(" ",strip=True)[:1600])
+                    for ti,table in enumerate(page.find_all("table")[:8]):
+                        sample=[[x.get_text(" ",strip=True) for x in tr.find_all(["th","td"],recursive=False)]
+                                for tr in table.find_all("tr")[:5]]
+                        print("DEBUG_NAR_TABLE",ti,sample)
                 self.assertTrue(result["top5_complete"], f"上位5頭の結果不足: {run} -> {resolved}")
 
     def test_profile_lookup_finds_horse_transferred_from_another_nar_venue(self):
@@ -110,6 +118,16 @@ class NARLiveSmokeTests(unittest.TestCase):
         for name,dates_expected in expected.items():
             with self.subTest(horse=name):
                 url=client.horse_profile_url(name,"2026-12-30",None,"大井")
+                if not url:
+                    from urllib.parse import urlencode
+                    params={"k_activeCode":"-1","k_birthYear":"","k_dataKind":"1",
+                            "k_fatherHorse":"","k_fatherHorseCondition":"start","k_flag":"-1",
+                            "k_horseName":name,"k_horseNameCondition":"start",
+                            "k_motherHorse":"","k_motherHorseCondition":"start","k_pageNum":"1"}
+                    page=client.soup("https://www.keiba.go.jp/KeibaWeb/DataRoom/RaceHorseList?"+urlencode(params))
+                    print("DEBUG_NAR_SEARCH",name,"TITLE",page.title.get_text(" ",strip=True) if page.title else "")
+                    print("DEBUG_NAR_SEARCH_TEXT",page.get_text(" ",strip=True)[:1800])
+                    print("DEBUG_NAR_SEARCH_LINKS",[(a.get_text(" ",strip=True),a.get("href")) for a in page.find_all("a",href=re.compile("HorseMarkInfo"))][:20])
                 self.assertTrue(url,f"NAR全国検索で転入馬プロフィールを取得できない: {name}")
                 profile=client.horse_profile(url)
                 dates={x["date"] for x in profile["history"]}

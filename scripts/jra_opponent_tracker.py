@@ -436,10 +436,10 @@ def split_reference_horse_history(
                 subsequent.append(record)
     prior.sort(key=lambda x: x["date"], reverse=True)
     subsequent.sort(key=lambda x: x["date"])
-    # Keep every verified later-start candidate before the target-date cutoff.
-    # Official result enrichment may reveal scratches that the profile summary
-    # did not identify, so do not impose an arbitrary follow-up count limit.
-    return prior[:8], subsequent
+    # Stage 2's formal follow-up window is capped at eight actual starts.
+    # Four prior starts are enough for the opponent's recent-form context and
+    # avoid enriching an unnecessarily deep career history.
+    return prior[:4], subsequent[:8]
 
 def reference_target_cutoff(reference: dict, explicit_target_date: date | None) -> date | None:
     """Use the earliest target date among appearances to prevent future-result leakage."""

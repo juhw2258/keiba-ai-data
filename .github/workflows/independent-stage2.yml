@@ -141,7 +141,7 @@ jobs:
               --race-number "${{ steps.request.outputs.race_number }}" \
               --history-limit 4 \
               --delay 0.75 \
-              --workers 4 \
+              --workers 8 \
               --cache-dir .cache/jra \
               --output jra_week_data_stage2.json; then
               if python - <<'PY'
@@ -195,7 +195,7 @@ jobs:
             --source jra_week_data_stage2.json \
             --history-limit 4 \
             --delay 0.75 \
-            --workers 4 \
+            --workers 8 \
             --cache-dir .cache/jra \
             --output jra_opponent_data_stage2.json
           python - <<'PY'

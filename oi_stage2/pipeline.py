@@ -13,6 +13,7 @@ from .qualitative import assess as assess_qualitative
 BASE="https://www.keiba.go.jp"
 HEADERS={"User-Agent":"Mozilla/5.0 (compatible; OiStage2Research/1.0)"}
 GRADES=("最上位","かなり高い","高い","標準","低い","とても低い","評価材料不足")
+NAR_TRACKS=frozenset(("帯広","門別","盛岡","水沢","浦和","船橋","大井","川崎","金沢","笠松","名古屋","園田","姫路","高知","佐賀"))
 
 def norm(v):
     return re.sub(r"\s+"," ",unicodedata.normalize("NFKC",str(v or ""))).strip()
@@ -624,7 +625,14 @@ def run_pipeline(card,client,target_date=None):
                 run["result_url"]=resolved
                 q=parse_qs(urlparse(resolved).query)
                 if q.get("k_raceNo"): run["race_no"]=int(q["k_raceNo"][0])
-    refs=build_reference_index(runners,target_date)
+    all_refs=build_reference_index(runners,target_date)
+    # This adapter is strictly NAR/local racing. Keep non-NAR history visible
+    # as unassessed on the horse row, but never request or count it as a failed
+    # local reference race (e.g. a JRA start in a transferred horse's record).
+    refs={k:v for k,v in all_refs.items()
+          if norm(v["run"].get("track")) in NAR_TRACKS}
+    excluded_refs={k:v for k,v in all_refs.items()
+                   if norm(v["run"].get("track")) not in NAR_TRACKS}
     results={}; profiles={}; failures=[]
     resolved_urls={}
     for k,ref in refs.items():
@@ -691,8 +699,12 @@ def run_pipeline(card,client,target_date=None):
                 assessment=assess_qualitative({"run":ref["run"],"field":result.get("field") or []},
                     h["horse_name"],own_result,profiles,race.get("race_date"))
             else:
-                assessment={"grade":"評価材料不足","reason":"参考レース結果または公式プロフィールを取得できない。",
-                            "top5_followup":[],"evidence_status":"missing","numeric_score":None}
+                excluded=bool(run and norm(run.get("track")) not in NAR_TRACKS)
+                assessment={"grade":"評価材料不足",
+                            "reason":("地方競馬専用アダプターの対象外競馬場のため未取得。" if excluded
+                                      else "参考レース結果または公式プロフィールを取得できない。"),
+                            "top5_followup":[],"evidence_status":"out_of_scope" if excluded else "missing",
+                            "numeric_score":None}
             cells.append({"past":i+1,"race":run,"opponent_level":assessment["grade"],
                           "assessment":assessment,"coverage":assessment.get("evidence_status")})
         while len(cells)<4:
@@ -717,6 +729,10 @@ def run_pipeline(card,client,target_date=None):
     missing=sum(1 for h in table for x in h["past_runs"] if x.get("race") and x["opponent_level"]=="評価材料不足")
     return {"race":race,"source":"NAR公式地方競馬情報サイト",
             "reference_race_count":len(refs),"reference_races_researched":len(results),
+            "excluded_reference_count":len(excluded_refs),
+            "excluded_references":[{"key":k,"run":v["run"],
+                                    "reason":"地方競馬専用対象外の競馬場。取得・照合は実行していない。"}
+                                   for k,v in excluded_refs.items()],
             "profile_count":len(profiles),"failures":failures,
             "reference_races":reference_races,"all_runner_table":table,
             "status":"complete" if not failures and len(results)==len(refs) else "incomplete",
@@ -728,7 +744,8 @@ def render_markdown(r):
     race=r["race"]
     lines=["# 大井 工程② 過去対戦レベル表",
            f"- 開催日: {race.get('race_date') or '不明'} / {race.get('race_no') or 'R不明'}",
-           f"- 出走頭数: {len(race['runners'])} / 参考レース: {r['reference_race_count']} / 取得済: {r['reference_races_researched']}",
+           f"- 出走頭数: {len(race['runners'])} / 地方参考レース: {r['reference_race_count']} / 取得済: {r['reference_races_researched']}",
+           f"- 地方対象外参考レース: {r.get('excluded_reference_count',0)}（照合・取得なし）",
            f"- 馬プロフィール取得数: {r['profile_count']} / 取得失敗: {len(r['failures'])}",
            f"- データ取得状態: {r['status']} / 判定材料: {r.get('assessment_status','不明')}",
            "- 評価方式: 中央工程②の定性7段階方式を大井用に変換。数値採点なし。","",
@@ -771,6 +788,12 @@ def render_markdown(r):
                 detail=("; ".join(str(x.get("date") or "")+" "+str(x.get("finish") or "着順未確認")+"着" for x in later)
                         if later else "次走以降の成績未確認")
             lines.append(f"- {ev.get('finish')}着 {ev.get('horse_name')}: {detail}")
+    lines += ["","## 地方競馬専用対象外の参考走"]
+    excluded=r.get("excluded_references",[])
+    if excluded:
+        lines += [f"- {x['run'].get('date')} {x['run'].get('track')} {x['run'].get('race_name') or ''}：取得・照合を実行せず、評価材料不足として保持。"
+                  for x in excluded]
+    else: lines.append("- なし")
     lines += ["","## 取得失敗・未解決"]
     if r["failures"]: lines += [f"- {x}" for x in r["failures"][:50]]
     else: lines.append("- なし")

@@ -81,7 +81,8 @@ jobs:
           from pathlib import Path
 
           if os.environ["EVENT_NAME"] == "push":
-              request = json.loads(Path("data/stage2_request.json").read_text(encoding="utf-8"))
+              request_path = Path(os.environ["REQUEST_FILE"])
+              request = json.loads(request_path.read_text(encoding="utf-8"))
           else:
               request = {
                   "date": os.environ["INPUT_DATE"],
@@ -98,7 +99,7 @@ jobs:
           venues = {"札幌", "函館", "福島", "新潟", "東京", "中山", "中京", "京都", "阪神", "小倉"}
           if len(date) != 8 or venue not in venues or not 1 <= race_number <= 12:
               raise SystemExit(f"Stage 2 request is invalid: {request}")
-          request_id = str(request.get("request_id") or os.environ.get("GITHUB_RUN_ID") or "").strip()
+          request_id = str(request.get("request_id") or (os.environ.get("GITHUB_RUN_ID") if os.environ["EVENT_NAME"] != "push" else "") or "").strip()
           if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", request_id):
               raise SystemExit(f"Stage 2 request_id is invalid: {request_id!r}")
           with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as out:

@@ -214,7 +214,7 @@ class OiStage2Tests(unittest.TestCase):
             def horse_profile(self,url):
                 return {"history":[{"date":"2026-11-01","finish":1,"raw_cells":["2026/11/01","大井","1","C2"]},
                                    {"date":"2026-11-15","finish":2,"raw_cells":["2026/11/15","大井","1","C1"]}]}
-        card={"race":{"race_date":"2026-12-01","runners":[{"horse_number":1,"horse_name":"対象馬",
+        card={"race":{"track":"大井","race_date":"2026-12-01","runners":[{"horse_number":1,"horse_name":"対象馬",
               "past_runs":[{"date":"2026-11-01","track":"大井","race_no":1,"race_name":"C2",
                             "result_url":"https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=20&k_raceDate=2026%2F11%2F01&k_raceNo=1"}]}]}}
         result=run_pipeline(card,FakeClient(),date(2026,12,1))

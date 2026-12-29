@@ -322,4 +322,20 @@ class OiStage2Tests(unittest.TestCase):
         self.assertEqual(result["profile_count"],5)
         self.assertEqual(len(result["reference_races"]),2)
 
+
+    def test_nar_result_parser_accepts_compact_td_headers_and_four_column_rows(self):
+        rows=[]
+        for i in range(1,6):
+            rows.append(
+                f'<tr><td>{i}</td><td>{i}</td><td><a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=3000000000{i}">門別馬{i}</a></td><td>門別</td></tr>'
+            )
+        html='<table><tr><td>着順</td><td>馬番</td><td>馬名</td><td>所属</td></tr>'+''.join(rows)+'</table>'
+        client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
+        client.soup=lambda url: BeautifulSoup(html,"html.parser")
+        result=client.race_result("https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=6")
+        self.assertTrue(result["top5_complete"])
+        self.assertEqual([x["horse_name"] for x in result["field"]],
+                         ["門別馬1","門別馬2","門別馬3","門別馬4","門別馬5"])
+        self.assertTrue(all(x["profile_url"] for x in result["field"]))
+
 if __name__=="__main__": unittest.main()

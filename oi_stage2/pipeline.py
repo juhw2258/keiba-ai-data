@@ -367,10 +367,11 @@ class NARClient:
         # An omitted affiliation filter is the official NAR site's nationwide
         # search. Some site versions reject the literal "*" even though the UI
         # labels that option as 全国, so try both forms before giving up.
-        search_variants=[(active,year,belong) for active,year in
-                         (("-1",str(birth_year)),("1",str(birth_year)),
-                          ("-1",""),("1",""))
-                         for belong in ("", "*")]
+        # Empty affiliation means nationwide. Avoid repeating the same
+        # nationwide lookup with the literal "*" filter: several NAR site
+        # versions reject it, and it doubles requests without adding coverage.
+        search_variants=[("-1",str(birth_year)),("-1",""),
+                         ("1",str(birth_year)),("1","")]
         for active_code,year_filter,belong in search_variants:
             params={"k_activeCode":active_code,"k_birthYear":year_filter,"k_dataKind":"1",
                     "k_fatherHorse":"","k_fatherHorseCondition":"start","k_flag":"-1",
@@ -671,7 +672,7 @@ def run_pipeline(card,client,target_date=None):
     def fetch_result(item):
         key,url=item
         return key,client.race_result(url)
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=12) as pool:
         futures=[pool.submit(fetch_result,item) for item in resolved_urls.items()]
         for future in as_completed(futures):
             try:
@@ -693,7 +694,7 @@ def run_pipeline(card,client,target_date=None):
         url=client.horse_profile_url(horse["horse_name"],ref["run"].get("date"),
                                     horse.get("sex_age"),horse.get("affiliation"))
         return identity,url
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=12) as pool:
         futures=[pool.submit(find_profile,item) for item in profile_jobs.items()]
         for future in as_completed(futures):
             try:
@@ -705,7 +706,7 @@ def run_pipeline(card,client,target_date=None):
     profile_urls={h.get("profile_url") for result in results.values()
                   for h in result["field"] if h.get("profile_url")}
     def fetch_profile(url): return url,client.horse_profile(url)
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=12) as pool:
         futures=[pool.submit(fetch_profile,url) for url in profile_urls]
         for future in as_completed(futures):
             try:

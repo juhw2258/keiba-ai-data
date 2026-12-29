@@ -388,6 +388,14 @@ class NARClient:
             close=[x for x in matched if x.get("field_size") is not None
                    and abs(x["field_size"]-int(field_size))<=1]
             if len(close)==1: resolved=close[0]["url"]
+        # Some foreign-track history labels are truncated and therefore do
+        # not appear verbatim in the official race list. Fall back only when
+        # exact distance + exact field size identifies a single race.
+        if resolved is None and distance and field_size:
+            exact=[x for x in candidates
+                   if x.get("distance")==int(distance)
+                   and x.get("field_size")==int(field_size)]
+            if len(exact)==1: resolved=exact[0]["url"]
         self._resolution_cache[key]=resolved
         return resolved
 

@@ -61,6 +61,16 @@ class NARLiveSmokeTests(unittest.TestCase):
     def test_resolves_previously_missing_nar_reference_races_across_venues(self):
         client=NARClient(cache_dir="/tmp/oi-stage2-cross-venue-resolution",delay=0.2,timeout=25)
         cases=[
+            # Hokkaido/Mombetsu transfer-horse references that previously
+            # returned empty result fields in the live Oi 2R artifact.
+            {"date":"2026-11-12","track":"門別","race_no":7,"distance":1200,
+             "race_name":"ビアパーティ","field_size":13},
+            {"date":"2026-11-03","track":"門別","race_no":7,"distance":1000,
+             "race_name":"積み重ねた日","field_size":12},
+            {"date":"2026-10-29","track":"門別","race_no":7,"distance":1200,
+             "race_name":"3歳以上C3","field_size":12},
+            {"date":"2026-10-15","track":"門別","race_no":9,"distance":1200,
+             "race_name":"がんばれ!A","field_size":12},
             {"date":"2026-11-02","track":"船橋","distance":1500,
              "race_name":"船橋デビュー馬限定未勝利選抜2歳"},
             {"date":"2026-10-29","track":"大井","distance":1200,
@@ -88,6 +98,23 @@ class NARLiveSmokeTests(unittest.TestCase):
         dates={x["date"] for x in profile["history"]}
         self.assertIn("2026-10-23",dates)
         self.assertIn("2026-10-08",dates)
+
+    def test_mombetsu_transfer_horses_have_full_official_nar_histories(self):
+        client=NARClient(cache_dir="/tmp/oi-stage2-mombetsu-transfer-history",delay=0.2,timeout=25)
+        # Both horses were transferred from Mombetsu to Oi. Verify the national
+        # NAR profile lookup returns the original Mombetsu starts, not only Oi.
+        expected={
+            "ジェイソンバローズ":{"2026-11-12","2026-11-03","2026-10-29","2026-10-15"},
+            "キングスメッセージ":{"2026-10-07","2026-09-24","2026-09-10","2026-08-27"},
+        }
+        for name,dates_expected in expected.items():
+            with self.subTest(horse=name):
+                url=client.horse_profile_url(name,"2026-12-30",None,"大井")
+                self.assertTrue(url,f"NAR全国検索で転入馬プロフィールを取得できない: {name}")
+                profile=client.horse_profile(url)
+                dates={x["date"] for x in profile["history"]}
+                self.assertTrue(dates_expected.issubset(dates),
+                                f"{name}の門別過去走が不足: missing={sorted(dates_expected-dates)}")
 
     def test_official_ooi_result_and_horse_profile(self):
         client=NARClient(cache_dir="/tmp/oi-stage2-live-cache",delay=0.8,timeout=25)

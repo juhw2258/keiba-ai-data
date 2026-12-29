@@ -87,6 +87,25 @@ class OiStage2Tests(unittest.TestCase):
             {"url":url,"text":"C3一 二 1600m 13","distance":1600,"field_size":13}]
         run={"date":"2026-12-01","track":"大井","race_name":"Ｃ３一二","distance":1600,"field_size":13}
         self.assertEqual(client.resolve_result_url(run),url)
+    def test_nar_race_list_uses_unique_exact_distance_and_field_size_fallback(self):
+        client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
+        target="https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?race=8"
+        client.race_list=lambda run:[
+            {"url":"other","text":"別競走 1200m 10","distance":1200,"field_size":10},
+            {"url":target,"text":"門別 1200m 8","distance":1200,"field_size":8}]
+        run={"date":"2026-11-05","track":"門別","race_name":"ミズナラ特別",
+             "distance":1200,"field_size":8}
+        self.assertEqual(client.resolve_result_url(run),target)
+
+    def test_nar_race_list_does_not_guess_ambiguous_fallback(self):
+        client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
+        client.race_list=lambda run:[
+            {"url":"one","text":"競走A 1200m 8","distance":1200,"field_size":8},
+            {"url":"two","text":"競走B 1200m 8","distance":1200,"field_size":8}]
+        run={"date":"2026-11-05","track":"門別","race_name":"見つからない競走",
+             "distance":1200,"field_size":8}
+        self.assertIsNone(client.resolve_result_url(run))
+
     def test_pasted_history_extracts_venue_race_and_distance(self):
         runs=_extract_runs("2026/12/01 大井 1R 1600m C3 2着 2026/11/20 浦和 4R 1400m C2 3着")
         self.assertEqual([(x["track"],x["race_no"],x["distance"]) for x in runs],

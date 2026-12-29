@@ -66,6 +66,8 @@ class IndependentPredictionIsolationTests(unittest.TestCase):
         self.assertNotIn("save-always: true", workflow)
         self.assertIn("top5_followup", workflow)
         self.assertIn("jra_profile_history_verified", workflow)
+        self.assertIn('re.search(r"\\d+", str(value or ""))', workflow)
+        self.assertNotIn('re.search(r"\\\\d+", str(value or ""))', workflow)
         self.assertNotIn("jra-manual-ranking.yml", workflow)
 
     def test_class_tier_mapping_is_preserved_for_past_run_class_dimension(self):

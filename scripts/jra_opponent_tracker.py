@@ -4,7 +4,7 @@
 Date-wide runs deduplicate reference races and checkpoint verified progress.
 
 Requests are limited to JRA's official smartphone pages. Two workers are used
-with an independent polite request interval per worker. HTML is cached on disk.
+with an independent polite request interval per worker; up to eight concurrent workers. HTML is cached on disk.
 """
 from __future__ import annotations
 
@@ -641,7 +641,7 @@ def main():
 
     print(json.dumps({"stage": "reference_races", "unique_reference_races": len(references)}, ensure_ascii=False), flush=True)
     race_rows = []
-    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 6))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 8))) as pool:
         futures = [pool.submit(fetch_race, reference) for reference in references.values()]
         for completed, future in enumerate(as_completed(futures), 1):
             race_rows.append(future.result())
@@ -739,7 +739,7 @@ def main():
 
     profile_rows = []
     horse_profiles = {}
-    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 6))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 8))) as pool:
         futures = [pool.submit(fetch_profile, item) for item in profile_jobs.items()]
         for completed, future in enumerate(as_completed(futures), 1):
             profile_key, profile, error = future.result()
@@ -939,7 +939,7 @@ def main():
 
     result_pages = {}
     if result_urls:
-        with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 6))) as pool:
+        with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 8))) as pool:
             futures = [pool.submit(fetch_result_page, url) for url in result_urls]
             for completed, future in enumerate(as_completed(futures), 1):
                 url, result, error = future.result()

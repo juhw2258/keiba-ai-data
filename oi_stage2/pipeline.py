@@ -592,7 +592,7 @@ class NARClient:
                 track=cells[1] if len(cells)>1 else None
                 race_no=finish_no(cells[2]) if len(cells)>2 else None
                 race_name=cells[3] if len(cells)>3 else None
-                distance=finish_no(cells[5]) if len(cells)>5 else None
+                distance=(int(re.search(r"(\\d{3,4})",cells[5]).group(1)) if len(cells)>5 and re.search(r"(\\d{3,4})",cells[5]) else None)
                 result_anchor=tr.find("a",href=re.compile(r"RaceMarkTable|S_RaceMarkTable"))
                 result_url=urljoin(BASE,result_anchor["href"]) if result_anchor else None
                 hist.append({"date":d.isoformat(),"finish":finish,"raw_cells":cells,

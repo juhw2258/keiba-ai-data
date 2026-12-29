@@ -1,6 +1,7 @@
 from __future__ import annotations
 import argparse, csv, hashlib, json, re, time, unicodedata, threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from difflib import SequenceMatcher
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
@@ -349,14 +350,16 @@ class NARClient:
 
     def horse_profile_url(self,horse_name,race_date=None,sex_age=None,affiliation=None):
         # NAR race-result pages expose a HorseMarkInfo link for the winner only
-        # on some layouts. Resolve the remaining top-five horses by exact-name
-        # search, then disambiguate with birth year / sex-age / affiliation.
+        # on some layouts. Search the all-venues NAR horse register (not only
+        # Oi horses): this is essential for Hokkaido/Mombetsu and other-track
+        # horses that subsequently transfer into Oi. Include retired records
+        # too, then disambiguate by birth year / sex-age / affiliation.
         name=norm(horse_name)
         if not name: return None
         d=parse_date(race_date)
         age_match=re.search(r"([牡牝セ])\s*(\d+)",norm(sex_age))
         birth_year=(d.year-int(age_match.group(2))) if d and age_match else ""
-        params={"k_activeCode":"1","k_birthYear":str(birth_year),"k_dataKind":"1",
+        params={"k_activeCode":"-1","k_birthYear":str(birth_year),"k_dataKind":"1",
                 "k_fatherHorse":"","k_fatherHorseCondition":"start","k_flag":"-1",
                 "k_horseName":name,"k_horseNameCondition":"start","k_horsebelong":"*",
                 "k_motherHorse":"","k_motherHorseCondition":"start","k_pageNum":"1"}
@@ -412,20 +415,58 @@ class NARClient:
         key="|".join(norm(run.get(k)) for k in ("date","track","distance","race_name","field_size"))
         if key in self._resolution_cache: return self._resolution_cache[key]
         name=norm(run.get("race_name")); distance=run.get("distance")
-        if not name:
-            self._resolution_cache[key]=None
-            return None
         candidates=self.race_list(run)
-        compact_name=re.sub(r"\s+","",name)
-        matched=[x for x in candidates
-                 if compact_name in re.sub(r"\s+","",x["text"])
-                 and (not distance or x["distance"]==int(distance))]
-        resolved=matched[0]["url"] if len(matched)==1 else None
-        field_size=run.get("field_size")
-        if len(matched)>1 and field_size:
-            close=[x for x in matched if x.get("field_size") is not None
-                   and abs(x["field_size"]-int(field_size))<=1]
-            if len(close)==1: resolved=close[0]["url"]
+        # Match in descending order of certainty. Race names in third-party
+        # cards can omit suffixes such as "中央区賞" or differ in spacing,
+        # while the official NAR day list still identifies the same race.
+        compact=lambda value: re.sub(r"[\\s　・･,，.。:：()（）「」『』【】\[\]_-]+","",norm(value)).lower()
+        def compatible(items):
+            narrowed=list(items)
+            if distance:
+                same=[x for x in narrowed if x.get("distance")==int(distance)]
+                if same: narrowed=same
+                else: return []
+            field_size=run.get("field_size")
+            if field_size and len(narrowed)>1:
+                close=[x for x in narrowed if x.get("field_size") is not None
+                       and abs(int(x["field_size"])-int(field_size))<=1]
+                if close: narrowed=close
+            return narrowed
+        resolved=None
+        if name:
+            needle=compact(name)
+            named=[x for x in candidates if needle and needle in compact(x.get("text",""))]
+            named=compatible(named)
+            if len(named)==1:
+                resolved=named[0]["url"]
+            elif len(named)>1:
+                # Do not guess when the same title is run more than once.
+                resolved=None
+            else:
+                pool=compatible(candidates)
+                scored=[]
+                for item in pool:
+                    text_value=compact(item.get("text",""))
+                    score=SequenceMatcher(None,needle,text_value).ratio() if needle and text_value else 0
+                    # Candidate row text contains race number/distance/field
+                    # size as well as title; allow a shorter title to match a
+                    # longer official title, but require a clear margin.
+                    if needle and needle in text_value: score=1.0
+                    scored.append((score,item))
+                scored.sort(key=lambda pair:pair[0],reverse=True)
+                if scored and scored[0][0]>=0.72:
+                    second=scored[1][0] if len(scored)>1 else 0
+                    if scored[0][0]-second>=0.08:
+                        resolved=scored[0][1]["url"]
+        else:
+            pool=compatible(candidates)
+            if len(pool)==1: resolved=pool[0]["url"]
+        # Last safe fallback: date + venue + distance + field size may identify
+        # one unique race even if the supplied title is abbreviated. Never
+        # choose among multiple same-distance races without distinguishing data.
+        if not resolved and not name:
+            pool=compatible(candidates)
+            if len(pool)==1: resolved=pool[0]["url"]
         self._resolution_cache[key]=resolved
         return resolved
 

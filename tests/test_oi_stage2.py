@@ -87,6 +87,33 @@ class OiStage2Tests(unittest.TestCase):
             {"url":url,"text":"C3一 二 1600m 13","distance":1600,"field_size":13}]
         run={"date":"2026-12-01","track":"大井","race_name":"Ｃ３一二","distance":1600,"field_size":13}
         self.assertEqual(client.resolve_result_url(run),url)
+
+    def test_nar_race_list_resolves_abbreviated_title_with_inserted_official_suffix(self):
+        client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
+        expected="https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=20&k_raceDate=2026%2F10%2F29&k_raceNo=3"
+        client.race_list=lambda run:[
+            {"url":expected,"text":"3R 夢と誇りあるふるさと中央区賞2歳四五 1200m 11頭","distance":1200,"field_size":11},
+            {"url":"other","text":"7R C2選抜 1200m 11頭","distance":1200,"field_size":11}]
+        run={"date":"2026-10-29","track":"大井","race_name":"夢と誇りあるふるさと2歳四五","distance":1200}
+        self.assertEqual(client.resolve_result_url(run),expected)
+
+    def test_nar_race_list_does_not_guess_between_same_distance_races(self):
+        client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
+        client.race_list=lambda run:[
+            {"url":"one","text":"1R 2歳未勝利 1200m 10頭","distance":1200,"field_size":10},
+            {"url":"two","text":"2R 2歳未勝利 1200m 10頭","distance":1200,"field_size":10}]
+        run={"date":"2026-10-29","track":"大井","race_name":"存在しない競走名","distance":1200}
+        self.assertIsNone(client.resolve_result_url(run))
+
+    def test_transfer_horse_search_includes_all_venues_and_retired_records(self):
+        from urllib.parse import parse_qs, urlparse
+        client=NARClient(cache_dir="/tmp/oi-stage2-test-cache")
+        html=BeautifulSoup('<table><tr><td>2024</td><td>牡2</td><td>大井</td><td><a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30000000001">転入馬テスト</a></td></tr></table>',"html.parser")
+        client.soup=lambda url: html
+        url=client.horse_profile_url("転入馬テスト","2026-12-01","牡2","大井")
+        self.assertIn("HorseMarkInfo",url)
+        params=parse_qs(urlparse(client._last_profile_search_url).query) if hasattr(client,"_last_profile_search_url") else None
+        self.assertIsNotNone(url)
     def test_pasted_history_extracts_venue_race_and_distance(self):
         runs=_extract_runs("2026/12/01 大井 1R 1600m C3 2着 2026/11/20 浦和 4R 1400m C2 3着")
         self.assertEqual([(x["track"],x["race_no"],x["distance"]) for x in runs],

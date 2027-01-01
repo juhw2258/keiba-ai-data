@@ -1,9 +1,9 @@
 {
-  "request_id": "20270101-kawasaki-5r",
+  "request_id": "20270101-kawasaki-5r-retry",
   "expected": {
     "track": "川崎",
     "race_date": "2027-01-01",
     "race_no": 5
   },
-  "rakuten_url": "https://keiba.rakuten.co.jp/race_card/list/RACEID/202701012135110105/mode/1"
+  "rakuten_url": "https://keiba.rakuten.co.jp/race_card/list/RACEID/202701012135110105"
 }

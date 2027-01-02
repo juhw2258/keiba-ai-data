@@ -67,7 +67,7 @@ def _parse_rakuten_run(cell):
 
 def parse_rakuten_pasted_card(raw):
     target=parse_date(raw[:1500])
-    rm=re.search(r"大井\s*(\d{1,2})\s*R",raw[:2000])
+    track_match=re.search(r"(帯広|門別|盛岡|水沢|浦和|船橋|大井|川崎|金沢|笠松|名古屋|園田|姫路|高知|佐賀)\s*(?:競馬場)?\s*(\d{1,2})\s*R",raw[:2000])
     starts=list(re.finditer(r"(?m)^\s*(?:\d{1,2}|\^)\s*\|\s*(\d{1,2})\s*\|[^|]*\|",raw))
     runners=[]
     for i,m in enumerate(starts):
@@ -91,8 +91,10 @@ def parse_rakuten_pasted_card(raw):
         duplicates=sorted({n for n in nums if nums.count(n)>1})
         details=[(x["horse_number"],x["horse_name"]) for x in runners if x["horse_number"] in duplicates]
         raise ValueError(f"楽天競馬出馬表の馬番が重複しています: {details}")
-    return {"race":{"track":"大井","race_date":target.isoformat() if target else None,
-                    "race_no":int(rm.group(1)) if rm else None,"runners":runners},
+    if not track_match:
+        raise ValueError("楽天競馬貼付出馬表から競馬場・競走番号を読み取れません")
+    return {"race":{"track":track_match.group(1),"race_date":target.isoformat() if target else None,
+                    "race_no":int(track_match.group(2)),"runners":runners},
             "source_format":"rakuten_pasted_text"}
 
 def rakuten_card_url(race):
@@ -131,8 +133,8 @@ def parse_rakuten_html(html):
     # Restrict track/date detection to the card header; later history rows may
     # mention Oi even when the selected card is for another venue.
     header_text=(title+" "+page_text.split("前5走",1)[0])[:1500]
-    rm=re.search(r"大井\s*(\d{1,2})\s*R",header_text)
-    track="大井" if rm else ""
+    track_match=re.search(r"(帯広|門別|盛岡|水沢|浦和|船橋|大井|川崎|金沢|笠松|名古屋|園田|姫路|高知|佐賀)\s*(?:競馬場)?\s*(\d{1,2})\s*R",header_text)
+    track=track_match.group(1) if track_match else ""
     target=parse_date(header_text)
     tables=[t for t in soup.find_all("table") if "前5走" in t.get_text(" ",strip=True)]
     if not tables: raise ValueError(f"楽天競馬HTMLから前5走テーブルを特定できません: title={title!r} body={page_text[:500]!r}")
@@ -170,8 +172,8 @@ def parse_rakuten_html(html):
                 run["race_no"]=rn_ref
                 run["result_url"]=race_result_url(run)
         if runs: run_meta[horse_no]=runs
-    if not track or not target or not rm: raise ValueError("楽天競馬ページの開催日・競馬場・競走番号を読み取れません")
-    raw=track+" "+rm.group(1)+" R"+chr(10)+target.isoformat()+chr(10)+"前5走"+chr(10)+chr(10).join(rows)
+    if not track or not target or not track_match: raise ValueError("楽天競馬ページの開催日・競馬場・競走番号を読み取れません")
+    raw=track+" "+track_match.group(2)+" R"+chr(10)+target.isoformat()+chr(10)+"前5走"+chr(10)+chr(10).join(rows)
     card=parse_rakuten_pasted_card(raw)
     for runner in card["race"]["runners"]:
         metadata=run_meta.get(runner["horse_number"],[])
@@ -779,7 +781,7 @@ def run_pipeline(card,client,target_date=None):
 
 def render_markdown(r):
     race=r["race"]
-    lines=["# 大井 工程② 過去対戦レベル表",
+    lines=["# 地方競馬 工程② 過去対戦レベル表",
            f"- 開催日: {race.get('race_date') or '不明'} / {race.get('race_no') or 'R不明'}",
            f"- 出走頭数: {len(race['runners'])} / 地方参考レース: {r['reference_race_count']} / 取得済: {r['reference_races_researched']}",
            f"- 地方対象外参考レース: {r.get('excluded_reference_count',0)}（照合・取得なし）",

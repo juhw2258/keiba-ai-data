@@ -1,0 +1,10 @@
+{
+  "request_id": "20270102-kawasaki-6r-retry",
+  "expected": {
+    "track": "川崎",
+    "race_date": "2027-01-02",
+    "race_no": 6,
+    "runner_count": 12
+  },
+  "rakuten_url": "https://keiba.rakuten.co.jp/race_card/list/RACEID/202701022135110206"
+}

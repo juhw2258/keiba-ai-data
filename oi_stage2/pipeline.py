@@ -680,9 +680,9 @@ def reference_integrity(reference_races, profiles):
 def run_pipeline(card,client,target_date=None):
     race=card["race"]
     track=norm(race.get("track") or "大井")
-    if track not in ("大井","大井競馬"):
-        raise ValueError("大井専用の工程②です。他競馬場の出馬表は処理しません")
-    race["track"]="大井"
+    if track not in NAR_TRACKS:
+        raise ValueError(f"地方競馬アダプターの対象外競馬場です: {track}")
+    race["track"]=track
     runners=race["runners"]
     # Resolve missing race IDs before deduplication so linked and unlinked
     # copies of the same reference race collapse into one research task.
@@ -840,7 +840,7 @@ def run_pipeline(card,client,target_date=None):
 
 def render_markdown(r):
     race=r["race"]
-    lines=["# 大井 工程② 過去対戦レベル表",
+    lines=[f"# {race.get('track') or '地方' } 工程② 過去対戦レベル表",
            f"- 開催日: {race.get('race_date') or '不明'} / {race.get('race_no') or 'R不明'}",
            f"- 出走頭数: {len(race['runners'])} / 地方参考レース: {r['reference_race_count']} / 取得済: {r['reference_races_researched']}",
            f"- 地方対象外参考レース: {r.get('excluded_reference_count',0)}（照合・取得なし）",
@@ -900,7 +900,7 @@ def render_markdown(r):
     return "\n".join(lines)
 
 def main():
-    p=argparse.ArgumentParser(description="大井専用 工程② 過去対戦レベル")
+    p=argparse.ArgumentParser(description="地方競馬 工程② 過去対戦レベル")
     source=p.add_mutually_exclusive_group(required=True)
     source.add_argument("--input",help="出馬表の貼り付けテキストまたはJSON")
     source.add_argument("--rakuten-url",help="楽天競馬の大井出馬表URL")

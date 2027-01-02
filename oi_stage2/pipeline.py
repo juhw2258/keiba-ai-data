@@ -588,7 +588,7 @@ class NARClient:
                 # Prefer the actual header index. In the nationwide profile
                 # table, finish is column 12 (zero-based); column 13 is the time.
                 finish=(finish_no(cells[finish_idx]) if finish_idx is not None and finish_idx<len(cells)
-                        else finish_no(cells[12]) if len(cells)>12 else finish_no(joined))
+                        else finish_no(cells[13]) if len(cells)>13 else finish_no(joined))
                 track=cells[1] if len(cells)>1 else None
                 race_no=finish_no(cells[2]) if len(cells)>2 else None
                 race_name=cells[3] if len(cells)>3 else None
